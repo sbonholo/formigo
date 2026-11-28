@@ -1,0 +1,12 @@
+{
+  "appId": "com.arborium.formigo",
+  "appName": "Formigo",
+  "webDir": "www",
+  "backgroundColor": "#102a1c",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#102a1c" },
+  "android": { "backgroundColor": "#102a1c", "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 900, "launchAutoHide": true, "backgroundColor": "#102a1c", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "StatusBar": { "overlaysWebView": true, "style": "DARK", "backgroundColor": "#00000000" }
+  }
+}

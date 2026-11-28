@@ -1,0 +1,78 @@
+# Formigo: store launch kit
+
+Publisher: **Arborium App LLC** (Apple Team ID `WR3V9FHY3A`, Google Play account "Arborium App").
+App ID / bundle ID: **`com.arborium.formigo`** (permanent once published).
+Support e-mail: info@arborium.app
+
+| Link | URL (after GitHub Pages is on) |
+|---|---|
+| Web game | https://sbonholo.github.io/formigo/ |
+| Privacy policy | https://sbonholo.github.io/formigo/privacy.html |
+| Support | https://sbonholo.github.io/formigo/support.html |
+
+## One-time setup (owner)
+
+1. **GitHub Pages:** repo Settings > Pages > Source: GitHub Actions. Then run "Publish web game and legal pages".
+2. **Apple:** App Store Connect > Users and Access > Integrations > App Store Connect API > generate a key with *App Manager* access. Add repo secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the full text of the .p8 file).
+3. **Apple app record:** App Store Connect > Apps > + New App: iOS, name "Formigo: Ant Colony", bundle ID `com.arborium.formigo` (the first iOS workflow run registers it if it is not in the list yet), SKU `formigo`.
+4. **Android upload key** (on any computer with Java):
+   `keytool -genkeypair -v -keystore upload.jks -alias formigo -keyalg RSA -keysize 2048 -validity 10000`
+   Add secrets `ANDROID_KEYSTORE_BASE64` (`base64 -w0 upload.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`formigo`), `ANDROID_KEY_PASSWORD`. Keep the file and passwords in a password manager; Play App Signing holds the real app key.
+5. **Google Play app:** Play Console > Create app: "Formigo: Ant Colony", Game, Free. Upload the first .aab from the "Android release build" run by hand (Google requires the first upload in the console). For later builds, add `PLAY_SERVICE_ACCOUNT_JSON` and run the workflow with *Upload* ticked.
+
+## Releasing
+
+- Run **iOS build and TestFlight upload** and **Android release build** from the Actions tab, or push a tag like `v1.0.0` to run both.
+- Build numbers come from the workflow run number, so every run can be uploaded.
+
+## Listing text
+
+### English (US)
+- **Name (30):** Formigo: Ant Colony
+- **Subtitle (30, Apple):** Grow a jungle ant kingdom
+- **Short description (80, Google):** Raise a queen, dig a nest and grow your ant colony across six wild jungles.
+- **Keywords (100, Apple):** ant,ants,colony,simulator,nest,queen,jungle,insect,idle,strategy,leafcutter,farm,bug,builder
+- **Description:**
+  Formigo starts with one queen and a patch of jungle floor. Dig her first room, raise her first workers and grow a colony of thousands.
+
+  Six jungles, six bosses. Each jungle has its own goal and a boss at the end, from a rhino beetle to a giant tarantula. Earn up to three stars per jungle, and when you win, a princess flies on to found the next colony.
+
+  Four real ant species. Leafcutters, fire ants, carpenter ants and army ants each play differently.
+
+  Build your nest your way. Queen rooms, nurseries, food stores, barracks and secret tunnels.
+
+  Free play and Survival. Build with no rules, or play a mode where your queen can die.
+
+  No ads, no accounts, no data collected. Your colonies save on your device.
+
+### Português (Brasil)
+- **Nome (30):** Formigo: Colônia de Formigas
+- **Subtítulo (30, Apple):** Crie seu reino de formigas
+- **Descrição curta (80, Google):** Crie uma rainha, cave o ninho e faça sua colônia crescer em seis selvas.
+- **Palavras-chave (100, Apple):** formiga,formigas,colônia,simulador,ninho,rainha,selva,saúva,inseto,estratégia,fazenda
+- **Descrição:**
+  O Formigo começa com uma rainha e um pedacinho de chão da selva. Cave a primeira câmara, crie as primeiras operárias e faça a colônia chegar a milhares.
+
+  Seis selvas, seis chefões. Cada selva tem seu objetivo e um chefão no final, do besouro-rinoceronte à tarântula gigante. Ganhe até três estrelas por selva, e quando vencer, uma princesa voa para fundar a próxima colônia.
+
+  Quatro espécies reais: saúvas, lava-pés, formigas-carpinteiras e formigas-de-correição, cada uma com seu jeito de jogar.
+
+  Monte o ninho do seu jeito: câmara da rainha, berçário, despensa, quartel e túneis secretos.
+
+  Modo livre e Sobrevivência: construa sem regras ou jogue no modo em que sua rainha pode morrer.
+
+  Sem anúncios, sem contas, nenhum dado coletado. Suas colônias ficam salvas no aparelho.
+
+## Questionnaire answers (general audience, not Kids / Families)
+
+- **Apple age rating:** Cartoon or fantasy violence: *Infrequent/Mild*. Everything else: *None*. Expected 9+. Made for Kids: **No**.
+- **Google content rating (IARC):** Category Game. Violence: cartoon creatures fighting, no blood. No user interaction, no sharing of location, no purchases. Expected Everyone / PEGI 7.
+- **Google target audience:** 13+ (keeps the app out of the Families program; the game is still suitable for younger players).
+- **Apple App Privacy:** Data Not Collected.
+- **Google Data safety:** No data collected, no data shared.
+- **Ads:** No. **In-app purchases:** No. **Category:** Games > Simulation (secondary Strategy).
+- **Export compliance (Apple):** Uses only standard encryption exempt from documentation: answer "None of the algorithms mentioned above" (ITSAppUsesNonExemptEncryption = NO is set in Info.plist).
+
+## Screenshots
+
+`store/screenshots/` holds generated captures (iPhone 6.9", iPad 13", Android phone). Retake after art changes with `python3 scripts/screenshots.py` (needs Chrome and Python Playwright).
