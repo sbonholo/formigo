@@ -23,6 +23,9 @@ html,body{height:100%;margin:0;background:var(--moss);color:var(--ink);font-fami
 .chip{display:flex;align-items:center;gap:4px;height:30px;padding:0 9px;color:var(--ink);font-family:inherit;cursor:pointer;border-radius:15px;background:var(--panel);border:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .chip .k{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .chip b{font-weight:700}.chip svg{width:14px;height:14px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.chip.warn svg{stroke:#ffd2c8}.chip .k{display:none}.chip.pop,.btn.pop{animation:pop .5s ease-out}@keyframes pop{0%{transform:scale(.6);opacity:0}45%{transform:scale(1.14);border-color:var(--amber)}}.chip{position:relative;height:32px}.chip::after{content:"";position:absolute;left:-2px;right:-2px;top:-9px;bottom:-3px}#hud2 .chip::after{top:-3px;bottom:-9px}
+.pwr{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 214px);width:78px;height:78px;border-radius:50%;border:2px solid var(--line);padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--ink);cursor:pointer;z-index:5;background:radial-gradient(circle,rgba(20,36,27,.96) 60%,transparent 61%),conic-gradient(var(--amber) calc(var(--cd,1)*360deg),rgba(255,255,255,.12) 0);box-shadow:0 4px 14px rgba(0,0,0,.35)}.pwr #pwN{font:800 11px/1.05 var(--display);text-align:center}.pwr #pwT{font-size:11px;color:var(--muted)}.pwr.ready{border-color:var(--amber);animation:pwrGlow 1.6s ease-in-out infinite}.pwr.ready #pwT{color:var(--amber)}.pwr.on{border-color:var(--leaf)}@keyframes pwrGlow{50%{box-shadow:0 0 0 6px rgba(242,172,53,.25),0 4px 14px rgba(0,0,0,.35)}}
+#bSeal{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 222px);min-height:46px;padding:0 20px;border-radius:999px;border:2px solid #8a5a2b;background:#5a3a1c;color:#fff3dc;font:800 15px var(--display);cursor:pointer;z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.4)}#bSeal:disabled{opacity:.6}#bSeal.urgent{background:#c8402a;border-color:#ffb199;animation:hl .6s ease-in-out infinite}
+.nomini .pwr{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}.nomini #bSeal{bottom:calc(env(safe-area-inset-bottom,0px) + 156px)}
 .nomini #coach,.nomini #follow{bottom:calc(env(safe-area-inset-bottom,0px) + 82px)}.nomini #place{bottom:calc(env(safe-area-inset-bottom,0px) + 82px)!important}
 .chip.warn{border-color:var(--red);color:#ffd2c8}
 .sun{width:10px;height:10px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber)}
@@ -160,6 +163,8 @@ h1{margin:4px 0 8px;font:900 clamp(44px,11vw,84px)/.95 var(--display);letter-spa
   <div id="coach" class="card" hidden><span id="coachT"></span><button id="bCoachX" class="linkb">Skip tips</button></div>
   <div id="follow" class="card" hidden><div class="fol-tx"><b id="folN"></b><span id="folJ"></span></div><button id="folR" class="fol-b" hidden>Name</button><button id="folX" class="fol-b">Stop</button></div>
   <div id="recBar" hidden><span id="recT"></span><button id="bRecX">Cancel</button></div>
+  <button id="bPower" class="pwr" hidden><span id="pwN"></span><span id="pwT"></span></button>
+  <button id="bSeal" hidden>Seal the entrance</button>
   <div id="visitBar" hidden><span id="visitT"></span><button id="bLeave">Leave</button></div>
   <div id="place" hidden><span id="placeMsg"></span><button id="bAuto">Ants choose</button><button id="bPlaceX">Cancel</button></div>
   <canvas id="mini" hidden aria-label="Map of the whole jungle. Tap or drag to move the camera."></canvas>
@@ -235,7 +240,7 @@ const ROOMS={
 };
 let S=null;const NM=new Map();
 for(const sp of Object.values(SPECIES)){sp.plural=tr(sp.name+'s');sp.name=tr(sp.name);sp.perk=tr(sp.perk)}
-const SP=()=>skinned(SPECIES[S.sp]);
+const SP=()=>evolved(skinned(SPECIES[S.sp]));
 
 /* ===== Offscreen layers ===== */
 let surf,sctx,nest,nctx,tun,tctx,fgc,fctx,sideL,sideR;
@@ -353,7 +358,7 @@ function deeper(c,r,x0,w,deep){
 /* ===== Colony simulation ===== */
 const EGG=12,LARVA=14,PUPA=12;
 let CAP={pop:10,brood:10,food:25,queens:2},K={w:0,s:0,q:0,n:0,eggs:0,larvae:0,pupae:0};
-const PRED={spider:{hp:60,spd:36,dmg:9,r:14,name:tr('A wolf spider')},beetle:{hp:140,spd:14,dmg:7,r:15,armor:.6,name:tr('A rhino beetle')},frog:{hp:110,spd:0,dmg:0,r:18,name:tr('A poison dart frog')},mantis:{hp:150,spd:26,dmg:18,r:18,name:tr('A praying mantis')},centipede:{hp:200,spd:40,dmg:11,r:24,name:tr('A giant centipede')},scorpion:{hp:260,spd:16,dmg:16,r:18,armor:.5,name:tr('An emperor scorpion')},tarantula:{hp:420,spd:18,dmg:20,r:26,boss:1,name:tr('A giant tarantula')},anteater:{hp:900,spd:10,dmg:0,r:44,boss:1,name:tr('A giant anteater')}};
+const PRED={spider:{hp:60,spd:36,dmg:9,r:14,name:tr('A wolf spider')},beetle:{hp:140,spd:14,dmg:7,r:15,armor:.6,name:tr('A rhino beetle')},frog:{hp:110,spd:0,dmg:0,r:18,name:tr('A poison dart frog')},mantis:{hp:150,spd:26,dmg:18,r:18,name:tr('A praying mantis')},centipede:{hp:200,spd:40,dmg:11,r:24,name:tr('A giant centipede')},scorpion:{hp:260,spd:16,dmg:16,r:18,armor:.5,name:tr('An emperor scorpion')},tarantula:{hp:420,spd:18,dmg:20,r:26,boss:1,name:tr('A giant tarantula')},anteater:{hp:900,spd:10,dmg:0,r:44,boss:1,name:tr('A giant anteater')},ladybug:{hp:45,spd:22,dmg:3,r:9,name:tr('A ladybug')}};
 const EX=()=>(S.entr!=null&&NM.get(S.entr))?NM.get(S.entr).x:QX;
 const light=()=>S?.5-.5*Math.cos(TAU*S.t/DAY):.8;
 const isNight=()=>light()<.3;
@@ -409,7 +414,7 @@ function arriveW(a,dt){switch(a.state){
 function leaveDig(a){const e=S.edges[a.digE];a.state='idle';a.path=[];
  if(e&&a.node!==e.b){const L=edgeLen(e),pts=[];for(let t=a.et;t>0;t-=8/L)pts.push(edgePt(e,t));const p0=edgePt(e,0);p0.node=e.a;pts.push(p0);a.path=pts;a.node=e.a}
  if(a.carry==='dirt'){const r=bfs(a.node,S.entr);if(r){a.path=a.path.concat(routePts(r));a.state='toExit';a.next='dumpDirt'}}}
-function finishDig(){const d=S.dig.shift();if(!d)return;const n=NM.get(d.n);n.done=true;n.grow=1;n.bd=Math.floor(S.t/DAY)+1;n.ba=K.n;if(n.type==='tunnel'){S.tunnel={node:n.id,lvl:S.rival?S.rival.level:0};toast(tr('The secret tunnel reached the rival queen room! Tap the rival nest to attack through it.'),'good');return}if(n.type==='royal'){for(const q of S.ants)if(q.kind==='queen'&&!q.team&&q.state==='queen')goTo(q,n.id);setTimeout(()=>toast(tr('All your queens are moving into the Royal chamber!'),'good'),600)}carveNode(n);recount();S.stats.rooms++;if(n.y>1060&&!S.stats.deep){S.stats.deep=1;toast(tr('Your ants dug a room deep underground!'),'good')}toast(tr`New ${ROOMS[n.type].label} is ready!`,'good')}
+function finishDig(){const d=S.dig.shift();if(!d)return;const n=NM.get(d.n);n.done=true;n.grow=1;n.bd=Math.floor(S.t/DAY)+1;n.ba=K.n;if(n.type==='tunnel'){S.tunnel={node:n.id,lvl:S.rival?S.rival.level:0};toast(tr('The secret tunnel reached the rival queen room! Tap the rival nest to attack through it.'),'good');return}if(n.type==='royal'){for(const q of S.ants)if(q.kind==='queen'&&!q.team&&q.state==='queen')goTo(q,n.id);setTimeout(()=>toast(tr('All your queens are moving into the Royal chamber!'),'good'),600)}carveNode(n);recount();S.stats.rooms++;checkFinds(n);if(n.y>1060&&!S.stats.deep){S.stats.deep=1;toast(tr('Your ants dug a room deep underground!'),'good')}toast(tr`New ${ROOMS[n.type].label} is ready!`,'good')}
 function digW(a,dt,spd){const d=S.dig[0];if(!d||d.e!==a.digE){leaveDig(a);return}const e=S.edges[d.e],n=NM.get(d.n),L=edgeLen(e),sp=SP();a.dt2+=dt;
  if(!e.done){const tip=Math.max(0,e.p-6/L);if(a.et<tip){a.et=Math.min(tip,a.et+spd*dt/L);const p=edgePt(e,a.et),q=edgePt(e,Math.min(1,a.et+.03));a.x=p.x;a.y=p.y;turn(a,Math.atan2(q.y-p.y,q.x-p.x),dt);a.ph+=spd*dt}
   else{e.p=Math.min(1,e.p+(e.tunnel?14:7)*sp.speed*(sp.dig||1)*(a.superW?2:1)*dt/L);carveEdge(e);a.ph+=dt*14;if(e.p>=1)e.done=true;const p=edgePt(e,a.et);a.x=p.x+Math.sin(a.ph)*.5;a.y=p.y}}
@@ -470,7 +475,7 @@ function updQ(q,dt){const sp=SP();switch(q.state){
  case'queen':{q.qfood=Math.max(0,q.qfood-.2*dt);if(!q.team&&S.phase==='colony'&&K.w>=3&&S.food>=1&&q.qfood<70){q.autoT=(q.autoT||0)+dt;if(q.autoT>3){q.autoT=0;S.food-=1;q.qfood=Math.min(100,q.qfood+18);if(R()<.3)fx(q.x,q.y-6,'heart')}}if(q.path.length)stepPath(q,dt,5);else if(R()<dt*.15){const n=NM.get(q.node);if(n&&n.rx>8)q.path=[roomPt(n,.5)]}
   const can=S.brood.length<CAP.brood&&K.n+S.brood.length<CAP.pop;
   if(S.phase==='founding'){if(S.foundEggs<4+(S.carry|0)&&q.reserve>5){q.eggT+=dt;if(q.eggT>2.2){q.eggT=0;layEgg(q,'nanitic');q.reserve-=5;S.foundEggs++}}}
-  else if(S.phase==='colony'&&can&&q.qfood>25){if(q.superQ>=3){q.eggT+=dt;if(q.eggT>=(q.superQ===4?.6:1)){q.eggT=0;layEgg(q);q.qfood-=1}}else{q.eggT+=dt*sp.eggRate*(1+Math.min(4,K.w/18))*(S.food>CAP.food*.25?1:.6);if(q.eggT>10){q.eggT=0;layEgg(q);q.qfood-=4}}}
+  else if(S.phase==='colony'&&can&&q.qfood>25){if(q.superQ>=3){q.eggT+=dt;if(q.eggT>=(q.superQ===4?.6:1)){q.eggT=0;layEgg(q);q.qfood-=1}}else{q.eggT+=dt*sp.eggRate*(S.winter>0?.35:1)*(1+Math.min(4,K.w/18))*(S.food>CAP.food*.25?1:.6);if(q.eggT>10){q.eggT=0;layEgg(q);q.qfood-=4}}}
   else if(S.phase==='colony'&&!can){if(K.n+S.brood.length>=CAP.pop)note('fullpop',CAP.pop>=5000?tr`Your colony is at the biggest size (${CAP.pop.toLocaleString()} ants), so the queens stopped laying eggs.`:tr('The colony is full, so the queens wait. Your workers are digging more bedrooms.'));else note('fullbrood',tr('The nurseries are full. Your workers are digging another Nursery.'))}
   else if(S.phase==='colony'&&q.qfood<=25&&S.food<1)note('qhungry',tr('Your queens are hungry because the food store is empty. Send an Expedition to get more food!'),'bad');break}}}
 function layEgg(q,caste){if(!caste){caste='worker';if(K.w>=10&&R()<[.06,.18,.4][S.caste])caste='soldier'}S.brood.push({id:S.bid++,stage:'egg',t:0,fed:0,need:caste==='soldier'?2:1,caste,room:S.phase==='founding'?q.node:nurseryRoom()})}
@@ -491,13 +496,14 @@ function spawnPred(type){const P=PRED[type],side=R()<.5?-1:1,p={type,x:clamp(EX(
  if(type==='frog')p.home=clamp(EX()+(R()<.5?-1:1)*rr(110,230),40,W-40);S.preds.push(p);toast(P.boss?tr`BOSS! ${P.name} is coming! It is super strong. Get all your soldiers ready!`:tr`${P.name} is coming! Tap it to send your soldiers.`,'bad')}
 function updPred(p,dt){const P=PRED[p.type];p.hit=Math.max(0,p.hit-dt);p.life-=dt;
  if(p.hp<=0){S.preds.splice(S.preds.indexOf(p),1);if(p.campBoss)campBossDown();S.stats.preds++;if(P.boss&&!p.campBoss)S.stats.boss=(S.stats.boss||0)+1;for(let i=0;i<(P.boss?4:p.r>16?2:1);i++)spawnItem('feast',clamp(p.x+rr(-20,20),20,W-20));toast(tr`${defName(tr(p.name||P.name))} was defeated! Now it is food.`,'good');return}
+ if(p.stun>0){p.stun-=dt;p.hit=.05;return}if(p.type==='ladybug'){ladybugAI(p,dt);return}bossTick(p,dt);
  if(p.type==='anteater'){const tx=p.life>0?EX()+p.side*70:(p.side<0?-90:W+90);if(Math.abs(tx-p.x)>3){p.dir=Math.sign(tx-p.x);p.x+=p.dir*P.spd*dt;p.ph+=dt*3}else p.dir=-p.side;if(p.tongue>0)p.tongue-=dt;p.t-=dt;if(p.t<=0&&p.life>0){const a=nearAnt(p.x+p.dir*50,130,b=>b.kind!=='queen');if(a){p.tongue=.45;p.tx=a.x;p.ty=a.y;if(a.elite||a.superW)a.hp-=30;else a.hp=0}p.t=rr(1.2,2)}if(p.life<0&&(p.x<-80||p.x>W+80))S.preds.splice(S.preds.indexOf(p),1);return}
  if(p.type==='frog'){const tx=p.life>0?p.home:(p.side<0?-60:W+60);if(Math.abs(tx-p.x)>2){p.hop=(p.hop||0)+dt*1.8;const st=Math.min(Math.abs(tx-p.x),55*dt);p.dir=Math.sign(tx-p.x);p.x+=p.dir*st;p.air=Math.abs(Math.sin(p.hop*Math.PI))*14}
   else{p.air=0;p.t-=dt;if(p.tongue>0)p.tongue-=dt;if(p.t<=0){const a=nearAnt(p.x,95,b=>b.kind!=='soldier'&&b.kind!=='queen');if(a){p.tongue=.35;p.tx=a.x;p.ty=a.y;a.hp=0}p.t=rr(3.5,5.5)}}
   if(p.life<0&&(p.x<-50||p.x>W+50))S.preds.splice(S.preds.indexOf(p),1);return}
  const a=p.life>0?nearAnt(p.x,240,b=>b.kind!=='queen'):null,tx=a?a.x:p.life>0?EX()+p.side*30:(p.side<0?-60:W+60),dx=tx-p.x;
- if(Math.abs(dx)>p.r*.6){p.dir=Math.sign(dx);p.x+=p.dir*Math.min(Math.abs(dx),P.spd*dt);p.ph+=dt*P.spd*.4}
- if(a&&Math.abs(a.x-p.x)<p.r*.9){a.hp-=P.dmg*dt;a.hurt=.15;if(a.kind!=='soldier'){p.hp-=2.5*SP().dmg*dt;p.hit=.1}}
+ if(Math.abs(dx)>p.r*.6){p.dir=Math.sign(dx);p.x+=p.dir*Math.min(Math.abs(dx),P.spd*(p.ours?1-.12*upL('venom'):1)*dt);p.ph+=dt*P.spd*.4}
+ if(a&&!p.under&&Math.abs(a.x-p.x)<p.r*.9){a.hp-=P.dmg*dt;a.hurt=.15;if(a.kind!=='soldier'){p.hp-=2.5*SP().dmg*dt;p.hit=.1}}
  if(!a&&p.life<0&&(p.x<-50||p.x>W+50))S.preds.splice(S.preds.indexOf(p),1)}
 function sendExpedition(){if(S.phase!=='colony')return toast(tr('Wait for your first workers to hatch.'));if(S.expo)return toast(tr('An expedition is already out in the jungle.'));
  const ws=S.ants.filter(a=>(a.kind==='worker'||a.kind==='nanitic')&&a.mode==='nest'&&a.state!=='digging'&&a.state!=='toDig'&&!a.carry).slice(0,6);if(ws.length<3)return toast(tr('You need 3 free workers in the nest. Wait a little.'));
@@ -552,12 +558,13 @@ function wingDrop(q){for(const s of[-1,1])DEC.fx.push({x:q.x,y:q.y,k:'wing',t:0,
 /* ===== Main step ===== */
 function update(dt){S.t+=dt;if(S.feedQ>0)S.feedQ-=dt;INV=null;for(const a of S.ants)if(a.team&&a.mode==='nest'){INV=a;break}S.treatCd=Math.max(0,S.treatCd-dt);recount();SURF[0].length=0;SURF[1].length=0;for(const a of S.ants)if(a.mode==='surface')SURF[a.team?1:0].push(a);
  const lod=K.n>2400?3:K.n>900?2:1,calm=!S.raid&&!S.preds.length&&!INV&&!(S.bees&&S.bees.length);S.tick=((S.tick|0)+1)%600;
- for(let i=S.ants.length-1;i>=0;i--){const a=S.ants[i];if(a.team){if(S.offline){a.hp=0;continue}updRA(a,dt)}else if(a.kind==='queen')updQ(a,dt);else if(lod>1&&(a.kind!=='soldier'||calm)){if((a.id+S.tick)%lod===0){if(a.kind==='soldier')updS(a,dt*lod);else updW(a,dt*lod)}}else if(a.kind==='soldier')updS(a,dt);else updW(a,dt);if(a.hurt>0)a.hurt-=dt}
+ for(let i=S.ants.length-1;i>=0;i--){const a=S.ants[i];if(a.team){if(S.offline){a.hp=0;continue}updRA(a,dt)}else if(a.web>0&&a.mode==='surface'){a.web-=dt;a.hp-=1.5*dt;a.hurt=.05}else if(a.kind==='queen')updQ(a,dt);else if(lod>1&&(a.kind!=='soldier'||calm)){if((a.id+S.tick)%lod===0){if(a.kind==='soldier')updS(a,dt*lod);else updW(a,dt*lod)}}else if(a.kind==='soldier')updS(a,dt);else updW(a,dt);if(a.hurt>0)a.hurt-=dt}
  for(let i=S.ants.length-1;i>=0;i--){const a=S.ants[i];if(a.hp>0)continue;S.ants.splice(i,1);if(a.expo&&S.expo){S.expo.lost++;S.expoChk=1}if(a.kind!=='queen')fx(a.x,a.y,'poof')}
  if(S.expoChk){S.expoChk=0;checkExpo()}
  updBrood(dt);for(let i=S.preds.length-1;i>=0;i--)if(S.preds[i])updPred(S.preds[i],dt);
- if(S.phase==='colony'){S.nextItem-=dt;if(S.nextItem<=0){S.nextItem=rr(5,10)/clamp(K.w/120,1,8);if(S.items.length<clamp(8+K.w/40,8,40))spawnItem()}
-  if(K.w>=6&&!(S.rain>0)){S.nextPred-=dt;if(S.nextPred<=0){S.nextPred=modPred()*rr(50,90)*(K.s>3?.8:1.2);if(S.preds.length<2){const r=R();spawnPred(pickPred())}}}}
+ if(!S.visit){pwrTick(dt);winterTick(dt);if(S.phase==='colony'){aphidTick(dt);webTick(dt);petTick(dt)}}
+ if(S.phase==='colony'){S.nextItem-=dt;if(S.nextItem<=0){S.nextItem=rr(5,10)/clamp(K.w/120,1,8)/(1+.3*upL('scouts'));if(S.items.length<clamp(8+K.w/40,8,40)&&!(S.winter>0))spawnItem()}
+  if(K.w>=6&&!stormy()){S.nextPred-=dt;if(S.nextPred<=0){S.nextPred=modPred()*rr(50,90)*(K.s>3?.8:1.2);if(S.preds.length<2){const r=R();spawnPred(pickPred())}}}}
  if(!S.offline){updRival(dt);nestFights(dt)}updEvents(dt);updSeason(dt);if(!S.offline)updVisitor(dt);upkeep(dt);autoDig(dt);milestones();quests()}
 
 /* ===== Rival colony & challenges ===== */
@@ -797,10 +804,10 @@ function render(time){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#14241b';ctx.
  if(S){drawMound(ctx);drawDaughters(ctx,time)}ctx.drawImage(fgc,0,FG0,W,FGH);
  const vx0=cam.x-30,vx1=cam.x+viewW()+30,vy0=cam.y-30,vy1=cam.y+viewH()+30,vis=(x,y)=>x>vx0&&x<vx1&&y>vy0&&y<vy1;
  if(S){drawTrails(ctx);for(const it of S.items)if(vis(it.x,GY))drawItem(ctx,it);drawRooms(ctx);drawStore(ctx);drawBrood(ctx);const sp=SP();
-  drawRival(ctx);drawSeason(ctx);const rsp=RSP();VIS.length=0;for(const a of S.ants)if(a.mode!=='away'&&a.kind!=='queen'&&vis(a.x,a.y))VIS.push(a);const kst=Math.max(1,Math.ceil(VIS.length/450));if(kst>1){let j=0;for(const a of VIS)if(a.titan||a.id%kst===0)VIS[j++]=a;VIS.length=j}let gc=0;for(const a of VIS)if((a.elite||a.superW||a.fastW||a.titan||a.nurseW)&&gc++<120){const r=a.titan?26:a.superW||a.nurseW?12:16,cl=a.titan?'200,140,255':a.superQ===4?'255,250,120':a.fastW?'140,255,120':a.nurseW?'255,170,200':a.superQ===3?'190,255,250':a.superQ===2?'255,120,230':a.superW?'120,230,255':'255,215,90';ctx.drawImage(glowSpr(cl,r),a.x-r,a.y-r)}BASEM=ctx.getTransform();for(const a of VIS)drawAnt(ctx,a,a.team?rsp:a.sp?SPECIES[a.sp]:sp);BASEM=null;for(const a of S.ants)if(a.kind==='queen'&&vis(a.x,a.y)){if(a.superQ){const cl=a.superQ===4?'255,250,120':a.superQ===3?'190,255,250':a.superQ===2?'255,120,230':'255,215,90';ctx.drawImage(glowSpr(cl,16),a.x-16,a.y-16)}drawAnt(ctx,a,a.team?rsp:a.sp?SPECIES[a.sp]:sp)}
-  for(const p of S.preds)if(vis(p.x,GY))({spider:drawSpider,beetle:drawBeetle,frog:drawFrog,mantis:drawMantis,centipede:drawCentipede,scorpion:drawScorpion,tarantula:drawTarantula,anteater:drawAnteater}[p.type]||drawSpider)(ctx,p)}
+  drawRival(ctx);drawSeason(ctx);drawFinds(ctx,time);drawAphids(ctx);drawWebs(ctx);drawPet(ctx);drawBossFx(ctx);const rsp=RSP();VIS.length=0;for(const a of S.ants)if(a.mode!=='away'&&a.kind!=='queen'&&vis(a.x,a.y))VIS.push(a);const kst=Math.max(1,Math.ceil(VIS.length/450));if(kst>1){let j=0;for(const a of VIS)if(a.titan||a.id%kst===0)VIS[j++]=a;VIS.length=j}let gc=0;for(const a of VIS)if((a.elite||a.superW||a.fastW||a.titan||a.nurseW)&&gc++<120){const r=a.titan?26:a.superW||a.nurseW?12:16,cl=a.titan?'200,140,255':a.superQ===4?'255,250,120':a.fastW?'140,255,120':a.nurseW?'255,170,200':a.superQ===3?'190,255,250':a.superQ===2?'255,120,230':a.superW?'120,230,255':'255,215,90';ctx.drawImage(glowSpr(cl,r),a.x-r,a.y-r)}BASEM=ctx.getTransform();for(const a of VIS)drawAnt(ctx,a,a.team?rsp:a.sp?SPECIES[a.sp]:sp);BASEM=null;for(const a of S.ants)if(a.kind==='queen'&&vis(a.x,a.y)){if(a.superQ){const cl=a.superQ===4?'255,250,120':a.superQ===3?'190,255,250':a.superQ===2?'255,120,230':'255,215,90';ctx.drawImage(glowSpr(cl,16),a.x-16,a.y-16)}drawAnt(ctx,a,a.team?rsp:a.sp?SPECIES[a.sp]:sp)}
+  for(const p of S.preds)if(vis(p.x,GY)&&!p.under)({spider:drawSpider,beetle:drawBeetle,frog:drawFrog,mantis:drawMantis,centipede:drawCentipede,scorpion:drawScorpion,tarantula:drawTarantula,anteater:drawAnteater,ladybug:drawLadybug}[p.type]||drawSpider)(ctx,p)}
  for(const l of DEC.leaves){ctx.save();ctx.translate(l.x,l.y);ctx.rotate(Math.sin(l.ph)*.8);ctx.fillStyle=l.item?'#5a9a3e':'#7da84a';ctx.beginPath();ctx.ellipse(0,0,4,1.8,0,0,TAU);ctx.fill();ctx.restore()}
- for(const b of DEC.bfly)drawBfly(ctx,b);for(const b of DEC.birds)drawBird(ctx,b);drawFx(ctx);if(S){const sp0=SP(),rs0=RSP();for(const a of ALATES)drawAntVec(ctx,a,a.team?rs0:sp0)}if(S&&S.bees)for(const b of S.bees)drawBee(ctx,b.x,b.y,b.ph,b.vx<0,1.5);if(S)drawRain(ctx,time);
+ for(const b of DEC.bfly)drawBfly(ctx,b);for(const b of DEC.birds)drawBird(ctx,b);drawFx(ctx);if(S){const sp0=SP(),rs0=RSP();for(const a of ALATES)drawAntVec(ctx,a,a.team?rs0:sp0)}if(S&&S.bees)for(const b of S.bees)drawBee(ctx,b.x,b.y,b.ph,b.vx<0,1.5);if(S)drawRain(ctx,time);drawSnow(ctx,time);
  const nt=clamp((.45-L)/.35,0,1);if(nt>0){if(!SKY)SKY=skyPath();ctx.fillStyle=`rgba(10,18,46,${(nt*.58).toFixed(3)})`;ctx.fill(SKY);ctx.fillStyle=`rgba(6,8,20,${(nt*.25).toFixed(3)})`;ctx.fillRect(-500,GY,W+1000,H+200);
   const fs=glowSpr('230,255,140',6);for(const f of DEC.flies){const a=nt*(.5+.5*Math.sin(f.ph*3));if(a<.05||f.x<vx0||f.x>vx1)continue;ctx.globalAlpha=Math.min(1,a*1.8);ctx.drawImage(fs,f.x-6,f.y-6)}ctx.globalAlpha=1}}
 
@@ -954,7 +961,7 @@ const SP_FACTS={
 function antBook(){const ks=Object.keys(SPECIES);sheet(tr('Ant Book'),tr`${spCount()} of ${ks.length} ants unlocked. Tap an ant to read about it.`,ks.map(k=>({label:spOpen(k)?SPECIES[k].name:tr`${SPECIES[k].name} (locked)`,sub:spOpen(k)?SPECIES[k].latin:unlockText(k),fn:()=>antPage(k)})).concat([{label:tr('Close')}]),S&&started?()=>paused=false:null);if(S&&started)paused=true}
 function antPage(k){const sp=SPECIES[k],o=spOpen(k),f=(SP_FACTS[k]||[]).map(x=>'· '+tr(x)).join('\n');
  const opts=[{label:tr('Back to the Ant Book'),primary:1,fn:antBook}];if(!o&&storeOn())opts.unshift({label:tr('Unlock every ant now'),sub:tr('Full Kingdom'),fn:kingdomOffer});
- sheet(sp.name,`${sp.latin}\n\n${f}\n\n${tr('In the game:')} ${sp.perk}${o?'':'\n\n'+unlockText(k)}`,opts.concat([{label:tr('Close')}]),S&&started?()=>paused=false:null)}
+ sheet(sp.name,`${sp.latin}\n\n${f}\n\n${tr('In the game:')} ${sp.perk}\n${tr('Special power:')} ${tr(POWERS[k].name)}. ${tr(POWERS[k].desc)}${o?'':'\n\n'+unlockText(k)}`,opts.concat([{label:tr('Close')}]),S&&started?()=>paused=false:null)}
 function unlockAfterWin(lv){const k=Object.keys(SP_UNLOCK).find(x=>SP_UNLOCK[x]===lv);if(!k||BASE_SP.includes(k)||kingdom())return;const m=meta();if(m.owned.includes(k)||m['seen_'+k])return;m['seen_'+k]=1;setMeta(m);
  setTimeout(()=>toast(tr`New ant unlocked: ${SPECIES[k].name}! Read about it in the Ant Book.`,'good'),900)}
 
@@ -1147,7 +1154,7 @@ const ACH=[
  ['ally','Peacemaker','Make an alliance with a rival colony',()=>S&&(S.stats.allies||0)>=1],['bees','Bee buster','Beat a bee attack',()=>S&&(S.stats.bees||0)>=1],
  ['jungles','Ruler of the jungle','Win all 6 jungles',()=>camp().stars.filter(x=>x>0).length>=6],['stars','Star collector','Get all 18 stars',()=>campStars()>=18],
  ['survive10','Survivor','Reach day 10 in Survival',()=>S&&S.mode==='survival'&&dayNow()>=10],['badge','Event champion','Earn an event badge',()=>Object.keys(meta().badges).length>=1],
- ['species','Ant expert','Unlock all 8 ants',()=>spCount()>=8],['share','Proud builder','Share a picture of your nest',()=>false],['visit','Good neighbor','Visit a friend\'s colony',()=>false]];
+ ['species','Ant expert','Unlock all 8 ants',()=>spCount()>=8],['share','Proud builder','Share a picture of your nest',()=>false],['visit','Good neighbor','Visit a friend\'s colony',()=>false],['power','Super power','Use your species power',()=>false],['evolve','Evolved','Buy 7 evolution upgrades in one colony',()=>false],['dig','Treasure hunter','Make an underground discovery',()=>false],['winter','Winter survivor','Survive a winter',()=>false]];
 function ach(id){const m=meta();m.ach=m.ach||{};if(m.ach[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;m.ach[id]=Date.now();setMeta(m);sfx('win');toast(tr`Achievement: ${tr(a[1])}!`,'good');
  try{if(window.FormigoGames)window.FormigoGames.achieve(id)}catch(e){}}
 let achT=0;function achTick(dt){if(!S||!started||S.visit||S.offline)return;achT-=dt;if(achT>0)return;achT=3;for(const a of ACH){try{if(a[3]())ach(a[0])}catch(e){}}
@@ -1176,6 +1183,122 @@ function musicTick(){if(!MUS.on||!SND.ctx||!SND.on||SND.ctx.state!=='running'||p
  const fight=!!(S&&started&&(S.raid||S.preds.some(p=>p.campBoss||PRED[p.type].boss)||(S.bees&&S.bees.length))),beat=fight?.2:.42,i=MUS.step++,t0=MUS.next;MUS.next+=beat;
  if(fight){const bass=[110,110,130.8,98][(i>>2)%4],sc=[220,261.6,293.7,329.6,392,440];if(i%2===0)tone(bass,t0,.18,'triangle',.05);if(i%4!==3)tone(sc[(i*5+((i>>3)%3))%6],t0,.12,'square',.012)}
  else{const sc=[261.6,293.7,329.6,392,440,523.3,587.3],bar=(i>>3)%4,root=[0,3,4,2][bar],pat=[0,2,4,2,5,4,2,1];if(i%8===0)tone(sc[root]/2,t0,1.6,'sine',.03);if((i*7+bar)%5!==0)tone(sc[(root+pat[i%8])%7],t0,.5,'sine',.022)}}
+
+const inView=(x,y)=>x>cam.x-80&&x<cam.x+viewW()+80&&y>cam.y-80&&y<cam.y+viewH()+80;
+/* ===== Evolution: spend food on upgrades that last for this colony ===== */
+const UPG={jaws:{name:'Strong jaws',desc:'Every ant bites 25% harder.'},dig:{name:'Fast diggers',desc:'Rooms are dug 30% faster.'},legs:{name:'Quick legs',desc:'Ants walk 12% faster.'},
+ armor:{name:'Tough shells',desc:'New ants have 25% more health.'},queen:{name:'Big queens',desc:'Queens lay 20% more eggs.'},scouts:{name:'Smart scouts',desc:'Food shows up 30% more often.'},
+ venom:{name:'Poison sting',desc:'Insects your ants bite move 12% slower.'}};
+const UPG_COST=[40,120,300],upL=k=>(S&&S.up&&S.up[k])|0;
+let EVC={b:null,k:'',v:null};
+function evolved(base){if(!S)return base;const fx=pwrFx(),k=(S.upV|0)+'|'+fx;if(!S.up&&!fx)return base;if(EVC.b===base&&EVC.k===k)return EVC.v;
+ const d=Object.create(base);d.dmg=base.dmg*(1+.25*upL('jaws'))*(fx==='fire'?2:fx==='army'?1.5:1);d.speed=base.speed*(1+.12*upL('legs'))*(fx==='fire'?1.3:1);d.dig=(base.dig||1)*(1+.3*upL('dig'));
+ d.hp=base.hp*(1+.25*upL('armor'));d.eggRate=base.eggRate*(1+.2*upL('queen'));EVC={b:base,k,v:d};return d}
+function evoSheet(){if(!S||S.phase!=='colony'){toast(tr('This unlocks when your first workers hatch.'));return}paused=true;
+ sheet(tr('Evolution'),tr`Spend food to make your colony stronger. You have ${Math.floor(S.food)} food.`,Object.entries(UPG).map(([k,u])=>{const l=upL(k),c=UPG_COST[l];
+  return{label:`${tr(u.name)} ${'●'.repeat(l)}${'○'.repeat(3-l)}`,sub:l>=3?tr('Fully evolved'):`${tr(u.desc)} ${tr`Cost: ${c} food`}`,fn:l>=3?evoSheet:()=>buyUpg(k)}}).concat([{label:tr('Back to the colony'),primary:1}]),()=>paused=false)}
+function buyUpg(k){const l=upL(k),c=UPG_COST[l];if(l>=3)return;if(S.food<c){toast(c>CAP.food?tr`You need ${c} food. Dig a Food store so you can save that much.`:tr`You need ${c} food. Collect a little more.`,'bad');setTimeout(evoSheet,10);return}
+ S.food-=c;S.up=S.up||{};S.up[k]=l+1;S.upV=(S.upV|0)+1;sfx('win');toast(tr`Evolved: ${tr(UPG[k].name)}!`,'good');if(Object.values(S.up).reduce((a,b)=>a+b,0)>=7)ach('evolve');setTimeout(evoSheet,10)}
+
+/* ===== Species powers: one special move per species, on a cooldown ===== */
+const POWERS={
+ leafcutter:{name:'Fungus farm',desc:'Grow a fungus garden. Your colony gets food every second for 45 seconds.',cd:150,dur:45},
+ fire:{name:'Fire swarm',desc:'For 25 seconds your ants bite twice as hard and move faster.',cd:150,dur:25},
+ carpenter:{name:'Wood wall',desc:'Heal every ant and seal the nest with wood for 40 seconds.',cd:170,dur:40},
+ army:{name:'Army raid',desc:'Every soldier charges with extra power. With no enemies around, they raid for food.',cd:150,dur:25},
+ bullet:{name:'Pain sting',desc:'Every insect is stunned for 8 seconds.',cd:130,dur:8},
+ weaver:{name:'Leaf nest',desc:'Finish the rooms your ants are digging right now.',cd:170,dur:0},
+ honeypot:{name:'Honey feast',desc:'Your honey ants feed every queen and fill the food store.',cd:180,dur:0},
+ trapjaw:{name:'Jaw jump',desc:'Soldiers jump on every insect for a huge first bite.',cd:130,dur:0}};
+const pwrFx=()=>S&&S.pwrOn>0?S.sp:'';
+function powerReady(){return S&&S.phase==='colony'&&!S.visit&&!(S.pwrCd>0)}
+function usePower(){const PW=POWERS[S.sp];if(!S||S.visit)return;if(S.phase!=='colony'){toast(tr('This unlocks when your first workers hatch.'));return}
+ if(S.pwrCd>0){toast(tr`${tr(PW.name)} is ready in ${Math.ceil(S.pwrCd)} seconds.`);return}
+ const k=S.sp,sol=S.ants.filter(a=>!a.team&&a.kind==='soldier'),foes=S.preds.filter(p=>!p.under);
+ if(k==='weaver'&&!S.dig.length){toast(tr('Nothing is being dug right now. Tap Dig room first.'));return}
+ if((k==='bullet'||k==='trapjaw')&&!foes.length&&!(S.bees&&S.bees.length)){toast(tr('There are no insects to attack right now.'));return}
+ S.pwrCd=PW.cd;S.pwrOn=PW.dur;S.upV=(S.upV|0)+1;sfx('win');buzz(40);S.stats.powers=(S.stats.powers|0)+1;ach('power');
+ if(k==='leafcutter')toast(tr('The fungus garden is growing! Free food for 45 seconds.'),'good');
+ else if(k==='fire'){toast(tr('Fire swarm! Your ants are fast and fierce.'),'good');if(foes[0])for(const a of S.ants)if(!a.team&&a.kind==='soldier')a.rally=foes[0]}
+ else if(k==='carpenter'){for(const a of S.ants)if(!a.team)a.hp=a.maxHp;S.seal=PW.dur;toast(tr('Wood wall! Every ant is healed and the nest is sealed.'),'good')}
+ else if(k==='army'){if(foes.length){for(const a of sol)a.rally=foes[0];toast(tr`Army raid! ${sol.length} soldiers charge!`,'good')}else{const f=Math.min(Math.max(0,CAP.food-S.food),Math.round(10+K.w*.6+K.s*1.5));S.food+=f;S.stats.food+=f;toast(tr`Army raid! Your soldiers brought back ${f} food.`,'good')}}
+ else if(k==='bullet'){for(const p of foes)p.stun=8;for(const b of S.bees||[])b.t=Math.min(b.t,2);toast(tr('Pain sting! Every insect is stunned.'),'good')}
+ else if(k==='weaver'){let n=0;while(S.dig.length&&n<2){const d=S.dig[0],e=S.edges[d.e],nd=NM.get(d.n);e.p=1;e.done=true;carveEdge(e);nd.grow=1;carveNode(nd);finishDig();n++}rebuildNest();toast(tr`Leaf nest! ${n} ${P(n,'room','rooms')} finished at once.`,'good')}
+ else if(k==='honeypot'){for(const q of S.ants)if(!q.team&&q.kind==='queen'){q.qfood=100;q.reserve=Math.max(q.reserve||0,100)}const f=Math.max(0,Math.round(CAP.food*.6-S.food));S.food+=f;S.stats.food+=f;toast(tr('Honey feast! The queens are full and the store is stocked.'),'good')}
+ else if(k==='trapjaw'){let hit=0;for(const p of foes){const dmg=Math.min(p.maxHp*(PRED[p.type].boss?.2:.45),40+sol.length*14);p.hp-=dmg;p.hit=.3;p.ours=1;hit++;let i=0;for(const a of sol){if(i++>=12)break;if(a.mode==='surface'){a.x=p.x+rr(-p.r,p.r);a.rally=p}}}toast(tr`Jaw jump! Your soldiers struck ${hit} ${P(hit,'insect','insects')}.`,'good')}
+ pwrHud()}
+function pwrTick(dt){if(S.pwrCd>0)S.pwrCd-=dt;if(S.sealCd>0)S.sealCd-=dt;if(S.spring&&S.food<CAP.food){S.food=Math.min(CAP.food,S.food+dt*.25);S.stats.food+=dt*.25}if(!S.tipEvo&&S.food>=40){S.tipEvo=1;toast(tr('Tip: open Menu, then Evolution, to spend food on upgrades.'),'tip')}if(S.seal>0)S.seal-=dt;if(S.pwrOn>0){S.pwrOn-=dt;if(S.sp==='leafcutter'&&S.food<CAP.food){S.food=Math.min(CAP.food,S.food+dt*(.6+K.w*.01));S.stats.food+=dt*(.6+K.w*.01)}if(S.pwrOn<=0)S.upV=(S.upV|0)+1}}
+function pwrHud(){const b=$('#bPower');if(!b)return;const on=S&&started&&!S.visit&&S.phase==='colony';b.hidden=!on;if(!on)return;const P=POWERS[S.sp];
+ setT('#pwN',tr(P.name));const cd=S.pwrCd>0?Math.ceil(S.pwrCd):0;setT('#pwT',S.pwrOn>0?tr('Active'):cd?`${cd}s`:tr('Ready'));b.classList.toggle('ready',!cd);b.classList.toggle('on',S.pwrOn>0);b.style.setProperty('--cd',cd?(1-S.pwrCd/P.cd):1)}
+function powerInfo(){const P=POWERS[S.sp];return`${tr(P.name)}: ${tr(P.desc)}`}
+
+/* ===== Smarter bosses: anteater tongue, tarantula webs, burrowing centipede ===== */
+function bossTick(p,dt){
+ if(p.type==='anteater'&&p.life>0&&Math.abs(p.x-EX())<150){p.nt=(p.nt??6)-dt;
+  if(p.nt<=2.2&&!p.sniff){p.sniff=1;sfx('bad');note('sniff',tr('The anteater is sniffing the entrance! Tap Seal before its tongue comes in.'),'bad');sealHud()}
+  if(p.nt<=0){p.sniff=0;p.nt=rr(9,12);if(S.seal>0){p.hp-=p.maxHp*.06;p.hit=.4;p.ours=1;toast(tr('The tongue hit the wall! The anteater got hurt.'),'good')}
+   else{let n=0;const ent=NM.get(S.entr);for(const a of S.ants){if(n>=5)break;if(a.team||a.kind==='queen'||a.mode!=='nest'||a.hp<=0)continue;if(ent&&dist(a.x,a.y,ent.x,ent.y)<170){a.hp=a.elite||a.superW?a.hp-30:0;n++}}
+    p.ntongue=.8;toast(n?tr`The anteater's tongue grabbed ${n} ants from the nest!`:tr('The anteater\'s tongue found nothing.'),n?'bad':'')}}}
+ if(p.ntongue>0)p.ntongue-=dt;
+ if(p.type==='tarantula'&&p.life>0){p.wt=(p.wt??5)-dt;if(p.wt<=0){p.wt=rr(8,11);const a=nearAnt(p.x,320,b=>!b.team&&b.mode==='surface'&&b.kind!=='queen');if(a){S.webs=S.webs||[];S.webs.push({x:a.x,r:28,t:22});note('web',tr('The tarantula shot a web! Tap the web to cut your ants free.'),'bad')}}}
+ if(p.type==='centipede'){p.bt=(p.bt??rr(8,12))-dt;if(!p.under&&p.bt<=0&&p.life>0){p.under=3.5;p.armor0=p.armor;p.armor=0;p.bt=rr(11,15);fx(p.x,groundAt(p.x),'poof')}
+  if(p.under>0){p.under-=dt;if(p.under<=0){p.under=0;p.armor=p.armor0||1;const a=nearAnt(EX(),300,b=>!b.team&&b.mode==='surface');p.x=clamp(a?a.x:EX()+rr(-120,120),20,W-20);fx(p.x,groundAt(p.x),'poof');let n=0;for(const b of SURF[0])if(Math.abs(b.x-p.x)<34){b.hp-=14;b.hurt=.3;n++}if(n)toast(tr`The centipede burst out of the ground and hit ${n} ants!`,'bad')}}}}
+function webTick(dt){if(!S.webs||!S.webs.length)return;for(let i=S.webs.length-1;i>=0;i--){const w=S.webs[i];let sol=0;for(const a of SURF[0]){if(Math.abs(a.x-w.x)<w.r){if(a.kind==='soldier'){sol++;a.web=0}else a.web=Math.max(a.web||0,.3)}}w.t-=dt*(1+sol*.5);if(w.t<=0)S.webs.splice(i,1)}}
+function cutWeb(wx,wy){if(!S.webs)return false;const i=S.webs.findIndex(w=>Math.abs(wx-w.x)<w.r+10&&wy>groundAt(w.x)-40&&wy<groundAt(w.x)+10);if(i<0)return false;const w=S.webs[i];S.webs.splice(i,1);for(const a of SURF[0])if(Math.abs(a.x-w.x)<w.r+4)a.web=0;sfx('tap');toast(tr('You cut the web! Your ants are free.'),'good');return true}
+function drawWebs(c){if(!S||!S.webs)return;c.strokeStyle='rgba(240,240,240,.75)';c.lineWidth=.7;for(const w of S.webs){const y=groundAt(w.x)-6;c.save();c.translate(w.x,y);for(let k=0;k<8;k++){const an=k*Math.PI/4;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(an)*w.r,Math.sin(an)*w.r*.45);c.stroke()}for(let r=w.r*.3;r<=w.r;r+=w.r*.23){c.beginPath();c.ellipse(0,0,r,r*.45,0,0,TAU);c.stroke()}c.restore()}}
+function drawBossFx(c){if(!S)return;for(const p of S.preds){if(p.type==='anteater'&&p.ntongue>0){const ent=NM.get(S.entr);if(!ent)continue;c.strokeStyle='#d46a7a';c.lineWidth=2.4;c.lineCap='round';c.beginPath();c.moveTo(p.x+p.dir*40,groundAt(p.x)-14);c.lineTo(EX(),GY-2);c.lineTo(ent.x,ent.y+30*Math.min(1,p.ntongue*2));c.stroke()}
+ if(p.type==='anteater'&&p.sniff){c.fillStyle='rgba(255,90,70,.85)';c.font='bold 14px sans-serif';c.textAlign='center';c.fillText('!',EX(),GY-26-Math.abs(Math.sin(performance.now()/150))*6);c.textAlign='left'}}
+ if(S.seal>0){const ent=NM.get(S.entr);if(ent){c.fillStyle='#8a5a2b';c.strokeStyle='#4e3016';c.lineWidth=1;c.fillRect(EX()-10,GY-3,20,6);c.strokeRect(EX()-10,GY-3,20,6)}}}
+function sealHud(){const b=$('#bSeal');if(!b)return;const show=S&&started&&!S.visit&&S.preds.some(p=>p.type==='anteater'&&p.life>0&&Math.abs(p.x-EX())<170);b.hidden=!show;if(!show)return;b.disabled=S.seal>0||S.sealCd>0;
+ setT('#bSeal',S.seal>0?tr`Sealed ${Math.ceil(S.seal)}s`:S.sealCd>0?tr`Seal in ${Math.ceil(S.sealCd)}s`:tr('Seal the entrance'));b.classList.toggle('urgent',S.preds.some(p=>p.sniff)&&!(S.seal>0))}
+function sealNest(){if(!S||S.seal>0||S.sealCd>0)return;S.seal=8;S.sealCd=18;sfx('tap');toast(tr('Workers plugged the entrance with dirt!'),'good');sealHud()}
+
+/* ===== Underground discoveries ===== */
+const FINDS={treasure:{name:'Buried seeds',text:'A pile of old seeds! +{0} food.'},fossil:{name:'Fossil',text:'Your ants found an old fossil. Your colony is famous! Every ant feels stronger.'},
+ spring:{name:'Underground spring',text:'Fresh water! Your colony now gets a little extra food all the time.'},cave:{name:'Hidden cave',text:'A hidden cave! It became a free bedroom for 40 ants.'},grub:{name:'Beetle grub',text:'A sleeping beetle grub woke up. It is your pet guardian now!'}};
+function ensureFinds(){if(!S||S.finds)return;S.finds=[];const kinds=['treasure','treasure','fossil','spring','cave','grub','treasure','fossil'];for(const k of kinds){S.finds.push({k,x:rr(NX0+70,NX0+NWD-70),y:rr(GY+170,GY+(k==='fossil'||k==='grub'?1100:800)),found:0})}}
+function checkFinds(n){ensureFinds();for(const f of S.finds){if(f.found||dist(n.x,n.y,f.x,f.y)>Math.max(n.rx,30)+34)continue;f.found=1;S.stats.finds=(S.stats.finds|0)+1;ach('dig');const F=FINDS[f.k];let txt=tr(F.text);
+  if(f.k==='treasure'){const a=Math.round(20+K.n*.2);S.food=Math.min(CAP.food+a,S.food+a);S.stats.food+=a;txt=tr(F.text).replace('{0}',a)}
+  else if(f.k==='fossil'){S.up=S.up||{};S.fossil=(S.fossil|0)+1;S.up.jaws=Math.min(3,(S.up.jaws|0)+1);S.upV=(S.upV|0)+1}
+  else if(f.k==='spring')S.spring=1;
+  else if(f.k==='cave'){const c=addNode({x:f.x,y:f.y,rx:46,ry:19,type:'home',grow:1,done:true,cave:1});const near=S.nodes.filter(m=>m.done&&m!==c&&m.type!=='tunnel').sort((a,b)=>dist(a.x,a.y,f.x,f.y)-dist(b.x,b.y,f.x,f.y))[0];if(near){const e=addEdge(near.id,c.id);e.p=1;e.done=true;carveEdge(e)}carveNode(c);CAP=caps();recount()}
+  else if(f.k==='grub'){S.pet={x:EX()+20,dir:1,ph:0,r:11,hp:400,maxHp:400,hit:0,rest:0,type:'beetle'}}
+  setTimeout(()=>{paused=true;sheet(tr`Discovery: ${tr(F.name)}!`,txt,[{label:tr('Great!'),primary:1}],()=>paused=false)},400)}}
+function drawFinds(c,t){if(!S||!S.finds)return;for(const f of S.finds){if(!inView(f.x,f.y))continue;if(f.found){c.globalAlpha=.55;c.fillStyle='#e8d9a8';c.font='bold 9px sans-serif';c.textAlign='center';c.fillText({treasure:'*',fossil:'F',spring:'~',cave:'',grub:''}[f.k],f.x,f.y+3);c.globalAlpha=1;continue}
+  const a=.35+.35*Math.sin(t*2+f.x);c.fillStyle=`rgba(255,226,140,${a.toFixed(2)})`;c.beginPath();for(let k=0;k<4;k++){const an=k*Math.PI/2+t*.4;c.moveTo(f.x,f.y);c.lineTo(f.x+Math.cos(an)*5,f.y+Math.sin(an)*5)}c.strokeStyle=c.fillStyle;c.lineWidth=1.2;c.stroke();c.beginPath();c.arc(f.x,f.y,1.6,0,TAU);c.fill()}c.textAlign='left'}
+function petTick(dt){const p=S.pet;if(!p)return;p.hit=Math.max(0,p.hit-dt);if(p.rest>0){p.rest-=dt;if(p.rest<=0){p.hp=p.maxHp;toast(tr('Your pet beetle is back on guard!'),'good')}return}
+ const foe=S.preds.filter(q=>!q.under&&Math.abs(q.x-EX())<420).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0],tx=foe?foe.x:EX()+40+Math.sin(S.t*.2)*50,dx=tx-p.x;
+ if(Math.abs(dx)>(foe?foe.r*.6+8:3)){p.dir=Math.sign(dx);p.x+=p.dir*Math.min(Math.abs(dx),(foe?34:12)*dt);p.ph+=dt*6}
+ if(foe&&Math.abs(foe.x-p.x)<foe.r+14){foe.hp-=22*(foe.armor||1)*dt;foe.hit=.12;foe.ours=1;p.hp-=PRED[foe.type].dmg*.5*dt;p.hit=.1;if(p.hp<=0){p.rest=60;toast(tr('Your pet beetle is tired and went home to rest.'))}}else p.hp=Math.min(p.maxHp,p.hp+4*dt)}
+function drawPet(c){const p=S&&S.pet;if(!p||p.rest>0||!inView(p.x,GY))return;drawBeetle(c,p);c.fillStyle='#ff6f8f';const y=groundAt(p.x)-30;c.beginPath();c.moveTo(p.x,y+3);c.bezierCurveTo(p.x-5,y-2,p.x-2,y-6,p.x,y-3);c.bezierCurveTo(p.x+2,y-6,p.x+5,y-2,p.x,y+3);c.fill()}
+
+/* ===== Aphid farm and ladybugs ===== */
+function ensureAphids(){if(S.aphids||S.phase!=='colony'||S.visit)return;S.aphids=[-1,1].map(sd=>({x:clamp(EX()+sd*rr(170,260),40,W-40),n:8,dew:0}))}
+function aphidTick(dt){ensureAphids();if(!S.aphids)return;for(const f of S.aphids){f.n=Math.min(12,f.n+dt*.025);f.dew+=dt*f.n*.012*(stormy()?0:1);if(f.dew>=4&&S.items.filter(i=>i.kind==='dew').length<6){f.dew=0;S.items.push({x:f.x+rr(-8,8),kind:'dew',amt:5,max:5,rot:0})}}
+ S.lbT=(S.lbT??rr(120,200))-dt;if(S.lbT<=0){S.lbT=rr(140,230);const f=S.aphids.filter(a=>a.n>=4).sort((a,b)=>b.n-a.n)[0];if(f&&!S.preds.some(p=>p.type==='ladybug')&&!stormy()){spawnPred('ladybug');const p=S.preds[S.preds.length-1];p.farm=S.aphids.indexOf(f)}}}
+function ladybugAI(p,dt){const f=S.aphids&&S.aphids[p.farm|0];if(!f){p.life=-1}const tx=p.life>0&&f?f.x:(p.side<0?-60:W+60),dx=tx-p.x;if(Math.abs(dx)>3){p.dir=Math.sign(dx);p.x+=p.dir*Math.min(Math.abs(dx),PRED.ladybug.spd*dt*(p.ours?1-.12*upL('venom'):1));p.ph+=dt*8}
+ else if(f&&f.n>0){f.n=Math.max(0,f.n-dt*.35);p.eat=1;if(f.n<=0){p.life=-1;toast(tr('The ladybug ate all the aphids on that plant. They will grow back.'),'bad')}}
+ const a=nearAnt(p.x,14,b=>!b.team&&b.kind!=='queen');if(a){a.hp-=PRED.ladybug.dmg*dt;a.hurt=.15}
+ if(p.life<0&&(p.x<-50||p.x>W+50))S.preds.splice(S.preds.indexOf(p),1)}
+function drawAphids(c){if(!S||!S.aphids)return;for(const f of S.aphids){if(!inView(f.x,GY))continue;const g=groundAt(f.x);c.strokeStyle='#3f7a2e';c.lineWidth=2;c.beginPath();c.moveTo(f.x,g);c.quadraticCurveTo(f.x+4,g-22,f.x-2,g-44);c.stroke();
+  c.fillStyle='#5aa043';for(const[dx,dy,s]of[[-9,-18,1],[8,-27,-1],[-7,-36,1]]){c.beginPath();c.ellipse(f.x+dx,g+dy,8,3.2,s*.5,0,TAU);c.fill()}
+  c.fillStyle='#b8f06a';for(let i=0;i<Math.round(f.n);i++){const t=i/12,x=f.x+Math.sin(i*2.3)*2+(i%2?2:-2),y=g-8-t*34;c.beginPath();c.ellipse(x,y,1.5,1.1,0,0,TAU);c.fill()}}}
+function drawLadybug(c,p){const s=p.r/9,y=groundAt(p.x)-5*s;c.save();c.translate(p.x,y);c.scale(p.dir<0?-1:1,1);c.fillStyle='#14100c';c.beginPath();c.arc(6*s,0,3*s,0,TAU);c.fill();c.fillStyle=p.hit>0?'#ff9a8a':'#d8262a';c.beginPath();c.ellipse(0,0,7*s,5.5*s,0,Math.PI,TAU);c.lineTo(7*s,1*s);c.lineTo(-7*s,1*s);c.fill();
+ c.strokeStyle='#14100c';c.lineWidth=.7*s;c.beginPath();c.moveTo(0,-5.5*s);c.lineTo(0,1*s);c.stroke();c.fillStyle='#14100c';for(const[x,yy]of[[-3.5,-2.5],[3,-3],[-2,-.5],[4,-.6]]){c.beginPath();c.arc(x*s,yy*s,1*s,0,TAU);c.fill()}
+ for(let k=-1;k<=1;k++){c.beginPath();c.moveTo(k*3*s,1*s);c.lineTo(k*3.5*s+Math.sin(p.ph+k)*s,4*s);c.stroke()}c.restore()}
+function aphidAt(wx,wy){if(!S.aphids)return null;return S.aphids.find(f=>Math.abs(wx-f.x)<14&&wy<groundAt(f.x)+2&&wy>groundAt(f.x)-50)}
+function aphidSheet(f){paused=true;sheet(tr('Aphid farm'),tr`${Math.round(f.n)} aphids live on this plant. They make sweet honeydew that your ants collect. Ladybugs eat aphids, so send soldiers to chase them away.`,[{label:tr('Back to the colony'),primary:1}],()=>paused=false)}
+
+/* ===== Winter: every 7 days the colony must survive a cold spell underground ===== */
+const stormy=()=>S&&(S.rain>0||S.winter>0);
+function winterTick(dt){if(S.visit||S.phase!=='colony')return;if(S.winterNext==null)S.winterNext=Math.max(DAY*7.25,S.t+DAY*2);
+ if(S.winter>0){S.winter-=dt;if(S.winter<=0){S.winter=0;S.winterNext=S.t+DAY*7;S.stats.winters=(S.stats.winters|0)+1;ach('winter');S.winterWarn=0;toast(tr('Spring is here! Your ants can go outside again.'),'good')}return}
+ const left=S.winterNext-S.t;if(left<DAY*.8&&!S.winterWarn){S.winterWarn=1;toast(tr('Winter is coming soon! Stock up the food store before it gets cold.'),'bad')}
+ if(left<=0){S.winter=DAY*.55;S.rain=0;for(let i=S.items.length-1;i>=0;i--)if(S.items[i].kind!=='feast')S.items.splice(i,1);toast(tr('Winter! It is too cold outside. The ants stay underground and eat from the food store.'),'bad')}}
+function drawSnow(c,t){if(!S||!(S.winter>0))return;const x0=cam.x,x1=cam.x+viewW(),y0=Math.max(cam.y,-50),y1=Math.min(GY,cam.y+viewH());if(y1<=y0)return;const k=Math.min(1,S.winter/5);
+ if(!SKY)SKY=skyPath();c.fillStyle=`rgba(200,220,240,${(.22*k).toFixed(3)})`;c.fill(SKY);c.fillStyle=`rgba(255,255,255,${(.85*k).toFixed(2)})`;const n=Math.min(260,(x1-x0)*(y1-y0)/900|0),fr=v=>v-Math.floor(v);
+ for(let i=0;i<n;i++){const h1=fr(Math.sin(i*12.9898)*43758.5453),h2=fr(Math.sin(i*78.233)*24634.6345),x=x0+fr(h1+Math.sin(t*.5+i)*.01)*(x1-x0),y=y0+fr(h2+t*.03)*(y1-y0);c.beginPath();c.arc(x,y,1.2+h1,0,TAU);c.fill()}
+ c.fillStyle=`rgba(245,250,255,${(.9*k).toFixed(2)})`;c.beginPath();c.moveTo(x0,GY+4);for(let x=x0-(x0%10);x<=x1+10;x+=10)c.lineTo(x,groundAt(x)-2-Math.sin(x*.07)*1.5);c.lineTo(x1+10,GY+4);c.closePath();c.fill()}
 
 /* ----- Start screen: mode picker and the map ----- */
 function buildModes(){try{const m=localStorage.getItem(MKEY);if(m==='jungle'||m==='free'||m==='survival')selMode=m}catch(e){}
@@ -1269,7 +1392,7 @@ Bee attacks beaten: ${st.bees||0}
 Challenges done: ${Math.min(S.quest,QUESTS.length)} of ${QUESTS.length}
 Jungle Map stars: ${campStars()} of ${JUNGLES.length*3}
 Best Survival run: ${camp().best||0} days`,[{label:tr('Back to the colony'),primary:1}])}
-function menuSheet(){paused=true;sheet(tr('Menu'),tr`${modeName()} · ${SP().name} colony · Day ${Math.floor(S.t/DAY)+1} · ${K.n.toLocaleString()} ants`,[{label:tr('Resume'),primary:1},{label:tr('Challenges'),sub:tr`${Math.min(S.quest,QUESTS.length)} of ${QUESTS.length} done`,fn:questSheet},{label:tr('Share my nest'),sub:tr('Send a video or a picture to friends'),fn:shareSheet},{label:tr("Today's goal"),sub:`${dailyText()} · ${daily().done?tr('Done'):Math.floor(daily().p)+'/'+DAILY[daily().i][2]}`,fn:dailySheet},{label:tr('Ant Book'),sub:tr`${spCount()} of ${Object.keys(SPECIES).length} ants unlocked`,fn:antBook},{label:tr('Achievements'),sub:tr`${ACH.filter(a=>(meta().ach||{})[a[0]]).length} of ${ACH.length} done`,fn:achSheet},{label:tr('Colony records'),sub:tr('Your numbers and best scores'),fn:recordsSheet},{label:tr('How to play'),fn:helpSheet},{label:MUS.on?tr('Music: On'):tr('Music: Off'),sub:MUS.on?tr('Tap to turn music off'):tr('Tap to turn music on'),fn:()=>{setMusic(!MUS.on);toast(MUS.on?tr('Music is on.'):tr('Music is off.'))}},{label:SND.on?tr('Sound: On'):tr('Sound: Off'),sub:SND.on?tr('Tap to turn sound off'):tr('Tap to turn sound on'),fn:()=>{setSound(!SND.on);toast(SND.on?tr('Sound is on.'):tr('Sound is off.'))}},{label:tr('Save now'),sub:tr('Your colony also saves by itself'),fn:()=>{save.warned=0;if(save(true))toast(CLOUD?tr('Colony saved to your account!'):tr('Colony saved on this device!'),'good')}},{label:tr('Back up this colony'),sub:tr('Save a file you can load on another device'),fn:backupColony},...(kingdom()?[{label:tr('Colony colors'),sub:tr(SKINS[meta().skin||'classic'].name),fn:skinSheet}]:storeOn()?[{label:tr('Full Kingdom'),sub:tr('Every ant and 3 colony colors'),fn:kingdomOffer}]:[]),{label:`${tr('Language')}: ${LANGS[LANG]}`,sub:tr('English, Português or Español'),fn:langSheet},{label:tr('My colonies'),sub:tr('Switch to another colony or start a new one'),fn:showStart}],()=>paused=false)}
+function menuSheet(){paused=true;sheet(tr('Menu'),tr`${modeName()} · ${SP().name} colony · Day ${Math.floor(S.t/DAY)+1} · ${K.n.toLocaleString()} ants`,[{label:tr('Resume'),primary:1},{label:tr('Challenges'),sub:tr`${Math.min(S.quest,QUESTS.length)} of ${QUESTS.length} done`,fn:questSheet},{label:tr('Share my nest'),sub:tr('Send a video or a picture to friends'),fn:shareSheet},{label:tr("Today's goal"),sub:`${dailyText()} · ${daily().done?tr('Done'):Math.floor(daily().p)+'/'+DAILY[daily().i][2]}`,fn:dailySheet},{label:tr('Evolution'),sub:tr('Spend food to make your colony stronger'),fn:evoSheet},{label:tr('Ant Book'),sub:tr`${spCount()} of ${Object.keys(SPECIES).length} ants unlocked`,fn:antBook},{label:tr('Achievements'),sub:tr`${ACH.filter(a=>(meta().ach||{})[a[0]]).length} of ${ACH.length} done`,fn:achSheet},{label:tr('Colony records'),sub:tr('Your numbers and best scores'),fn:recordsSheet},{label:tr('How to play'),fn:helpSheet},{label:MUS.on?tr('Music: On'):tr('Music: Off'),sub:MUS.on?tr('Tap to turn music off'):tr('Tap to turn music on'),fn:()=>{setMusic(!MUS.on);toast(MUS.on?tr('Music is on.'):tr('Music is off.'))}},{label:SND.on?tr('Sound: On'):tr('Sound: Off'),sub:SND.on?tr('Tap to turn sound off'):tr('Tap to turn sound on'),fn:()=>{setSound(!SND.on);toast(SND.on?tr('Sound is on.'):tr('Sound is off.'))}},{label:tr('Save now'),sub:tr('Your colony also saves by itself'),fn:()=>{save.warned=0;if(save(true))toast(CLOUD?tr('Colony saved to your account!'):tr('Colony saved on this device!'),'good')}},{label:tr('Back up this colony'),sub:tr('Save a file you can load on another device'),fn:backupColony},...(kingdom()?[{label:tr('Colony colors'),sub:tr(SKINS[meta().skin||'classic'].name),fn:skinSheet}]:storeOn()?[{label:tr('Full Kingdom'),sub:tr('Every ant and 3 colony colors'),fn:kingdomOffer}]:[]),{label:`${tr('Language')}: ${LANGS[LANG]}`,sub:tr('English, Português or Español'),fn:langSheet},{label:tr('My colonies'),sub:tr('Switch to another colony or start a new one'),fn:showStart}],()=>paused=false)}
 
 let hudFresh=true;const show=(id,on)=>{const el=$(id);if(el.hidden===!on)return;el.hidden=!on;if(on&&!hudFresh){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');sfx('pop')}};
 const fmt=n=>n>=10000?Math.round(n/1000)+'k':n>=1000?(n/1000).toFixed(1).replace('.0','')+'k':String(n);
@@ -1281,7 +1404,7 @@ function statusText(){const q=S.ants.find(a=>a.founder);
  if(S.phase==='founding')return tr`Tap to help the queen care for her first babies · ${K.eggs} eggs · ${K.larvae} larvae · ${K.pupae} pupae`;
  if(S.season>0)return tr('Flying season! Winged ants are flying off to start new colonies.');
  if(S.bees&&S.bees.length)return tr`Bee attack! ${S.bees.length} bees. Your ants are fighting them.`;
- if(S.rain>0)return tr('It is raining. The ants stay inside until it stops.');
+ if(S.winter>0)return tr('Winter! The ants stay underground until spring.');if(S.rain>0)return tr('It is raining. The ants stay inside until it stops.');
  if(S.raid)return tr`Raid! ${S.ants.filter(a=>a.state==='raid').length} rival ants are attacking your nest.`;
  if(S.ants.some(a=>a.team&&a.mode==='nest'))return tr('Rival soldiers are inside your nest! Your soldiers are fighting them.');
  if(S.ants.some(a=>a.rally==='tunnel'))return tr('Your soldiers are attacking through the secret tunnel!');
@@ -1317,7 +1440,7 @@ cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',pUp);
 cv.addEventListener('wheel',e=>{e.preventDefault();camFree=true;zoomAt(e.clientX,e.clientY,cam.z*Math.exp(-e.deltaY*.0015))},{passive:false});
 addEventListener('keydown',e=>{if(!started||!$('#sheet').hidden)return;const s=40/cam.z;if(e.key==='ArrowLeft')cam.x-=s;else if(e.key==='ArrowRight')cam.x+=s;else if(e.key==='ArrowUp')cam.y-=s;else if(e.key==='ArrowDown')cam.y+=s;else if(e.key==='+'||e.key==='=')zoomAt(VW/2,VH/2,cam.z*1.2);else if(e.key==='-')zoomAt(VW/2,VH/2,cam.z/1.2);else return;camFree=true;cam.tx=cam.ty=null;clampCam()});
 function cheer(){const q=S.ants.find(a=>a.founder);if(!q||q.state==='fly')return;S._boost=Math.min(3,(S._boost||0)+.8);S.cheers=(S.cheers|0)+1;for(let i=0;i<3;i++)fx(q.x+rr(-9,9),q.y+rr(-7,3),i?'spark':'heart');sfx('dig');buzz(8)}
-function tap(sx,sy){if(!S||!started)return;if(S.phase!=='colony'&&!S.visit){cheer();return}if(FOLLOW!=null){FOLLOW=null;followTick()}const wx=cam.x+sx/cam.z,wy=cam.y+sy/cam.z;if(placing){if(planRoomAt(placing,wx,wy))endPlace();return}
+function tap(sx,sy){if(!S||!started)return;if(S.phase!=='colony'&&!S.visit){cheer();return}if(FOLLOW!=null){FOLLOW=null;followTick()}const wx=cam.x+sx/cam.z,wy=cam.y+sy/cam.z;if(!S.visit&&!placing&&cutWeb(wx,wy))return;{const af=!placing&&aphidAt(wx,wy);if(af&&!S.preds.some(p=>Math.abs(wx-p.x)<p.r+16)){aphidSheet(af);return}}if(placing){if(planRoomAt(placing,wx,wy))endPlace();return}
  if(S.rival&&S.rival.alive&&S.rival.nest&&wy>GY+10&&S.rival.nest.nodes.some(n=>{const ex=(wx-n.x)/Math.max(n.rx,10),ey=(wy-n.y)/Math.max(n.ry,10);return ex*ex+ey*ey<1.5})){rivalSheet();return}
  if(S.rival&&S.rival.alive&&Math.abs(wx-S.rival.x)<34&&wy<groundAt(wx)+8&&wy>GY-70){rivalSheet();return}
  for(const p of S.preds){if(Math.abs(wx-p.x)<p.r+16&&Math.abs(wy-(groundAt(p.x)-12))<p.r+18){rally(p);return}}
@@ -1398,7 +1521,7 @@ function renderSlots(){const box=$('#slots');const l=slots().sort((a,b)=>b.at-a.
 function catchUp(sec){if(!S||sec<90||S.phase!=='colony')return;const want=Math.min(sec,6*DAY),b={n:K.n,f:S.food,k:S.stats.preds||0,d:Math.floor(S.t/DAY)};recount();const n0=K.n;S.offline=1;S.raid=null;for(const a of S.ants)if(a.team)a.hp=0;let done=0;const t0=performance.now();try{while(done<want&&performance.now()-t0<2500){update(.1);done+=.1}}catch(e){reportErr(e)}S.offline=0;S.raid=null;S._dk=null;recount();const mins=Math.round(sec/60),days=Math.floor(S.t/DAY)-b.d;sheet(tr('While you were away'),tr`You were gone ${mins<60?tr`${mins} minutes`:tr`${Math.round(mins/60)} hours`}. Your colony kept working for ${Math.max(1,days)} ${P(Math.max(1,days),'day','days')}. No rival ants attacked, but insects still could. Ants: ${n0} to ${K.n}. Food: ${Math.round(b.f)} to ${Math.round(S.food)}. Insects beaten: ${(S.stats.preds||0)-b.k}.`,[{label:tr('Keep playing'),primary:1}]);save()}
 async function openSlot(id){let d=load(id);if(CLOUD){const loc=d?(d.savedAt||0):0;const ent=slots().find(x=>x.id===id);if(!d||(ent&&(ent.at||0)>loc+2000)){toast(tr('Loading your colony...'));const c=await cloudLoad(id);if(c&&(!d||c.at>loc)){try{d=JSON.parse(c.t);if(!(d&&d.v===1&&SPECIES[d.sp]))d=load(id);else lsSet(SKEY(id),c.t)}catch(e){}}}}
  if(!d){toast(tr('That colony could not be loaded.'),'bad');return}SLOT=id;try{restore(d)}catch(err){console.error(err);SLOT=null;S=null;started=false;toast(tr('That colony could not be loaded.'),'bad');return}begin();camFree=true;centerOn(EX(),GY+120,true);toast(tr`Welcome back to ${(slots().find(x=>x.id===id)||{}).name||tr('your colony')}!`);if(d.savedAt)catchUp((Date.now()-d.savedAt)/1000)}
-function showStart(){save(true);started=false;S=null;FOLLOW=null;for(const id of['#coach','#follow','#visitBar'])$(id).hidden=true;for(const el of document.querySelectorAll('.coach-hl'))el.classList.remove('coach-hl');hideVisitor();endPlace();$('#status').hidden=true;$('#toasts').innerHTML='';$('#start').hidden=false;$('#start').scrollTop=0;$('#top').hidden=true;$('#bar').hidden=true;$('#mini').hidden=true;buildStart();cam.z=clamp(Math.min(VW/620,VH/520),.7,1.7);centerOn(QX,GY-120,true)}
+function showStart(){save(true);started=false;S=null;FOLLOW=null;for(const id of['#coach','#follow','#visitBar','#bPower','#bSeal'])$(id).hidden=true;for(const el of document.querySelectorAll('.coach-hl'))el.classList.remove('coach-hl');hideVisitor();endPlace();$('#status').hidden=true;$('#toasts').innerHTML='';$('#start').hidden=false;$('#start').scrollTop=0;$('#top').hidden=true;$('#bar').hidden=true;$('#mini').hidden=true;buildStart();cam.z=clamp(Math.min(VW/620,VH/520),.7,1.7);centerOn(QX,GY-120,true)}
 function begin(){hideVisitor();FOLLOW=null;$('#visitBar').hidden=true;$('#start').hidden=true;$('#top').hidden=false;$('#bar').hidden=false;started=true;paused=false;camFree=false;cam.tz=null;cam.z=baseZ();hudFresh=true;hud()}
 $('#bStart').onclick=()=>{if(!spOpen(selSp))selSp='leafcutter';if(selMode==='jungle'){startJungleAsk(selLv,selSp);return}const l=slots();if(l.filter(x=>x.camp==null).length>=MAXSLOTS){toast(tr`You already have ${MAXSLOTS} colonies. Delete one first.`,'bad');return}const id='c'+Date.now().toString(36),sv=selMode==='survival';SLOT=id;l.push({id,name:($('#colName').value||'').trim().slice(0,28)||(sv?tr('Survival'):tr`Colony ${l.length+1}`),sp:selSp,day:1,ants:1,queens:1,at:Date.now(),mode:sv?'survival':'free'});setSlots(l);newGame(selSp);if(sv)S.mode='survival';begin();const q=S.ants[0];centerOn(q.x,q.y+80,true);toast(sv?tr('Survival: protect your queen. If she dies, the colony is over.'):tr`You chose the ${SPECIES[selSp].name}. Here comes your queen!`,sv?'bad':'')};
 migrateOld();
@@ -1406,13 +1529,13 @@ migrateOld();
 /* ===== Loop ===== */
 let last=performance.now(),hudT=0;
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,rdt=Math.min(.05,Math.max(0,raw));last=now;if(!REC&&!document.hidden)quality(raw);
- try{if(REC){if(REC.t0&&!document.hidden)recFrame(now);return}if(S&&started&&!paused&&!document.hidden){{const bm=S._boost>0&&S.phase!=='colony'?3:1,st=Math.min(S.speed,2),sd=rdt*S.speed/st;if(S._boost>0)S._boost-=rdt;for(let i=0;i<st*bm;i++)update(sd)}}if(!document.hidden){updDecor(rdt);updCam(rdt);render(now/1000);audioTick(rdt)}hudT-=rdt;if(S&&started){achTick(rdt);musicTick()}if(hudT<=0&&S&&started){hudT=.25;hud();tutTick();followTick();dailyTick()}}catch(err){reportErr(err)}}
+ try{if(REC){if(REC.t0&&!document.hidden)recFrame(now);return}if(S&&started&&!paused&&!document.hidden){{const bm=S._boost>0&&S.phase!=='colony'?3:1,st=Math.min(S.speed,2),sd=rdt*S.speed/st;if(S._boost>0)S._boost-=rdt;for(let i=0;i<st*bm;i++)update(sd)}}if(!document.hidden){updDecor(rdt);updCam(rdt);render(now/1000);audioTick(rdt)}hudT-=rdt;if(S&&started){achTick(rdt);musicTick()}if(hudT<=0&&S&&started){hudT=.25;hud();tutTick();followTick();dailyTick();pwrHud();sealHud()}}catch(err){reportErr(err)}}
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(REC){REC.cancel=1;try{REC.rec.stop()}catch(e){recEnd(false)}}save(true);hidAt=Date.now()}else{last=performance.now();if(hidAt&&S&&started)catchUp((Date.now()-hidAt)/1000);hidAt=0}});
 addEventListener('pagehide',()=>save(true));setInterval(save,8000);
 addEventListener('resize',()=>{if(REC){REC.vw=innerWidth;REC.vh=innerHeight;return}resize()});
 function pickLang(l){if(l===LANG)return;if(S&&SLOT){save(true);try{sessionStorage.setItem('formigo-reopen',SLOT)}catch(e){}}setLang(l)}
 function langSheet(){paused=true;sheet(tr('Language'),'',Object.entries(LANGS).map(([k,v])=>({label:v,primary:k===LANG,fn:()=>pickLang(k)})),()=>paused=false)}
-$('#bBook').onclick=antBook;$('#bAch').onclick=achSheet;$('#bVisit').onclick=askVisit;$('#bLeave').onclick=leaveVisit;$('#bCoachX').onclick=tutSkip;$('#bRecX').onclick=()=>{if(REC){REC.cancel=1;try{REC.rec.stop()}catch(e){recEnd(false)}}};$('#folX').onclick=()=>{FOLLOW=null;followTick()};$('#folR').onclick=renameQueen;
+$('#bBook').onclick=antBook;$('#bPower').onclick=usePower;$('#bSeal').onclick=sealNest;$('#bAch').onclick=achSheet;$('#bVisit').onclick=askVisit;$('#bLeave').onclick=leaveVisit;$('#bCoachX').onclick=tutSkip;$('#bRecX').onclick=()=>{if(REC){REC.cancel=1;try{REC.rec.stop()}catch(e){recEnd(false)}}};$('#folX').onclick=()=>{FOLLOW=null;followTick()};$('#folR').onclick=renameQueen;
 function buildLangs(){const box=$('#langs');box.innerHTML='';for(const[k,v]of Object.entries(LANGS)){const b=document.createElement('button');b.lang=k;b.textContent=v;b.setAttribute('aria-pressed',k===LANG);b.onclick=()=>pickLang(k);box.appendChild(b)}}
 (function boot(){try{translateDOM(document.body);translateDOM(document.head);buildLangs();initCanvases();resize();initDecor();rebuildNest();showStart();$('#start').hidden=false;let ro=null;try{ro=sessionStorage.getItem('formigo-reopen');sessionStorage.removeItem('formigo-reopen')}catch(e){}if(ro&&slots().some(x=>x.id===ro))openSlot(ro);else if(/[?&]visit=/.test(location.search))readVisit(location.search).then(d=>d?startVisit(d):toast(tr('That visit link does not work. Ask your friend for a new one.'),'bad'))}catch(e){reportErr(e)}requestAnimationFrame(loop);initCloud()})();
 
