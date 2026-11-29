@@ -1,0 +1,1 @@
+ant,ants,colony,simulator,nest,queen,jungle,insect,idle,strategy,leafcutter,farm,bug,builder

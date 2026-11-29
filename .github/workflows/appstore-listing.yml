@@ -1,0 +1,58 @@
+# Pushes the App Store product page (text, links, categories, review contact,
+# screenshots) from fastlane/ to App Store Connect with the API key secrets.
+# It never uploads a binary and never submits for review.
+name: App Store listing
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - fastlane/**
+      - .github/workflows/appstore-listing.yml
+
+concurrency:
+  group: appstore-listing
+  cancel-in-progress: false
+
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Install fastlane
+        run: gem install fastlane -N
+
+      - name: Write API key file
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          json.dump({"key_id": os.environ["KEY_ID"], "issuer_id": os.environ["ISSUER_ID"],
+                     "key": os.environ["KEY_P8"], "in_house": False},
+                    open(os.path.join(os.environ["RUNNER_TEMP"], "asc.json"), "w"))
+          PY
+
+      - name: Upload listing and screenshots
+        run: |
+          fastlane deliver \
+            --api_key_path "$RUNNER_TEMP/asc.json" \
+            --app_identifier com.arborium.formigo \
+            --platform ios \
+            --app_version 1.0.0 \
+            --metadata_path fastlane/metadata \
+            --screenshots_path fastlane/screenshots \
+            --skip_binary_upload true \
+            --overwrite_screenshots true \
+            --submit_for_review false \
+            --run_precheck_before_submit false \
+            --force true
