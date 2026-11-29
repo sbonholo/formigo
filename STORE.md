@@ -76,3 +76,21 @@ Support e-mail: info@arborium.app
 ## Screenshots
 
 `store/screenshots/` holds generated captures (iPhone 6.9", iPad 13", Android phone). Retake after art changes with `python3 scripts/screenshots.py` (needs Chrome and Python Playwright).
+
+## Version 1.0.1: "What's New" text
+
+Submit 1.0.1 only after 1.0.0 is approved. `appstore-listing.yml` still targets `--app_version 1.0.0`; change it to 1.0.1 when you create the new version in App Store Connect.
+
+**English**
+- Help your queen: tap the screen to dig the first room faster.
+- New daily goal. Each one earns a golden leaf, and golden leaves unlock new ants.
+- Share a short time-lapse video of your nest growing.
+- Cleaner screen on phones, bigger buttons, new sounds, smoother on older phones.
+
+**Português (Brasil)**
+- Ajude sua rainha: toque na tela para cavar a primeira sala mais rápido.
+- Nova meta diária. Cada uma vale uma folha dourada, e folhas douradas liberam formigas novas.
+- Compartilhe um vídeo acelerado do seu ninho crescendo.
+- Tela mais limpa no celular, botões maiores, sons novos e mais leve em celulares antigos.
+
+Privacy: unchanged. The video and the daily goal are made and stored on the device; no analytics, no server.
