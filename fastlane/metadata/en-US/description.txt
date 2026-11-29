@@ -2,7 +2,7 @@ Formigo starts with one queen and a patch of jungle floor. Dig her first room, r
 
 Six jungles, six bosses. Each jungle has its own goal and a boss at the end, from a rhino beetle to a giant tarantula. Earn up to three stars per jungle, and when you win, a princess flies on to found the next colony.
 
-Four real ant species. Leafcutters, fire ants, carpenter ants and army ants each play differently.
+Eight real ant species. Leafcutters, fire ants, carpenter ants, army ants, bullet ants, weaver ants, honeypot ants and trap-jaw ants each play differently.
 
 Build your nest your way. Queen rooms, nurseries, food stores, barracks and secret tunnels.
 

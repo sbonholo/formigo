@@ -37,7 +37,7 @@ Support e-mail: info@arborium.app
 
   Six jungles, six bosses. Each jungle has its own goal and a boss at the end, from a rhino beetle to a giant tarantula. Earn up to three stars per jungle, and when you win, a princess flies on to found the next colony.
 
-  Four real ant species. Leafcutters, fire ants, carpenter ants and army ants each play differently.
+  Eight real ant species. Leafcutters, fire ants, carpenter ants, army ants, bullet ants, weaver ants, honeypot ants and trap-jaw ants each play differently.
 
   Build your nest your way. Queen rooms, nurseries, food stores, barracks and secret tunnels.
 
@@ -55,7 +55,7 @@ Support e-mail: info@arborium.app
 
   Seis selvas, seis chefões. Cada selva tem seu objetivo e um chefão no final, do besouro-rinoceronte à tarântula gigante. Ganhe até três estrelas por selva, e quando vencer, uma princesa voa para fundar a próxima colônia.
 
-  Quatro espécies reais: saúvas, lava-pés, formigas-carpinteiras e formigas-de-correição, cada uma com seu jeito de jogar.
+  Oito espécies reais: saúvas, lava-pés, carpinteiras, formigas-de-correição, tocandiras, tecelãs, formigas-pote-de-mel e formigas-mandíbula-de-armadilha, cada uma com seu jeito de jogar.
 
   Monte o ninho do seu jeito: câmara da rainha, berçário, despensa, quartel e túneis secretos.
 
