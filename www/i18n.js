@@ -476,8 +476,8 @@ const I18N_ROWS=[
 ['Fast diggers','Escavadoras rápidas','Excavadoras rápidas'],['Rooms are dug 30% faster.','As salas são cavadas 30% mais rápido.','Las salas se cavan un 30% más rápido.'],
 ['Quick legs','Pernas rápidas','Patas rápidas'],['Ants walk 12% faster.','As formigas andam 12% mais rápido.','Las hormigas caminan un 12% más rápido.'],
 ['Tough shells','Casca dura','Caparazón duro'],['New ants have 25% more health.','Novas formigas têm 25% mais vida.','Las hormigas nuevas tienen un 25% más de salud.'],
-['Big queens','Rainhas grandes','Reinas grandes'],['Queens lay 20% more eggs.','As rainhas põem 20% mais ovos.','Las reinas ponen un 20% más de huevos.'],
-['Smart scouts','Exploradoras espertas','Exploradoras listas'],['Food shows up 30% more often.','A comida aparece 30% mais vezes.','La comida aparece un 30% más seguido.'],
+['Big queens','Rainhas grandes','Reinas grandes'],['Queens lay 15% more eggs.','As rainhas põem 15% mais ovos.','Las reinas ponen un 15% más de huevos.'],
+['Smart scouts','Exploradoras espertas','Exploradoras listas'],['Food shows up 20% more often.','A comida aparece 20% mais vezes.','La comida aparece un 20% más seguido.'],
 ['Poison sting','Ferrão venenoso','Aguijón venenoso'],['Insects your ants bite move 12% slower.','Insetos mordidos pelas suas formigas ficam 12% mais lentos.','Los insectos que muerden tus hormigas se mueven un 12% más lento.'],
 ['Fungus farm','Fazenda de fungos','Granja de hongos'],['Grow a fungus garden. Your colony gets food every second for 45 seconds.','Cultive um jardim de fungos. Sua colônia ganha comida a cada segundo por 45 segundos.','Cultiva un jardín de hongos. Tu colonia recibe comida cada segundo durante 45 segundos.'],
 ['Fire swarm','Enxame de fogo','Enjambre de fuego'],['For 25 seconds your ants bite twice as hard and move faster.','Por 25 segundos suas formigas mordem com o dobro de força e andam mais rápido.','Durante 25 segundos tus hormigas muerden el doble de fuerte y se mueven más rápido.'],
@@ -497,6 +497,7 @@ const I18N_ROWS=[
 ['Make an underground discovery','Faça uma descoberta subterrânea','Haz un descubrimiento subterráneo'],['Winter survivor','Sobrevivente do inverno','Superviviente del invierno'],['Survive a winter','Sobreviva a um inverno','Sobrevive a un invierno'],
 ['room','sala','sala'],['rooms','salas','salas'],['insect','inseto','insecto'],['insects','insetos','insectos'],
 ['Winter! The ants stay underground until spring.','Inverno! As formigas ficam no ninho até a primavera.','¡Invierno! Las hormigas se quedan bajo tierra hasta la primavera.'],
+['The food store is empty! The queens will lay fewer eggs until spring.','O depósito está vazio! As rainhas vão pôr menos ovos até a primavera.','¡El almacén está vacío! Las reinas pondrán menos huevos hasta la primavera.'],
 /* ---- Static page text (start screen, buttons, labels) ---- */
 ['Formigo: Ant Colony','Formigo: Colônia de Formigas','Formigo: Colonia de Hormigas'],
 ['Formigo: raise a queen, dig a nest and grow your ant colony across six jungles.','Formigo: crie uma rainha, cave um ninho e faça sua colônia de formigas crescer em seis selvas.','Formigo: cría una reina, cava un nido y haz crecer tu colonia de hormigas en seis selvas.'],

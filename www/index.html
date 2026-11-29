@@ -94,7 +94,7 @@ h1{margin:4px 0 8px;font:900 clamp(44px,11vw,84px)/.95 var(--display);letter-spa
 #place{bottom:calc(env(safe-area-inset-bottom,0px) + 146px)!important}
 .st-h{margin:18px 0 8px;font:800 18px var(--display)}.st-h2{font-size:15px;margin-top:14px}
 .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mode{min-height:60px;min-width:0;padding:8px 10px;border-radius:14px;border:1.5px solid var(--line);background:rgba(20,36,27,.92);color:var(--ink);font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px}.mode b{font:800 15px/1.1 var(--display)}.mode span{font-size:11.5px;line-height:1.25;color:var(--muted)}.mode[aria-pressed=true]{border-color:var(--amber);background:rgba(242,172,53,.14);box-shadow:0 0 0 3px rgba(242,172,53,.2)}
-.weekly{margin:16px 0 4px;padding:12px 14px;border-radius:16px;border:1.5px solid rgba(242,172,53,.55);background:linear-gradient(135deg,rgba(242,172,53,.16),rgba(20,36,27,.92))}.weekly.won{border-color:var(--leaf)}.wk-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.wk-top b{font:800 17px var(--display)}.wk-days{font-size:12px;color:var(--amber);white-space:nowrap}.weekly.won .wk-days{color:var(--leaf)}.weekly p{margin:4px 0 8px;font-size:13px;line-height:1.35;color:#d9dfc9}.wk-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.wk-goal{font-size:12.5px;color:var(--muted)}.wk-go{min-height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--amber);color:var(--amber-ink);font:800 15px var(--display);cursor:pointer;flex:none}
+.weekly{margin:16px 0 4px;padding:12px 14px;border-radius:16px;border:1.5px solid rgba(242,172,53,.55);background:linear-gradient(135deg,rgba(242,172,53,.16),rgba(20,36,27,.92))}.weekly.won{border-color:var(--leaf)}.wk-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.wk-top b{font:800 17px/1.2 var(--display)}.wk-days{font-size:12px;color:var(--amber);white-space:nowrap}.weekly.won .wk-days{color:var(--leaf)}.weekly p{margin:4px 0 8px;font-size:13px;line-height:1.35;color:#d9dfc9}.wk-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.wk-goal{font-size:12.5px;color:var(--muted)}.wk-go{min-height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--amber);color:var(--amber-ink);font:800 15px var(--display);cursor:pointer;flex:none}
 .daily{display:block;width:100%;box-sizing:border-box;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border-color:rgba(140,198,63,.55);background:linear-gradient(135deg,rgba(140,198,63,.14),rgba(20,36,27,.92))}.daily p{margin:4px 0 0}.daily .wk-top b{font-size:16px;line-height:1.2}#cDaily{flex:none}#cDaily svg{stroke:var(--amber)}#cDaily.won{border-color:var(--leaf);color:#d6f0b0}
 .sp-head{display:flex;justify-content:space-between;align-items:center}.sp.locked{opacity:.55}.sp.locked canvas{filter:grayscale(1) brightness(.6)}
 .langs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.langs button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:rgba(20,36,27,.92);color:var(--ink);font:700 14px var(--display);cursor:pointer}.langs button[aria-pressed=true]{border-color:var(--amber);background:rgba(242,172,53,.14)}
@@ -220,9 +220,9 @@ const PALMS=[{x:210,h:200,l:24},{x:560,h:220,l:-20},{x:790,h:210,l:-26},{x:1215,
 const SPECIES={
  leafcutter:{name:'Leafcutter Ant',latin:'Atta cephalotes',body:'#b0582c',dark:'#5b2810',size:1,speed:1,eggRate:1,soldierSize:1.9,soldierHead:2.1,hp:1,dmg:1,polygyny:.15,leaf:2,expo:1,stats:[3,3,3],perk:'Leaves count double. Real leafcutters grow a fungus garden on them.'},
  fire:{name:'Fire Ant',latin:'Solenopsis invicta',body:'#bf3420',dark:'#5c140a',size:.82,speed:1.25,eggRate:1.5,soldierSize:1.5,soldierHead:1.7,hp:.8,dmg:1.3,polygyny:.95,leaf:1,expo:1,stats:[4,5,2],perk:'Fast breeders. Their nests often welcome many queens.'},
- carpenter:{name:'Carpenter Ant',latin:'Camponotus pennsylvanicus',body:'#2b2522',dark:'#0c0a09',size:1.22,speed:.9,eggRate:.75,soldierSize:1.75,soldierHead:1.9,hp:2,dmg:1.2,polygyny:.05,leaf:1,expo:1,stats:[2,2,4],perk:'Big and tough with double health. Usually one queen only.'},
- army:{name:'Army Ant',latin:'Eciton burchellii',body:'#a1612c',dark:'#4b260e',size:1,speed:1.35,eggRate:1.8,soldierSize:2,soldierHead:2.3,soldierHeadCol:'#efe2c0',hp:1,dmg:2,polygyny:0,leaf:1,expo:2,stats:[5,4,5],perk:'Soldiers with giant hook jaws. Expeditions bring back double food.'},
- bullet:{name:'Bullet Ant',latin:'Paraponera clavata',body:'#4a1d12',dark:'#1c0905',size:1.35,speed:.85,eggRate:.6,soldierSize:1.5,soldierHead:1.6,hp:1.8,dmg:1.8,polygyny:0,leaf:1,expo:1,stats:[2,1,5],perk:'Giant ants with the most painful sting on Earth. Few eggs, but every ant hits super hard.'},
+ carpenter:{name:'Carpenter Ant',latin:'Camponotus pennsylvanicus',body:'#2b2522',dark:'#0c0a09',size:1.22,speed:.9,eggRate:.9,soldierSize:1.75,soldierHead:1.9,hp:2,dmg:1.2,polygyny:.05,leaf:1,expo:1,stats:[2,2,4],perk:'Big and tough with double health. Usually one queen only.'},
+ army:{name:'Army Ant',latin:'Eciton burchellii',body:'#a1612c',dark:'#4b260e',size:1,speed:1.35,eggRate:1.5,soldierSize:2,soldierHead:2.3,soldierHeadCol:'#efe2c0',hp:1,dmg:2,polygyny:0,leaf:1,expo:2,stats:[5,4,5],perk:'Soldiers with giant hook jaws. Expeditions bring back double food.'},
+ bullet:{name:'Bullet Ant',latin:'Paraponera clavata',body:'#4a1d12',dark:'#1c0905',size:1.35,speed:.85,eggRate:.75,soldierSize:1.5,soldierHead:1.6,hp:1.8,dmg:1.8,polygyny:0,leaf:1,expo:1,stats:[2,1,5],perk:'Giant ants with the most painful sting on Earth. Few eggs, but every ant hits super hard.'},
  weaver:{name:'Weaver Ant',latin:'Oecophylla smaragdina',body:'#d9822b',dark:'#6b3a0c',gaster:'#93b83d',size:.95,speed:1.15,eggRate:1.1,soldierSize:1.6,soldierHead:1.7,hp:.9,dmg:1,polygyny:.1,leaf:1,expo:1,dig:2,stats:[4,3,2],perk:'Master builders: they dig rooms twice as fast. Real weavers sew leaves together with silk.'},
  honeypot:{name:'Honeypot Ant',latin:'Myrmecocystus mexicanus',body:'#c98a3e',dark:'#5e3a12',gaster:'#f0b13a',size:1,speed:.95,eggRate:1,soldierSize:1.6,soldierHead:1.7,hp:1.1,dmg:.9,polygyny:.2,leaf:1,expo:1,store:2,stats:[2,3,2],perk:'Food stores hold double. Some workers swell up like living honey jars.'},
  trapjaw:{name:'Trap-jaw Ant',latin:'Odontomachus bauri',body:'#8a4b22',dark:'#3d1d08',size:1,speed:1.2,eggRate:.9,soldierSize:1.6,soldierHead:1.6,hp:1,dmg:1.5,polygyny:.05,leaf:1,expo:1,jaw:1.8,stats:[4,2,4],perk:'The fastest jaws on Earth. They snap shut in less than a millisecond, so every bite hurts.'}
@@ -563,7 +563,7 @@ function update(dt){S.t+=dt;if(S.feedQ>0)S.feedQ-=dt;INV=null;for(const a of S.a
  if(S.expoChk){S.expoChk=0;checkExpo()}
  updBrood(dt);for(let i=S.preds.length-1;i>=0;i--)if(S.preds[i])updPred(S.preds[i],dt);
  if(!S.visit){pwrTick(dt);winterTick(dt);if(S.phase==='colony'){aphidTick(dt);webTick(dt);petTick(dt)}}
- if(S.phase==='colony'){S.nextItem-=dt;if(S.nextItem<=0){S.nextItem=rr(5,10)/clamp(K.w/120,1,8)/(1+.3*upL('scouts'));if(S.items.length<clamp(8+K.w/40,8,40)&&!(S.winter>0))spawnItem()}
+ if(S.phase==='colony'){S.nextItem-=dt;if(S.nextItem<=0){S.nextItem=rr(5,10)/clamp(K.w/120,1,8)/(1+.2*upL('scouts'));if(S.items.length<clamp(8+K.w/40,8,40)&&!(S.winter>0))spawnItem()}
   if(K.w>=6&&!stormy()){S.nextPred-=dt;if(S.nextPred<=0){S.nextPred=modPred()*rr(50,90)*(K.s>3?.8:1.2);if(S.preds.length<2){const r=R();spawnPred(pickPred())}}}}
  if(!S.offline){updRival(dt);nestFights(dt)}updEvents(dt);updSeason(dt);if(!S.offline)updVisitor(dt);upkeep(dt);autoDig(dt);milestones();quests()}
 
@@ -1032,14 +1032,14 @@ const STORE_ON=false,KINGDOM_ID='com.arborium.formigo.kingdom';
 const kingdom=()=>!!(META||meta()).kingdom;
 const storeOn=()=>STORE_ON&&!!window.FormigoIAP;
 const SKINS={classic:{name:'Classic'},gold:{name:'Gold',body:'#d9a62e',dark:'#6b4a08'},ice:{name:'Ice',body:'#8fcfe6',dark:'#2c5f73'},night:{name:'Night',body:'#4b3f8f',dark:'#1c1640'}};
-let SKC={k:'',v:null};
-function skinned(base){const sk=kingdom()&&SKINS[meta().skin];if(!sk||!sk.body)return base;const key=S.sp+meta().skin;if(SKC.k!==key){SKC={k:key,v:Object.assign(Object.create(base),{body:sk.body,dark:sk.dark,gaster:null,soldierHeadCol:null,skin:meta().skin})}}return SKC.v}
+let SKC={b:null,s:'',v:null};
+function skinned(base){const m=META||meta();if(!m.kingdom||!m.skin||m.skin==='classic')return base;const sk=SKINS[m.skin];if(!sk||!sk.body)return base;if(SKC.b!==base||SKC.s!==m.skin){SKC.b=base;SKC.s=m.skin;SKC.v=Object.assign(Object.create(base),{body:sk.body,dark:sk.dark,gaster:null,soldierHeadCol:null,skin:m.skin})}return SKC.v}
 function kingdomOffer(){if(!storeOn())return;const pr=(window.FormigoIAP.price&&window.FormigoIAP.price(KINGDOM_ID))||'$2.99';
  sheet(tr('Full Kingdom'),tr('Every ant unlocked right away, plus 3 colony colors: Gold, Ice and Night. One payment, no ads.'),[{label:tr`Unlock for ${pr}`,primary:1,fn:buyKingdom},{label:tr('Restore purchase'),fn:()=>buyKingdom(1)},{label:tr('Not now')}])}
 async function buyKingdom(restore){const iap=window.FormigoIAP;if(!iap){toast(tr('The shop is not available here.'),'bad');return}
  try{const ok=restore?await iap.restore(KINGDOM_ID):await iap.buy(KINGDOM_ID);if(ok){const m=meta();m.kingdom=1;setMeta(m);toast(tr('Full Kingdom unlocked! Every ant is yours.'),'good');if(!started)buildStart()}else if(restore)toast(tr('No purchase found to restore.'))}
  catch(err){toast(tr('The purchase did not go through. You were not charged.'),'bad')}}
-function skinSheet(){sheet(tr('Colony colors'),tr('Pick a color for your ants. It changes every colony.'),Object.entries(SKINS).map(([k,v])=>({label:tr(v.name),primary:(meta().skin||'classic')===k,fn:()=>{const m=meta();m.skin=k;setMeta(m);SKC.k='';toast(tr`Colony color: ${tr(v.name)}`,'good')}})).concat([{label:tr('Close')}]),()=>paused=false);paused=true}
+function skinSheet(){sheet(tr('Colony colors'),tr('Pick a color for your ants. It changes every colony.'),Object.entries(SKINS).map(([k,v])=>({label:tr(v.name),primary:(meta().skin||'classic')===k,fn:()=>{const m=meta();m.skin=k;setMeta(m);SKC.b=null;toast(tr`Colony color: ${tr(v.name)}`,'good')}})).concat([{label:tr('Close')}]),()=>paused=false);paused=true}
 
 /* ===== Time-lapse video of the nest growing: replays the digging room by room on the game canvas and records it. Made on the device, nothing is uploaded ===== */
 let REC=null;const REC_W=720,REC_H=1280,REC_GROW=7.5,REC_END=2.2;
@@ -1096,7 +1096,7 @@ const TUT=[
  {t:'When an insect attacks, tap it to send your soldiers. Beat one to finish the tips!',done:()=>S.stats.preds>=1}];
 function tutTick(){const box=$('#coach');if(!box)return;const i=S&&started&&!S.visit&&S.tut!=null&&S.tut<TUT.length?S.tut:-1;
  for(const el of document.querySelectorAll('.coach-hl'))if(i<0||!TUT[i].hl||!el.matches(TUT[i].hl))el.classList.remove('coach-hl');
- if(i<0||FOLLOW||!$('#sheet').hidden||placing||!$('#ask').hidden||$('#status').classList.contains('danger')&&!$('#status').hidden&&i<TUT.length-1){box.hidden=true;return}const st=TUT[i];
+ if(i<0||FOLLOW||!$('#sheet').hidden||placing||!$('#ask').hidden||!$('#bSeal').hidden||$('#status').classList.contains('danger')&&!$('#status').hidden&&i<TUT.length-1){box.hidden=true;return}const st=TUT[i];
  if(i>0&&S.phase!=='colony'){box.hidden=true;return}
  if(S._tutI!==i){S._tutI=i;S._tutN=0}const slow=i>0&&++S._tutN>(i===TUT.length-1?720:200);
  if(slow||st.done()){S.tut++;if(!slow)sfx('good');if(S.tut>=TUT.length){const m=meta();m.tutDone=1;setMeta(m)}if(S.tut>=TUT.length)toast(tr('Great job! You know the basics. Have fun growing your colony.'),'good');box.hidden=true;return}
@@ -1187,13 +1187,13 @@ function musicTick(){if(!MUS.on||!SND.ctx||!SND.on||SND.ctx.state!=='running'||p
 const inView=(x,y)=>x>cam.x-80&&x<cam.x+viewW()+80&&y>cam.y-80&&y<cam.y+viewH()+80;
 /* ===== Evolution: spend food on upgrades that last for this colony ===== */
 const UPG={jaws:{name:'Strong jaws',desc:'Every ant bites 25% harder.'},dig:{name:'Fast diggers',desc:'Rooms are dug 30% faster.'},legs:{name:'Quick legs',desc:'Ants walk 12% faster.'},
- armor:{name:'Tough shells',desc:'New ants have 25% more health.'},queen:{name:'Big queens',desc:'Queens lay 20% more eggs.'},scouts:{name:'Smart scouts',desc:'Food shows up 30% more often.'},
+ armor:{name:'Tough shells',desc:'New ants have 25% more health.'},queen:{name:'Big queens',desc:'Queens lay 15% more eggs.'},scouts:{name:'Smart scouts',desc:'Food shows up 20% more often.'},
  venom:{name:'Poison sting',desc:'Insects your ants bite move 12% slower.'}};
-const UPG_COST=[40,120,300],upL=k=>(S&&S.up&&S.up[k])|0;
-let EVC={b:null,k:'',v:null};
-function evolved(base){if(!S)return base;const fx=pwrFx(),k=(S.upV|0)+'|'+fx;if(!S.up&&!fx)return base;if(EVC.b===base&&EVC.k===k)return EVC.v;
- const d=Object.create(base);d.dmg=base.dmg*(1+.25*upL('jaws'))*(fx==='fire'?2:fx==='army'?1.5:1);d.speed=base.speed*(1+.12*upL('legs'))*(fx==='fire'?1.3:1);d.dig=(base.dig||1)*(1+.3*upL('dig'));
- d.hp=base.hp*(1+.25*upL('armor'));d.eggRate=base.eggRate*(1+.2*upL('queen'));EVC={b:base,k,v:d};return d}
+const UPG_COST=[60,200,500],upL=k=>(S&&S.up&&S.up[k])|0;
+let EVC={b:null,u:-1,f:false,v:null};
+function evolved(base){if(!S)return base;const fx=S.pwrOn>0,u=S.upV|0;if(!S.up&&!fx)return base;if(EVC.b===base&&EVC.u===u&&EVC.f===fx)return EVC.v;const pf=fx?S.sp:'';
+ const d=Object.create(base);d.dmg=base.dmg*(1+.25*upL('jaws'))*(pf==='fire'?2:pf==='army'?1.5:1);d.speed=base.speed*(1+.12*upL('legs'))*(pf==='fire'?1.3:1);d.dig=(base.dig||1)*(1+.3*upL('dig'));
+ d.hp=base.hp*(1+.25*upL('armor'));d.eggRate=base.eggRate*(1+.15*upL('queen'));EVC={b:base,u,f:fx,v:d};return d}
 function evoSheet(){if(!S||S.phase!=='colony'){toast(tr('This unlocks when your first workers hatch.'));return}paused=true;
  sheet(tr('Evolution'),tr`Spend food to make your colony stronger. You have ${Math.floor(S.food)} food.`,Object.entries(UPG).map(([k,u])=>{const l=upL(k),c=UPG_COST[l];
   return{label:`${tr(u.name)} ${'●'.repeat(l)}${'○'.repeat(3-l)}`,sub:l>=3?tr('Fully evolved'):`${tr(u.desc)} ${tr`Cost: ${c} food`}`,fn:l>=3?evoSheet:()=>buyUpg(k)}}).concat([{label:tr('Back to the colony'),primary:1}]),()=>paused=false)}
@@ -1227,9 +1227,10 @@ function usePower(){const PW=POWERS[S.sp];if(!S||S.visit)return;if(S.phase!=='co
  else if(k==='honeypot'){for(const q of S.ants)if(!q.team&&q.kind==='queen'){q.qfood=100;q.reserve=Math.max(q.reserve||0,100)}const f=Math.max(0,Math.round(CAP.food*.6-S.food));S.food+=f;S.stats.food+=f;toast(tr('Honey feast! The queens are full and the store is stocked.'),'good')}
  else if(k==='trapjaw'){let hit=0;for(const p of foes){const dmg=Math.min(p.maxHp*(PRED[p.type].boss?.2:.45),40+sol.length*14);p.hp-=dmg;p.hit=.3;p.ours=1;hit++;let i=0;for(const a of sol){if(i++>=12)break;if(a.mode==='surface'){a.x=p.x+rr(-p.r,p.r);a.rally=p}}}toast(tr`Jaw jump! Your soldiers struck ${hit} ${P(hit,'insect','insects')}.`,'good')}
  pwrHud()}
-function pwrTick(dt){if(S.pwrCd>0)S.pwrCd-=dt;if(S.sealCd>0)S.sealCd-=dt;if(S.spring&&S.food<CAP.food){S.food=Math.min(CAP.food,S.food+dt*.25);S.stats.food+=dt*.25}if(!S.tipEvo&&S.food>=40){S.tipEvo=1;toast(tr('Tip: open Menu, then Evolution, to spend food on upgrades.'),'tip')}if(S.seal>0)S.seal-=dt;if(S.pwrOn>0){S.pwrOn-=dt;if(S.sp==='leafcutter'&&S.food<CAP.food){S.food=Math.min(CAP.food,S.food+dt*(.6+K.w*.01));S.stats.food+=dt*(.6+K.w*.01)}if(S.pwrOn<=0)S.upV=(S.upV|0)+1}}
-function pwrHud(){const b=$('#bPower');if(!b)return;const on=S&&started&&!S.visit&&S.phase==='colony';b.hidden=!on;if(!on)return;const P=POWERS[S.sp];
- setT('#pwN',tr(P.name));const cd=S.pwrCd>0?Math.ceil(S.pwrCd):0;setT('#pwT',S.pwrOn>0?tr('Active'):cd?`${cd}s`:tr('Ready'));b.classList.toggle('ready',!cd);b.classList.toggle('on',S.pwrOn>0);b.style.setProperty('--cd',cd?(1-S.pwrCd/P.cd):1)}
+function pwrTick(dt){if(S.pwrCd>0)S.pwrCd-=dt;if(S.sealCd>0)S.sealCd-=dt;if(S.spring&&S.food<CAP.food){S.food=Math.min(CAP.food,S.food+dt*.25);S.stats.food+=dt*.25}if(!S.tipEvo&&S.food>=60){S.tipEvo=1;toast(tr('Tip: open Menu, then Evolution, to spend food on upgrades.'),'tip')}if(S.seal>0)S.seal-=dt;if(S.pwrOn>0){S.pwrOn-=dt;if(S.sp==='leafcutter'&&S.food<CAP.food){S.food=Math.min(CAP.food,S.food+dt*(.6+K.w*.01));S.stats.food+=dt*(.6+K.w*.01)}if(S.pwrOn<=0)S.upV=(S.upV|0)+1}}
+function floatAbove(el){let top=innerHeight;for(const id of['#coach','#follow']){const c=$(id);if(c&&!c.hidden){const r=c.getBoundingClientRect();if(r.height)top=Math.min(top,r.top)}}el.style.bottom=top<innerHeight?(innerHeight-top+10)+'px':''}
+function pwrHud(){const b=$('#bPower');if(!b)return;const on=S&&started&&!S.visit&&S.phase==='colony'&&$('#sheet').hidden&&!REC;b.hidden=!on;if(!on)return;const P=POWERS[S.sp];
+ setT('#pwN',tr(P.name));const cd=S.pwrCd>0?Math.ceil(S.pwrCd):0;setT('#pwT',S.pwrOn>0?tr('Active'):cd?`${cd}s`:tr('Ready'));b.classList.toggle('ready',!cd);floatAbove(b);b.classList.toggle('on',S.pwrOn>0);b.style.setProperty('--cd',cd?(1-S.pwrCd/P.cd):1)}
 function powerInfo(){const P=POWERS[S.sp];return`${tr(P.name)}: ${tr(P.desc)}`}
 
 /* ===== Smarter bosses: anteater tongue, tarantula webs, burrowing centipede ===== */
@@ -1249,8 +1250,8 @@ function drawWebs(c){if(!S||!S.webs)return;c.strokeStyle='rgba(240,240,240,.75)'
 function drawBossFx(c){if(!S)return;for(const p of S.preds){if(p.type==='anteater'&&p.ntongue>0){const ent=NM.get(S.entr);if(!ent)continue;c.strokeStyle='#d46a7a';c.lineWidth=2.4;c.lineCap='round';c.beginPath();c.moveTo(p.x+p.dir*40,groundAt(p.x)-14);c.lineTo(EX(),GY-2);c.lineTo(ent.x,ent.y+30*Math.min(1,p.ntongue*2));c.stroke()}
  if(p.type==='anteater'&&p.sniff){c.fillStyle='rgba(255,90,70,.85)';c.font='bold 14px sans-serif';c.textAlign='center';c.fillText('!',EX(),GY-26-Math.abs(Math.sin(performance.now()/150))*6);c.textAlign='left'}}
  if(S.seal>0){const ent=NM.get(S.entr);if(ent){c.fillStyle='#8a5a2b';c.strokeStyle='#4e3016';c.lineWidth=1;c.fillRect(EX()-10,GY-3,20,6);c.strokeRect(EX()-10,GY-3,20,6)}}}
-function sealHud(){const b=$('#bSeal');if(!b)return;const show=S&&started&&!S.visit&&S.preds.some(p=>p.type==='anteater'&&p.life>0&&Math.abs(p.x-EX())<170);b.hidden=!show;if(!show)return;b.disabled=S.seal>0||S.sealCd>0;
- setT('#bSeal',S.seal>0?tr`Sealed ${Math.ceil(S.seal)}s`:S.sealCd>0?tr`Seal in ${Math.ceil(S.sealCd)}s`:tr('Seal the entrance'));b.classList.toggle('urgent',S.preds.some(p=>p.sniff)&&!(S.seal>0))}
+function sealHud(){const b=$('#bSeal');if(!b)return;const show=S&&started&&!S.visit&&$('#sheet').hidden&&!REC&&S.preds.some(p=>p.type==='anteater'&&p.life>0&&Math.abs(p.x-EX())<170);b.hidden=!show;if(!show)return;b.disabled=S.seal>0||S.sealCd>0;
+ setT('#bSeal',S.seal>0?tr`Sealed ${Math.ceil(S.seal)}s`:S.sealCd>0?tr`Seal in ${Math.ceil(S.sealCd)}s`:tr('Seal the entrance'));b.classList.toggle('urgent',S.preds.some(p=>p.sniff)&&!(S.seal>0));floatAbove(b)}
 function sealNest(){if(!S||S.seal>0||S.sealCd>0)return;S.seal=8;S.sealCd=18;sfx('tap');toast(tr('Workers plugged the entrance with dirt!'),'good');sealHud()}
 
 /* ===== Underground discoveries ===== */
@@ -1275,7 +1276,7 @@ function drawPet(c){const p=S&&S.pet;if(!p||p.rest>0||!inView(p.x,GY))return;dra
 /* ===== Aphid farm and ladybugs ===== */
 function ensureAphids(){if(S.aphids||S.phase!=='colony'||S.visit)return;S.aphids=[-1,1].map(sd=>({x:clamp(EX()+sd*rr(170,260),40,W-40),n:8,dew:0}))}
 function aphidTick(dt){ensureAphids();if(!S.aphids)return;for(const f of S.aphids){f.n=Math.min(12,f.n+dt*.025);f.dew+=dt*f.n*.012*(stormy()?0:1);if(f.dew>=4&&S.items.filter(i=>i.kind==='dew').length<6){f.dew=0;S.items.push({x:f.x+rr(-8,8),kind:'dew',amt:5,max:5,rot:0})}}
- S.lbT=(S.lbT??rr(120,200))-dt;if(S.lbT<=0){S.lbT=rr(140,230);const f=S.aphids.filter(a=>a.n>=4).sort((a,b)=>b.n-a.n)[0];if(f&&!S.preds.some(p=>p.type==='ladybug')&&!stormy()){spawnPred('ladybug');const p=S.preds[S.preds.length-1];p.farm=S.aphids.indexOf(f)}}}
+ S.lbT=(S.lbT??rr(330,450))-dt;if(S.lbT<=0){S.lbT=rr(140,230);const f=S.aphids.filter(a=>a.n>=4).sort((a,b)=>b.n-a.n)[0];if(f&&!S.preds.some(p=>p.type==='ladybug')&&!stormy()){spawnPred('ladybug');const p=S.preds[S.preds.length-1];p.farm=S.aphids.indexOf(f)}}}
 function ladybugAI(p,dt){const f=S.aphids&&S.aphids[p.farm|0];if(!f){p.life=-1}const tx=p.life>0&&f?f.x:(p.side<0?-60:W+60),dx=tx-p.x;if(Math.abs(dx)>3){p.dir=Math.sign(dx);p.x+=p.dir*Math.min(Math.abs(dx),PRED.ladybug.spd*dt*(p.ours?1-.12*upL('venom'):1));p.ph+=dt*8}
  else if(f&&f.n>0){f.n=Math.max(0,f.n-dt*.35);p.eat=1;if(f.n<=0){p.life=-1;toast(tr('The ladybug ate all the aphids on that plant. They will grow back.'),'bad')}}
  const a=nearAnt(p.x,14,b=>!b.team&&b.kind!=='queen');if(a){a.hp-=PRED.ladybug.dmg*dt;a.hurt=.15}
@@ -1292,7 +1293,7 @@ function aphidSheet(f){paused=true;sheet(tr('Aphid farm'),tr`${Math.round(f.n)} 
 /* ===== Winter: every 7 days the colony must survive a cold spell underground ===== */
 const stormy=()=>S&&(S.rain>0||S.winter>0);
 function winterTick(dt){if(S.visit||S.phase!=='colony')return;if(S.winterNext==null)S.winterNext=Math.max(DAY*7.25,S.t+DAY*2);
- if(S.winter>0){S.winter-=dt;if(S.winter<=0){S.winter=0;S.winterNext=S.t+DAY*7;S.stats.winters=(S.stats.winters|0)+1;ach('winter');S.winterWarn=0;toast(tr('Spring is here! Your ants can go outside again.'),'good')}return}
+ if(S.winter>0){S.winter-=dt;if(S.food>0){const u=Math.min(S.food,K.n*.0015*dt*(S.spring?.6:1));S.food-=u}else if(!S.winterHungry){S.winterHungry=1;toast(tr('The food store is empty! The queens will lay fewer eggs until spring.'),'bad')}if(S.winter<=0){S.winter=0;S.winterNext=S.t+DAY*7;S.stats.winters=(S.stats.winters|0)+1;ach('winter');S.winterWarn=0;S.winterHungry=0;toast(tr('Spring is here! Your ants can go outside again.'),'good')}return}
  const left=S.winterNext-S.t;if(left<DAY*.8&&!S.winterWarn){S.winterWarn=1;toast(tr('Winter is coming soon! Stock up the food store before it gets cold.'),'bad')}
  if(left<=0){S.winter=DAY*.55;S.rain=0;for(let i=S.items.length-1;i>=0;i--)if(S.items[i].kind!=='feast')S.items.splice(i,1);toast(tr('Winter! It is too cold outside. The ants stay underground and eat from the food store.'),'bad')}}
 function drawSnow(c,t){if(!S||!(S.winter>0))return;const x0=cam.x,x1=cam.x+viewW(),y0=Math.max(cam.y,-50),y1=Math.min(GY,cam.y+viewH());if(y1<=y0)return;const k=Math.min(1,S.winter/5);
@@ -1351,7 +1352,7 @@ function reportErr(e){console.error(e);const n=performance.now();if(n-lastErr>60
 addEventListener('error',e=>reportErr(e.error||e.message));addEventListener('unhandledrejection',e=>reportErr(e.reason));
 const setT=(id,v)=>{const el=$(id);if(el&&el.textContent!==String(v))el.textContent=v};
 
-function sheet(title,text,opts,onClose,tag){if(sheetClose){const f=sheetClose;sheetClose=null;f()}$('#shT').textContent=title;$('#shP').textContent=text||'';const box=$('#shB');box.innerHTML='';
+function sheet(title,text,opts,onClose,tag){for(const id of['#bPower','#bSeal']){const e=$(id);if(e)e.hidden=true}if(sheetClose){const f=sheetClose;sheetClose=null;f()}$('#shT').textContent=title;$('#shP').textContent=text||'';const box=$('#shB');box.innerHTML='';
  for(const o of opts){const b=document.createElement('button');b.className='opt'+(o.primary?' primary':'')+(o.danger?' danger':'');const t=document.createElement('b');t.textContent=o.label;b.appendChild(t);if(o.sub){const s=document.createElement('span');s.textContent=o.sub;b.appendChild(s)}b.onclick=()=>{closeSheet();o.fn&&o.fn()};box.appendChild(b)}
  $('#sheet').hidden=false;sheetClose=onClose||null;sheetTag=tag||null;box.firstChild&&box.firstChild.focus({preventScroll:true})}
 function closeSheet(){$('#sheet').hidden=true;sheetTag=null;if(sheetClose){const f=sheetClose;sheetClose=null;f()}}
