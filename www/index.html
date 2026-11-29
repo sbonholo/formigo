@@ -165,7 +165,7 @@ h1{margin:4px 0 8px;font:900 clamp(44px,11vw,84px)/.95 var(--display);letter-spa
       <label class="namebox" id="nameBox" for="colName">Colony name<input id="colName" maxlength="28" autocomplete="off"></label>
       <h2 class="st-h st-h2">Pick your ants</h2>
       <div id="spGrid" class="sp-grid"></div>
-      <p class="foot">Made by Pedro. Your colonies save on this device by themselves. <span class="ver">Version 3.1.</span> <button id="bImport" class="linkb">Load a backup file</button><input id="fImport" type="file" accept=".json,application/json" hidden></p>
+      <p class="foot">Made by Pedro. Your colonies save on this device by themselves. <span class="ver">Version 3.2.</span> <button id="bImport" class="linkb">Load a backup file</button><input id="fImport" type="file" accept=".json,application/json" hidden></p>
       <div class="st-actions"><button id="bStart" class="big primary">Start colony</button></div>
     </div>
   </section>
@@ -185,7 +185,11 @@ const SPECIES={
  leafcutter:{name:'Leafcutter Ant',latin:'Atta cephalotes',body:'#b0582c',dark:'#5b2810',size:1,speed:1,eggRate:1,soldierSize:1.9,soldierHead:2.1,hp:1,dmg:1,polygyny:.15,leaf:2,expo:1,stats:[3,3,3],perk:'Leaves count double. Real leafcutters grow a fungus garden on them.'},
  fire:{name:'Fire Ant',latin:'Solenopsis invicta',body:'#bf3420',dark:'#5c140a',size:.82,speed:1.25,eggRate:1.5,soldierSize:1.5,soldierHead:1.7,hp:.8,dmg:1.3,polygyny:.95,leaf:1,expo:1,stats:[4,5,2],perk:'Fast breeders. Their nests often welcome many queens.'},
  carpenter:{name:'Carpenter Ant',latin:'Camponotus pennsylvanicus',body:'#2b2522',dark:'#0c0a09',size:1.22,speed:.9,eggRate:.75,soldierSize:1.75,soldierHead:1.9,hp:2,dmg:1.2,polygyny:.05,leaf:1,expo:1,stats:[2,2,4],perk:'Big and tough with double health. Usually one queen only.'},
- army:{name:'Army Ant',latin:'Eciton burchellii',body:'#a1612c',dark:'#4b260e',size:1,speed:1.35,eggRate:1.8,soldierSize:2,soldierHead:2.3,soldierHeadCol:'#efe2c0',hp:1,dmg:2,polygyny:0,leaf:1,expo:2,stats:[5,4,5],perk:'Soldiers with giant hook jaws. Expeditions bring back double food.'}
+ army:{name:'Army Ant',latin:'Eciton burchellii',body:'#a1612c',dark:'#4b260e',size:1,speed:1.35,eggRate:1.8,soldierSize:2,soldierHead:2.3,soldierHeadCol:'#efe2c0',hp:1,dmg:2,polygyny:0,leaf:1,expo:2,stats:[5,4,5],perk:'Soldiers with giant hook jaws. Expeditions bring back double food.'},
+ bullet:{name:'Bullet Ant',latin:'Paraponera clavata',body:'#4a1d12',dark:'#1c0905',size:1.35,speed:.85,eggRate:.6,soldierSize:1.5,soldierHead:1.6,hp:1.8,dmg:1.8,polygyny:0,leaf:1,expo:1,stats:[2,1,5],perk:'Giant ants with the most painful sting on Earth. Few eggs, but every ant hits super hard.'},
+ weaver:{name:'Weaver Ant',latin:'Oecophylla smaragdina',body:'#d9822b',dark:'#6b3a0c',gaster:'#93b83d',size:.95,speed:1.15,eggRate:1.1,soldierSize:1.6,soldierHead:1.7,hp:.9,dmg:1,polygyny:.1,leaf:1,expo:1,dig:2,stats:[4,3,2],perk:'Master builders: they dig rooms twice as fast. Real weavers sew leaves together with silk.'},
+ honeypot:{name:'Honeypot Ant',latin:'Myrmecocystus mexicanus',body:'#c98a3e',dark:'#5e3a12',gaster:'#f0b13a',size:1,speed:.95,eggRate:1,soldierSize:1.6,soldierHead:1.7,hp:1.1,dmg:.9,polygyny:.2,leaf:1,expo:1,store:2,stats:[2,3,2],perk:'Food stores hold double. Some workers swell up like living honey jars.'},
+ trapjaw:{name:'Trap-jaw Ant',latin:'Odontomachus bauri',body:'#8a4b22',dark:'#3d1d08',size:1,speed:1.2,eggRate:.9,soldierSize:1.6,soldierHead:1.6,hp:1,dmg:1.5,polygyny:.05,leaf:1,expo:1,jaw:1.8,stats:[4,2,4],perk:'The fastest jaws on Earth. They snap shut in less than a millisecond, so every bite hurts.'}
 };
 const ROOMS={
  queen:{label:'Queen room',rx:34,ry:16,info:'Space for 2 more queens.'},
@@ -286,7 +290,7 @@ function carveNode(n){const pts=chamberPts(n),k=Math.floor(n.grow*pts.length);wh
 function rebuildNest(){paintDirt(nctx,NX0,NWD,11,true);paintTun();paintSides();if(!S)return;for(const e of S.edges){e.carved=0;carveEdge(e)}for(const n of S.nodes){n.carved=0;n._p=null;carveNode(n)}}
 
 let DRC=new Map(),DRF=-1,INV=null;const doneRooms=t=>{if(DRF!==S.t){DRF=S.t;DRC.clear()}let r=DRC.get(t);if(!r){r=S.nodes.filter(n=>n.done&&n.type===t);DRC.set(t,r)}return r};
-function caps(){const c={pop:10,brood:10,food:25,queens:0};for(const n of S.nodes){if(!n.done)continue;switch(n.type){case'home':c.pop+=40;break;case'mega':c.pop+=1000;break;case'barracks':c.pop+=20;break;case'nursery':c.brood+=30;c.pop+=4;break;case'food':c.food+=60;c.pop+=4;break;case'queen':c.queens+=2;c.pop+=4;break;case'royal':c.queens+=8;c.pop+=10;break}}c.pop=Math.min(c.pop,5000);return c}
+function caps(){const c={pop:10,brood:10,food:25,queens:0};for(const n of S.nodes){if(!n.done)continue;switch(n.type){case'home':c.pop+=40;break;case'mega':c.pop+=1000;break;case'barracks':c.pop+=20;break;case'nursery':c.brood+=30;c.pop+=4;break;case'food':c.food+=60;c.pop+=4;break;case'queen':c.queens+=2;c.pop+=4;break;case'royal':c.queens+=8;c.pop+=10;break}}c.pop=Math.min(c.pop,5000);c.food=Math.round(c.food*(SP().store||1));return c}
 
 function rr2(r){return 70+r()*90}
 function deepStuff(c,r,x0,w,deep){
@@ -376,9 +380,9 @@ function leaveDig(a){const e=S.edges[a.digE];a.state='idle';a.path=[];
 function finishDig(){const d=S.dig.shift();if(!d)return;const n=NM.get(d.n);n.done=true;n.grow=1;if(n.type==='tunnel'){S.tunnel={node:n.id,lvl:S.rival?S.rival.level:0};toast('The secret tunnel reached the rival queen room! Tap the rival nest to attack through it.','good');return}if(n.type==='royal'){for(const q of S.ants)if(q.kind==='queen'&&!q.team&&q.state==='queen')goTo(q,n.id);setTimeout(()=>toast('All your queens are moving into the Royal chamber!','good'),600)}carveNode(n);recount();S.stats.rooms++;if(n.y>1060&&!S.stats.deep){S.stats.deep=1;toast('Your ants dug a room deep underground!','good')}toast(`New ${ROOMS[n.type].label} is ready!`,'good')}
 function digW(a,dt,spd){const d=S.dig[0];if(!d||d.e!==a.digE){leaveDig(a);return}const e=S.edges[d.e],n=NM.get(d.n),L=edgeLen(e),sp=SP();a.dt2+=dt;
  if(!e.done){const tip=Math.max(0,e.p-6/L);if(a.et<tip){a.et=Math.min(tip,a.et+spd*dt/L);const p=edgePt(e,a.et),q=edgePt(e,Math.min(1,a.et+.03));a.x=p.x;a.y=p.y;turn(a,Math.atan2(q.y-p.y,q.x-p.x),dt);a.ph+=spd*dt}
-  else{e.p=Math.min(1,e.p+(e.tunnel?14:7)*sp.speed*(a.superW?2:1)*dt/L);carveEdge(e);a.ph+=dt*14;if(e.p>=1)e.done=true;const p=edgePt(e,a.et);a.x=p.x+Math.sin(a.ph)*.5;a.y=p.y}}
+  else{e.p=Math.min(1,e.p+(e.tunnel?14:7)*sp.speed*(sp.dig||1)*(a.superW?2:1)*dt/L);carveEdge(e);a.ph+=dt*14;if(e.p>=1)e.done=true;const p=edgePt(e,a.et);a.x=p.x+Math.sin(a.ph)*.5;a.y=p.y}}
  else if(a.node!==n.id){a.et=Math.min(1,a.et+spd*dt/L);const p=edgePt(e,a.et);a.x=p.x;a.y=p.y;a.ph+=spd*dt;if(a.et>=1)a.node=n.id}
- else{if(!a.cp||R()<dt*.5)a.cp=roomPt(n,Math.max(.2,n.grow));if(moveTo(a,a.cp,dt,spd*.6))a.ph+=dt*14;n.grow=Math.min(1,n.grow+.07*sp.speed*(a.superW?2:1)*dt);carveNode(n);if(n.grow>=1){finishDig();return}}
+ else{if(!a.cp||R()<dt*.5)a.cp=roomPt(n,Math.max(.2,n.grow));if(moveTo(a,a.cp,dt,spd*.6))a.ph+=dt*14;n.grow=Math.min(1,n.grow+.07*sp.speed*(sp.dig||1)*(a.superW?2:1)*dt);carveNode(n);if(n.grow>=1){finishDig();return}}
  if(a.dt2>7&&!e.tunnel){a.carry='dirt';leaveDig(a)}}
 function pickItem(a){let best=null,bs=1e9;for(const it of S.items){if(S.rival&&S.rival.alive&&Math.abs(it.x-S.rival.x)<130)continue;let tg=0;for(const b of S.ants)if(b.tgt===it)tg++;if(tg>=it.amt+1)continue;const s=Math.abs(it.x-EX())+Math.abs(it.x-a.x)*.5+tg*30;if(s<bs){bs=s;best=it}}return best}
 function surfW(a,dt,spd){
@@ -425,8 +429,8 @@ function updQ(q,dt){const sp=SP();switch(q.state){
  case'fly':{q.ph+=dt*30;const tx=q.lx,ty=groundAt(q.lx)-4,dx=tx-q.x,dy=ty-q.y,d=Math.hypot(dx,dy);if(d<3){q.mode='surface';q.state='land';q.t=0;q.y=ty;break}const m=Math.min(d,(q.founder?95:55)*dt);q.x+=dx/d*m;q.y+=dy/d*m+Math.sin(S.t*3)*.3;turn(q,Math.atan2(dy,dx),dt);break}
  case'land':q.t+=dt;q.ph+=dt*2;if(q.t>1.5){if(q.founder){q.wings=false;wingDrop(q);q.state='walk';toast('She landed and pulled off her wings. Time to dig!','good')}else{q.state='visit';q.t=0;showVisitor(q)}}break;
  case'walk':if(walkSurf(q,QX,dt,12))startFounding(q);break;
- case'fdig':{const e=S.edges[0],Qn=NM.get(e.b),L=edgeLen(e);if(!e.done){e.p=Math.min(1,e.p+7.5*sp.speed*dt/L);carveEdge(e);S.mound=Math.min(60,S.mound+dt*.1);const p=edgePt(e,Math.max(0,e.p-5/L)),p2=edgePt(e,e.p);q.x=p.x;q.y=p.y;turn(q,Math.atan2(p2.y-p.y,p2.x-p.x),dt);q.ph+=dt*10;if(e.p>=1){e.done=true;q.node=Qn.id}}
-  else{if(!q.cp||R()<dt*.6)q.cp=roomPt(Qn,Math.max(.25,Qn.grow));moveTo(q,q.cp,dt,8);Qn.grow=Math.min(1,Qn.grow+.11*sp.speed*dt);carveNode(Qn);if(Qn.grow>=1){Qn.done=true;q.state='queen';q.eggT=0;S.phase='founding';recount();toast('Her first room is done. Now she lays eggs!','good')}}break}
+ case'fdig':{const e=S.edges[0],Qn=NM.get(e.b),L=edgeLen(e);if(!e.done){e.p=Math.min(1,e.p+7.5*sp.speed*(sp.dig||1)*dt/L);carveEdge(e);S.mound=Math.min(60,S.mound+dt*.1);const p=edgePt(e,Math.max(0,e.p-5/L)),p2=edgePt(e,e.p);q.x=p.x;q.y=p.y;turn(q,Math.atan2(p2.y-p.y,p2.x-p.x),dt);q.ph+=dt*10;if(e.p>=1){e.done=true;q.node=Qn.id}}
+  else{if(!q.cp||R()<dt*.6)q.cp=roomPt(Qn,Math.max(.25,Qn.grow));moveTo(q,q.cp,dt,8);Qn.grow=Math.min(1,Qn.grow+.11*sp.speed*(sp.dig||1)*dt);carveNode(Qn);if(Qn.grow>=1){Qn.done=true;q.state='queen';q.eggT=0;S.phase='founding';recount();toast('Her first room is done. Now she lays eggs!','good')}}break}
  case'visit':q.t+=dt;if(q.t>45){q.state='leave';hideVisitor();toast('The visiting queen flew away.')}break;
  case'join':if(walkSurf(q,EX(),dt,14)){enterNest(q);q.state='joinIn';const rm=pickRoom('queen');if(rm!=null)goTo(q,rm)}break;
  case'joinIn':if(!q.path.length||stepPath(q,dt,10)){const ry=doneRooms('royal')[0];if(ry&&q.node!==ry.id&&!q.toRoyal){q.toRoyal=1;goTo(q,ry.id);break}q.state='queen';q.visitor=false;q.wings=false;wingDrop(q);q.eggT=0;q.qfood=80;recount();toast(`The new queen moved in! You have ${K.q} queens now.`,'good')}break;
@@ -670,12 +674,12 @@ function drawAntVec(c,a,sp){const len=9*a.size,u=len/10,sol=a.kind==='soldier',q
  c.save();c.translate(a.x,a.y-(a.air||0));c.rotate(a.ang);const body=a.hurt>0?'#ff8466':sp.body,dark=sp.dark;
  c.strokeStyle=dark;c.lineWidth=Math.max(.6,.75*u);c.lineCap='round';c.lineJoin='round';
  for(let i=-1;i<=1;i++)for(const s of[-1,1]){const ph=a.ph+((i+(s>0?1:0))&1)*Math.PI,sw=Math.sin(ph)*1.5*u,lift=Math.max(0,Math.cos(ph))*.5*u,hx=i*1.1*u*ts,hy=s*.7*u*ts,kx=hx+i*1.3*u+sw*.5,ky=s*(2.6*u+lift)*ts;c.beginPath();c.moveTo(hx,hy);c.lineTo(kx,ky);c.lineTo(kx+i*1.6*u+sw,s*4.1*u*ts);c.stroke()}
- const gx=-3.9*u*(qn?1.3:1);c.fillStyle=body;c.beginPath();c.ellipse(gx,0,2.9*u*gs,2.1*u*gs,0,0,TAU);c.fill();
+ const gx=-3.9*u*(qn?1.3:1);c.fillStyle=a.hurt>0||!sp.gaster?body:sp.gaster;c.beginPath();c.ellipse(gx,0,2.9*u*gs,2.1*u*gs,0,0,TAU);c.fill();
  if(qn){c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=.5*u;for(let k=-1;k<=1;k++){c.beginPath();c.ellipse(gx+k*1.6*u*gs,0,.5*u,2*u*gs*.95,0,0,TAU);c.stroke()}}
  c.beginPath();c.ellipse(-1.6*u*ts,0,.8*u,.7*u,0,0,TAU);c.fill();c.beginPath();c.ellipse(0,0,1.8*u*ts,1.05*u*ts,0,0,TAU);c.fill();
  const hx=1.6*u*ts+1.3*u*hs,hr=1.35*u*hs;c.fillStyle=sol&&sp.soldierHeadCol?sp.soldierHeadCol:body;c.beginPath();c.ellipse(hx,0,hr*1.05,hr,0,0,TAU);c.fill();
  if(sol){c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=.4*u;c.beginPath();c.moveTo(hx-hr*.9,0);c.lineTo(hx+hr*.5,0);c.stroke()}
- c.strokeStyle=dark;c.lineWidth=Math.max(.6,.6*u*(sol?1.6:1));const mj=sol?hr*(sp.soldierHeadCol?1.5:.95):hr*.7,open=(a.state==='digging'||a.bite)?Math.abs(Math.sin(a.ph))*.45:.08;
+ c.strokeStyle=dark;c.lineWidth=Math.max(.6,.6*u*(sol?1.6:1));const mj=(sol?hr*(sp.soldierHeadCol?1.5:.95):hr*.7)*(sp.jaw||1),open=(a.state==='digging'||a.bite)?Math.abs(Math.sin(a.ph))*.45:.08;
  for(const s of[-1,1]){c.beginPath();c.moveTo(hx+hr*.8,s*hr*.45);c.quadraticCurveTo(hx+hr*.8+mj*.8,s*(hr*.5+mj*(.35+open)),hx+hr*.8+mj,s*hr*(sp.soldierHeadCol&&sol?-.25:.05));c.stroke()}
  c.lineWidth=Math.max(.5,.45*u);for(const s of[-1,1]){const w=Math.sin(a.ph*.7+s)*.4;c.beginPath();c.moveTo(hx+hr*.5,s*hr*.5);c.lineTo(hx+hr*.5+1.6*u,s*(hr*.5+1.8*u));c.lineTo(hx+hr*.5+3.4*u,s*(hr*.5+(1.2+w)*u));c.stroke()}
  c.fillStyle='rgba(255,255,255,.22)';c.beginPath();c.ellipse(gx+.6*u*gs,-.8*u*gs,1.1*u*gs,.6*u*gs,-.3,0,TAU);c.fill();c.beginPath();c.ellipse(hx+.2*u,-.5*hr,.5*hr,.28*hr,0,0,TAU);c.fill();
@@ -948,7 +952,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeShe
 function showVisitor(q){$('#askMsg').textContent='A new queen wants to join your colony.';$('#ask').hidden=false;sfx('good')}
 function hideVisitor(){$('#ask').hidden=true}
 $('#bAskY').onclick=()=>{hideVisitor();acceptVisitor()};$('#bAskN').onclick=()=>{hideVisitor();rejectVisitor()};
-function digSheet(){if(!S)return;sheet('Dig a new room',`Ants ${K.n+S.brood.length}/${CAP.pop} · Brood ${S.brood.length}/${CAP.brood} · Food ${S.food}/${CAP.food} · Queens ${K.q}/${CAP.queens}`,['royal','queen','home','mega','nursery','food','barracks'].map(t=>({label:ROOMS[t].label,sub:ROOMS[t].info,primary:t==='royal'&&!doneRooms('royal').length,fn:()=>startPlace(t)})))}
+function digSheet(){if(!S)return;sheet('Dig a new room',`Ants ${K.n+S.brood.length}/${CAP.pop} · Brood ${S.brood.length}/${CAP.brood} · Food ${S.food}/${CAP.food} · Queens ${K.q}/${CAP.queens}`,['royal','queen','home','mega','nursery','food','barracks'].map(t=>({label:ROOMS[t].label,sub:t==='food'&&SP().store>1?`Stores ${60*SP().store} more food.`:ROOMS[t].info,primary:t==='royal'&&!doneRooms('royal').length,fn:()=>startPlace(t)})))}
 let placing=null;function startPlace(t){placing=t;$('#place').hidden=false;$('#placeMsg').textContent=`Tap underground where the ${ROOMS[t].label} should go`;if(cam.y+viewH()/2<GY+40){camFree=true;centerOn(EX(),GY+260)}}
 function endPlace(){placing=null;$('#place').hidden=true}
 $('#bAuto').onclick=()=>{const t=placing;endPlace();if(t)planRoom(t)};$('#bPlaceX').onclick=endPlace;
