@@ -34,6 +34,16 @@ html,body{height:100%;margin:0;background:var(--moss);color:var(--ink);font-fami
 .toast.bad{border-color:rgba(236,91,65,.8)}.toast.tip{border-color:rgba(242,172,53,.8);color:#ffe9c2}
 .toast.out{opacity:0;transform:translateY(-6px);transition:.35s}
 @keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+.btn .l-short{display:none}
+@media (max-width:430px){
+.btn .l-long{display:none}.btn .l-short{display:inline}
+.btn{font-size:10.5px;letter-spacing:-.1px}
+#status,.toast,#ask{font-size:12.5px;padding:5px 10px;border-radius:10px}
+#ask{padding:6px 6px 6px 10px;gap:6px}
+#ask button{min-height:40px;font-size:13px;padding:0 12px}
+#toasts{gap:4px}
+}
+
 #bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding-top:8px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));pointer-events:none}
 .btn{pointer-events:auto;flex:1 1 0;min-width:44px;max-width:92px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 2px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 11px/1.1 var(--body);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -138,7 +148,7 @@ h1{margin:4px 0 8px;font:900 clamp(44px,11vw,84px)/.95 var(--display);letter-spa
   <div id="place" hidden><span id="placeMsg"></span><button id="bAuto">Ants choose</button><button id="bPlaceX">Cancel</button></div>
   <canvas id="mini" hidden aria-label="Map of the whole jungle. Tap or drag to move the camera."></canvas>
   <nav id="bar" hidden>
-    <button class="btn" id="bExpo"><svg viewBox="0 0 24 24"><path d="M3 12h13M12 7l5 5-5 5M21 4v16"/></svg>Expedition</button>
+    <button class="btn" id="bExpo"><svg viewBox="0 0 24 24"><path d="M3 12h13M12 7l5 5-5 5M21 4v16"/></svg><span class="l-long">Expedition</span><span class="l-short">Explore</span></button>
     <button class="btn" id="bFeed"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>Feed queens</button>
     <button class="btn" id="bDig"><svg viewBox="0 0 24 24"><path d="M14 3l7 7-3 3-7-7zM12 8l-8 8v4h4l8-8"/></svg>Dig room</button>
     <button class="btn" id="bCaste"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="5"/><path d="M9 9 6 4M15 9l3-5M8 17l-3 3M16 17l3 3"/></svg><span id="lCaste">Mix</span></button>
@@ -935,7 +945,7 @@ function setSound(on){SND.on=on;try{localStorage.setItem('pedro-ant-kingdom-soun
 document.addEventListener('visibilitychange',()=>{if(!SND.ctx)return;if(document.hidden)SND.ctx.suspend().catch(()=>{});else if(SND.on)SND.ctx.resume().catch(()=>{})});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))sfx('tap')},true);
 
-function toast(msg,kind){if(S&&S.offline)return;const box=$('#toasts');if(!box)return;for(const o of box.children)if(o.textContent===msg&&!o.classList.contains('out'))return;const el=document.createElement('div');el.className='toast '+(kind||'');el.textContent=msg;el.setAttribute('role','status');box.prepend(el);const max=innerHeight<520?1:innerHeight<700||innerWidth<500?2:3;while(box.children.length>max)box.lastChild.remove();if(kind==='good')sfx('good');else if(kind==='bad')sfx('bad');setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)},kind==='tip'?6500:kind==='bad'?4800:3800)}
+function toast(msg,kind){if(S&&S.offline)return;const box=$('#toasts');if(!box)return;for(const o of box.children)if(o.textContent===msg&&!o.classList.contains('out'))return;const el=document.createElement('div');el.className='toast '+(kind||'');el.textContent=msg;el.setAttribute('role','status');box.prepend(el);const busy=!$('#ask').hidden||!$('#status').hidden;const max=innerWidth<500||innerHeight<700?(busy&&kind!=='bad'?0:1):(busy?2:3);if(!max){el.remove();return}while(box.children.length>max)box.lastChild.remove();if(kind==='good')sfx('good');else if(kind==='bad')sfx('bad');setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)},kind==='tip'?6500:kind==='bad'?4800:3800)}
 /* One-time tips for new players, saved with the colony */
 function tip(k,msg){if(!S||S.offline)return;S.tips=S.tips||{};if(S.tips[k]||S.t-(S.tipT||-99)<25)return;S.tips[k]=1;S.tipT=S.t;toast('Tip: '+msg,'tip')}
 function reportErr(e){console.error(e);const n=performance.now();if(n-lastErr>6000){lastErr=n;toast('Oops, something glitched. Your colony keeps going.','bad')}}

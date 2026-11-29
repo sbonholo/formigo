@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     tags: ["v*"]
+    branches: [main]
+    paths: ["www/**", "ios/**", "capacitor.config.json", "package.json"]
 jobs:
   build:
     runs-on: macos-latest
