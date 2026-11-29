@@ -25,6 +25,9 @@ html,body{height:100%;margin:0;background:var(--moss);color:var(--ink);font-fami
 .chip b{font-weight:700}.chip svg{width:14px;height:14px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.chip.warn svg{stroke:#ffd2c8}.chip .k{display:none}.chip.pop,.btn.pop{animation:pop .5s ease-out}@keyframes pop{0%{transform:scale(.6);opacity:0}45%{transform:scale(1.14);border-color:var(--amber)}}.chip{position:relative;height:32px}.chip::after{content:"";position:absolute;left:-2px;right:-2px;top:-9px;bottom:-3px}#hud2 .chip::after{top:-3px;bottom:-9px}
 .pwr{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 214px);width:78px;height:78px;border-radius:50%;border:2px solid var(--line);padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--ink);cursor:pointer;z-index:5;background:radial-gradient(circle,rgba(20,36,27,.96) 60%,transparent 61%),conic-gradient(var(--amber) calc(var(--cd,1)*360deg),rgba(255,255,255,.12) 0);box-shadow:0 4px 14px rgba(0,0,0,.35)}.pwr #pwN{font:800 11px/1.05 var(--display);text-align:center}.pwr #pwT{font-size:11px;color:var(--muted)}.pwr.ready{border-color:var(--amber);animation:pwrGlow 1.6s ease-in-out infinite}.pwr.ready #pwT{color:var(--amber)}.pwr.on{border-color:var(--leaf)}@keyframes pwrGlow{50%{box-shadow:0 0 0 6px rgba(242,172,53,.25),0 4px 14px rgba(0,0,0,.35)}}
 #bSeal{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 222px);min-height:46px;padding:0 20px;border-radius:999px;border:2px solid #8a5a2b;background:#5a3a1c;color:#fff3dc;font:800 15px var(--display);cursor:pointer;z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.4)}#bSeal:disabled{opacity:.6}#bSeal.urgent{background:#c8402a;border-color:#ffb199;animation:hl .6s ease-in-out infinite}
+.bigtext .toast,.bigtext #status,.bigtext #coach,.bigtext #follow{font-size:16.5px}.bigtext #shP{font-size:17px;line-height:1.45}.bigtext #shB b{font-size:17px}.bigtext #shB span{font-size:15px}
+.lowfx .pwr.ready,.lowfx .coach-hl,.lowfx #bSeal.urgent{animation:none}
+#toasts2{position:absolute;z-index:31;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);width:min(460px,calc(100% - 32px));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}#toasts2 .toast{pointer-events:auto}
 .nomini .pwr{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}.nomini #bSeal{bottom:calc(env(safe-area-inset-bottom,0px) + 156px)}
 .nomini #coach,.nomini #follow{bottom:calc(env(safe-area-inset-bottom,0px) + 82px)}.nomini #place{bottom:calc(env(safe-area-inset-bottom,0px) + 82px)!important}
 .chip.warn{border-color:var(--red);color:#ffd2c8}
@@ -54,7 +57,7 @@ html,body{height:100%;margin:0;background:var(--moss);color:var(--ink);font-fami
 .btn:active{transform:translateY(1px)}
 .btn.hot{background:var(--amber);color:var(--amber-ink);border-color:transparent}.btn.locked{opacity:.45}
 button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-#sheet{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,12,9,.45)}
+#sheet{z-index:30;position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,12,9,.45)}
 .sheet-in{width:100%;max-width:560px;max-height:85%;overflow-y:auto;background:var(--panel-solid);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding-top:18px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));box-shadow:0 -10px 40px rgba(0,0,0,.4)}
 .sheet-in h2{margin:0 0 6px;font:800 22px/1.15 var(--display);text-wrap:balance}
 .sheet-in p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.45;white-space:pre-line}
@@ -178,6 +181,7 @@ h1{margin:4px 0 8px;font:900 clamp(44px,11vw,84px)/.95 var(--display);letter-spa
     <button class="btn" id="bMenu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
   </nav>
   <section id="sheet" hidden><div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="shT"><h2 id="shT"></h2><p id="shP"></p><div id="shB" class="opts"></div></div></section>
+  <div id="toasts2" aria-live="polite"></div>
   <section id="start">
     <div class="st-in">
       <h1 class="wordmark"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#mascot"/></svg>Formigo</h1>
@@ -199,7 +203,7 @@ h1{margin:4px 0 8px;font:900 clamp(44px,11vw,84px)/.95 var(--display);letter-spa
       <label class="namebox" id="nameBox" for="colName">Colony name<input id="colName" maxlength="28" autocomplete="off"></label>
       <h2 class="st-h st-h2 sp-head">Pick your ants <button id="bBook" class="linkb">Ant Book</button></h2>
       <div id="spGrid" class="sp-grid"></div>
-      <div class="st-links"><button id="bVisit" class="linkb">Visit a friend</button><button id="bAch" class="linkb">Achievements</button></div>
+      <div class="st-links"><button id="bVisit" class="linkb">Visit a friend</button><button id="bAch" class="linkb">Achievements</button><button id="bHelp2" class="linkb">How to play</button><button id="bSet" class="linkb">Settings</button></div>
       <p class="foot">Made by Pedro. Your colonies save on this device by themselves. <span class="ver">Version 1.0.1.</span> <button id="bImport" class="linkb">Load a backup file</button><input id="fImport" type="file" accept=".json,application/json" hidden></p>
       <div class="st-actions"><button id="bStart" class="big primary">Start colony</button></div>
     </div>
@@ -562,7 +566,7 @@ function update(dt){S.t+=dt;if(S.feedQ>0)S.feedQ-=dt;INV=null;for(const a of S.a
  for(let i=S.ants.length-1;i>=0;i--){const a=S.ants[i];if(a.hp>0)continue;S.ants.splice(i,1);if(a.expo&&S.expo){S.expo.lost++;S.expoChk=1}if(a.kind!=='queen')fx(a.x,a.y,'poof')}
  if(S.expoChk){S.expoChk=0;checkExpo()}
  updBrood(dt);for(let i=S.preds.length-1;i>=0;i--)if(S.preds[i])updPred(S.preds[i],dt);
- if(!S.visit){pwrTick(dt);winterTick(dt);if(S.phase==='colony'){aphidTick(dt);webTick(dt);petTick(dt)}}
+ if(!S.visit){pwrTick(dt);winterTick(dt);survTick(dt);if(S.phase==='colony'){aphidTick(dt);webTick(dt);petTick(dt)}}
  if(S.phase==='colony'){S.nextItem-=dt;if(S.nextItem<=0){S.nextItem=rr(5,10)/clamp(K.w/120,1,8)/(1+.2*upL('scouts'));if(S.items.length<clamp(8+K.w/40,8,40)&&!(S.winter>0))spawnItem()}
   if(K.w>=6&&!stormy()){S.nextPred-=dt;if(S.nextPred<=0){S.nextPred=modPred()*rr(50,90)*(K.s>3?.8:1.2);if(S.preds.length<2){const r=R();spawnPred(pickPred())}}}}
  if(!S.offline){updRival(dt);nestFights(dt)}updEvents(dt);updSeason(dt);if(!S.offline)updVisitor(dt);upkeep(dt);autoDig(dt);milestones();quests()}
@@ -958,7 +962,7 @@ const SP_FACTS={
  weaver:['They build nests by sewing leaves together with silk made by their larvae.','Workers hold on to each other to make chains and pull leaves closer.','Farmers in Asia have used them to protect fruit trees for over 1,700 years.'],
  honeypot:['Some workers, called repletes, fill up with nectar until they are as round as grapes.','The repletes hang from the ceiling like living honey jars and feed the colony.','They live in deserts, where food can be hard to find.'],
  trapjaw:['Their jaws snap shut faster than almost anything in nature.','They can snap their jaws against the ground to jump away from danger.','They live in warm forests of Central and South America.']};
-function antBook(){const ks=Object.keys(SPECIES);sheet(tr('Ant Book'),tr`${spCount()} of ${ks.length} ants unlocked. Tap an ant to read about it.`,ks.map(k=>({label:spOpen(k)?SPECIES[k].name:tr`${SPECIES[k].name} (locked)`,sub:spOpen(k)?SPECIES[k].latin:unlockText(k),fn:()=>antPage(k)})).concat([{label:tr('Close')}]),S&&started?()=>paused=false:null);if(S&&started)paused=true}
+function antBook(){const ks=Object.keys(SPECIES);sheet(tr('Ant Book'),tr`${spCount()} of ${ks.length} ants unlocked. Tap an ant to read about it.`,ks.map(k=>({label:spOpen(k)?SPECIES[k].name:tr`${SPECIES[k].name} (locked)`,sub:spOpen(k)?SPECIES[k].latin:unlockText(k),fn:()=>antPage(k)})).concat([{label:tr('Creatures of the jungle'),sub:tr('Spiders, beetles, anteaters and more'),fn:creaturesSheet},{label:tr('Close')}]),S&&started?()=>paused=false:null);if(S&&started)paused=true}
 function antPage(k){const sp=SPECIES[k],o=spOpen(k),f=(SP_FACTS[k]||[]).map(x=>'· '+tr(x)).join('\n');
  const opts=[{label:tr('Back to the Ant Book'),primary:1,fn:antBook}];if(!o&&storeOn())opts.unshift({label:tr('Unlock every ant now'),sub:tr('Full Kingdom'),fn:kingdomOffer});
  sheet(sp.name,`${sp.latin}\n\n${f}\n\n${tr('In the game:')} ${sp.perk}\n${tr('Special power:')} ${tr(POWERS[k].name)}. ${tr(POWERS[k].desc)}${o?'':'\n\n'+unlockText(k)}`,opts.concat([{label:tr('Close')}]),S&&started?()=>paused=false:null)}
@@ -1174,7 +1178,7 @@ function drawSeason(c){const s=seasonNow();if(!s)return;const x0=Math.max(0,cam.
   const cols=['#ff4d4d','#ffd24d','#4dd2ff','#6dff7a'];for(let x=x0-(x0%24);x<=x1;x+=24){const y=groundAt(x)-30+Math.sin(x*.05)*5+2.5,k=((x/24)|0)%4,on=Math.sin(t*3+x)>-.3;c.fillStyle=on?cols[k]:'rgba(80,80,80,.8)';c.beginPath();c.ellipse(x,y,1.8,2.6,0,0,TAU);c.fill()}}
  else if(s.def.k==='junina'){const cols=['#ff5a5a','#ffd84a','#4ac3ff','#6ce46a','#ff8ad8'];c.strokeStyle='rgba(60,45,25,.75)';c.lineWidth=.7;for(let x=x0-(x0%140);x<=x1;x+=140){const y=groundAt(x)-46;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+70,y+14,x+140,groundAt(x+140)-46);c.stroke();
    for(let k=1;k<10;k++){const u=k/10,px=x+140*u,py=(1-u)*(1-u)*y+2*u*(1-u)*(y+14)+u*u*(groundAt(x+140)-46);c.fillStyle=cols[(k+((x/140)|0))%5];c.beginPath();c.moveTo(px-3,py);c.lineTo(px+3,py);c.lineTo(px,py+6+Math.sin(t*2+k)*.6);c.closePath();c.fill()}}}
- else if(s.def.k==='carnaval'){const cols=['#ff4fa3','#ffe14f','#4fd8ff','#7dff6a','#b07bff'];const n=Math.min(160,(x1-x0)/4|0);for(let i=0;i<n;i++){const x=x0+((i*97.3+t*12*(1+i%3))%(x1-x0+1)),y0=groundAt(x)-150,y=y0+((i*53.1+t*(18+i%5*4))%146);c.fillStyle=cols[i%5];c.save();c.translate(x,y);c.rotate(t*2+i);c.fillRect(-3,-1.8,6,3.6);c.restore()}}}
+ else if(s.def.k==='carnaval'&&!PREF.lowfx){const cols=['#ff4fa3','#ffe14f','#4fd8ff','#7dff6a','#b07bff'];const n=Math.min(160,(x1-x0)/4|0);for(let i=0;i<n;i++){const x=x0+((i*97.3+t*12*(1+i%3))%(x1-x0+1)),y0=groundAt(x)-150,y=y0+((i*53.1+t*(18+i%5*4))%146);c.fillStyle=cols[i%5];c.save();c.translate(x,y);c.rotate(t*2+i);c.fillRect(-3,-1.8,6,3.6);c.restore()}}}
 
 /* ===== Music: a calm jungle tune, and a faster one when a boss or raid shows up ===== */
 const MUS={on:true,next:0,step:0,mode:'calm'};try{MUS.on=localStorage.getItem('formigo-music')!=='off'}catch(e){}
@@ -1290,6 +1294,15 @@ function drawLadybug(c,p){const s=p.r/9,y=groundAt(p.x)-5*s;c.save();c.translate
 function aphidAt(wx,wy){if(!S.aphids)return null;return S.aphids.find(f=>Math.abs(wx-f.x)<14&&wy<groundAt(f.x)+2&&wy>groundAt(f.x)-50)}
 function aphidSheet(f){paused=true;sheet(tr('Aphid farm'),tr`${Math.round(f.n)} aphids live on this plant. They make sweet honeydew that your ants collect. Ladybugs eat aphids, so send soldiers to chase them away.`,[{label:tr('Back to the colony'),primary:1}],()=>paused=false)}
 
+
+/* ===== Survival: every 4 days from day 5 the rival sends a great raid that goes for the queen ===== */
+function survTick(dt){if(S.mode!=='survival'||S.phase!=='colony'||S.visit)return;const rv=S.rival;if(S.grNext==null)S.grNext=DAY*4.6;
+ if(!rv||!rv.alive){if(S.t>S.grNext)S.grNext=S.t+DAY;return}
+ if(!S.grWarn&&S.t>=S.grNext-DAY*.4){S.grWarn=1;sfx('bad');toast(tr`A great raid is coming soon! The rival ${RSP().plural} will go for your queen. Get your soldiers ready.`,'bad')}
+ if(S.t>=S.grNext&&!S.raid){S.grNext=S.t+DAY*4;S.grWarn=0;S.stats.greatRaids=(S.stats.greatRaids|0)+1;const n=Math.min(260,Math.round(10+dayNow()*3+K.s*.35));
+  for(let i=0;i<n;i++){const a=mkAnt('soldier',rv.x+rr(-14,14),groundAt(rv.x)-4,{team:1,mode:'surface',state:'raid'});a.t=0}
+  S.raid={t:45+Math.abs(rv.x-EX())/(18*RSP().speed)};buzz(80);toast(tr`GREAT RAID! ${n} rival soldiers are marching on your nest!`,'bad')}}
+
 /* ===== Winter: every 7 days the colony must survive a cold spell underground ===== */
 const stormy=()=>S&&(S.rain>0||S.winter>0);
 function winterTick(dt){if(S.visit||S.phase!=='colony')return;if(S.winterNext==null)S.winterNext=Math.max(DAY*7.25,S.t+DAY*2);
@@ -1297,9 +1310,70 @@ function winterTick(dt){if(S.visit||S.phase!=='colony')return;if(S.winterNext==n
  const left=S.winterNext-S.t;if(left<DAY*.8&&!S.winterWarn){S.winterWarn=1;toast(tr('Winter is coming soon! Stock up the food store before it gets cold.'),'bad')}
  if(left<=0){S.winter=DAY*.55;S.rain=0;for(let i=S.items.length-1;i>=0;i--)if(S.items[i].kind!=='feast')S.items.splice(i,1);toast(tr('Winter! It is too cold outside. The ants stay underground and eat from the food store.'),'bad')}}
 function drawSnow(c,t){if(!S||!(S.winter>0))return;const x0=cam.x,x1=cam.x+viewW(),y0=Math.max(cam.y,-50),y1=Math.min(GY,cam.y+viewH());if(y1<=y0)return;const k=Math.min(1,S.winter/5);
- if(!SKY)SKY=skyPath();c.fillStyle=`rgba(200,220,240,${(.22*k).toFixed(3)})`;c.fill(SKY);c.fillStyle=`rgba(255,255,255,${(.85*k).toFixed(2)})`;const n=Math.min(260,(x1-x0)*(y1-y0)/900|0),fr=v=>v-Math.floor(v);
+ if(!SKY)SKY=skyPath();c.fillStyle=`rgba(200,220,240,${(.22*k).toFixed(3)})`;c.fill(SKY);c.fillStyle=`rgba(255,255,255,${(.85*k).toFixed(2)})`;const n=Math.min(PREF.lowfx?50:260,(x1-x0)*(y1-y0)/900|0),fr=v=>v-Math.floor(v);
  for(let i=0;i<n;i++){const h1=fr(Math.sin(i*12.9898)*43758.5453),h2=fr(Math.sin(i*78.233)*24634.6345),x=x0+fr(h1+Math.sin(t*.5+i)*.01)*(x1-x0),y=y0+fr(h2+t*.03)*(y1-y0);c.beginPath();c.arc(x,y,1.2+h1,0,TAU);c.fill()}
  c.fillStyle=`rgba(245,250,255,${(.9*k).toFixed(2)})`;c.beginPath();c.moveTo(x0,GY+4);for(let x=x0-(x0%10);x<=x1+10;x+=10)c.lineTo(x,groundAt(x)-2-Math.sin(x*.07)*1.5);c.lineTo(x1+10,GY+4);c.closePath();c.fill()}
+
+/* ===== Settings ===== */
+const PREF={vibe:true,lowfx:false,big:false};try{const p=JSON.parse(localStorage.getItem('formigo-prefs')||'{}');Object.assign(PREF,p);if(p.lowfx==null&&matchMedia('(prefers-reduced-motion: reduce)').matches)PREF.lowfx=true}catch(e){}
+function setPref(k,v){PREF[k]=v;try{localStorage.setItem('formigo-prefs',JSON.stringify(PREF))}catch(e){}applyPrefs()}
+function applyPrefs(){document.documentElement.classList.toggle('bigtext',!!PREF.big);document.documentElement.classList.toggle('lowfx',!!PREF.lowfx)}
+function settingsSheet(){const back=S&&started?()=>paused=false:null;if(S&&started)paused=true;
+ sheet(tr('Settings'),'',[
+  {label:MUS.on?tr('Music: On'):tr('Music: Off'),fn:()=>{setMusic(!MUS.on);settingsSheet()}},
+  {label:SND.on?tr('Sound effects: On'):tr('Sound effects: Off'),fn:()=>{setSound(!SND.on);settingsSheet()}},
+  {label:PREF.vibe?tr('Vibration: On'):tr('Vibration: Off'),sub:tr('Phones buzz a little during attacks'),fn:()=>{setPref('vibe',!PREF.vibe);settingsSheet()}},
+  {label:PREF.lowfx?tr('Fewer effects: On'):tr('Fewer effects: Off'),sub:tr('Less snow, confetti and moving extras. Helps older phones too.'),fn:()=>{setPref('lowfx',!PREF.lowfx);settingsSheet()}},
+  {label:PREF.big?tr('Bigger text: On'):tr('Bigger text: Off'),sub:tr('Makes messages and menus easier to read'),fn:()=>{setPref('big',!PREF.big);settingsSheet()}},
+  {label:`${tr('Language')}: ${LANGS[LANG]}`,sub:tr('English, Português or Español'),fn:langSheet},
+  ...(S&&started?[{label:tr('Save now'),sub:tr('Your colony also saves by itself'),fn:()=>{save.warned=0;if(save(true))toast(CLOUD?tr('Colony saved to your account!'):tr('Colony saved on this device!'),'good')}},
+   {label:tr('Back up this colony'),sub:tr('Save a file you can load on another device'),fn:backupColony}]:[]),
+  {label:tr('Done'),primary:1}],back)}
+
+/* ===== One-time tips that introduce each system the first time it matters ===== */
+function oneTip(k,msg){const m=meta();m.seen=m.seen||{};if(m.seen[k])return false;m.seen[k]=1;setMeta(m);toast(msg,'tip');return true}
+let tipT=0;function tipsTick(dt){if(!S||S.visit||S.phase!=='colony'||S.offline||!$('#sheet').hidden)return;tipT-=dt;if(tipT>0)return;tipT=4;const d=dayNow();
+ if(!(S.pwrCd>0)&&K.w>=8&&oneTip('power',tr`Your special power is ready: ${tr(POWERS[S.sp].name)}. Tap the round button to use it.`))return;
+ if(d>=3&&S.finds&&S.finds.some(f=>!f.found)&&oneTip('finds',tr('See the little sparkles in the soil? Dig a room there to find treasure.')))return;
+ if(S.aphids&&d>=2&&oneTip('aphids',tr('Those green bugs on the plants are aphids. They make honeydew, a sweet food for your ants.')))return;
+ if(S.mode==='survival'&&d>=3&&oneTip('survival',tr('In Survival, a great raid comes every few days. Keep plenty of soldiers.')))return}
+
+/* ===== How to play: short pages instead of one long wall of text ===== */
+const GUIDE=[
+ ['Basics',null],
+ ['Special powers','Every ant species has its own power. When the round button glows, tap it. Each power needs a few minutes to charge again. Read about every power in the Ant Book.'],
+ ['Evolution','Open Menu, then Evolution. Spend food on upgrades like stronger jaws or faster diggers. Each upgrade has 3 levels. Dig Food stores so you can save enough food.'],
+ ['Digging and treasure','Look for little sparkles in the soil. Tap Dig room and place a room on a sparkle to find seeds, fossils, a spring, a hidden cave or a beetle that becomes your pet.'],
+ ['Aphid farm','Aphids live on the plants near your nest and make honeydew for your ants. Ladybugs come to eat them. Tap a ladybug to send soldiers.'],
+ ['Winter','Every 7 days, winter comes. Your ants stay underground and eat from the food store, so fill it up when you see the warning.'],
+ ['Bosses','The anteater sniffs before its tongue comes in: tap Seal the entrance in time. The tarantula shoots webs: tap a web to cut your ants free. The centipede hides underground and pops up near your ants.'],
+ ['Rivals and raids','Tap the Rival chip at the top to attack, dig a secret tunnel, send food gifts or ask to be allies. In Survival, a great raid goes for your queen every few days.'],
+ ['Game modes','Jungle Map: finish each jungle and beat its boss for stars and new ants. Free play: no rules. Survival: your queen can die. Weekly and special events give badges.']];
+function helpSheet(){const back=S&&started?()=>paused=false:null;if(S&&started)paused=true;sheet(tr('How to play'),tr('Pick a topic.'),GUIDE.map((g,i)=>({label:tr(g[0]),fn:()=>guidePage(i)})).concat([{label:tr('Got it'),primary:1}]),back)}
+function guidePage(i){const g=GUIDE[i];sheet(tr(g[0]),g[1]?tr(g[1]):basicsText(),[{label:tr('More topics'),fn:helpSheet},{label:tr('Got it'),primary:1}],S&&started?()=>paused=false:null)}
+
+/* ===== What's new: shown once to players who already had colonies ===== */
+const NEWS_ID='2026-11-powers';
+function whatsNew(){const m=meta();if(m.news===NEWS_ID)return;const had=slots().length>0;m.news=NEWS_ID;setMeta(m);if(!had)return;
+ sheet(tr("What's new in Formigo"),tr('· A special power for every ant species\n· Evolution: upgrade your colony with food\n· Smarter bosses: seal the entrance, cut webs\n· Treasure hidden underground\n· Aphid farms and hungry ladybugs\n· Winter every 7 days\n· Great raids in Survival'),[{label:tr('Let\'s play!'),primary:1},{label:tr('How to play'),fn:helpSheet}])}
+
+/* ===== Creatures of the jungle (in the Ant Book) ===== */
+const CREATURES={
+ spider:{name:'Wolf spider',facts:['Wolf spiders do not spin webs. They chase their food on the ground.','Mother wolf spiders carry their babies on their backs.']},
+ beetle:{name:'Rhino beetle',facts:['Rhino beetles are some of the strongest animals on Earth for their size.','Only the males have the big horn.']},
+ frog:{name:'Poison dart frog',facts:['Their bright colors warn other animals: do not eat me!','Some of them get their poison from the ants they eat.']},
+ mantis:{name:'Praying mantis',facts:['A mantis can turn its head to look over its shoulder.','It waits very still, then grabs its food super fast.']},
+ centipede:{name:'Giant centipede',facts:['Despite the name, most centipedes do not have 100 legs.','They hunt at night and hide under rocks and logs during the day.']},
+ scorpion:{name:'Emperor scorpion',facts:['Scorpions glow blue-green under ultraviolet light.','The emperor scorpion is one of the biggest scorpions in the world.']},
+ tarantula:{name:'Tarantula',facts:['Tarantulas can live for more than 20 years.','They sense their food through tiny hairs on their legs.']},
+ anteater:{name:'Giant anteater',facts:['Its tongue is about 60 cm long and can flick in and out very fast.','It can eat about 30,000 ants and termites in one day.']},
+ ladybug:{name:'Ladybug',facts:['One ladybug can eat thousands of aphids in its life.','Farmers like ladybugs because they protect plants.']},
+ aphid:{name:'Aphid',facts:['Some ants protect aphids like a farmer protects cows.','Ants stroke aphids with their antennae to collect honeydew.']},
+ bee:{name:'Honey bee',facts:['Bees dance to tell each other where the flowers are.','A honey bee visits up to 100 flowers on one trip.']}};
+const CR_GAME={spider:'Hunts your foragers near the nest.',beetle:'Tough armor. Send lots of soldiers.',frog:'Catches ants with its sticky tongue.',mantis:'Fast and sneaky.',centipede:'As a boss, it burrows and bursts out of the ground.',
+ scorpion:'Armored, with a strong sting.',tarantula:'As a boss, it shoots webs that trap your ants.',anteater:'As a boss, it sends its tongue into your nest. Seal the entrance!',ladybug:'Eats your aphids. Chase it away.',aphid:'Makes honeydew for your ants.',bee:'Angry bees attack when the hive is disturbed.'};
+function creaturesSheet(){const back=S&&started?()=>paused=false:null;if(S&&started)paused=true;sheet(tr('Creatures of the jungle'),tr('Friends and enemies your ants will meet.'),Object.entries(CREATURES).map(([k,c])=>({label:tr(c.name),sub:tr(CR_GAME[k]),fn:()=>creaturePage(k)})).concat([{label:tr('Back to the Ant Book'),fn:antBook},{label:tr('Close'),primary:1}]),back)}
+function creaturePage(k){const c=CREATURES[k];sheet(tr(c.name),`${c.facts.map(f=>'· '+tr(f)).join('\n')}\n\n${tr('In the game:')} ${tr(CR_GAME[k])}`,[{label:tr('Back'),primary:1,fn:creaturesSheet},{label:tr('Close')}],S&&started?()=>paused=false:null)}
 
 /* ----- Start screen: mode picker and the map ----- */
 function buildModes(){try{const m=localStorage.getItem(MKEY);if(m==='jungle'||m==='free'||m==='survival')selMode=m}catch(e){}
@@ -1327,7 +1401,7 @@ function audioInit(){if(SND.ctx||!SND.on)return;try{const AC=window.AudioContext
  const rain=mk(d=>{for(let i=0;i<len;i++)d[i]=Math.random()*2-1}),bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2600;bp.Q.value=.4;SND.rainG=c.createGain();SND.rainG.gain.value=0;rain.connect(bp);bp.connect(SND.rainG);SND.rainG.connect(SND.master);rain.start()}catch(e){SND.ctx=null}}
 function tone(f,t0,dur,type,vol,f2){const c=SND.ctx,o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(vol,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(SND.master);o.start(t0);o.stop(t0+dur+.03)}
 const SGAP={tap:60,good:500,bad:900,win:1500,hatch:1800,chirp:300,cricket:300,dig:70,drop:150,pop:150};
-const buzz=ms=>{try{if(SND.on&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
+const buzz=ms=>{try{if(SND.on&&PREF.vibe&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
 function sfx(n){try{if(!SND.on||!SND.ctx||SND.ctx.state!=='running'||(S&&S.offline))return;const now=performance.now();if(now-(SND.last[n]||0)<(SGAP[n]||120))return;SND.last[n]=now;const t=SND.ctx.currentTime;
  if(n==='tap')tone(520,t,.06,'triangle',.1,380);
  else if(n==='dig'){tone(150+Math.random()*60,t,.09,'triangle',.16,70);tone(900+Math.random()*500,t,.03,'square',.02)}
@@ -1345,7 +1419,7 @@ function setSound(on){SND.on=on;try{localStorage.setItem('pedro-ant-kingdom-soun
 document.addEventListener('visibilitychange',()=>{if(!SND.ctx)return;if(document.hidden)SND.ctx.suspend().catch(()=>{});else if(SND.on)SND.ctx.resume().catch(()=>{})});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))sfx('tap')},true);
 
-function toast(msg,kind){if(S&&S.offline)return;const box=$('#toasts');if(!box)return;for(const o of box.children)if(o.textContent===msg&&!o.classList.contains('out'))return;const el=document.createElement('div');el.className='toast '+(kind||'');el.textContent=msg;el.setAttribute('role','status');box.prepend(el);const st=$('#status'),danger=!st.hidden&&st.classList.contains('danger'),busy=!$('#ask').hidden||!st.hidden;const max=danger?0:innerWidth<500||innerHeight<700?(busy&&kind!=='bad'?0:1):(busy?2:3);if(!max){el.remove();return}while(box.children.length>max)box.lastChild.remove();if(kind==='good')sfx('good');else if(kind==='bad')sfx('bad');setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)},kind==='tip'?6500:kind==='bad'?4800:3800)}
+function toast(msg,kind){if(S&&S.offline)return;const box=$('#start').hidden?$('#toasts'):$('#toasts2');if(!box)return;for(const o of box.children)if(o.textContent===msg&&!o.classList.contains('out'))return;const el=document.createElement('div');el.className='toast '+(kind||'');el.textContent=msg;el.setAttribute('role','status');box.prepend(el);const st=$('#status'),danger=!st.hidden&&st.classList.contains('danger'),busy=!$('#ask').hidden||!st.hidden;const max=danger?0:innerWidth<500||innerHeight<700?(busy&&kind!=='bad'?0:1):(busy?2:3);if(!max){el.remove();return}while(box.children.length>max)box.lastChild.remove();if(kind==='good')sfx('good');else if(kind==='bad')sfx('bad');setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400)},kind==='tip'?6500:kind==='bad'?4800:3800)}
 /* One-time tips for new players, saved with the colony */
 function tip(k,msg){if(!S||S.offline)return;S.tips=S.tips||{};if(S.tips[k]||S.t-(S.tipT||-99)<25)return;S.tips[k]=1;S.tipT=S.t;toast(tr`Tip: ${msg}`,'tip')}
 function reportErr(e){console.error(e);const n=performance.now();if(n-lastErr>6000){lastErr=n;toast(tr('Oops, something glitched. Your colony keeps going.'),'bad')}}
@@ -1366,7 +1440,7 @@ function digSheet(){if(!S)return;S.tutDig=1;sheet(tr('Dig a new room'),tr`Ants $
 let placing=null;function startPlace(t){placing=t;$('#place').hidden=false;$('#placeMsg').textContent=tr`Tap underground where the ${ROOMS[t].label} should go`;if(cam.y+viewH()/2<GY+40){camFree=true;centerOn(EX(),GY+260)}}
 function endPlace(){placing=null;$('#place').hidden=true}
 $('#bAuto').onclick=()=>{const t=placing;endPlace();if(t)planRoom(t)};$('#bPlaceX').onclick=endPlace;
-function helpSheet(){sheet(tr('How to play'),tr`Your goal: grow the biggest ant colony in the jungle.
+function basicsText(){return tr`Your goal: grow the biggest ant colony in the jungle.
 
 1. Your queen lands, digs her first room and raises the first workers by herself.
 2. Workers find food, feed the queen and the babies, and dig new rooms when the colony needs them.
@@ -1378,7 +1452,7 @@ function helpSheet(){sheet(tr('How to play'),tr`Your goal: grow the biggest ant 
 
 Jungle Map: finish each jungle's goals, then beat its boss. Finish early for more stars. Survival: your queen can die, so guard her.
 
-Drag to look around. Pinch or scroll to zoom. The little map above the buttons jumps anywhere. Your colony saves by itself.`,[{label:tr('Got it'),primary:1}],null)}
+Drag to look around. Pinch or scroll to zoom. The little map above the buttons jumps anywhere. Your colony saves by itself.`}
 function recordsSheet(){const st=S.stats;sheet(tr('Colony records'),tr`Day ${Math.floor(S.t/DAY)+1} · ${SP().name}
 Ants now: ${K.n.toLocaleString()}
 Most ants ever: ${Math.max(st.maxAnts||0,K.n).toLocaleString()}
@@ -1393,7 +1467,7 @@ Bee attacks beaten: ${st.bees||0}
 Challenges done: ${Math.min(S.quest,QUESTS.length)} of ${QUESTS.length}
 Jungle Map stars: ${campStars()} of ${JUNGLES.length*3}
 Best Survival run: ${camp().best||0} days`,[{label:tr('Back to the colony'),primary:1}])}
-function menuSheet(){paused=true;sheet(tr('Menu'),tr`${modeName()} · ${SP().name} colony · Day ${Math.floor(S.t/DAY)+1} · ${K.n.toLocaleString()} ants`,[{label:tr('Resume'),primary:1},{label:tr('Challenges'),sub:tr`${Math.min(S.quest,QUESTS.length)} of ${QUESTS.length} done`,fn:questSheet},{label:tr('Share my nest'),sub:tr('Send a video or a picture to friends'),fn:shareSheet},{label:tr("Today's goal"),sub:`${dailyText()} · ${daily().done?tr('Done'):Math.floor(daily().p)+'/'+DAILY[daily().i][2]}`,fn:dailySheet},{label:tr('Evolution'),sub:tr('Spend food to make your colony stronger'),fn:evoSheet},{label:tr('Ant Book'),sub:tr`${spCount()} of ${Object.keys(SPECIES).length} ants unlocked`,fn:antBook},{label:tr('Achievements'),sub:tr`${ACH.filter(a=>(meta().ach||{})[a[0]]).length} of ${ACH.length} done`,fn:achSheet},{label:tr('Colony records'),sub:tr('Your numbers and best scores'),fn:recordsSheet},{label:tr('How to play'),fn:helpSheet},{label:MUS.on?tr('Music: On'):tr('Music: Off'),sub:MUS.on?tr('Tap to turn music off'):tr('Tap to turn music on'),fn:()=>{setMusic(!MUS.on);toast(MUS.on?tr('Music is on.'):tr('Music is off.'))}},{label:SND.on?tr('Sound: On'):tr('Sound: Off'),sub:SND.on?tr('Tap to turn sound off'):tr('Tap to turn sound on'),fn:()=>{setSound(!SND.on);toast(SND.on?tr('Sound is on.'):tr('Sound is off.'))}},{label:tr('Save now'),sub:tr('Your colony also saves by itself'),fn:()=>{save.warned=0;if(save(true))toast(CLOUD?tr('Colony saved to your account!'):tr('Colony saved on this device!'),'good')}},{label:tr('Back up this colony'),sub:tr('Save a file you can load on another device'),fn:backupColony},...(kingdom()?[{label:tr('Colony colors'),sub:tr(SKINS[meta().skin||'classic'].name),fn:skinSheet}]:storeOn()?[{label:tr('Full Kingdom'),sub:tr('Every ant and 3 colony colors'),fn:kingdomOffer}]:[]),{label:`${tr('Language')}: ${LANGS[LANG]}`,sub:tr('English, Português or Español'),fn:langSheet},{label:tr('My colonies'),sub:tr('Switch to another colony or start a new one'),fn:showStart}],()=>paused=false)}
+function menuSheet(){paused=true;sheet(tr('Menu'),tr`${modeName()} · ${SP().name} colony · Day ${Math.floor(S.t/DAY)+1} · ${K.n.toLocaleString()} ants`,[{label:tr('Resume'),primary:1},{label:tr('Challenges'),sub:tr`${Math.min(S.quest,QUESTS.length)} of ${QUESTS.length} done`,fn:questSheet},{label:tr('Share my nest'),sub:tr('Send a video or a picture to friends'),fn:shareSheet},{label:tr("Today's goal"),sub:`${dailyText()} · ${daily().done?tr('Done'):Math.floor(daily().p)+'/'+DAILY[daily().i][2]}`,fn:dailySheet},{label:tr('Evolution'),sub:tr('Spend food to make your colony stronger'),fn:evoSheet},{label:tr('Ant Book'),sub:tr`${spCount()} of ${Object.keys(SPECIES).length} ants unlocked`,fn:antBook},{label:tr('Achievements'),sub:tr`${ACH.filter(a=>(meta().ach||{})[a[0]]).length} of ${ACH.length} done`,fn:achSheet},{label:tr('Colony records'),sub:tr('Your numbers and best scores'),fn:recordsSheet},{label:tr('How to play'),fn:helpSheet},...(kingdom()?[{label:tr('Colony colors'),sub:tr(SKINS[meta().skin||'classic'].name),fn:skinSheet}]:storeOn()?[{label:tr('Full Kingdom'),sub:tr('Every ant and 3 colony colors'),fn:kingdomOffer}]:[]),{label:tr('Settings'),sub:tr('Music, sound, language and more'),fn:settingsSheet},{label:tr('My colonies'),sub:tr('Switch to another colony or start a new one'),fn:showStart}],()=>paused=false)}
 
 let hudFresh=true;const show=(id,on)=>{const el=$(id);if(el.hidden===!on)return;el.hidden=!on;if(on&&!hudFresh){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');sfx('pop')}};
 const fmt=n=>n>=10000?Math.round(n/1000)+'k':n>=1000?(n/1000).toFixed(1).replace('.0','')+'k':String(n);
@@ -1530,15 +1604,15 @@ migrateOld();
 /* ===== Loop ===== */
 let last=performance.now(),hudT=0;
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,rdt=Math.min(.05,Math.max(0,raw));last=now;if(!REC&&!document.hidden)quality(raw);
- try{if(REC){if(REC.t0&&!document.hidden)recFrame(now);return}if(S&&started&&!paused&&!document.hidden){{const bm=S._boost>0&&S.phase!=='colony'?3:1,st=Math.min(S.speed,2),sd=rdt*S.speed/st;if(S._boost>0)S._boost-=rdt;for(let i=0;i<st*bm;i++)update(sd)}}if(!document.hidden){updDecor(rdt);updCam(rdt);render(now/1000);audioTick(rdt)}hudT-=rdt;if(S&&started){achTick(rdt);musicTick()}if(hudT<=0&&S&&started){hudT=.25;hud();tutTick();followTick();dailyTick();pwrHud();sealHud()}}catch(err){reportErr(err)}}
+ try{if(REC){if(REC.t0&&!document.hidden)recFrame(now);return}if(S&&started&&!paused&&!document.hidden){{const bm=S._boost>0&&S.phase!=='colony'?3:1,st=Math.min(S.speed,2),sd=rdt*S.speed/st;if(S._boost>0)S._boost-=rdt;for(let i=0;i<st*bm;i++)update(sd)}}if(!document.hidden){updDecor(rdt);updCam(rdt);render(now/1000);audioTick(rdt)}hudT-=rdt;if(S&&started){achTick(rdt);musicTick()}if(hudT<=0&&S&&started){hudT=.25;hud();tutTick();followTick();dailyTick();pwrHud();sealHud();tipsTick(.25)}}catch(err){reportErr(err)}}
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(REC){REC.cancel=1;try{REC.rec.stop()}catch(e){recEnd(false)}}save(true);hidAt=Date.now()}else{last=performance.now();if(hidAt&&S&&started)catchUp((Date.now()-hidAt)/1000);hidAt=0}});
 addEventListener('pagehide',()=>save(true));setInterval(save,8000);
 addEventListener('resize',()=>{if(REC){REC.vw=innerWidth;REC.vh=innerHeight;return}resize()});
 function pickLang(l){if(l===LANG)return;if(S&&SLOT){save(true);try{sessionStorage.setItem('formigo-reopen',SLOT)}catch(e){}}setLang(l)}
 function langSheet(){paused=true;sheet(tr('Language'),'',Object.entries(LANGS).map(([k,v])=>({label:v,primary:k===LANG,fn:()=>pickLang(k)})),()=>paused=false)}
-$('#bBook').onclick=antBook;$('#bPower').onclick=usePower;$('#bSeal').onclick=sealNest;$('#bAch').onclick=achSheet;$('#bVisit').onclick=askVisit;$('#bLeave').onclick=leaveVisit;$('#bCoachX').onclick=tutSkip;$('#bRecX').onclick=()=>{if(REC){REC.cancel=1;try{REC.rec.stop()}catch(e){recEnd(false)}}};$('#folX').onclick=()=>{FOLLOW=null;followTick()};$('#folR').onclick=renameQueen;
+$('#bBook').onclick=antBook;$('#bSet').onclick=settingsSheet;$('#bHelp2').onclick=helpSheet;$('#bPower').onclick=usePower;$('#bSeal').onclick=sealNest;$('#bAch').onclick=achSheet;$('#bVisit').onclick=askVisit;$('#bLeave').onclick=leaveVisit;$('#bCoachX').onclick=tutSkip;$('#bRecX').onclick=()=>{if(REC){REC.cancel=1;try{REC.rec.stop()}catch(e){recEnd(false)}}};$('#folX').onclick=()=>{FOLLOW=null;followTick()};$('#folR').onclick=renameQueen;
 function buildLangs(){const box=$('#langs');box.innerHTML='';for(const[k,v]of Object.entries(LANGS)){const b=document.createElement('button');b.lang=k;b.textContent=v;b.setAttribute('aria-pressed',k===LANG);b.onclick=()=>pickLang(k);box.appendChild(b)}}
-(function boot(){try{translateDOM(document.body);translateDOM(document.head);buildLangs();initCanvases();resize();initDecor();rebuildNest();showStart();$('#start').hidden=false;let ro=null;try{ro=sessionStorage.getItem('formigo-reopen');sessionStorage.removeItem('formigo-reopen')}catch(e){}if(ro&&slots().some(x=>x.id===ro))openSlot(ro);else if(/[?&]visit=/.test(location.search))readVisit(location.search).then(d=>d?startVisit(d):toast(tr('That visit link does not work. Ask your friend for a new one.'),'bad'))}catch(e){reportErr(e)}requestAnimationFrame(loop);initCloud()})();
+(function boot(){try{applyPrefs();translateDOM(document.body);translateDOM(document.head);buildLangs();initCanvases();resize();initDecor();rebuildNest();showStart();$('#start').hidden=false;setTimeout(()=>{if(!started)whatsNew()},700);let ro=null;try{ro=sessionStorage.getItem('formigo-reopen');sessionStorage.removeItem('formigo-reopen')}catch(e){}if(ro&&slots().some(x=>x.id===ro))openSlot(ro);else if(/[?&]visit=/.test(location.search))readVisit(location.search).then(d=>d?startVisit(d):toast(tr('That visit link does not work. Ask your friend for a new one.'),'bad'))}catch(e){reportErr(e)}requestAnimationFrame(loop);initCloud()})();
 
 function questSheet(){if(campActive()){campSheet();return}if(evActive()){evSheet();return}sheet(tr('Challenges'),QUESTS.map((q,i)=>tr`${i<S.quest?tr('Done'):i===S.quest?tr('NOW'):tr('Later')} · ${q[0]} (+${q[2]} food)`).join('\n'),[{label:tr('Back to the colony'),primary:1}])}
 function rivalSheet(){const rv=S.rival,sol=S.ants.filter(a=>!a.team&&a.kind==='soldier');sheet(rv.mega?tr`MEGA COLONY of ${RSP().plural}`:rv.superC?tr`SUPER COLONY of ${RSP().plural}`:tr`Rival ${RSP().name} colony`,tr`${rv.mega?tr('The biggest colony in the jungle: 3,000 workers, 900 soldiers and 10 queens. Only 8% chance they become allies. '):rv.superC?tr('A gigantic, very powerful colony with 3 queens. Only 10% chance they become allies. '):''}Level ${rv.level} · ${(K.rw+(rv.resW|0)).toLocaleString()} workers · ${(K.rs+(rv.resS|0)).toLocaleString()} soldiers${rv.superC?tr` · ${rv.nest.nodes.length} rooms`:''} · nest health ${Math.round(rv.hp/rv.maxHp*100)}%. They raid your nest and steal food. Beat their nest to win all their food, or make friends.`,[{label:tr('Send soldiers to attack'),sub:sol.length?tr`${sol.length} soldiers ready`:tr('You have no soldiers yet'),primary:1,fn:()=>{if(!sol.length)return toast(tr('No soldiers yet. Set Castes to Mix or Soldiers.'));for(const a of sol){a.rally='rival';if(a.state==='rest')a.t=0}toast(tr`${sol.length} soldiers are marching to the rival nest! They will go inside and attack the queen.`,'good')}},tunnelOK()?{label:tr('Attack through the secret tunnel'),sub:tr('Soldiers sneak in underground and fight the rival queen'),fn:()=>{if(!sol.length)return toast(tr('No soldiers yet.'));for(const a of sol){a.rally='tunnel';if(a.state==='rest')a.t=0}toast(tr`${sol.length} soldiers are sneaking through the tunnel!`,'good')}}:{label:tr('Dig a secret tunnel'),sub:tr('Workers dig underground all the way to the rival queen room'),fn:digTunnel},{label:tr('Ask to be allies'),sub:tr`${Math.round(allyChance()*100)}% chance. If yes, their whole colony joins yours`,fn:askAlliance},{label:tr('Send a food gift (20 food)'),sub:S.rival&&S.rival.superC?tr('A colony this big does not care about gifts'):tr('Makes them more likely to be your allies'),fn:sendGift},{label:tr('Call soldiers home'),fn:()=>{for(const a of S.ants)if(a.rally==='rival'||a.rally==='tunnel')a.rally=null;toast(tr('Soldiers are guarding the nest again.'))}},{label:tr('Not yet')}])}
