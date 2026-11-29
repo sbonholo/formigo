@@ -927,7 +927,7 @@ function sfx(n){try{if(!SND.on||!SND.ctx||SND.ctx.state!=='running'||(S&&S.offli
  else if(n==='cricket')for(let i=0;i<4;i++)tone(4200,t+i*.05,.03,'sine',.018)}catch(e){}}
 function audioTick(dt){if(!SND.ctx||!SND.on||SND.ctx.state!=='running')return;SND.t-=dt;if(SND.t<=0){SND.t=2+Math.random()*6;if(!paused)sfx(S&&isNight()?'cricket':'chirp')}const r=S&&started&&S.rain>0?.08:0;SND.rainG.gain.value+=(r-SND.rainG.gain.value)*Math.min(1,dt*2)}
 function setSound(on){SND.on=on;try{localStorage.setItem('pedro-ant-kingdom-sound',on?'on':'off')}catch(e){}if(on){audioInit();if(SND.ctx)SND.ctx.resume().catch(()=>{})}else if(SND.ctx)SND.ctx.suspend().catch(()=>{})}
-addEventListener('pointerdown',()=>{if(!SND.on)return;audioInit();if(SND.ctx&&SND.ctx.state==='suspended'&&!document.hidden)SND.ctx.resume().catch(()=>{})},true);
+['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!SND.on)return;audioInit();if(SND.ctx&&SND.ctx.state!=='running'&&!document.hidden){SND.ctx.resume().catch(()=>{});try{const b=SND.ctx.createBuffer(1,1,22050),s=SND.ctx.createBufferSource();s.buffer=b;s.connect(SND.ctx.destination);s.start(0)}catch(e){}}},true));
 document.addEventListener('visibilitychange',()=>{if(!SND.ctx)return;if(document.hidden)SND.ctx.suspend().catch(()=>{});else if(SND.on)SND.ctx.resume().catch(()=>{})});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))sfx('tap')},true);
 
