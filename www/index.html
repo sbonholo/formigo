@@ -687,7 +687,10 @@ const cam={x:0,y:0,z:1,tx:null,ty:null};let camFree=false;
 const viewW=()=>VW/cam.z,viewH=()=>VH/cam.z,baseZ=()=>clamp(Math.min(VW/620,VH/520),VW<500&&VH>VW?.92:.7,1.7);
 function clampXY(x,y){const vw=viewW(),vh=viewH();return[vw>W+120?(W-vw)/2:clamp(x,0,W-vw),vh>H+120?(H-vh)/2:clamp(y,typeof started!=='undefined'&&started&&VH>VW*1.2?-Math.min(110,150/cam.z):0,H+40-vh)]}
 function clampCam(){[cam.x,cam.y]=clampXY(cam.x,cam.y)}
-function resize(){DPR=Math.min(innerWidth>900?1.5:2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);clampCam()}
+let QCAP=2,slowT=0;
+/* Slow phone? Draw fewer pixels instead of dropping frames. Only ever steps down, so it cannot flicker */
+function quality(dt){if(dt>.25||!started||paused)return;slowT=dt>.03?slowT+dt:Math.max(0,slowT-dt*2);if(slowT>3&&DPR>1.25){slowT=0;QCAP=Math.max(1.25,DPR-.375);resize()}}
+function resize(){DPR=Math.min(innerWidth>900?1.5:2,QCAP,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);clampCam()}
 function centerOn(x,y,now){const[tx,ty]=clampXY(x-viewW()/2,y-viewH()/2);if(now){cam.x=tx;cam.y=ty;cam.tx=cam.ty=null}else{cam.tx=tx;cam.ty=ty}}
 function zoomAt(sx,sy,z){const wx=cam.x+sx/cam.z,wy=cam.y+sy/cam.z;cam.z=clamp(z,.4,3);cam.x=wx-sx/cam.z;cam.y=wy-sy/cam.z;cam.tx=cam.ty=cam.tz=null;clampCam()}
 function updCam(dt){
@@ -799,7 +802,7 @@ function render(time){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#14241b';ctx.
  for(const l of DEC.leaves){ctx.save();ctx.translate(l.x,l.y);ctx.rotate(Math.sin(l.ph)*.8);ctx.fillStyle=l.item?'#5a9a3e':'#7da84a';ctx.beginPath();ctx.ellipse(0,0,4,1.8,0,0,TAU);ctx.fill();ctx.restore()}
  for(const b of DEC.bfly)drawBfly(ctx,b);for(const b of DEC.birds)drawBird(ctx,b);drawFx(ctx);if(S){const sp0=SP(),rs0=RSP();for(const a of ALATES)drawAntVec(ctx,a,a.team?rs0:sp0)}if(S&&S.bees)for(const b of S.bees)drawBee(ctx,b.x,b.y,b.ph,b.vx<0,1.5);if(S)drawRain(ctx,time);
  const nt=clamp((.45-L)/.35,0,1);if(nt>0){if(!SKY)SKY=skyPath();ctx.fillStyle=`rgba(10,18,46,${(nt*.58).toFixed(3)})`;ctx.fill(SKY);ctx.fillStyle=`rgba(6,8,20,${(nt*.25).toFixed(3)})`;ctx.fillRect(-500,GY,W+1000,H+200);
-  for(const f of DEC.flies){const a=nt*(.5+.5*Math.sin(f.ph*3));if(a<.05)continue;const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,6);g.addColorStop(0,`rgba(230,255,140,${a.toFixed(3)})`);g.addColorStop(1,'rgba(230,255,140,0)');ctx.fillStyle=g;ctx.fillRect(f.x-6,f.y-6,12,12)}}}
+  const fs=glowSpr('230,255,140',6);for(const f of DEC.flies){const a=nt*(.5+.5*Math.sin(f.ph*3));if(a<.05||f.x<vx0||f.x>vx1)continue;ctx.globalAlpha=Math.min(1,a*1.8);ctx.drawImage(fs,f.x-6,f.y-6)}ctx.globalAlpha=1}}
 
 function drawRival(c){const rv=S.rival;if(!rv||!rv.alive)return;const x=rv.x,y=groundAt(x)+1,w=(26+Math.min(30,(K.rw+K.rs)*.6))*(rv.superC?1.6:1),h=7+w*.25;
  c.fillStyle=rv.hit>0?'#7a4030':'#5e3f2a';c.beginPath();c.moveTo(x-w,y+1);c.quadraticCurveTo(x-w*.4,y-h*1.2,x-5,y-h);c.lineTo(x+5,y-h);c.quadraticCurveTo(x+w*.4,y-h*1.2,x+w,y+1);c.closePath();c.fill();
@@ -1402,7 +1405,7 @@ migrateOld();
 
 /* ===== Loop ===== */
 let last=performance.now(),hudT=0;
-function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,rdt=Math.min(.05,Math.max(0,raw));last=now;if(!REC&&!document.hidden)quality(raw);
  try{if(REC){if(REC.t0&&!document.hidden)recFrame(now);return}if(S&&started&&!paused&&!document.hidden){{const bm=S._boost>0&&S.phase!=='colony'?3:1,st=Math.min(S.speed,2),sd=rdt*S.speed/st;if(S._boost>0)S._boost-=rdt;for(let i=0;i<st*bm;i++)update(sd)}}if(!document.hidden){updDecor(rdt);updCam(rdt);render(now/1000);audioTick(rdt)}hudT-=rdt;if(S&&started){achTick(rdt);musicTick()}if(hudT<=0&&S&&started){hudT=.25;hud();tutTick();followTick();dailyTick()}}catch(err){reportErr(err)}}
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(REC){REC.cancel=1;try{REC.rec.stop()}catch(e){recEnd(false)}}save(true);hidAt=Date.now()}else{last=performance.now();if(hidAt&&S&&started)catchUp((Date.now()-hidAt)/1000);hidAt=0}});
 addEventListener('pagehide',()=>save(true));setInterval(save,8000);
