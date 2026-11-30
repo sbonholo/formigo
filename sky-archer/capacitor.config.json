@@ -1,0 +1,12 @@
+{
+  "appId": "com.arborium.skyarcher",
+  "appName": "Sky Archer",
+  "webDir": "www",
+  "backgroundColor": "#07090f",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#07090f" },
+  "android": { "backgroundColor": "#07090f", "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 900, "launchAutoHide": true, "backgroundColor": "#07090f", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "StatusBar": { "overlaysWebView": true, "style": "DARK", "backgroundColor": "#00000000" }
+  }
+}
