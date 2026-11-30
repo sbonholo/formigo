@@ -8,7 +8,7 @@ on:
       store:
         description: "Which store"
         type: choice
-        options: [both, apple, google]
+        options: [both, apple, google, google-probe]
         default: both
       version_code:
         description: "Google: version code of the latest uploaded build (supply needs a release to attach to)"
@@ -19,7 +19,7 @@ on:
         default: true
 jobs:
   apple:
-    if: ${{ inputs.store != 'google' }}
+    if: ${{ inputs.store == 'both' || inputs.store == 'apple' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults: { run: { working-directory: tree-topper } }
@@ -42,7 +42,7 @@ jobs:
             --skip_binary_upload true --overwrite_screenshots true --submit_for_review false \
             --run_precheck_before_submit false --force true
   google:
-    if: ${{ inputs.store != 'apple' }}
+    if: ${{ inputs.store == 'both' || inputs.store == 'google' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults: { run: { working-directory: tree-topper } }
@@ -61,3 +61,15 @@ jobs:
             --skip_upload_changelogs true --sync_image_upload true --changes_not_sent_for_review true \
             --track internal --release_status draft --version_code "${{ inputs.version_code }}" \
             --skip_upload_images ${{ !inputs.google_images }} --skip_upload_screenshots ${{ !inputs.google_images }}
+  google-probe:
+    if: ${{ inputs.store == 'google-probe' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: tree-topper } }
+    steps:
+      - uses: actions/checkout@v5
+      - name: Probe Google Play API permissions (read-only plus a validated listing edit)
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PROBE_LISTING: "1"
+        run: node tools/play-probe.mjs com.arborium.treetopper
