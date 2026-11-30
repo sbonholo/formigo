@@ -22,7 +22,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: node tools/asc-bundle.mjs com.arborium.santasbignight "Santa's Big Night"
+        run: node tools/asc-bundle.mjs com.arborium.santasbignight "Santas Big Night"
       - run: npx cap sync ios
         if: steps.asc.outputs.ready == 'true'
       - name: App Store Connect API key
