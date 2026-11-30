@@ -23,8 +23,12 @@ await call('get details', 'GET', `/edits/${id}/details`);
 await call('get internal track', 'GET', `/edits/${id}/tracks/internal`);
 await call('validate (no changes)', 'POST', `/edits/${id}:validate`);
 if (process.env.PROBE_LISTING === '1') {
-  await call('put listing en-US', 'PUT', `/edits/${id}/listings/en-US`, { language: 'en-US', title: 'Tree Topper: Elf Climb', shortDescription: 'Help the little elf climb 12 Christmas trees to reach the star on top!', fullDescription: 'Help the little elf climb the Christmas tree!' });
-  await call('validate (listing)', 'POST', `/edits/${id}:validate`);
-  if (process.env.COMMIT === '1') await call('commit (not sent for review)', 'POST', `/edits/${id}:commit?changesNotSentForReview=true`);
+  // Uncommitted trial change: tweak the first listing's short description, validate, then the edit is deleted.
+  const all = await call('list listings', 'GET', `/edits/${id}/listings`);
+  const l = (all.listings || [])[0];
+  if (l) {
+    await call(`put listing ${l.language}`, 'PUT', `/edits/${id}/listings/${l.language}`, { ...l, shortDescription: ((l.shortDescription || 'Probe') + '.').slice(0, 80) });
+    await call('validate (listing changed)', 'POST', `/edits/${id}:validate`);
+  }
 }
 if (process.env.COMMIT !== '1') await call('delete edit', 'DELETE', `/edits/${id}`);
