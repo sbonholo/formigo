@@ -33,7 +33,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .cell.up b{animation:fup .5s}.cell.dn b{animation:fdn .5s}
 @keyframes fup{30%{color:var(--green);transform:scale(1.18)}}@keyframes fdn{30%{color:var(--red);transform:scale(1.12)}}
 .cell b{display:inline-block}
-.pop{position:absolute;left:50%;top:30px;transform:translateX(-50%);font-weight:900;font-size:13px;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.7);animation:pop 1.3s ease-out forwards;pointer-events:none}
+.cell.low b{color:#ff8c7e}
+.pop{position:absolute;left:50%;top:31px;z-index:2;transform:translateX(-50%);font-style:normal;font-weight:900;font-size:13px;line-height:18px;padding:0 7px;border-radius:9px;background:rgba(22,15,10,.94);box-shadow:0 0 0 1px currentColor,0 3px 8px rgba(0,0,0,.5);white-space:nowrap;animation:pop 1.3s ease-out forwards;pointer-events:none}
 .pop.up{color:var(--green)}.pop.dn{color:#ff8c7e}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-6px) scale(.8)}15%{opacity:1;transform:translate(-50%,2px) scale(1.08)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,20px)}}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -41,7 +42,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #stat > *{height:32px;border-radius:11px;display:flex;align-items:center;gap:5px;padding:0 9px;font-size:13px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 #stat svg{width:16px;height:16px;flex:none}
 #threat{position:relative;pointer-events:auto;overflow:visible;min-width:96px;transition:border-color .3s}
-#threat::after{content:"";position:absolute;inset:-7px -4px}
+#threat::after{content:"";position:absolute;inset:-9px -4px}
 #threat i{position:absolute;left:8px;right:8px;bottom:3px;height:3px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
 #threat u{display:block;height:100%;background:var(--gold);border-radius:2px}
 #threat.soon{border-color:var(--amber);color:#ffe2b0}#threat.soon u{background:var(--amber)}
@@ -232,7 +233,7 @@ body:not(.play) #hud,body:not(.play) #nav,body:not(.play) #menuBtn{visibility:hi
 </nav>
 
 <div class="ov" id="start">
-  <svg class="crest" viewBox="0 0 64 64"><path d="M32 3l24 7v20c0 15-10 25-24 31C18 55 8 45 8 30V10z" fill="#2a5fd0" stroke="#f2c14e" stroke-width="3" stroke-linejoin="round"/><path d="M20 44V26h4v-5h4v5h8v-5h4v5h4v18z" fill="#f8f0e0"/><path d="M29 44v-8a3 3 0 016 0v8z" fill="#2a1a08"/><path d="M12 47c5 3 9-3 13 0s9-3 14 0 8-3 13 0" fill="none" stroke="#9fd0ff" stroke-width="3" stroke-linecap="round"/></svg>
+  <svg class="crest" viewBox="0 0 64 64"><ellipse cx="32" cy="55" rx="27" ry="8" fill="#1f8fb0" stroke="#2a1c14" stroke-width="2"/><path d="M32 2v9" stroke="#2a1c14" stroke-width="2.4" stroke-linecap="round"/><path d="M33 3l11 3-11 3z" fill="#ffc83d" stroke="#2a1c14" stroke-width="1.6" stroke-linejoin="round"/><path d="M23 30h18v24q-9 3-18 0z" fill="#e6dac4" stroke="#2a1c14" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 24h5v3h4v-3h6v3h4v-3h5v8H20z" fill="#e6dac4" stroke="#2a1c14" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 9l13 15H19z" fill="#2f66e6" stroke="#2a1c14" stroke-width="2.4" stroke-linejoin="round"/><path d="M27 54V43a5 5 0 0110 0v11z" fill="#ffb84a" stroke="#2a1c14" stroke-width="2.2" stroke-linejoin="round"/></svg>
   <h1 class="serif">Moatwarden</h1>
   <p>Guard your king and queen. Grow the village, trade for gold and raid the three enemy forts until the whole land is yours.</p>
   <div class="row">
@@ -727,6 +728,8 @@ function ensureWater() {
   if (water) return water;
   const wn = T.waterN.clone(); wn.repeat.set(1, 1); wn.needsUpdate = true;
   water = new Water(waterGeo, { textureWidth: 512, textureHeight: 512, waterNormals: wn, sunDirection: sunDir.clone(), sunColor: 0xfff0d2, waterColor: 0x1b4a58, distortionScale: 2.2, fog: true });
+  // the add-on adds a constant grey to the reflection; tie it to the light so the moat is dark at night
+  water.material.fragmentShader = water.material.fragmentShader.replace('vec3( 0.1 )', 'vec3( 0.1 ) * sunColor');
   water.rotation.x = -Math.PI / 2; water.position.y = WATER_Y; water.material.uniforms.size.value = 3; scene.add(water);
   return water;
 }
@@ -1269,6 +1272,7 @@ function fireworks(x, y, z, n, secs, spread) { for (let i = 0; i < n; i++) fwQue
 FXHOOKS.push(() => { for (let i = fwQueue.length - 1; i >= 0; i--) if (flagT >= fwQueue[i].t) { const q = fwQueue[i]; firework(q.x, q.y, q.z); sfx.boom(); fwQueue.splice(i, 1); } });
 // beacons on the wall burn day and night
 FXHOOKS.push((dt, t) => { for (const [x, y, z] of BRAZIERS) { if (Math.random() < dt * 16) flame(x, y, z, 1.5); glowAt(x, y + .4, z, 4 + NIGHT * 4, 0xff8a3a, .2 + NIGHT * .3); } });
+FXHOOKS.push(dt => { if (millSails) millSails.rotation.z -= dt * .9; });
 // the fountain sparkles
 FXHOOKS.push(dt => { if (W('fountain') && Math.random() < dt * 14) spark(FOUNTAIN.x + rnd(.3), 6.9, FOUNTAIN.z + rnd(.3), rnd(1.2), 2.2 + Math.random(), rnd(1.2), .9, .3, 0, 0xdff2ff, .8, .2, 7, 0, false); });
 const birdIM = new THREE.InstancedMesh(mergeGeometries([part(new THREE.BoxGeometry(.9, .05, .3), 0x222222, [-.42, 0, 0], [0, 0, .3]), part(new THREE.BoxGeometry(.9, .05, .3), 0x222222, [.42, 0, 0], [0, 0, -.3])]), M.vc, 14);
@@ -1290,8 +1294,9 @@ const TRADE_PATH = [[10, 22], [0, 30], [0, 50], [0, 64], [30, 70], [60, 70], [16
 // Late-game gold has somewhere to go: works that change how the castle looks and give a small
 // edge, and a trophy on the keep terrace for every captured fort. A handful of merged meshes.
 const worksGrp = new THREE.Group(); scene.add(worksGrp);
-const BRAZIERS = [], OBS_WORKS = [], workFlags = [];
-const BELL = { x: 21, z: -23 }, FOUNTAIN = { x: 0, z: 17 };
+const BRAZIERS = [], OBS_WORKS = [], OBS_WORKS_OUT = [], workFlags = [];
+const BELL = { x: 21, z: -23 }, FOUNTAIN = { x: 0, z: 17 }, MILL = { x: -37, z: 136 };
+let millSails = null;
 const W = k => (S && S.works && S.works[k]) || 0;
 function makeBanner(x, yTop, z, len, wid, ry) {
   const g = new THREE.PlaneGeometry(len, wid, 14, 4); g.translate(len / 2, 0, 0);
@@ -1303,7 +1308,7 @@ function makeBanner(x, yTop, z, len, wid, ry) {
 function rebuildWorks() {
   while (worksGrp.children.length) { const c = worksGrp.children[0]; worksGrp.remove(c); c.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
   for (const f of workFlags) { scene.remove(f.grp); f.mesh.geometry.dispose(); } workFlags.length = 0;
-  BRAZIERS.length = 0; OBS_WORKS.length = 0;
+  BRAZIERS.length = 0; OBS_WORKS.length = 0; OBS_WORKS_OUT.length = 0; millSails = null;
   const stone = [], gold = [], vc = [], iron = [], slate = [], wood = [];
   if (W('fountain')) {
     const { x, z } = FOUNTAIN;
@@ -1323,13 +1328,24 @@ function rebuildWorks() {
     OBS_WORKS.push({ x, z: z - 1, r: 5.4 }, { x, z: z + 4, r: 3.4 });
   }
   BELL_COL.top = W('bell') ? 17 : -99;
+  if (W('mill')) {
+    const { x, z } = MILL, y = groundH(x, z) - .3;
+    stone.push(cyl(2.5, 3.4, 11, 14, x, y + 5.5, z));
+    slate.push(cone(3.1, 3.4, 14, x, y + 12.7, z));
+    wood.push(box(1.3, 2.4, .25, x, y + 1.2, z + 3.25, 0, 1 / 3), box(.5, .5, 2.2, x + 2.2, y + 10, z + 2.2, Math.PI / 4, 1 / 3));
+    // four sails on one hub, facing the village (they turn in animate)
+    const sails = [part(new THREE.CylinderGeometry(.35, .35, .5, 8), 0x4a3020, [0, 0, 0], [Math.PI / 2, 0, 0])];
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; sails.push(part(new THREE.BoxGeometry(.22, 8, .16), 0x6b4a2e, [Math.sin(a) * 4, Math.cos(a) * 4, 0], [0, 0, -a]), part(new THREE.BoxGeometry(1.7, 6, .06), 0xf1e6cf, [Math.sin(a) * 4.6 + Math.cos(a) * .95, Math.cos(a) * 4.6 - Math.sin(a) * .95, .05], [0, 0, -a])); }
+    millSails = new THREE.Mesh(mergeGeometries(sails), M.vc); millSails.castShadow = true; millSails.position.set(x + 2.75, y + 10, z + 2.75); millSails.rotation.set(0, Math.PI / 4, 0, 'YXZ'); worksGrp.add(millSails);
+    OBS_WORKS_OUT.push({ x, z, r: 4.6 });
+  }
   if (W('beacons')) {
     const spots = []; for (const th of TOWER_ANG) spots.push(th + .19); spots.push(.33, -.33);
     for (const th of spots) { const x = 38.9 * Math.sin(th), z = 38.9 * Math.cos(th);
       iron.push(new THREE.CylinderGeometry(.09, .14, 2.3, 6).translate(x, 13.35, z), new THREE.CylinderGeometry(.62, .3, .45, 10).translate(x, 14.7, z)); BRAZIERS.push([x, 15.05, z]); }
   }
   for (let i = 0; i < W('hall'); i++) {
-    const x = -21.2, z = -2.6 + i * 3.3;
+    const x = -21.2 + Math.floor(i / 4) * 1.7, z = -2.6 + (i % 4) * 3.3 + Math.floor(i / 4) * 1.6;
     vc.push(part(new THREE.CylinderGeometry(.09, .11, 6.4, 6), 0x6b4a2e, [x, 5.4, z]), part(new THREE.BoxGeometry(.06, 1.5, 1.9), 0x2f66e6, [x, 7.6, z + 1.05]), part(new THREE.BoxGeometry(.07, .28, 1.9), 0xf2c14e, [x, 8.24, z + 1.05]));
     gold.push(new THREE.ConeGeometry(.2, .6, 6).translate(x, 8.9, z));
   }
@@ -1414,7 +1430,7 @@ function steer(u, dx, dz, wx, wz) {
   };
   if (ps === 'out') {
     if (!(Math.abs(wx) < 1 && wz > 40 && wz < 70 && Math.abs(u.x) < 10 && u.z > 50)) check({ x: 0, z: 0, r: 58 });
-    for (const o of OBS_OUT) check(o);
+    for (const o of OBS_OUT) check(o); for (const o of OBS_WORKS_OUT) check(o);
     for (const h of houses) if (h.built && Math.abs(h.x - u.x) < 9 && Math.abs(h.z - u.z) < 9) check({ x: h.x, z: h.z, r: 4.6 });
   } else if (ps === 'in') { for (const o of OBS_IN) check(o); for (const o of OBS_WORKS) check(o); }
   const l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l];
@@ -1684,7 +1700,7 @@ let growAcc = 0, starveAcc = 0, starveMsg = 0;
 const marketRate = () => .03 * (W('fountain') ? 1.5 : 1);
 function economy(dt) {
   const army = armyUnits().length, won = S.forts.filter(f => f.won).length;
-  S.rates = { gold: S.mineLv * 1.0 + S.people * marketRate() + won * 1.6, stone: S.mineLv * .55, food: S.farms * 1.15 + won * 1 - S.people * .03 - army * .045 };
+  S.rates = { gold: S.mineLv * 1.0 + S.people * marketRate() + won * 1.6, stone: S.mineLv * .55, food: S.farms * 1.15 * (W('mill') ? 1.4 : 1) + won * 1 - S.people * .03 - army * .045 };
   S.gold += S.rates.gold * dt; S.stone += S.rates.stone * dt; S.food += S.rates.food * dt;
   if (S.food > 4 && S.people < popCap()) { growAcc += dt * (.1 + S.houses.length * .012) * (W('bell') ? 2 : 1); if (growAcc > 1) { growAcc = 0; S.people++; } }
   if (S.food <= 0) { S.food = 0; starveAcc += dt; if (starveAcc > 12) { starveAcc = 0; S.people = Math.max(0, S.people - 1); pop('people', -1); if (S.time - starveMsg > 40) { starveMsg = S.time; toast('Your people are hungry! Plant farms or buy food.', 'bad'); } } }
@@ -1799,14 +1815,14 @@ controls.autoRotate = true; controls.autoRotateSpeed = .45; controls.screenSpace
 const VIEWS = {
   castle: { label: 'Castle', p: [62, 50, 104], t: [0, 10, 10] },
   royals: { label: 'King & Queen', p: [7, KEEP_TOP + 4.6, 9.5], t: [0, KEEP_TOP + 2.2, -.6] },
-  gate: { label: 'Gate', p: [14, 12, 86], t: [0, 7, 42] },
-  walls: { label: 'Archers', p: [-34, 22, 62], t: [-18, 12, 36] },
+  gate: { label: 'Gate', p: [3, 17, 88], t: [0, 8, 42] },
+  walls: { label: 'Archers', p: [-53, 30, 53], t: [-28.7, 12.5, 28.7] },
   village: { label: 'Village', p: [58, 26, 148], t: [0, 2, 104] },
   farms: { label: 'Farms', p: [70, 32, 210], t: [0, 2, 168] },
   mine: { label: 'Mine', p: [-52, 24, 26], t: [-84, 6, -18] },
   world: { label: 'Whole land', p: [0, 340, 210], t: [0, 0, -50] }
 };
-const XVIEWS = { bell: { p: [31, 27, 4], t: [21, 9, -20] }, hall: { p: [4, 16, 34], t: [-21, 5, 4] } };
+const XVIEWS = { mill: { p: [-4, 22, 172], t: [-34, 7, 138] }, bell: { p: [31, 27, 4], t: [21, 9, -20] }, hall: { p: [-2, 15, 26], t: [-22, 5, 4] } };
 let camAnim = null, follow = null;
 function goView(k) {
   follow = null;
@@ -1918,7 +1934,7 @@ function applyQuality() {
   if (q === 'high') ensureWater();
   if (water) water.visible = q === 'high';
   waterLo.visible = q !== 'high';
-  tuftsMesh.count = q === 'low' ? Math.min(tuftsN, 1800) : tuftsN;
+  tuftsMesh.count = q === 'low' ? Math.min(tuftsN, 1400) : tuftsN;
   if (q === 'high') {
     if (!composer) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .28, .55, .88); composer.addPass(bloom); composer.addPass(new OutputPass()); }
     composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
@@ -2010,6 +2026,7 @@ const UI = {
   archer: ico('<path d="M6 3c9 0 15 6 15 15"/><path d="M6 3l15 15"/><path d="M3 21L15 9"/><path d="M11 9h4v4"/>'),
   wall: ico('<path d="M5 21V9H3V4h4v2h3V4h4v2h3V4h4v5h-2v12z"/><path d="M12 11v5"/>'),
   merc: ico('<path d="M5 14a7 7 0 0114 0v5H5z"/><path d="M12 7v8M5 14h14"/><path d="M12 4v3"/>'),
+  mill: ico('<path d="M9 21l1-10h4l1 10z"/><path d="M12 9L5 4M12 9l7-5M12 9l-7 5M12 9l7 5"/>'),
   mine: ico('<path d="M3 10c5-6 13-6 18 0"/><path d="M12 5.5V21"/>'),
   house: ico('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
   farm: ico('<path d="M12 21V7"/><path d="M12 9c-3-1-4-3-4-6 3 1 4 3 4 6zM12 9c3-1 4-3 4-6-3 1-4 3-4 6zM12 14c-3-1-5-3-5-6 3 1 5 3 5 6zM12 14c3-1 5-3 5-6-3 1-5 3-5 6zM12 19c-3-1-5-3-5-6 3 1 5 3 5 6zM12 19c3-1 5-3 5-6-3 1-5 3-5 6z"/>'),
@@ -2033,6 +2050,7 @@ const UI = {
 };
 const RES_KEYS = ['gold', 'food', 'stone', 'people', 'treasure'];
 const RES_NAME = { gold: 'gold', food: 'food', stone: 'stone', people: 'villagers', treasure: 'treasure' };
+const NEED_TIP = { gold: 'Trade, dig the mine or raid a fort.', food: 'Plant farms or buy food.', stone: 'Dig the mine deeper.', people: 'Build houses and keep them fed.', treasure: 'Raid an enemy fort.' };
 const resEl = $('#res'), toastsEl = $('#toasts');
 resEl.innerHTML = RES_KEYS.map(k => `<span class="cell" data-k="${k}">${IC[k]}<b></b>${k === 'people' ? '<small></small>' : ''}</span>`).join('');
 const cells = Object.fromEntries(RES_KEYS.map(k => { const c = resEl.querySelector(`[data-k=${k}]`); return [k, { c, b: c.querySelector('b'), s: c.querySelector('small'), t: '' }]; }));
@@ -2049,6 +2067,7 @@ function flushPops() {
   }
 }
 function toast(msg, kind = '') {
+  const lastT = toastsEl.lastElementChild; if (lastT && lastT.classList.contains('toast') && lastT.textContent === msg) return;   // never the same line twice in a row
   const d = document.createElement('div'); d.className = 'toast ' + kind; d.textContent = msg;
   toastsEl.appendChild(d); const max = bannerEl ? 2 : 3; while (toastsEl.querySelectorAll('.toast').length > max) toastsEl.querySelector('.toast').remove();
   setTimeout(() => d.remove(), 4200);
@@ -2071,6 +2090,7 @@ function hud() {
   if (!S) return;
   for (const k of RES_KEYS) { const c = cells[k], t = fmt(S[k]); if (c.t !== t) { c.t = t; c.b.textContent = t; } }
   const cap = '/' + popCap(); if (cells.people.s.textContent !== cap) cells.people.s.textContent = cap;
+  cells.food.c.classList.toggle('low', S.food < 30 && (S.rates?.food || 0) < .5);
   flushPops();
   // the watch: next attack (it grows louder as it nears), or the battle as it stands
   const foes = units.reduce((n, u) => n + (!u.dead && u.team === 1 && u.role === 'attack' ? 1 : 0), 0);
@@ -2102,11 +2122,12 @@ const card = o => `<button class="cb ${o.done ? 'done' : o.ok ? 'ok' : 'no'} ${o
 
 /* ---- royal works, sellswords, glory ---- */
 const WORKS = [
+  { k: 'mill', name: 'Windmill', cost: () => ({ gold: 450, stone: 200 }), desc: 'Farms grow 40% more food', glory: 8 },
   { k: 'banners', name: 'Royal banners', cost: () => ({ gold: 350 }), desc: 'Soldiers hit 10% harder', glory: 10 },
   { k: 'fountain', name: 'Market fountain', cost: () => ({ gold: 500, stone: 250 }), desc: 'More gold from the market', glory: 10 },
   { k: 'bell', name: 'Bell tower', cost: () => ({ gold: 700, stone: 350 }), desc: 'More villagers, sooner', glory: 12 },
   { k: 'beacons', name: 'Wall beacons', cost: () => ({ gold: 900, stone: 300 }), desc: 'Wall archers hit harder', glory: 12 },
-  { k: 'hall', name: 'War hall', max: 5, cost: l => ({ gold: 400 * (l + 1), stone: 120 * (l + 1) }), desc: 'Soldiers 8% stronger', glory: 6 },
+  { k: 'hall', name: 'War hall', max: 8, cost: l => ({ gold: 350 * (l + 1), stone: 100 * (l + 1) }), desc: 'Soldiers 8% stronger', glory: 5 },
   { k: 'gilded', name: 'Golden roofs', cost: () => ({ gold: 2500, treasure: 5 }), desc: 'Glory for all to see', glory: 30 }
 ];
 const FEAST = { gold: 300, food: 200 };
@@ -2195,7 +2216,7 @@ addEventListener('pointerup', () => setTimeout(() => sheetBusy = false, 120));
 // a tap on something you cannot pay for says what is missing
 function deny(b, c) {
   sfx.deny(); if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
-  const k = c && Object.keys(c).find(k => (S[k] || 0) < c[k]); if (k) toast(`Not enough ${RES_NAME[k]}: you need ${c[k]}.`, 'bad');
+  const k = c && Object.keys(c).find(k => (S[k] || 0) < c[k]); if (k) toast(`Not enough ${RES_NAME[k]} (you need ${c[k]}). ${NEED_TIP[k]}`, 'bad');
 }
 function buy(b, c, cond = true) { if (!cond) { sfx.deny(); return false; } if (!afford(c)) { deny(b, c); return false; } pay(c); return true; }
 sheet.addEventListener('click', e => {
@@ -2222,7 +2243,7 @@ sheet.addEventListener('click', e => {
     const w = WORKS.find(w => w.k === x), lv = W(x); if (!buy(b, w.cost(lv), lv < (w.max || 1))) return;
     if (x === 'hall') { const k = (1 + .08 * (lv + 1)) / (1 + .08 * lv); for (const u of armyUnits()) { u.max *= k; u.hp *= k; u.dmg *= k; } }
     S.works[x] = lv + 1; rebuildWorks(); sfx.build(); sfx.fanfare(); cheerT = 3;
-    banner(w.name + (w.max ? ` ${lv + 1}` : '') + ' raised!', w.desc + '.', 'win', 'See it', () => { goView(x === 'bell' ? 'bell' : x === 'hall' ? 'hall' : x === 'beacons' ? 'walls' : x === 'banners' ? 'gate' : 'castle'); if (innerWidth < 820) closePanel(); });
+    banner(w.name + (w.max ? ` ${lv + 1}` : '') + ' raised!', w.desc + '.', 'win', 'See it', () => { goView(XVIEWS[x] ? x : x === 'beacons' ? 'walls' : x === 'banners' ? 'gate' : 'castle'); if (innerWidth < 820) closePanel(); });
     fireworks(0, 46, 0, 4, 2, 14);
   }
   else if (a === 'feast') { if (!buy(b, FEAST)) return; S.feasts = (S.feasts || 0) + 1; for (const u of armyUnits()) u.hp = u.max; cheerT = 6; sfx.fanfare(); fireworks(0, 50, 0, 12, 5, 26); banner('A royal feast!', 'Every soldier is rested and ready.', 'win'); }
@@ -2251,7 +2272,7 @@ const TUT = [
 function spawnScouts() {
   closePanel();
   // four scouts come up the village road; they go for the gate and leave the houses alone
-  for (let i = 0; i < 4; i++) spawn('spear', 1, rnd(3), 150 + rnd(4), 'attack', { spd: 6, scout: true });
+  for (let i = 0; i < 4; i++) { const u = spawn('spear', 1, rnd(3), 150 + rnd(4), 'attack', { spd: 6, scout: true }); u.hp = u.max = 50; u.dmg = 6; }
   battle = { scout: true, n: 0, beaten: 0, lost: 0 }; sfx.horn(.7);
 }
 function tutStart(i = 0) { tut.on = true; tut.i = i; tut.freeze = true; tut.frozen = 0; tut.pause = 0; document.body.classList.add('coach'); tutEnter(); }
@@ -2486,7 +2507,7 @@ function boot() {
   camera.position.set(95, 60, 150); controls.target.set(0, 8, 10);
   startLoop();
   // test hook, only with ?debug=1
-  if (DEBUG) window.__sk = { scene, renderer, sun, setTod(p) { todOverride = p; }, fx: { firework, confetti, dust, hitSparks }, get tod() { return TOD; }, get S() { return S; }, get units() { return units; }, get raids() { return raids; }, get caravans() { return caravans; }, get checkpoint() { return checkpoint; }, get frames() { return frames; }, get ended() { return ended; }, get audio() { return sfx.state(); }, get info() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, pr: renderer.getPixelRatio(), shadow: sun.shadow.mapSize.x, mirror: !!(water && water.visible) }; }, setQuality(q) { SETTINGS.quality = q; applyQuality(); }, startWave, goView, camera, controls, sendRaid, sendCaravan: id => sendCaravan(OFFERS.find(o => o.id === id)), step(sec) { for (let t = 0; t < sec && !ended; t += .034) update(.034); }, keepCamOut, camInside };
+  if (DEBUG) window.__sk = { scene, renderer, sun, sfx, fireworks, banner, get tut() { return tut; }, get battle() { return battle; }, setTod(p) { todOverride = p; }, fx: { firework, confetti, dust, hitSparks }, get tod() { return TOD; }, get S() { return S; }, get units() { return units; }, get raids() { return raids; }, get caravans() { return caravans; }, get checkpoint() { return checkpoint; }, get frames() { return frames; }, get ended() { return ended; }, get audio() { return sfx.state(); }, get info() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, pr: renderer.getPixelRatio(), shadow: sun.shadow.mapSize.x, mirror: !!(water && water.visible) }; }, setQuality(q) { SETTINGS.quality = q; applyQuality(); }, startWave, goView, camera, controls, sendRaid, sendCaravan: id => sendCaravan(OFFERS.find(o => o.id === id)), step(sec) { for (let t = 0; t < sec && !ended; t += .034) update(.034); }, keepCamOut, camInside };
 }
 try { boot(); }
 catch (e) { showErr('Oops, the kingdom could not load. Try reloading.'); console.error(e); }
