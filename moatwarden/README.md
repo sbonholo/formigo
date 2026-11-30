@@ -19,8 +19,14 @@ existing game and must not appear anywhere a player can see (title, store listin
 splash). It survives only in internal identifiers that players never see: the save keys
 below and the debug hook name `__sk`. Renaming later = `capacitor.config.json` appName,
 `android/app/src/main/res/values/strings.xml`, `ios/App/App/Info.plist` CFBundleDisplayName,
-the `<title>` and `<h1>` in `www/index.html`, the welcome toast, the legal pages, this file.
+the `<title>` and `<h1>` in `www/index.html`, the legal pages, this file (the icon, the splash
+and the in-game text carry no name).
 Do not change the bundle ID once the app exists in a store.
+
+Candidate names if "Moatwarden" is not kept, searched on 2026-11-30 (general web search, and
+searches limited to the App Store, Google Play, Steam and itch.io; no game with the exact name
+was found, but this is not a trademark search): "Kingsmoat", "Bluecap Keep", "Moatborough".
+"Gatewarden" was rejected: a fortress defence game with that name is on itch.io.
 
 ## Saves
 
