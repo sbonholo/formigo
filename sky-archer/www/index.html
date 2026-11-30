@@ -113,10 +113,9 @@ p{margin:0 0 16px;color:#cfc8bd}
     <p class="mut" id="offR" style="margin:8px 0 0" hidden></p>
     <button class="btn alt" id="dailyB" hidden>Open daily chest</button>
     <div class="row2"><button class="btn alt" id="questB">Quests</button><button class="btn alt" id="spinB">Free spin</button></div>
-    <div class="row2"><button class="btn alt" id="coopB">Co-op</button><button class="btn alt" id="lbB">Leaderboard</button></div>
-    <div class="row2"><button class="btn alt" id="duelB">2 Players</button><button class="btn alt" id="badgesB">Badges</button></div>
-    <div class="row2"><button class="btn alt" id="rushB">Boss Rush</button><button class="btn alt" id="recB">Records</button></div>
-    <button class="btn alt" id="chalB">Daily Challenge</button>
+    <div class="row2"><button class="btn alt" id="coopB">Co-op</button><button class="btn alt" id="duelB">2 Players</button></div>
+    <div class="row2"><button class="btn alt" id="rushB">Boss Rush</button><button class="btn alt" id="chalB">Daily Challenge</button></div>
+    <div class="row2"><button class="btn alt" id="badgesB">Badges</button><button class="btn alt" id="recB">Records</button></div>
     <div class="row2"><button class="btn alt" id="hardB">Hard Mode: off</button><button class="btn alt" id="musB">Music: on</button></div>
     <button class="btn alt" id="rebB">Rebirth</button>
     <p class="mut" id="rebS" style="margin:8px 0 0"></p>
@@ -135,8 +134,10 @@ p{margin:0 0 16px;color:#cfc8bd}
 <div class="ov" id="ovRec" hidden>
   <div class="card">
     <h2>Records</h2>
-    <p class="mut">Your best results on this device.</p>
+    <p class="mut">Records on this device. Nothing is sent anywhere.</p>
     <div id="recL"></div>
+    <p class="mut" style="margin:16px 0 2px">Save slots on this device</p>
+    <div id="lbD"></div>
     <button class="btn" id="recClose">Close</button>
   </div>
 </div>
@@ -176,19 +177,6 @@ p{margin:0 0 16px;color:#cfc8bd}
     <p class="mut" id="spR" style="text-align:center;min-height:22px"></p>
     <button class="btn" id="spGo">Spin</button>
     <button class="btn alt" id="spClose">Close</button>
-  </div>
-</div>
-
-<div class="ov" id="ovLb" hidden>
-  <div class="card">
-    <h2>Leaderboard</h2>
-    <p class="mut" id="lbS"></p>
-    <label class="mut" for="lbN">Your name on the board</label>
-    <div class="row2" style="margin-top:6px"><input class="inp" id="lbN" maxlength="16" autocomplete="off"><button class="buy" id="lbPost">Post my score</button></div>
-    <div id="lbL" style="margin-top:10px"></div>
-    <p class="mut" style="margin:16px 0 2px">Save slots on this device</p>
-    <div id="lbD"></div>
-    <button class="btn" id="lbClose">Close</button>
   </div>
 </div>
 
@@ -273,7 +261,7 @@ const SLOTS_N=5,AK=KEY+'-active',SK=i=>KEY+'-slot'+i;let slot=1;
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function readActive(){let a=lsGet(AK);if(!a){a=1;const old=lsGet(KEY);if(old&&old.level&&!lsGet(SK(1)))lsSet(SK(1),old);lsSet(AK,1)}slot=a;return lsGet(SK(a))}
-function load(d){try{const act=readActive(),raw=d&&d.level?d:act;if(raw&&raw.level){save=Object.assign({},DEF,raw);save.up=Object.assign({},DEF.up,raw.up||{});save.bows=Array.isArray(raw.bows)&&raw.bows.length?[...raw.bows]:[0];save.pets=Array.isArray(raw.pets)?[...raw.pets]:[];if(!save.bows.includes(save.bow))save.bow=0;save.party=Array.isArray(raw.party)?raw.party.filter(k=>save.pets.includes(k)).slice(0,3):(raw.pet&&save.pets.includes(raw.pet)?[raw.pet]:[]);delete save.pet;save.records=Object.assign({},raw.records||{});save.evo=Object.assign({},raw.evo||{});save.merge=Object.assign({},raw.merge||{});save.seen=Object.assign({},raw.seen||{});save.quests=Array.isArray(raw.quests)?raw.quests.map(q=>Object.assign({},q)):[];save.gear=Object.assign({},raw.gear||{});save.petxp=Object.assign({},raw.petxp||{});save.stats=Object.assign({heads:0,kills:0,dailies:0},raw.stats||{});save.skins=Array.isArray(raw.skins)?[...raw.skins]:['ranger'];save.badges=Array.isArray(raw.badges)?[...raw.badges]:[];if(!save.skins.includes(save.skin))save.skin='ranger'}}catch(e){}}
+function load(){try{const raw=readActive();if(raw&&raw.level){save=Object.assign({},DEF,raw);save.up=Object.assign({},DEF.up,raw.up||{});save.bows=Array.isArray(raw.bows)&&raw.bows.length?[...raw.bows]:[0];save.pets=Array.isArray(raw.pets)?[...raw.pets]:[];if(!save.bows.includes(save.bow))save.bow=0;save.party=Array.isArray(raw.party)?raw.party.filter(k=>save.pets.includes(k)).slice(0,3):(raw.pet&&save.pets.includes(raw.pet)?[raw.pet]:[]);delete save.pet;save.records=Object.assign({},raw.records||{});save.evo=Object.assign({},raw.evo||{});save.merge=Object.assign({},raw.merge||{});save.seen=Object.assign({},raw.seen||{});save.quests=Array.isArray(raw.quests)?raw.quests.map(q=>Object.assign({},q)):[];save.gear=Object.assign({},raw.gear||{});save.petxp=Object.assign({},raw.petxp||{});save.stats=Object.assign({heads:0,kills:0,dailies:0},raw.stats||{});save.skins=Array.isArray(raw.skins)?[...raw.skins]:['ranger'];save.badges=Array.isArray(raw.badges)?[...raw.badges]:[];if(!save.skins.includes(save.skin))save.skin='ranger'}}catch(e){}}
 function store(){save.lastSeen=Date.now();lsSet(SK(slot),save)}
 function offlineRate(){let r=0;for(const k of save.party){const q=PETS.find(x=>x.k===k);if(q)r+=(2+.5*save.best)*q.atk.f*(1+.1*(petLv(k)-1))*pm(k)*Math.sqrt(q.atk.n||1)}if(save.gear.ally)r*=1.5;return r*(1+.1*save.up.luck)*rbm()}
 function pm(k){return (save.evo[k]?1.5:1)*(1+.5*(save.merge[k]||0))}
@@ -669,7 +657,7 @@ function die(a,dir){
   save.stats.kills++;award('first');if(save.stats.kills>=200)award('kills200');if(a.king){award('king');unlockPet('kingp');if(!save.kingDone&&curMode==='')kingJust=true;save.kingDone=true}else if(a.kind==='wizard'){award('wizard');unlockPet('wizardp')}else if(a.kind==='master'){award('master');unlockPet('masterp')}else if(a.kind==='dragonB'){award('dragon');unlockPet('dragonp')}else if(a.kind==='monster'){if(a.ice){award('frost');unlockPet('frostp')}else{award('monster');unlockPet('monsterp')}}else if(a.giant){award('giant');unlockPet('giantp')}else if(a.boss){award('boss');unlockPet('bossp')}
   if(a.boss||a.kind==='wizard'||a.kind==='master'){const key=a.king?'king':a.kind==='monster'?(a.ice?'frost':'monster'):a.kind==='dragonB'?'dragon':a.kind||(a.giant?'giant':'boss'),f=save.records.fast||(save.records.fast={});if(FASTN[key]&&(!f[key]||fightT<f[key]))f[key]=Math.round(fightT*10)/10}
   if(!a.boss&&a.kind!=='p2'&&curMode!=='rush'&&!(curMode==='challenge'&&chRule==='one')&&Math.random()<.22)drops.push({x:a.x,y:a.y-40*a.big,k:['heart','speed','triple'][Math.random()*3|0],t:0});
-  if(enemies.every(e=>e.dead)&&!(world==='wall'&&wq>0)&&state==='fight'){if(curMode===''){save.level++;save.best=Math.max(save.best,save.level);if(save.nick)setTimeout(lbPost,50)}else if(curMode==='coop'){save.coop=(save.coop||save.level)+1;award('coop')}else if(curMode==='secret'){save.secretNext=false;award('secret')}state='won';endT=1.8;adaptWin();qAdd('wins');if(player.hp>=player.max)qAdd('nohit');for(const k of save.party)save.petxp[k]=(save.petxp[k]||0)+1;if(player.hp>=player.max)award('nohit');if(save.level>=30)award('lvl30')}store();hud()}
+  if(enemies.every(e=>e.dead)&&!(world==='wall'&&wq>0)&&state==='fight'){if(curMode===''){save.level++;save.best=Math.max(save.best,save.level)}else if(curMode==='coop'){save.coop=(save.coop||save.level)+1;award('coop')}else if(curMode==='secret'){save.secretNext=false;award('secret')}state='won';endT=1.8;adaptWin();qAdd('wins');if(player.hp>=player.max)qAdd('nohit');for(const k of save.party)save.petxp[k]=(save.petxp[k]||0)+1;if(player.hp>=player.max)award('nohit');if(save.level>=30)award('lvl30')}store();hud()}
  else{if(mate&&!mate.dead)return;state='lost';endT=1.6;sfx('lose');store()}
 }
 
@@ -1213,20 +1201,9 @@ $('spGo').onclick=()=>{if(spinning)return;const td=new Date().toDateString(),fre
  const n=SEG.length,target=-idx*2*Math.PI/n,from=spinRot,base=from-(from%(2*Math.PI)),to=base+Math.PI*2*6+target+(Math.random()-.5)*.5*(2*Math.PI/n);spinning=true;spinLbl();$('spR').textContent='';const t0=performance.now(),D=3200;
  const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);spinRot=from+(to-from)*e;drawWheel();if(Math.floor(e*40)!==step.l){step.l=Math.floor(e*40);if(save.sound)tone(900,700,.03,'square',.03)}if(k<1)requestAnimationFrame(step);else{spinning=false;const msg2=spinPrize(idx);$('spR').textContent=msg2;sfx('coin');store();hud();spinLbl();if(save.pets.length>=3)award('pets3');if(save.bows.length>=5)award('bows5')}};requestAnimationFrame(step);store()};
 
-/* ---------- leaderboard ---------- */
-let DB=null,UID=null,lbLast=0;
-async function lbInit(){try{if(!window.claude||!window.claude.use)return;const [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!d||!u)return;const id=await u.id();if(!id)return;DB=d;UID=id}catch(e){}}
-async function lbPost(force){if(!DB||!UID||!save.nick)return false;if(!force&&save.best<=lbLast)return true;try{const ref=DB.doc('scores/'+UID);let cur={};const sn=await ref.get();if(sn.exists)cur=JSON.parse(JSON.stringify(sn.data()||{}));cur['s'+slot]={n:String(save.nick).slice(0,16),b:save.best|0,r:save.reb|0,t:Date.now()};await ref.set(cur);lbLast=save.best;return true}catch(e){return false}}
+/* ---------- records on this device (local only, nothing leaves the device) ---------- */
 function lbRow(i,name,sub,val){const r=document.createElement('div');r.className='lbr';const a=document.createElement('b');a.textContent=i;const m=document.createElement('div');const nm=document.createElement('div');nm.style.fontWeight='800';nm.textContent=name;const sb=document.createElement('div');sb.className='mut';sb.textContent=sub;m.append(nm,sb);const v=document.createElement('span');v.className='bd';v.textContent=val;r.append(a,m,v);return r}
-function lbDevice(){const L=$('lbD');L.innerHTML='';const rows=[];for(let i=1;i<=SLOTS_N;i++){const d=i===slot?save:lsGet(SK(i));if(d&&d.level)rows.push({n:(d.nick||'Slot '+i),b:d.best|0,r:d.reb|0,s:i})}rows.sort((a,b)=>b.r-a.r||b.b-a.b);rows.forEach((q,i)=>L.append(lbRow(i+1,q.n,'Save slot '+q.s+(q.r?', rebirth '+q.r:''),'Level '+q.b)));if(!rows.length)L.textContent='No saves yet.'}
-async function lbLoad(){const L=$('lbL');L.innerHTML='';lbDevice();$('lbN').value=save.nick||'';
- if(!DB){$('lbS').textContent='The online board is not available here. You can still compare the save slots on this device.';$('lbPost').disabled=true;return}
- $('lbPost').disabled=false;$('lbS').textContent='Best players everyone with access can see. Your score updates by itself after each win once you post it.';
- try{const snap=await DB.collection('scores').limit(300).get();const all=[];for(const d of snap.docs){const o=d.data()||{};for(const k in o){const e=o[k];if(e&&typeof e==='object'&&e.n)all.push({n:String(e.n).slice(0,16),b:+e.b||0,r:+e.r||0})}}
-  all.sort((a,b)=>b.r-a.r||b.b-a.b);if(!all.length){L.textContent='No scores yet. Be the first!';return}all.slice(0,20).forEach((q,i)=>L.append(lbRow(i+1,q.n,q.r?'Rebirth '+q.r:'','Level '+q.b)))}catch(e){L.textContent='Could not load the board right now.'}}
-$('lbB').onclick=()=>{show('ovLb');lbLoad()};
-$('lbClose').onclick=()=>{refreshStart();show('ovStart')};
-$('lbPost').onclick=async()=>{const v=$('lbN').value.trim().slice(0,16);if(!v){$('lbS').textContent='Type your name first.';return}save.nick=v;store();$('lbPost').disabled=true;const ok=await lbPost(true);$('lbS').textContent=ok?'Posted! Your score is on the board.':'Could not post. You may need edit access to this game.';lbLoad()};
+function lbDevice(){const L=$('lbD');L.innerHTML='';const rows=[];for(let i=1;i<=SLOTS_N;i++){const d=i===slot?save:lsGet(SK(i));if(d&&d.level)rows.push({b:d.best|0,r:d.reb|0,s:i})}rows.sort((a,b)=>b.r-a.r||b.b-a.b);rows.forEach((q,i)=>L.append(lbRow(i+1,'Save slot '+q.s+(q.s===slot?' (playing)':''),q.r?'Rebirth '+q.r:'','Level '+q.b)));if(!rows.length)L.textContent='No saves yet.'}
 
 /* ---------- rebirth ---------- */
 let reb2=false;
@@ -1319,7 +1296,7 @@ function noise(d,v,f){const a=A();if(!a)return;if(!nb){nb=a.createBuffer(1,a.sam
 function sfx(k){try{if(k==='twang'){tone(260,120,.2,'triangle',.18);noise(.05,.12,3000)}else if(k==='etwang'){tone(200,95,.2,'triangle',.12);noise(.05,.08,2400)}else if(k==='thunk'){noise(.07,.25,700);tone(110,60,.08,'sine',.2)}else if(k==='hit'){noise(.14,.35,1100);tone(150,55,.14,'sawtooth',.07)}else if(k==='coin'){tone(988,988,.09,'sine',.14);tone(1480,1480,.14,'sine',.12,.08)}else if(k==='jump'){tone(300,560,.12,'sine',.1)}else if(k==='pet'){tone(620,300,.14,'triangle',.08)}else if(k==='warp'){tone(200,900,.9,'sine',.12);tone(300,1200,.9,'triangle',.05)}else if(k==='slash'){noise(.12,.3,2500);tone(180,70,.12,'sawtooth',.08)}else if(k==='zap'){tone(900,200,.3,'square',.05);noise(.2,.15,4000)}else if(k==='clang'){tone(1400,900,.18,'square',.06);tone(2100,1500,.12,'triangle',.05)}else if(k==='dash'){noise(.25,.2,1500)}else if(k==='slam'){noise(.4,.5,400);tone(80,40,.4,'sine',.3)}else if(k==='roar'){noise(.6,.3,600);tone(140,60,.6,'sawtooth',.1)}else if(k==='lose'){tone(220,80,.6,'sawtooth',.08)}}catch(e){}}
 
 /* ---------- UI ---------- */
-const OVS=['ovStart','ovShop','ovLost','ovPause','ovBadges','ovDuel','ovRec','ovMsg','ovSlots','ovOff','ovQuest','ovSpin','ovLb','ovStory'];
+const OVS=['ovStart','ovShop','ovLost','ovPause','ovBadges','ovDuel','ovRec','ovMsg','ovSlots','ovOff','ovQuest','ovSpin','ovStory'];
 function show(id){for(const o of OVS)$(o).hidden=o!==id;ctl()}
 function ctl(){const vis=OVS.every(o=>$(o).hidden),F=state==='fight'&&world!=='duel';$('jumpB').hidden=!vis||!(F||state==='portal');$('walkC').hidden=!vis||!(state==='portal'||(F&&world==='wall'));$('swapB').hidden=!vis||!F;$('shieldB').hidden=!vis||!F||!save.gear.shield;$('swapB').textContent=player&&player.weapon==='sword'?'Bow':'Sword';$('spBar').hidden=!vis||!F;$('spBar').classList.toggle('up',world==='wall');spUI(true)}
 function hud(){$('hLv').innerHTML='';$('hLv').append(state==='portal'||state==='warp'?'Portal':world==='duel'?'2 Players':curMode==='coop'?'Co-op '+(save.coop||save.level):curMode==='rush'?'Boss Rush '+(rushI+1)+'/'+RUSH.length:curMode==='challenge'?'Daily Challenge':curMode==='secret'?'Secret Island':world==='castle'?'Sky Castle '+(save.level-PL-WS-VS-IS):world==='ice'?'Frost Peaks '+(save.level-PL-WS-VS):world==='volcano'?'Volcano '+(save.level-PL-WS):world==='wall'?'The Wall '+(save.level-PL):world==='portal'?'Portal':'Level '+save.level);{const nx=est(save.level);if(world==='sky'&&curMode===''&&(nx.boss||nx.giant||nx.wiz)){const t=document.createElement('span');t.className='tag';t.textContent=nx.wiz?'Wizard':nx.giant?'Giant Boss':'Boss';$('hLv').append(t)}
@@ -1388,7 +1365,7 @@ $('slotL').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||
 $('offB').onclick=()=>{refreshStart();hud();show('ovStart')};
 setInterval(()=>{if(!document.hidden)store()},20000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)store();else if(state==='menu'){checkOffline();refreshStart()}});
-$('recB').onclick=()=>{renderRec();show('ovRec')};$('recClose').onclick=()=>{refreshStart();show('ovStart')};
+$('recB').onclick=()=>{renderRec();lbDevice();show('ovRec')};$('recClose').onclick=()=>{refreshStart();show('ovStart')};
 $('msgB').onclick=()=>{state='menu';scene();refreshStart();show('ovStart')};
 $('lostShopB').onclick=()=>openShop('Shop','Level '+save.level+'. Get stronger, then try again.','Try again');
 function setPause(p){if(state!=='fight'&&state!=='portal')return;walkDir=0;paused=p;drag=null;show(p?'ovPause':null);$('resetB').textContent='Reset progress';reset2=false}
@@ -1417,11 +1394,10 @@ function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;
  try{if(!paused&&!document.hidden)update(dt);draw();musTick();if(state==='fight'&&(T*10|0)!==spUI.t){spUI.t=T*10|0;spUI()}}catch(e){if(!errd){errd=true;toast('Something glitched. The game keeps going.')}}
  requestAnimationFrame(loop)}
 
-function start(d){load(d);fillQuests();resize();soundLbl();state='menu';scene();lbInit();
+function start(){load();fillQuests();resize();soundLbl();state='menu';scene();
  refreshStart();
  show('ovStart');checkOffline();requestAnimationFrame(loop)}
-window.claude?.hot?.snapshot?.(()=>save);
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+start();
 }
 </script>
 </body>
