@@ -2,7 +2,7 @@ name: Publish web game and legal pages
 on:
   push:
     branches: [main]
-    paths: ["www/**", "tree-topper/legal/**", "sky-archer/legal/**"]
+    paths: ["www/**", "tree-topper/legal/**", "sky-archer/legal/**", "santas-big-night/legal/**"]
   workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
@@ -22,6 +22,10 @@ jobs:
         run: |
           mkdir -p www/sky-archer
           cp sky-archer/legal/*.html www/sky-archer/
+      - name: Add Santa's Big Night legal pages (/santas-big-night/)
+        run: |
+          mkdir -p www/santas-big-night
+          cp santas-big-night/legal/*.html www/santas-big-night/
       - uses: actions/upload-pages-artifact@v3
         with: { path: www }
       - id: d
