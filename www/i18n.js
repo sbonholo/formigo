@@ -282,6 +282,7 @@ const I18N_ROWS=[
 ['My first colony','Minha primeira colônia','Mi primera colonia'],['My colony','Minha colônia','Mi colonia'],
 ['Your account save space is full. Delete an old colony.','O espaço da sua conta está cheio. Apague uma colônia antiga.','El espacio de tu cuenta está lleno. Borra una colonia antigua.'],
 ['Could not save to your account right now. It will try again.','Não deu para salvar na sua conta agora. Vai tentar de novo.','No se pudo guardar en tu cuenta ahora. Lo intentará otra vez.'],
+['This device is not keeping saves. Keep the game open.','Este aparelho não está guardando os jogos salvos. Mantenha o jogo aberto.','Este dispositivo no guarda las partidas. Deja el juego abierto.'],
 ['This device is not keeping saves. Keep the game open, or play while signed in to Claude.','Este aparelho não está guardando os jogos salvos. Mantenha o jogo aberto ou jogue conectado ao Claude.','Este dispositivo no guarda las partidas. Deja el juego abierto o juega con tu sesión de Claude.'],
 ['Backup file saved. Keep it somewhere safe.','Arquivo de backup salvo. Guarde num lugar seguro.','Copia guardada. Guárdala en un lugar seguro.'],
 ['Backup files are not available here.','Arquivos de backup não estão disponíveis aqui.','Las copias de seguridad no están disponibles aquí.'],

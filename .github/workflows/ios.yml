@@ -4,10 +4,14 @@ on:
   push:
     tags: ["v*"]
     branches: [main]
-    paths: ["www/**", "ios/**", "capacitor.config.json", "package.json", ".github/workflows/ios.yml"]
+    # privacy.html and support.html are web pages for the store links; editing them needs no new app build
+    paths: ["www/**", "!www/privacy.html", "!www/support.html", "ios/**", "capacitor.config.json", "package.json", "package-lock.json", ".github/workflows/ios.yml"]
+# A newer push waits for the running build instead of starting a second macOS job; queued older runs are dropped
+concurrency: { group: formigo-ios, cancel-in-progress: false }
 jobs:
   build:
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

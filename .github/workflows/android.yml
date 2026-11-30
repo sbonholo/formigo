@@ -8,9 +8,11 @@ on:
         default: false
   push:
     tags: ["v*"]
+concurrency: { group: formigo-android, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       BUILD_NUMBER: ${{ github.run_number }}
     steps:
