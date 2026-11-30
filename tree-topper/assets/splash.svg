@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2732" height="2732" viewBox="0 0 2732 2732">
+ <defs>
+  <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#1d2f5c"/><stop offset=".6" stop-color="#0f1a38"/><stop offset="1" stop-color="#070b18"/></radialGradient>
+  <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset=".35" stop-color="#f3c95a" stop-opacity=".55"/><stop offset="1" stop-color="#f3c95a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="tree" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa45f"/><stop offset="1" stop-color="#14532d"/></linearGradient>
+  <linearGradient id="star" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f3c95a"/><stop offset="1" stop-color="#c98b14"/></linearGradient>
+  <radialGradient id="orn" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ff8a8a"/><stop offset=".5" stop-color="#d62839"/><stop offset="1" stop-color="#7a0f22"/></radialGradient>
+  <radialGradient id="ornb" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#9fd4ff"/><stop offset=".5" stop-color="#2f6fd8"/><stop offset="1" stop-color="#173a7a"/></radialGradient>
+  <radialGradient id="orng" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#e8b33c"/><stop offset="1" stop-color="#8a5a0a"/></radialGradient>
+ </defs><rect width="2732" height="2732" fill="#0b1020"/><g transform="translate(1036 1000) scale(0.64)">
+ 
+ 
+ <circle cx="512" cy="200" r="230" fill="url(#glow)"/>
+ <!-- tree: three tiers -->
+ <path d="M512 250 L760 560 L264 560 Z" fill="url(#tree)"/>
+ <path d="M512 380 L840 760 L184 760 Z" fill="url(#tree)"/>
+ <path d="M512 540 L910 960 L114 960 Z" fill="url(#tree)"/>
+ <path d="M300 640 Q512 700 724 640" stroke="#f3c95a" stroke-width="10" fill="none" stroke-dasharray="2 28" stroke-linecap="round"/>
+ <path d="M220 850 Q512 920 804 850" stroke="#f3c95a" stroke-width="10" fill="none" stroke-dasharray="2 28" stroke-linecap="round"/>
+ <!-- ornaments -->
+ <circle cx="380" cy="520" r="34" fill="url(#ornb)"/>
+ <circle cx="660" cy="700" r="40" fill="url(#orng)"/>
+ <circle cx="330" cy="880" r="38" fill="url(#ornb)"/>
+ <circle cx="720" cy="900" r="36" fill="url(#orn)"/>
+ <!-- big red ornament the elf jumps from -->
+ <rect x="438" y="658" width="44" height="26" rx="6" fill="#e8b33c"/>
+ <circle cx="460" cy="740" r="62" fill="url(#orn)"/>
+ <!-- star -->
+ <path d="M512 92 L546 172 L632 178 L566 234 L586 318 L512 274 L438 318 L458 234 L392 178 L478 172 Z" fill="url(#star)" stroke="#fff6c8" stroke-width="6" stroke-linejoin="round"/>
+ <!-- elf mid-jump -->
+ <g transform="translate(600 430) rotate(-12)">
+  <path d="M-36 30 Q-50 70 -62 92" stroke="#1f7a3a" stroke-width="22" stroke-linecap="round" fill="none"/>
+  <path d="M30 30 Q52 60 70 70" stroke="#1f7a3a" stroke-width="22" stroke-linecap="round" fill="none"/>
+  <ellipse cx="-66" cy="100" rx="22" ry="14" fill="#7a3b12"/>
+  <ellipse cx="76" cy="74" rx="22" ry="14" fill="#7a3b12"/>
+  <path d="M-48 -40 Q0 -62 48 -40 L56 40 Q0 58 -56 40 Z" fill="#2c9a4c"/>
+  <rect x="-54" y="16" width="108" height="14" rx="6" fill="#7a3b12"/>
+  <rect x="-10" y="14" width="20" height="18" rx="3" fill="#f3c95a"/>
+  <path d="M-46 -30 Q-86 -60 -96 -98" stroke="#2c9a4c" stroke-width="22" stroke-linecap="round" fill="none"/>
+  <path d="M46 -30 Q86 -56 100 -92" stroke="#2c9a4c" stroke-width="22" stroke-linecap="round" fill="none"/>
+  <circle cx="-98" cy="-104" r="15" fill="#ffd6b8"/>
+  <circle cx="102" cy="-98" r="15" fill="#ffd6b8"/>
+  <circle cx="0" cy="-86" r="50" fill="#ffd6b8"/>
+  <path d="M-50 -92 L-82 -110 L-46 -76 Z" fill="#ffc6a0"/><path d="M50 -92 L82 -110 L46 -76 Z" fill="#ffc6a0"/>
+  <circle cx="-18" cy="-88" r="7" fill="#1a1a1a"/><circle cx="18" cy="-88" r="7" fill="#1a1a1a"/>
+  <path d="M-16 -66 Q0 -54 16 -66" stroke="#8a3a2a" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <circle cx="-30" cy="-70" r="8" fill="#ff9a9a" opacity=".6"/><circle cx="30" cy="-70" r="8" fill="#ff9a9a" opacity=".6"/>
+  <path d="M-52 -112 Q0 -136 52 -112 Q40 -170 -6 -210 Q-30 -160 -52 -112 Z" fill="#d62839"/>
+  <rect x="-56" y="-124" width="112" height="22" rx="11" fill="#fff8ea"/>
+  <circle cx="-8" cy="-214" r="16" fill="#fff8ea"/>
+ </g>
+
+</g></svg>

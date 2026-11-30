@@ -1,0 +1,12 @@
+{
+  "appId": "com.arborium.treetopper",
+  "appName": "Tree Topper",
+  "webDir": "www",
+  "backgroundColor": "#0b1020",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#0b1020" },
+  "android": { "backgroundColor": "#0b1020", "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 900, "launchAutoHide": true, "backgroundColor": "#0b1020", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "StatusBar": { "overlaysWebView": true, "style": "DARK", "backgroundColor": "#00000000" }
+  }
+}

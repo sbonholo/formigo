@@ -1,0 +1,49 @@
+# Tree Topper (folder tree-topper/): signed Android App Bundle, optionally sent
+# to Google Play internal testing as a draft. Reuses this repo's Arborium App
+# upload key and Play service account secrets.
+name: Tree Topper Android
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Upload to Google Play internal testing (draft)"
+        type: boolean
+        default: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: tree-topper } }
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: tree-topper/package-lock.json }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npx cap sync android
+      - name: Restore upload key
+        env: { KS: "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" }
+        run: |
+          if [ -z "$KS" ]; then echo "::error::ANDROID_KEYSTORE_BASE64 secret missing"; exit 1; fi
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+      - name: Build signed app bundle
+        working-directory: tree-topper/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: chmod +x gradlew && ./gradlew bundleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with: { name: tree-topper-aab, path: tree-topper/android/app/build/outputs/bundle/release/app-release.aab }
+      - name: Upload to Google Play (internal testing, draft)
+        if: ${{ inputs.upload }}
+        uses: r0adkll/upload-google-play@935ef9c68bb393a8e6116b1575626a7f5be3a7fb  # v1.1.3
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.arborium.treetopper
+          releaseFiles: tree-topper/android/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+          status: draft

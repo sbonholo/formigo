@@ -1,0 +1,15 @@
+# Tree Topper: Elf Climb
+
+Pedro's Christmas 3D platformer: help the elf hop from ornament to ornament up
+12 trees to the star. Built as a single web page (`www/index.html`, three.js
+bundled in), packaged for iOS and Android with Capacitor.
+
+- App ID / bundle ID: `com.arborium.treetopper` (publisher Arborium App LLC)
+- iOS: `.github/workflows/tree-topper-ios.yml` (TestFlight, cloud signing)
+- Android: `.github/workflows/tree-topper-android.yml` (signed AAB, optional Play upload)
+- App store listing: `fastlane/` + `.github/workflows/tree-topper-listing.yml`
+- Icon and splash sources: `assets/*.svg` (`npx @capacitor/assets generate`)
+
+App-only changes to the web build: fonts bundled locally (no network), keyboard
+help and the keyboard 2-player mode hidden on touch screens, audio resumed
+after the first touch and paused in the background.
