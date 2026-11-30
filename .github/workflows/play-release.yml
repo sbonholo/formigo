@@ -1,0 +1,41 @@
+# Google Play helper: show what is on each track of one app, or make an uploaded build the
+# release on a track. Manual only. UMEVI is refused by the script.
+name: Play release
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Package names, space separated (status) or exactly one (release)"
+        required: true
+      mode:
+        type: choice
+        options: [status, release]
+        default: status
+      version_code:
+        description: "release: version code already uploaded to Play"
+        default: ""
+      track:
+        description: "release: track"
+        default: "production"
+      notes:
+        description: 'release: notes as "en-US=text|pt-BR=text" (optional)'
+        default: ""
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PKGS: ${{ inputs.packages }}
+          MODE: ${{ inputs.mode }}
+          CODE: ${{ inputs.version_code }}
+          TRACK: ${{ inputs.track }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          if [ "$MODE" = "status" ]; then
+            for p in $PKGS; do node tree-topper/tools/play-release.mjs "$p" status || true; done
+          else
+            node tree-topper/tools/play-release.mjs "$PKGS" release "$CODE" "$TRACK" "$NOTES"
+          fi
