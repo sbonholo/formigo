@@ -1,6 +1,14 @@
 # Read-only App Store Connect status for every app in the Arborium App LLC team.
 name: App Store Connect status
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch:
+    inputs:
+      testers_for:
+        description: "Also ensure TestFlight testers for these bundle IDs (comma separated; empty = status only)"
+        default: ""
+      testers:
+        description: "Tester emails (comma separated)"
+        default: ""
 jobs:
   status:
     runs-on: ubuntu-latest
@@ -12,3 +20,12 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: node tree-topper/tools/asc-status.mjs
+      - name: Ensure TestFlight testers
+        if: ${{ inputs.testers_for != '' }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPS: ${{ inputs.testers_for }}
+          WHO: ${{ inputs.testers }}
+        run: node tree-topper/tools/asc-testers.mjs "$APPS" "$WHO"
