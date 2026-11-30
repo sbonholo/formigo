@@ -24,6 +24,30 @@
   if(AC){var W=function(o){var c=new AC(o);ctxs.push(c);return c};W.prototype=AC.prototype;window.AudioContext=W;window.webkitAudioContext=W;}
   function resume(){ctxs.forEach(function(c){if(c.state!=='running'&&c.state!=='closed')c.resume().catch(function(){})})}
   ['pointerdown','touchend','click','keydown'].forEach(function(e){addEventListener(e,resume,{capture:true,passive:true})});
+  /* Slow phone? After a few seconds of real play, if the game is running under
+     about 28 frames a second on Fancy graphics, switch to Fast once (no shadows,
+     no glow, lower resolution). The player can switch back in the menu and the
+     choice then sticks: this check runs a single time per install. */
+  (function(){
+    var KEY='tt-auto-gfx-v1';
+    try{ if(localStorage.getItem(KEY)) return; }catch(e){ return; }
+    var samples=[], last=0, t0=0;
+    function tick(t){
+      var hud=document.getElementById('hud'), pz=document.getElementById('pause');
+      var playing=hud&&!hud.hidden&&pz&&pz.hidden&&!document.hidden;
+      if(playing){ if(!t0) t0=t; if(last&&t-t0>1500){ var d=t-last; if(d<1500) samples.push(d); } last=t; }
+      else last=0;
+      if(samples.length>=20 && t-t0>5500){
+        samples.sort(function(a,b){return a-b});
+        var med=samples[samples.length>>1], b=document.querySelector('.gfxBtn');
+        try{ localStorage.setItem(KEY,String(Math.round(med))); }catch(e){}
+        if(med>36 && b && /Fancy/.test(b.textContent)) b.click();
+        return;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
   document.addEventListener('visibilitychange',function(){
     if(document.hidden){
       ctxs.forEach(function(c){if(c.state==='running')c.suspend().catch(function(){})});
