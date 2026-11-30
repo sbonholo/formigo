@@ -1,15 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
  <defs>
-  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1f3d"/><stop offset=".55" stop-color="#8a4a3a"/><stop offset="1" stop-color="#f2b25a"/></linearGradient>
-  <linearGradient id="stone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8ad9c"/><stop offset=".62" stop-color="#9a8f7f"/><stop offset="1" stop-color="#6e655a"/></linearGradient>
-  <linearGradient id="moat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7f96"/><stop offset="1" stop-color="#173f52"/></linearGradient>
+  <radialGradient id="sky" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#ffd978"/><stop offset=".42" stop-color="#ff9f3f"/><stop offset=".8" stop-color="#b8402f"/><stop offset="1" stop-color="#5a1f33"/></radialGradient>
+  <linearGradient id="stone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f1e6d2"/><stop offset=".55" stop-color="#d2c4ad"/><stop offset="1" stop-color="#93856f"/></linearGradient>
+  <linearGradient id="roof" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4d8dff"/><stop offset=".5" stop-color="#2f66e6"/><stop offset="1" stop-color="#1a3fa6"/></linearGradient>
+  <linearGradient id="moat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fc0dc"/><stop offset="1" stop-color="#14648a"/></linearGradient>
+  <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset="1" stop-color="#ff9a2e"/></linearGradient>
  </defs>
- <rect width="1024" height="1024" fill="url(#sky)"/>
-  <circle cx="760" cy="300" r="120" fill="#ffd77a" opacity=".55"/>
-  <circle cx="760" cy="300" r="70" fill="#ffe7a6"/>
-  <path d="M0 700 Q160 640 300 690 T620 680 T1024 670 V1024 H0Z" fill="#3f5a2c"/>
-  <rect y="760" width="1024" height="264" fill="url(#moat)"/>
-  <g stroke="#9fd6e4" stroke-width="16" stroke-linecap="round" fill="none" opacity=".8">
-   <path d="M90 840 q40 -22 80 0 t80 0"/><path d="M700 880 q40 -22 80 0 t80 0"/><path d="M380 950 q40 -22 80 0 t80 0"/>
-  </g>
+ <g id="bg"><rect width="1024" height="1024" fill="url(#sky)"/>
+  <circle cx="512" cy="410" r="330" fill="#fff3bd" opacity=".28"/>
+  <circle cx="512" cy="410" r="235" fill="#fff0b0"/>
+  <path d="M-20 720 Q250 610 512 650 T1044 700 V1044 H-20Z" fill="#3d6a2a"/>
+  <ellipse cx="512" cy="850" rx="590" ry="215" fill="#0f4563"/>
+  <ellipse cx="512" cy="842" rx="570" ry="200" fill="url(#moat)"/>
+  <g stroke="#e8fbff" stroke-width="20" stroke-linecap="round" fill="none" opacity=".9"><path d="M70 850 q46 -26 92 0"/><path d="M850 800 q46 -26 92 0"/><path d="M180 960 q46 -26 92 0"/><path d="M730 940 q46 -26 92 0"/></g>
+ </g>
 </svg>
