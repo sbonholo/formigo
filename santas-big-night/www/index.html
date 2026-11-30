@@ -662,7 +662,7 @@ function buildNight(){
   const clouds=[];for(let i=0;i<f.clouds;i++)clouds.push({x:M+r()*(ww-2*M),y:M+r()*(wh-2*M),r:110+r()*70,vx:(r()-.5)*40,vy:(r()-.5)*30,ph:r()*6});
   /* northern lights run along a street, so no chimney is ever under them */
   const aur=[];if(f.aurora>0)aur.push({h:true,p:M+Math.max(1,Math.round(rows/2))*cell});if(f.aurora>1)aur.push({h:false,p:M+Math.max(1,Math.round(cols/2))*cell});
-  const limit=22+p.gifts*2.4+S.up.lantern*6;
+  const limit=22+p.gifts*2.4+S.up.lantern*6+Math.max(0,5-n0)*4; /* the first four nights are a little longer, for new pilots */
   N={p,cell,cols,rows,M,ww,wh,houses,trees,dots,lamps,pond,clouds,snowmen,aur,limit,t:0,over:false,win:false,winT:0,end:0,
      s:{x:M*.55,y:M*.55,vx:0,vy:0,ang:Math.atan2(wh/2-M*.55,ww/2-M*.55),boost:0,cd:0},
      cam:{x:M*.55,y:M*.55},np:[],drops:[],puffs:[],rings:[],pops:[],delivered:0,matched:0,ck:0,snap:JSON.parse(JSON.stringify(S.stock)),emptyT:0,tip:S.tipNight?0:7,sunWarn:false,zoom:1,target:null,storm:false,inAur:false};
