@@ -43,7 +43,9 @@ Support e-mail: info@arborium.app
 
   Free play and Survival. Build with no rules, or play a mode where your queen can die.
 
-  No ads, no accounts, no data collected. Your colonies save on your device.
+  A jungle that feels alive. The sun, the moon and the stars cross the sky, glowing mushrooms light up your rooms, and a marimba tune plays while your ants work. Big moments end in confetti.
+
+  Play in English, Portuguese or Spanish. No ads, no accounts, no data collected. Your colonies save on your device.
 
 ### Português (Brasil)
 - **Nome (30):** Formigo: Colônia de Formigas
@@ -61,7 +63,9 @@ Support e-mail: info@arborium.app
 
   Modo livre e Sobrevivência: construa sem regras ou jogue no modo em que sua rainha pode morrer.
 
-  Sem anúncios, sem contas, nenhum dado coletado. Suas colônias ficam salvas no aparelho.
+  Uma selva cheia de vida. O sol, a lua e as estrelas cruzam o céu, cogumelos brilhantes iluminam as salas e uma musiquinha de marimba toca enquanto as formigas trabalham. Os grandes momentos terminam em confete.
+
+  Jogue em português, inglês ou espanhol. Sem anúncios, sem contas, nenhum dado coletado. Suas colônias ficam salvas no aparelho.
 
 ## Questionnaire answers (general audience, not Kids / Families)
 
@@ -76,6 +80,28 @@ Support e-mail: info@arborium.app
 ## Screenshots
 
 `store/screenshots/` holds generated captures (iPhone 6.9", iPad 13", Android phone). Retake after art changes with `python3 scripts/screenshots.py` (needs Chrome and Python Playwright).
+
+## Version 1.1.0: "What's New" text
+
+The art and sound update. Same rules, same saves: old colonies open as before. No new permissions, no network use, nothing collected.
+
+**English**
+- A new look: colorful buttons and pictures in every menu.
+- The sun, the moon and the stars cross the sky, and glowing mushrooms light up your rooms.
+- New music and sounds: a marimba tune by day, a lullaby at night.
+- Confetti and a banner for your big moments.
+- Every tap gives a little burst. Tap fast to help your queen dig and watch the combo grow.
+- Surprises: tap the sun, a butterfly or a treetop.
+
+**Português (Brasil)**
+- Visual novo: botões coloridos e figuras em todos os menus.
+- O sol, a lua e as estrelas cruzam o céu, e cogumelos brilhantes iluminam as salas.
+- Música e sons novos: marimba de dia, canção de ninar à noite.
+- Confete e uma faixa nos seus grandes momentos.
+- Cada toque solta faíscas. Toque rápido para ajudar a rainha a cavar e veja o combo crescer.
+- Surpresas: toque no sol, numa borboleta ou na copa de uma árvore.
+
+`appstore-listing.yml` still targets `--app_version 1.0.0`; point it at the version you create in App Store Connect before pasting these notes there.
 
 ## Version 1.0.1: "What's New" text
 

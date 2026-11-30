@@ -145,7 +145,7 @@ h1{margin:4px 0 8px;font:900 clamp(44px,11vw,84px)/.95 var(--display);letter-spa
 .ci{display:flex;flex:none}.ci svg,.chip .ci svg{width:15px;height:15px;stroke:none;fill:none;display:block}
 #cFood{background:linear-gradient(90deg,rgba(140,198,63,.36) calc(var(--f,0)*1%),rgba(140,198,63,0) calc(var(--f,0)*1% + 1px)),var(--panel)}#cFood.warn{background:var(--panel)}
 .night .sun{background:transparent;box-shadow:inset 3.5px -1.5px 0 0 #dfe6ff;transform:rotate(-18deg)}
-#bExpo svg{stroke:#ffd27a}#bFeed svg{stroke:#ff9db8;fill:rgba(255,157,184,.25)}#bDig svg{stroke:#e8b884}#bCaste svg{stroke:#ff9a80}#bView svg{stroke:#a8e07a}#bSpeed svg{stroke:#9fd4ff}.btn.hot svg{stroke:currentColor;fill:none}
+#bExpo svg{stroke:#ffd27a}#bFeed svg{stroke:#ff9db8;fill:rgba(255,157,184,.25)}#bDig svg{stroke:#e8b884}#bCaste svg{stroke:#ff9a80}#bView svg{stroke:#a8e07a}#bSpeed svg{stroke:#9fd4ff}#bar .btn.hot svg{stroke:currentColor;fill:none}
 .opt.has-ic{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}.opt i.oi{flex:none;width:30px;height:30px;display:grid;place-items:center;font-style:normal}.opt i.oi svg{width:27px;height:27px}.opt em.ot{font-style:normal;display:flex;flex-direction:column;gap:2px;min-width:0}
 /* Start screen: bouncy wordmark, a hopping mascot, pictures on cards, and ants marching along the Start button */
 .wordmark .wm{display:inline-flex;text-shadow:-3px 0 0 #fff3dc,3px 0 0 #fff3dc,0 -3px 0 #fff3dc,0 3px 0 #fff3dc,-2px -2px 0 #fff3dc,2px -2px 0 #fff3dc,-2px 2px 0 #fff3dc,2px 2px 0 #fff3dc,0 7px 0 #5c1a0e,-2px 6px 0 #5c1a0e,2px 6px 0 #5c1a0e,0 12px 26px rgba(0,0,0,.5)}.wordmark .wm span{display:inline-block;transform-origin:50% 80%;animation:wmIn .7s cubic-bezier(.3,1.5,.5,1) calc(var(--i)*70ms + .1s) both,wmWave 7s ease-in-out calc(var(--i)*90ms + 3.2s) infinite}
@@ -242,7 +242,7 @@ h1{margin:4px 0 8px;font:900 clamp(44px,11vw,84px)/.95 var(--display);letter-spa
       <h2 class="st-h st-h2 sp-head">Pick your ants <button id="bBook" class="linkb">Ant Book</button></h2>
       <div id="spGrid" class="sp-grid"></div>
       <div class="st-links"><button id="bVisit" class="pill"><i data-ic="heart"></i>Visit a friend</button><button id="bAch" class="pill"><i data-ic="trophy"></i>Achievements</button><button id="bHelp2" class="pill"><i data-ic="help"></i>How to play</button><button id="bSet" class="pill"><i data-ic="gear"></i>Settings</button></div>
-      <p class="foot">Made by Pedro. Your colonies save on this device by themselves. <span class="ver">Version 1.0.1.</span> <button id="bImport" class="linkb">Load a backup file</button><input id="fImport" type="file" accept=".json,application/json" hidden></p>
+      <p class="foot">Made by Pedro. Your colonies save on this device by themselves. <span class="ver">Version 1.1.0.</span> <button id="bImport" class="linkb">Load a backup file</button><input id="fImport" type="file" accept=".json,application/json" hidden></p>
       <div class="st-actions"><canvas id="parade" aria-hidden="true"></canvas><button id="bStart" class="big primary">Start colony</button></div>
     </div>
   </section>
@@ -628,7 +628,7 @@ function ptClear(){for(const p of PT)p.on=0;PTN=0}
 const PARTY=[];let partyT=null;
 function party(title,sub,ic,conf){if(!S||S.offline||REC||!started)return;if(PARTY.length>2)PARTY.shift();PARTY.push([title,sub||'',ic||'star',conf|0]);if(!partyT)partyNext()}
 function partyNext(){const box=$('#party'),it=PARTY.shift();if(!it||!box||!S||!started){partyT=null;PARTY.length=0;if(box)box.hidden=true;return}
- $('#partyT').textContent=it[0];$('#partyS').textContent=it[1];$('#partyS').hidden=!it[1];$('#partyI').innerHTML=icon(it[2]);box.classList.toggle('long',it[0].length>30);box.hidden=true;void box.offsetWidth;box.hidden=false;
+ $('#partyT').textContent=it[0];$('#partyS').textContent=it[1];$('#partyS').hidden=!it[1];$('#partyI').innerHTML=icon(it[2]);box.classList.toggle('long',it[0].length>30);box.hidden=true;try{const tb=$('#top').getBoundingClientRect().bottom;box.style.top=Math.round(Math.max(innerHeight*.27,Math.min(tb+10,innerHeight*.5)))+'px'}catch(e){}void box.offsetWidth;box.hidden=false;
  sfx('cheer');buzz(25);if(it[3])confetti(it[3]);partyT=setTimeout(partyNext,PARTY.length?1700:2600)}
 function partyStop(){clearTimeout(partyT);partyT=null;PARTY.length=0;const b=$('#party');if(b)b.hidden=true}
 function confetti(n,y){if(document.hidden)return;if(lessFx())n=Math.ceil(n/4);const cy=y==null?VH*.3:y;for(let i=0;i<n;i++){const a=-Math.PI/2+rr(-1.15,1.15),v=rr(160,430);ptl(R()<.4?3:2,VW/2+rr(-40,40),cy+rr(-10,10),Math.cos(a)*v,Math.sin(a)*v,rr(1.6,2.7),rr(3,5.5),PARTYC[(R()*PARTYC.length)|0],560,1)}}
@@ -907,6 +907,7 @@ function initSky(){const r=mulberry(404);CLOUDS.length=0;for(let i=0;i<5;i++){co
    CLOUDS.push({img:cv2,w,h,x:r()*(W+500),y:-95+r()*150,v:3+r()*5})}
  const sc=document.createElement('canvas');sc.width=512;sc.height=300;const c=sc.getContext('2d');for(let i=0;i<110;i++){const a=.35+r()*.65,z=r()<.12?2.2:1.2;c.fillStyle=`rgba(${230+r()*25|0},${235+r()*20|0},255,${a.toFixed(2)})`;c.fillRect(r()*508,r()*296,z,z)}STARS.c=sc}
 function drawSky(c,t,L){const nt=clamp((.45-L)/.35,0,1),ph=dayPhase(),vx0=cam.x,vw=viewW(),top=cam.y;
+ if(top>=GY+6&&vx0>-500&&vx0+vw<W+500&&top+viewH()<H+200)return;
  c.globalCompositeOperation='destination-over';
  if(top<140){
   /* clouds (nearest) */
@@ -923,7 +924,7 @@ function drawSky(c,t,L){const nt=clamp((.45-L)/.35,0,1),ph=dayPhase(),vx0=cam.x,
    if(SHOOT.t>0){const k=1-SHOOT.t/1.1,x=SHOOT.x+SHOOT.d*k*260,y=SHOOT.y+k*70;c.strokeStyle=`rgba(255,250,220,${(nt*(1-k)).toFixed(2)})`;c.lineWidth=1.6;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(x-SHOOT.d*46,y-12.4);c.stroke()}
    c.globalAlpha=nt;const x0=Math.floor(vx0/256)*256;for(let x=x0;x<vx0+vw;x+=256)c.drawImage(STARS.c,x,-170,256,150);c.globalAlpha=nt*(.55+.45*Math.sin(t*2.3));for(let x=x0;x<vx0+vw;x+=256)c.drawImage(STARS.c,0,0,256,300,x+128,-40,128,150);c.globalAlpha=1}}
  else SUN.on=0;
- c.fillStyle=skyGrad(c,L);c.fillRect(-500,-500,W+1000,GY+500);c.setTransform(1,0,0,1,0,0);c.fillStyle='#14241b';c.fillRect(0,0,cv.width,cv.height);c.globalCompositeOperation='source-over'}
+ c.fillStyle=skyGrad(c,L);c.fillRect(-500,-500,W+1000,GY+500);if(vx0<-500||vx0+vw>W+500||top<-500||top+viewH()>H+200){c.setTransform(1,0,0,1,0,0);c.fillStyle='#14241b';c.fillRect(0,0,cv.width,cv.height)}c.globalCompositeOperation='source-over'}
 function skyTick(dt){if(SUN.fun>0)SUN.fun-=dt;if(SHOOT.t>0)SHOOT.t-=dt;else if(S&&started&&isNight()&&!lessFx()&&(SHOOT.next-=dt)<=0){SHOOT.next=rr(25,60);SHOOT.t=1.1;SHOOT.d=R()<.5?1:-1;SHOOT.x=cam.x+viewW()*rr(.2,.8);SHOOT.y=rr(-120,-10)}}
 function drawFx(c){for(const e of DEC.fx){const k=e.t/e.life;c.save();c.globalAlpha=1-k;if(e.k==='heart'){c.fillStyle='#f2ac35';c.translate(e.x,e.y-k*8);c.rotate(Math.PI/4);c.fillRect(-1.3,-1.3,2.6,2.6)}
  else if(e.k==='spark'){c.fillStyle='#fff3c4';c.beginPath();c.arc(e.x,e.y-k*6,1.2,0,TAU);c.fill()}
@@ -1498,9 +1499,9 @@ function helpSheet(){const back=S&&started?()=>paused=false:null;if(S&&started)p
 function guidePage(i){const g=GUIDE[i];sheet(tr(g[0]),g[1]?tr(g[1]):basicsText(),[{label:tr('More topics'),fn:helpSheet},{label:tr('Got it'),primary:1}],S&&started?()=>paused=false:null)}
 
 /* ===== What's new: shown once to players who already had colonies ===== */
-const NEWS_ID='2026-11-powers';
+const NEWS_ID='2026-12-art';
 function whatsNew(){const m=meta();if(m.news===NEWS_ID)return;const had=slots().length>0;m.news=NEWS_ID;setMeta(m);if(!had)return;
- sheet(tr("What's new in Formigo"),tr('· A special power for every ant species\n· Evolution: upgrade your colony with food\n· Smarter bosses: seal the entrance, cut webs\n· Treasure hidden underground\n· Aphid farms and hungry ladybugs\n· Winter every 7 days\n· Great raids in Survival'),[{label:tr('Let\'s play!'),primary:1},{label:tr('How to play'),fn:helpSheet}],null,null,'spark')}
+ sheet(tr("What's new in Formigo"),tr('· A new look: colorful buttons and pictures in every menu\n· The sun, the moon and the stars cross the sky\n· Glowing mushrooms light up your rooms\n· New music and sounds\n· Confetti for your big moments\n· Tap the sun, a butterfly or a treetop for a surprise'),[{label:tr('Let\'s play!'),primary:1},{label:tr('How to play'),fn:helpSheet}],null,null,'spark')}
 
 /* ===== Creatures of the jungle (in the Ant Book) ===== */
 const CREATURES={
