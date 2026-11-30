@@ -25,7 +25,7 @@ const size=process.argv[2]||'p390',speed=+(process.argv[3]||4);
   }
   // replay the ones without 3 stars
   for(let round=0;round<3;round++){
-    const S=await page.evaluate(()=>window.__G.S.stars);const todo=[];for(let i=1;i<=12;i++)if((S[i]||0)<3)todo.push(i);
+    const S=await page.evaluate(()=>window.__G.S.stars),night=await page.evaluate(()=>window.__G.S.night);const todo=[];for(let i=1;i<=Math.min(12,night);i++)if((S[i]||0)<3)todo.push(i); // only Christmases already open on the map
     console.log(size,'stars',JSON.stringify(S),'todo',todo.join(','),el());
     if(!todo.length)break;
     for(const n of todo){
