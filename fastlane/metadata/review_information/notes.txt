@@ -1,1 +1,3 @@
 Single-player game, no account or sign-in. Tap Jungle Map to start the campaign, or Free play for a sandbox. Progress saves on the device. No ads, no purchases, no data collected.
+
+Version 1.1.0 replaces the earlier build. It is a universal app that works in portrait and landscape on iPhone and iPad. Changes since the previous review: layout fixes for iPad and landscape, the game pauses fully in the background, the photo library usage text needed by "Save Image" in the share sheet was added, and damaged save data now recovers to the start screen.
