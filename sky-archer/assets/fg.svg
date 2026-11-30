@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+ <defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1f5e"/><stop offset=".45" stop-color="#5a3fa0"/><stop offset=".78" stop-color="#f08a4b"/><stop offset="1" stop-color="#ffd27a"/></linearGradient>
+  <radialGradient id="sun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6c8"/><stop offset=".55" stop-color="#ffd86b"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a6a5a"/><stop offset="1" stop-color="#2e2530"/></linearGradient>
+  <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ee06a"/><stop offset="1" stop-color="#2f9a4a"/></linearGradient>
+  <linearGradient id="hood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fbf6a"/><stop offset="1" stop-color="#1c7a44"/></linearGradient>
+ </defs>
+ <g transform="translate(190 150) scale(0.62)"><g id="art">
+  <!-- floating rock -->
+  <path d="M250 640 H700 L640 800 Q560 930 470 940 Q390 930 320 810 Z" fill="url(#rock)"/>
+  <path d="M330 700 l40 70 M470 690 l-10 120 M590 700 l-36 80" stroke="#1c1620" stroke-width="10" stroke-linecap="round" opacity=".45"/>
+  <rect x="232" y="604" width="486" height="62" rx="31" fill="url(#grass)"/>
+  <g fill="#b9f08a"><path d="M290 606 l12 -34 l12 34z"/><path d="M380 606 l10 -26 l10 26z"/><path d="M610 606 l12 -30 l12 30z"/></g>
+  <!-- archer -->
+  <g transform="translate(450 420)">
+   <!-- legs -->
+   <path d="M-34 110 L-52 190" stroke="#4a3426" stroke-width="34" stroke-linecap="round"/>
+   <path d="M30 110 L52 190" stroke="#4a3426" stroke-width="34" stroke-linecap="round"/>
+   <!-- body / cloak -->
+   <path d="M-70 -40 Q0 -78 70 -40 L84 120 Q0 150 -84 120 Z" fill="url(#hood)"/>
+   <rect x="-80" y="62" width="160" height="22" rx="10" fill="#4a3426"/>
+   <rect x="-14" y="58" width="28" height="30" rx="5" fill="#ffd86b"/>
+   <!-- head + hood -->
+   <circle cx="6" cy="-112" r="64" fill="#ffd9b8"/>
+   <path d="M-66 -104 Q-70 -200 14 -196 Q86 -190 78 -112 Q40 -150 -6 -150 Q-44 -148 -66 -104 Z" fill="url(#hood)"/>
+   <circle cx="34" cy="-112" r="9" fill="#1a1a1a"/>
+   <path d="M22 -84 Q38 -74 52 -84" stroke="#8a3a2a" stroke-width="7" fill="none" stroke-linecap="round"/>
+   <!-- bow (held forward, to the right) -->
+   <path d="M190 -190 Q290 -20 190 150" stroke="#8a4b1c" stroke-width="26" fill="none" stroke-linecap="round"/>
+   <path d="M190 -190 Q290 -20 190 150" stroke="#ffb347" stroke-width="8" fill="none" stroke-linecap="round" opacity=".7"/>
+   <!-- string pulled back -->
+   <path d="M190 -190 L-20 -22 L190 150" stroke="#fff6dc" stroke-width="7" fill="none" stroke-linejoin="round"/>
+   <!-- arms -->
+   <path d="M60 -20 L214 -22" stroke="#1c7a44" stroke-width="36" stroke-linecap="round"/>
+   <circle cx="226" cy="-22" r="24" fill="#ffd9b8"/>
+   <path d="M-56 -10 L-22 -22" stroke="#1c7a44" stroke-width="36" stroke-linecap="round"/>
+   <circle cx="-16" cy="-22" r="22" fill="#ffd9b8"/>
+   <!-- arrow -->
+   <path d="M-40 -22 L330 -22" stroke="#fff6dc" stroke-width="12" stroke-linecap="round"/>
+   <path d="M318 -56 L392 -22 L318 12 Z" fill="#ffffff"/>
+   <path d="M-40 -22 l-34 -24 M-40 -22 l-34 24 M-14 -22 l-34 -24 M-14 -22 l-34 24" stroke="#ff5a4b" stroke-width="12" stroke-linecap="round"/>
+  </g>
+  <g fill="#fff"><path d="M862 380 l10 26 l26 10 l-26 10 l-10 26 l-10 -26 l-26 -10 l26 -10 z"/></g>
+ </g>
+</g></svg>
