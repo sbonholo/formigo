@@ -10,6 +10,9 @@ on:
         type: choice
         options: [both, apple, google]
         default: both
+      version_code:
+        description: "Google: version code of the latest uploaded build (supply needs a release to attach to)"
+        default: "2"
 jobs:
   apple:
     if: ${{ inputs.store != 'google' }}
@@ -51,4 +54,5 @@ jobs:
         run: |
           fastlane supply --json_key "$RUNNER_TEMP/play.json" --package_name com.arborium.treetopper \
             --metadata_path fastlane/play --skip_upload_apk true --skip_upload_aab true \
-            --skip_upload_changelogs true --sync_image_upload true
+            --skip_upload_changelogs true --sync_image_upload true \
+            --track internal --release_status draft --version_code "${{ inputs.version_code }}"
