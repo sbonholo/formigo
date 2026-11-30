@@ -138,7 +138,7 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?'  '+(typeof
     await G('goEve(true)');await audit('eve');await G('S.stock={teddy:1};S.seen={};showEve(3)');await audit('eve short + news');
     await G('S.stock={teddy:30,train:30,doll:30,robot:30,bike:30};startNight();N.t=N.limit*.96');await page.waitForTimeout(600);await audit('night');
     await G('N.t=N.limit');await page.waitForTimeout(500);await audit('lose');
-    await tap('#ov [data-a=retry]');await G('N.houses.forEach(h=>{h.done=true});N.delivered=N.houses.length;N.matched=N.p.gifts-1');await page.waitForTimeout(1500);await audit('win');
+    await tap('#ov [data-a=retry]');await G('N.houses.forEach(h=>{h.done=true});N.delivered=N.houses.length;N.matched=N.p.gifts-1');await page.waitForFunction(()=>(document.querySelector('#ov h2')||{}).textContent==='Merry Christmas!',null,{timeout:15000});await page.waitForTimeout(1200);await audit('win');
     await G('showEnding(1)');await audit('ending 12');await G('showEnding(2)');await page.waitForTimeout(200);await audit('ending all stars');
     const ext=reqs.filter(u=>!u.startsWith(srv.url)&&!u.startsWith('data:'));ok(ext.length===0,size+' no network requests besides the page',ext);
     ok(g.errors.length===0,size+' audit run: no console errors',g.errors);await g.ctx.close();
@@ -164,7 +164,7 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?'  '+(typeof
     await G('S.stock={teddy:30,train:30,doll:30,robot:30,bike:30};startNight()');await page.waitForTimeout(500);
     const chips=await page.evaluate(()=>[...document.querySelectorAll('.chip')].map(c=>{const b=c.querySelector('b'),r=b.getBoundingClientRect(),cr=c.getBoundingClientRect();return [Math.round(cr.height),Math.round(r.left-cr.left),Math.round(cr.right-r.right),c.scrollWidth<=c.clientWidth];}));
     ok(chips.every(c=>c[0]===chips[0][0]&&c[1]>=4&&c[2]>=4&&c[3]),size+' HUD chips: one line each, text clear of the edges',chips);
-    await G('N.houses.forEach(h=>{h.done=true});N.delivered=N.houses.length;N.matched=N.p.gifts');await page.waitForTimeout(1500);
+    await G('N.houses.forEach(h=>{h.done=true});N.delivered=N.houses.length;N.matched=N.p.gifts');await page.waitForFunction(()=>(document.querySelector('#ov h2')||{}).textContent==='Merry Christmas!',null,{timeout:15000});await page.waitForTimeout(300);
     const win=await page.evaluate(()=>({h2:document.querySelector('#ov h2').textContent,hud:document.querySelector('#hud').hidden,boost:document.querySelector('#bBoost').hidden,pause:document.querySelector('#bPause').hidden,panel:document.querySelector('#panel').hidden,view:window.__G.view}));
     ok(win.h2==='Merry Christmas!'&&win.hud&&win.boost&&win.pause&&win.panel&&win.view==='night',size+' win card: snowy town stays behind it, HUD hidden',win);
     ok(g.errors.length===0,size+' review-list run: no console errors',g.errors);await g.ctx.close();

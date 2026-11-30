@@ -20,6 +20,7 @@ function serve(){
         const a='    if(!paused){\n      T+=dt;';
         if(!html.includes(a))throw new Error('speed anchor missing');
         html=html.replace(a,'    for(let __i=0;__i<(window.__speed||1);__i++)if(!paused){\n      T+=dt;');
+        if(req.url.includes('perf'))html=html.replace('function frame(now){','function frame(now){const __a=performance.now();try{return __frame(now)}finally{if(window.__flush)cx.getImageData(0,0,1,1);(window.__ft=window.__ft||[]).push(performance.now()-__a)}}\nfunction __frame(now){');
         if(req.url.includes('sharp'))html=html.replace('function quality(raw){','function quality(raw){return;');
       }
       rs.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});rs.end(html);
@@ -47,7 +48,9 @@ async function open(browser,size,url,opts){
     end:()=>cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}),
   };
   // tap = a real touch at the centre of the element (fails if it is not visible on screen)
-  const tap=async(sel)=>{const el=page.locator(sel).first();await el.waitFor({state:'visible',timeout:8000});const b=await el.boundingBox();if(!b)throw new Error('no box '+sel);
+  // a card ignores taps for its first 300 ms (double-tap guard); the hook copy lets us wait exactly that long
+  const ovReady=async()=>{try{await page.waitForFunction(()=>!window.__G||window.__G.ev('performance.now()-ovAt')>320,null,{timeout:2000});}catch(e){await page.waitForTimeout(320);}};
+  const tap=async(sel)=>{const el=page.locator(sel).first();await el.waitFor({state:'visible',timeout:8000});if(/^#ov\b/.test(sel))await ovReady();const b=await el.boundingBox();if(!b)throw new Error('no box '+sel);
     if(b.y<0||b.y+b.height>z.height+.5||b.x<0||b.x+b.width>z.width+.5)throw new Error('off screen: '+sel+' '+JSON.stringify(b));
     await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);};
   const G=(expr)=>page.evaluate(e=>window.__G.ev(e),expr);
