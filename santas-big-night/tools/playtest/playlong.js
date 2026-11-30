@@ -31,12 +31,12 @@ const size=process.argv[2]||'p390',speed=+(process.argv[3]||4);
     for(const n of todo){
       let st=await A.state(page);
       if(!(st.ov&&st.btns.includes('play'))){ // get to the menu
-        if(st.view==='workshop'&&!st.ov){await tap('#bPause');await tap('#ov [data-a=menu]');}
+        if((st.view==='workshop'||st.view==='night')&&!st.ov){await tap('#bPause');await tap('#ov [data-a=menu]');}
         else if(st.ov&&st.btns.includes('menu'))await tap('#ov [data-a=menu]');
         await page.waitForTimeout(300);
       }
       await tap('#ov [data-a=map]');await tap(`#ov [data-a=go][data-n="${n}"]`);await page.waitForTimeout(300);
-      const r=await A.playOne(g);await after(r,'replay '+n);
+      let r,tries=0;do{r=await A.playOne(g);await after(r,'replay '+n);}while(!r.win&&++tries<3); // a lost flight is tried again
     }
   }
   const S=await page.evaluate(()=>JSON.parse(localStorage.getItem('pedro-santas-big-night-v1')));
