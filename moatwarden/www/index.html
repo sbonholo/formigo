@@ -983,8 +983,8 @@ function syncHouses() {
     const p = new V3(h.x, groundH(h.x, h.z) - .3, h.z), on = h.built ? _one : _zero;
     _q.setFromEuler(_e.set(0, h.ry, 0)); _hm.compose(p, _q, on);
     HOUSE_IM.walls.setMatrixAt(h.i, _hm); HOUSE_IM.chim.setMatrixAt(h.i, _hm); HOUSE_IM.door.setMatrixAt(h.i, _hm);
-    HOUSE_IM.walls.setColorAt(h.i, _hc.set(h.burned ? 0x3a322e : 0xffffff));
-    HOUSE_IM.roof.setColorAt(h.i, _hc.set(h.burned ? 0x2a2420 : ROOF_COL[h.kind]));
+    HOUSE_IM.walls.setColorAt(h.i, _hc.set(h.burned ? 0x6e5c50 : 0xffffff));
+    HOUSE_IM.roof.setColorAt(h.i, _hc.set(h.burned ? 0x3c302a : ROOF_COL[h.kind]));
     // a burned house: no lit windows, and the roof has fallen in
     HOUSE_IM.win.setMatrixAt(h.i, h.burned ? _hm2.compose(p, _q, _zero) : _hm);
     if (h.burned) { _hm2.compose(_zero, _q.setFromEuler(_e.set(0, 0, .2)), new V3(.9, .5, .9)); _hm2.premultiply(_hm); HOUSE_IM.roof.setMatrixAt(h.i, _hm2); } else HOUSE_IM.roof.setMatrixAt(h.i, _hm);
@@ -1227,27 +1227,27 @@ function makeFX(add) {
   return { m, g, pos: pos.array, col: col.array, sh: sh.array, aP: pos, aC: col, aS: sh, n: 0 };
 }
 const fxN = makeFX(false), fxA = makeFX(true);
-const parts = [], partPool = [];
+const parts = [], partPool = [], _fc = new THREE.Color();
 // one particle: position, velocity, life, size (and growth), colour, alpha, hardness, gravity, drag, additive
 function spark(x, y, z, vx, vy, vz, life, size, grow, col, a, hard, grav, drag, add) {
   if (parts.length >= 520) return null;
   const p = partPool.pop() || {};
-  p.x = x; p.y = y; p.z = z; p.vx = vx; p.vy = vy; p.vz = vz; p.t = 0; p.life = life; p.size = size; p.grow = grow; p.r = ((col >> 16) & 255) / 255; p.g = ((col >> 8) & 255) / 255; p.b = (col & 255) / 255; p.a = a; p.hard = hard; p.grav = grav; p.drag = drag; p.add = add;
+  p.x = x; p.y = y; p.z = z; p.vx = vx; p.vy = vy; p.vz = vz; p.t = 0; p.life = life; p.size = size; p.grow = grow; _fc.set(col); p.r = _fc.r; p.g = _fc.g; p.b = _fc.b; p.a = a; p.hard = hard; p.grav = grav; p.drag = drag; p.add = add;
   parts.push(p); return p;
 }
 const rnd = (a = 1) => (Math.random() - .5) * 2 * a;
-function puff(x, y, z, dark, size = 2) { spark(x, y, z, .6 + Math.random() * .4, 1.6 + Math.random(), rnd(.2), 3 + Math.random() * 2, size, 2.4, dark ? 0x2e2a28 : 0xd8d0c6, dark ? .7 : .4, 0, 0, 0, false); }
-function dust(x, y, z, n = 3, col = 0xb9a583, size = 1.3) { for (let i = 0; i < n; i++) spark(x + rnd(.5), y + .2, z + rnd(.5), rnd(1.2), .5 + Math.random() * .9, rnd(1.2), .7 + Math.random() * .6, size * (.7 + Math.random() * .6), 1.6, col, .42, 0, 0, 1.5, false); }
+function puff(x, y, z, dark, size = 2) { spark(x, y, z, .6 + Math.random() * .4, 1.6 + Math.random(), rnd(.2), 3 + Math.random() * 2, size, 2.4, dark ? 0x4a4440 : 0xf0ebe4, dark ? .7 : .42, 0, 0, 0, false); }
+function dust(x, y, z, n = 3, col = 0xd9c9a8, size = 1.3) { for (let i = 0; i < n; i++) spark(x + rnd(.5), y + .2, z + rnd(.5), rnd(1.2), .5 + Math.random() * .9, rnd(1.2), .7 + Math.random() * .6, size * (.7 + Math.random() * .6), 1.6, col, .42, 0, 0, 1.5, false); }
 function hitSparks(x, y, z, n = 4) { for (let i = 0; i < n; i++) spark(x, y, z, rnd(4), 1.5 + Math.random() * 3.5, rnd(4), .22 + Math.random() * .22, .32, -.6, i % 2 ? 0xffe9a8 : 0xffb04a, 1, .25, 14, 0, true); }
 function flame(x, y, z, size = 1) { spark(x + rnd(.12 * size), y, z + rnd(.12 * size), rnd(.25), 1.6 + Math.random() * 1.2, rnd(.25), .32 + Math.random() * .25, .75 * size, -.75, Math.random() < .5 ? 0xff8a2a : 0xffc24a, .8, 0, 0, 0, true); }
-const FW_COLS = [0xffb81c, 0x2f8cff, 0xff3a26, 0x3cf06a, 0xff4fd8, 0xfff2c0];
+const FW_COLS = [0xffc21a, 0x3d9bff, 0xff4a36, 0x4cf07a, 0xff5ee0, 0xfff0b8];
 function firework(x, y, z, col = FW_COLS[Math.floor(Math.random() * FW_COLS.length)], n = 26, power = 11) {
-  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, e = Math.acos(rnd(1)), s = power * (.55 + Math.random() * .45); spark(x, y, z, Math.sin(e) * Math.cos(a) * s, Math.cos(e) * s, Math.sin(e) * Math.sin(a) * s, 1 + Math.random() * .7, 1.15, -.3, col, .9, .45, 5, 1.6, true); }
-  spark(x, y, z, 0, 0, 0, .3, 9, 1.5, col, .22, 0, 0, 0, true);
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, e = Math.acos(rnd(1)), s = power * (.55 + Math.random() * .45); spark(x, y, z, Math.sin(e) * Math.cos(a) * s, Math.cos(e) * s, Math.sin(e) * Math.sin(a) * s, 1 + Math.random() * .7, 1.1, -.3, col, 1, .45, 5, 1.6, true); }
+  spark(x, y, z, 0, 0, 0, .28, 9, 1.5, col, .3, 0, 0, 0, true);
 }
 function confetti(x, y, z, n = 30, spread = 6) { for (let i = 0; i < n; i++) spark(x + rnd(spread), y + Math.random() * 3, z + rnd(spread), rnd(2), 2 + Math.random() * 4, rnd(2), 2.2 + Math.random() * 1.6, .34, 0, FW_COLS[i % 5], 1, .8, 5, 1.2, false); }
 // glows that are simply there (torches, lit windows, lanterns): drawn straight into the additive batch
-function glowAt(x, y, z, size, col, a) { const f = fxA, i = f.n; if (i >= FXCAP) return; f.pos[i * 3] = x; f.pos[i * 3 + 1] = y; f.pos[i * 3 + 2] = z; f.col[i * 4] = ((col >> 16) & 255) / 255; f.col[i * 4 + 1] = ((col >> 8) & 255) / 255; f.col[i * 4 + 2] = (col & 255) / 255; f.col[i * 4 + 3] = a; f.sh[i * 2] = size; f.sh[i * 2 + 1] = 0; f.n++; }
+function glowAt(x, y, z, size, col, a) { const f = fxA, i = f.n; if (i >= FXCAP) return; f.pos[i * 3] = x; f.pos[i * 3 + 1] = y; f.pos[i * 3 + 2] = z; _fc.set(col); f.col[i * 4] = _fc.r; f.col[i * 4 + 1] = _fc.g; f.col[i * 4 + 2] = _fc.b; f.col[i * 4 + 3] = a; f.sh[i * 2] = size; f.sh[i * 2 + 1] = 0; f.n++; }
 function updateFX(dt) {
   fxN.n = 0; fxA.n = 0;
   for (let i = parts.length - 1; i >= 0; i--) {
@@ -1271,7 +1271,7 @@ const fwQueue = [];
 function fireworks(x, y, z, n, secs, spread) { for (let i = 0; i < n; i++) fwQueue.push({ t: flagT + .15 + Math.random() * secs, x: x + rnd(spread), y: y + rnd(spread * .35), z: z + rnd(spread) }); }
 FXHOOKS.push(() => { for (let i = fwQueue.length - 1; i >= 0; i--) if (flagT >= fwQueue[i].t) { const q = fwQueue[i]; firework(q.x, q.y, q.z); sfx.boom(); fwQueue.splice(i, 1); } });
 // beacons on the wall burn day and night
-FXHOOKS.push((dt, t) => { for (const [x, y, z] of BRAZIERS) { if (Math.random() < dt * 16) flame(x, y, z, 1.5); glowAt(x, y + .4, z, 4 + NIGHT * 4, 0xff8a3a, .2 + NIGHT * .3); } });
+FXHOOKS.push((dt, t) => { for (const [x, y, z] of BRAZIERS) { if (Math.random() < dt * 16) flame(x, y, z, 1.5); glowAt(x, y + .4, z, 4 + NIGHT * 4, 0xffa050, .3 + NIGHT * .4); } });
 FXHOOKS.push(dt => { if (millSails) millSails.rotation.z -= dt * .9; });
 // the fountain sparkles
 FXHOOKS.push(dt => { if (W('fountain') && Math.random() < dt * 14) spark(FOUNTAIN.x + rnd(.3), 6.9, FOUNTAIN.z + rnd(.3), rnd(1.2), 2.2 + Math.random(), rnd(1.2), .9, .3, 0, 0xdff2ff, .8, .2, 7, 0, false); });
@@ -1778,7 +1778,7 @@ function animate(dt, gdt, t) {
   poolMat.opacity = NIGHT * .5; if (poolMesh) poolMesh.visible = NIGHT > .02;
   updateFX(dt);
   // torches: a little fire, and a warm glow that swells at night
-  for (const [x, y, z] of TORCH_POS) { if (Math.random() < dt * 22) flame(x, y + .15, z, 1); glowAt(x, y + .2, z, 3.2 + NIGHT * 3.4 + Math.sin(t * 11 + x) * .4, 0xff8a3a, .22 + NIGHT * .3); }
+  for (const [x, y, z] of TORCH_POS) { if (Math.random() < dt * 22) flame(x, y + .15, z, 1); glowAt(x, y + .2, z, 3.2 + NIGHT * 3.4 + Math.sin(t * 11 + x) * .4, 0xffa050, .3 + NIGHT * .4); }
   // portcullis
   const open = units.some(u => !u.dead && u.team === 0 && Math.abs(u.x) < 7 && u.z > 26 && u.z < 66) || caravans.some(c => c.w.visible && Math.abs(c.w.position.x) < 7 && c.w.position.z > 22 && c.w.position.z < 66);
   const gy = S && S.gateHP <= 0 ? -6 : open ? 9.5 : 2.25; portcullis.position.y = lerp(portcullis.position.y, gy, Math.min(1, dt * (open ? 3 : 1.6)));
@@ -1786,7 +1786,7 @@ function animate(dt, gdt, t) {
   portcullis.visible = !(S && S.gateHP <= 0);
   // mine cart
   const mc = (Math.sin(t * .35) * .5 + .5), mx = MINE.ex + 1 + mc * 19; mine.cart.position.set(mx, groundH(mx, MINE.ez) + .1, MINE.ez); mine.load.visible = Math.cos(t * .35) < 0;
-  if (S) { mine.lamps.count = S.mineLv; if (NIGHT > .05) for (let i = 0; i < S.mineLv; i++) { const l = mine.lampPos[i]; glowAt(l[0], l[1], l[2], 3.6, 0xffb060, NIGHT * .4); } }
+  if (S) { mine.lamps.count = S.mineLv; if (NIGHT > .05) for (let i = 0; i < S.mineLv; i++) { const l = mine.lampPos[i]; glowAt(l[0], l[1], l[2], 3.6, 0xffc070, NIGHT * .5); } }
   // royals
   const { king, queen } = royals.userData;
   const look = S && S.threat ? 0 : Math.sin(t * .2) * .5;
@@ -1796,8 +1796,8 @@ function animate(dt, gdt, t) {
   for (const h of houses) if (h.built) {
     const c = Math.cos(h.ry), s = Math.sin(h.ry), gy0 = groundH(h.x, h.z);
     h.smokeT -= dt; if (h.smokeT <= 0) { h.smokeT = h.burned ? .25 : 1.6 + Math.random(); puff(h.x + (h.burned ? -1 : 2.2) * c + (h.burned ? 0 : -1) * s, gy0 + (h.burned ? 5 : 7.6), h.z - (h.burned ? -1 : 2.2) * s + (h.burned ? 0 : -1) * c, h.burned, h.burned ? 3.2 : 1.6); }
-    if (h.burned) { if (Math.random() < dt * 30) flame(h.x - c + rnd(1), gy0 + 3.6, h.z + s + rnd(1), 2.2); glowAt(h.x, gy0 + 4, h.z, 13, 0xff6a20, .3 + Math.random() * .08); }
-    else if (NIGHT > .05) glowAt(h.x + s * 3.4, gy0 + 2.4, h.z + c * 3.4, 4.6, 0xffb866, NIGHT * .3);
+    if (h.burned) { if (Math.random() < dt * 44) flame(h.x - c + rnd(1.6), gy0 + 3.2 + Math.random(), h.z + s + rnd(1.6), 3); glowAt(h.x, gy0 + 4, h.z, 10, 0xff5a14, .2 + Math.random() * .06); }
+    else if (NIGHT > .05) glowAt(h.x + s * 3.4, gy0 + 2.4, h.z + c * 3.4, 4.6, 0xffc070, NIGHT * .42);
   }
   // dust under marching feet (outside the walls only, and only a little)
   if (gdt > 0) for (const u of units) if (u.moving && !u.dead && u.type !== 'peasant' && Math.random() < dt * (u.type === 'knight' ? 1.6 : .7) && Math.hypot(u.x, u.z) > 58) dust(u.x, u.y, u.z, 1, 0xb9a583, 1);
@@ -2137,6 +2137,7 @@ const RANKS = [[0, 'Squire'], [12, 'Knight'], [30, 'Captain'], [60, 'Baron'], [1
 const rankAt = g => { let i = 0; while (i < RANKS.length - 1 && g >= RANKS[i + 1][0]) i++; return i; };
 function checkRank() {
   const r = rankAt(glory()); if (S.rank == null) { S.rank = r; return; }
+  if (bannerEl) return;   // let the banner on screen finish first
   if (r > S.rank) { S.rank = r; banner(RANKS[r][1] + '!', 'Your glory grows. The whole castle cheers your new rank.', 'win'); sfx.fanfare(); cheerT = 4; fireworks(0, 48, 0, 5, 2.5, 16); save(); }
 }
 let buildTab = 'works';
@@ -2507,7 +2508,7 @@ function boot() {
   camera.position.set(95, 60, 150); controls.target.set(0, 8, 10);
   startLoop();
   // test hook, only with ?debug=1
-  if (DEBUG) window.__sk = { scene, renderer, sun, sfx, fireworks, banner, get tut() { return tut; }, get battle() { return battle; }, setTod(p) { todOverride = p; }, fx: { firework, confetti, dust, hitSparks }, get tod() { return TOD; }, get S() { return S; }, get units() { return units; }, get raids() { return raids; }, get caravans() { return caravans; }, get checkpoint() { return checkpoint; }, get frames() { return frames; }, get ended() { return ended; }, get audio() { return sfx.state(); }, get info() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, pr: renderer.getPixelRatio(), shadow: sun.shadow.mapSize.x, mirror: !!(water && water.visible) }; }, setQuality(q) { SETTINGS.quality = q; applyQuality(); }, startWave, goView, camera, controls, sendRaid, sendCaravan: id => sendCaravan(OFFERS.find(o => o.id === id)), step(sec) { for (let t = 0; t < sec && !ended; t += .034) update(.034); }, keepCamOut, camInside };
+  if (DEBUG) window.__sk = { scene, renderer, sun, sfx, fireworks, banner, pause(v) { paused = !!v; }, cam(px, py, pz, tx, ty, tz) { camAnim = null; follow = null; camera.position.set(px, py, pz); controls.target.set(tx, ty, tz); }, focusPoint, FORTS, get tut() { return tut; }, get battle() { return battle; }, setTod(p) { todOverride = p; }, fx: { firework, confetti, dust, hitSparks }, get tod() { return TOD; }, get S() { return S; }, get units() { return units; }, get raids() { return raids; }, get caravans() { return caravans; }, get checkpoint() { return checkpoint; }, get frames() { return frames; }, get ended() { return ended; }, get audio() { return sfx.state(); }, get info() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, pr: renderer.getPixelRatio(), shadow: sun.shadow.mapSize.x, mirror: !!(water && water.visible) }; }, setQuality(q) { SETTINGS.quality = q; applyQuality(); }, startWave, goView, camera, controls, sendRaid, sendCaravan: id => sendCaravan(OFFERS.find(o => o.id === id)), step(sec) { for (let t = 0; t < sec && !ended; t += .034) update(.034); }, keepCamOut, camInside };
 }
 try { boot(); }
 catch (e) { showErr('Oops, the kingdom could not load. Try reloading.'); console.error(e); }
