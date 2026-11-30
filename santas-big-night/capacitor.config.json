@@ -1,0 +1,12 @@
+{
+  "appId": "com.arborium.santasbignight",
+  "appName": "Santa's Big Night",
+  "webDir": "www",
+  "backgroundColor": "#0d1b3a",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#0d1b3a" },
+  "android": { "backgroundColor": "#0d1b3a", "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 900, "launchAutoHide": true, "backgroundColor": "#0d1b3a", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "StatusBar": { "overlaysWebView": true, "style": "DARK", "backgroundColor": "#00000000" }
+  }
+}

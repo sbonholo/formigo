@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Santa\'s Big Night</string>
+    <string name="title_activity_main">Santa\'s Big Night</string>
+    <string name="package_name">com.arborium.santasbignight</string>
+    <string name="custom_url_scheme">com.arborium.santasbignight</string>
+</resources>
