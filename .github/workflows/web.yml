@@ -2,7 +2,7 @@ name: Publish web game and legal pages
 on:
   push:
     branches: [main]
-    paths: ["www/**"]
+    paths: ["www/**", "tree-topper/legal/**"]
   workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
@@ -13,6 +13,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/configure-pages@v5
+      - name: Add Tree Topper legal pages (/tree-topper/)
+        run: |
+          mkdir -p www/tree-topper/fonts
+          cp tree-topper/legal/*.html www/tree-topper/
+          cp tree-topper/www/fonts/berkshire-swash-latin-400-normal.woff2 www/tree-topper/fonts/
       - uses: actions/upload-pages-artifact@v3
         with: { path: www }
       - id: d
