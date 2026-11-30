@@ -8,9 +8,9 @@ on:
         description: "Bundle ID (e.g. com.arborium.formigo)"
         required: true
       mode:
-        description: "probe = read-only; submit = attach build and send to App Review"
+        description: "probe = read-only; submit = attach build and send to App Review; pull = take a waiting version out of the queue"
         type: choice
-        options: [probe, submit]
+        options: [probe, submit, pull]
         default: probe
       version:
         description: "Version string to send (submit only), e.g. 1.1.0"

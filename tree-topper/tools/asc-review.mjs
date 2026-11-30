@@ -5,6 +5,8 @@
 //   node asc-review.mjs <bundleId> submit <versionString> [buildNumber|latest] [replace]
 //       Points the editable version at <versionString>, attaches the build, and sends it to
 //       App Review. A rejected submission is resubmitted; a fresh one is created otherwise.
+//   node asc-review.mjs <bundleId> pull
+//       Takes a version that is still Waiting for Review out of the queue (to edit its listing).
 // Needs ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8. Never prints the key.
 import { createPrivateKey, sign } from 'node:crypto';
 
@@ -105,8 +107,24 @@ if (mode === 'probe') {
   process.exit(0);
 }
 
-if (mode !== 'submit' || !wantVersion) { console.log('submit needs a version string'); process.exit(2); }
 const fail = (m) => { console.log(`STOP: ${m}`); process.exit(1); };
+if (mode === 'pull') {
+  // Takes a version that is still waiting in the queue out of review so its listing can be edited. Sends nothing.
+  const w = versions.data.find((x) => x.attributes.appStoreState === 'WAITING_FOR_REVIEW');
+  const ws = subs.data.find((x) => x.attributes.platform === 'IOS' && x.attributes.state === 'WAITING_FOR_REVIEW');
+  if (!w || !ws) fail('nothing is Waiting for Review; nothing changed');
+  const c = await call('PATCH', `/reviewSubmissions/${ws.id}`, { type: 'reviewSubmissions', id: ws.id, attributes: { canceled: true } });
+  console.log(`pulled waiting submission ${ws.id}: HTTP ${c.status} ${c.err}`);
+  if (!c.ok) fail('could not pull the waiting submission');
+  for (let i = 0; i < 40; i++) {
+    await sleep(15000);
+    const st = (await get(`/appStoreVersions/${w.id}`)).data?.attributes?.appStoreState;
+    console.log(`  version is now ${st}`);
+    if (!['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(st)) { console.log('PULLED. The version is editable again and is NOT in review until it is submitted again.'); process.exit(0); }
+  }
+  fail('version did not leave the queue in time; check App Store Connect');
+}
+if (mode !== 'submit' || !wantVersion) { console.log('submit needs a version string'); process.exit(2); }
 
 // 1. The version to send.
 const live = versions.data.find((x) => ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(x.attributes.appStoreState));
