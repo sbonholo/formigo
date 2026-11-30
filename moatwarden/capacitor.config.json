@@ -1,0 +1,12 @@
+{
+  "appId": "com.arborium.moatwarden",
+  "appName": "Moatwarden",
+  "webDir": "www",
+  "backgroundColor": "#1b1410",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#1b1410" },
+  "android": { "backgroundColor": "#1b1410", "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 900, "launchAutoHide": true, "backgroundColor": "#1b1410", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "StatusBar": { "overlaysWebView": true, "style": "DARK", "backgroundColor": "#00000000" }
+  }
+}

@@ -1,0 +1,53 @@
+# Moatwarden (working title; Pedro's 3D castle strategy game, folder moatwarden/):
+# iOS build and TestFlight upload. Lives in this repo to reuse the Arborium App LLC
+# App Store Connect key secrets (ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8).
+# MANUAL ONLY (workflow_dispatch, no push trigger). The FIRST run registers the
+# bundle ID com.arborium.moatwarden with Apple, so do not dispatch it until the
+# owner has approved publishing this game.
+name: Moatwarden iOS
+on:
+  workflow_dispatch:
+concurrency: { group: moatwarden-ios, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults: { run: { working-directory: moatwarden } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: moatwarden/package-lock.json }
+      - run: npm ci
+      - name: Register bundle ID / check App Store Connect app
+        id: asc
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: node tools/asc-bundle.mjs com.arborium.moatwarden "Moatwarden"
+      - run: npx cap sync ios
+        if: steps.asc.outputs.ready == 'true'
+      - name: App Store Connect API key
+        if: steps.asc.outputs.ready == 'true'
+        env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s' "$P8" > "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8"
+      - name: Archive (unsigned; signed once at export)
+        if: steps.asc.outputs.ready == 'true'
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Moatwarden.xcarchive" \
+            DEVELOPMENT_TEAM=WR3V9FHY3A CODE_SIGN_STYLE=Automatic CODE_SIGNING_ALLOWED=NO \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            archive
+      - name: Export, sign and upload to App Store Connect
+        if: steps.asc.outputs.ready == 'true'
+        run: |
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Moatwarden.xcarchive" \
+            -exportOptionsPlist ios/ExportOptions/AppStore.plist -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8" \
+            -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" \
+            -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}"

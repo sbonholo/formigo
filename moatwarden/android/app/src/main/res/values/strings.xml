@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Moatwarden</string>
+    <string name="title_activity_main">Moatwarden</string>
+    <string name="package_name">com.arborium.moatwarden</string>
+    <string name="custom_url_scheme">com.arborium.moatwarden</string>
+</resources>
