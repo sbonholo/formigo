@@ -54,6 +54,6 @@ async function open(browser,size,url,opts){
     if(b.y<0||b.y+b.height>z.height+.5||b.x<0||b.x+b.width>z.width+.5)throw new Error('off screen: '+sel+' '+JSON.stringify(b));
     await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);};
   const G=(expr)=>page.evaluate(e=>window.__G.ev(e),expr);
-  return {ctx,page,errors,touch,tap,cdp,size:z,G};
+  return {ctx,page,errors,touch,tap,cdp,size:z,G,ovReady};
 }
 module.exports={serve,launch,open,SIZES,OUT};

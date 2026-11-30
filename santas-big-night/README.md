@@ -36,8 +36,21 @@ audio files, no network requests, no ads, no purchases, no data collected.
   old saves load as they are.
 - **Sound** starts on the first touch and sleeps with the game when the app goes
   to the background (`sleep()` / `wake()`).
-- **Sharpness** follows the device up to 3x and steps down by itself on slow
-  phones (`quality()`).
+- **Sharpness:** the canvas is drawn at most at 2x (3x phones look the same and
+  draw less than half the pixels) and steps down by itself on slow phones
+  (`quality()`). The frame loop sleeps while the app is hidden or paused.
+- **Broken save:** a save that cannot be read is kept under
+  `pedro-santas-big-night-v1-bad` and the game starts fresh; every field of a good
+  save is checked and kept in range.
+- **Android back button:** `MainActivity.java` asks `window.santaBack()`, which
+  closes the top card or pauses the game; only on the bare title screen does the
+  app go to the background.
+- **Double taps:** a card ignores taps for its first 300 ms, so a double tap never
+  presses a button on the next card or buys twice.
+- **Fonts:** system faces only (the rounded Apple face on iPhone and iPad, Roboto
+  on Android); nothing is downloaded.
+- **English only.** The words are spread through the screens as plain text; a
+  language choice would need every string moved into a table first.
 - After editing `www/index.html`, run `npx cap sync`.
 
 ## Playtests
@@ -50,6 +63,8 @@ touch events.
     node tools/playtest/checks.js            # old saves, safe areas, zoom guards, sound, tap targets
     node tools/playtest/play.js p390 3       # touch-only run of Christmas 1 to 3
     node tools/playtest/playlong.js          # all 12 Christmases, replays, both ending cards
+    node tools/playtest/verify.js            # touch walk-through at 390, 360, 768 and 1024 wide
+    node tools/playtest/perf.js low 4        # time per frame in Christmas 12 (4x slower CPU)
     node tools/playtest/smoke.js p360 t768   # a screenshot of every screen
     node tools/playtest/store.js out/        # the six store screenshots, 1290x2796
 

@@ -169,6 +169,110 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?'  '+(typeof
     ok(win.h2==='Merry Christmas!'&&win.hud&&win.boost&&win.pause&&win.panel&&win.view==='night',size+' win card: snowy town stays behind it, HUD hidden',win);
     ok(g.errors.length===0,size+' review-list run: no console errors',g.errors);await g.ctx.close();
   }
+  // ---------- G. engineering pass: broken saves, double taps, back button, sleeping loop, caps ----------
+  { // a broken save is kept under the -bad key; odd values never reach the game
+    for(const bad of ['{not json','[1,2,3]','"just text"','{"cookies":5}']){
+      const g=await open(br,'p390',srv.url+'/hook',{save:bad});await g.page.waitForTimeout(400);
+      const r=await g.page.evaluate(k=>[localStorage.getItem(k+'-bad'),window.__G.S.night,window.__G.S.cookies],KEY);
+      ok(r[0]===bad&&r[1]===1&&r[2]===30&&g.errors.length===0,'broken save '+bad+' backed up under -bad, fresh game',r);
+      await g.ctx.close();
+    }
+    const odd={night:'4',cookies:'NaN',elves:-3,assign:{teddy:'2',train:null,doll:1e9,zz:4},up:{tools:'x',speed:9,lantern:-1},stars:{1:'3',2:7,x:2,3:'bad'},stock:{teddy:'5',doll:'oops',robot:-4},
+      phase:'flying',wsT:'NaN',play:99,orn:'a',end:5,seen:'yes',mute:'yes'};
+    const g=await open(br,'p390',srv.url+'/hook',{save:odd});const {page,G}=g;await page.waitForTimeout(400);
+    const S=JSON.parse(await G('JSON.stringify(S)'));
+    ok(S.night===4&&S.cookies===30&&S.elves===3&&S.play===4&&S.wsT===0&&S.orn===0&&S.end===2&&S.phase==='workshop','odd save: numbers cleaned to safe values',S);
+    ok(JSON.stringify(S.stars)==='{"1":3,"2":3}'&&JSON.stringify(S.stock)==='{"teddy":5,"doll":0,"robot":0}'&&S.assign.teddy===2&&S.assign.doll===30&&!('zz' in S.assign)&&JSON.stringify(S.up)==='{"tools":0,"speed":5,"lantern":0}','odd save: stars, stock, elves and upgrades are whole numbers in range',[S.stars,S.stock,S.assign,S.up]);
+    ok(await G('typeof totalStock()==="number"&&totalStock()===5&&starsMain()===6'),'odd save: totals are numbers');
+    await G('save()');const back=await page.evaluate(k=>localStorage.getItem(k),KEY);ok(!/NaN|null|"oops"/.test(back),'odd save: nothing odd written back',back.slice(0,120));
+    await g.ctx.close();
+  }
+  { // double taps
+    const g=await open(br,'p390',srv.url+'/hook',{save:{night:2,cookies:500,elves:3,assign:{teddy:2,train:1},up:{tools:0,speed:0,lantern:0},stars:{1:2},stock:{},phase:'workshop',wsT:5,mute:false,tipWs:true,tipNight:true}});
+    const {page,tap,G,ovReady}=g;await page.waitForTimeout(400);
+    await tap('#ov [data-a=play]');await page.waitForTimeout(300);await tap('#panel [data-a=shop]');
+    await ovReady();
+    const b=await page.locator('#ov [data-a=up][data-u=hire]').boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2;
+    await page.touchscreen.tap(x,y);await page.waitForTimeout(90);await page.touchscreen.tap(x,y);await page.waitForTimeout(400);
+    ok(await G('S.elves')===4,'double tap on "Hire an elf" buys one elf, not two',await G('S.elves'));
+    await page.touchscreen.tap(x,y);await page.waitForTimeout(100);ok(await G('S.elves')===5,'a calm second tap still buys');
+    await tap('#ov [data-a=close]');
+    const f=await page.locator('#panel [data-a=fly]').boundingBox();
+    await tap('#panel [data-a=fly]');const k=await page.locator('#ov [data-a=close]').boundingBox();await tap('#ov [data-a=close]');await page.waitForTimeout(300);
+    const t0=Date.now();await page.touchscreen.tap(f.x+f.width/2,f.y+f.height/2);await page.touchscreen.tap(k.x+k.width/2,k.y+k.height/2);const gap=Date.now()-t0;await page.waitForTimeout(200);
+    if(gap>280)console.log('note: double tap took '+gap+' ms here');
+    ok((await page.locator('#ov h2').innerText())==='Go now?','a quick second tap does not press a button on the card that just opened');
+    await tap('#ov [data-a=fly1]');await ovReady();
+    const tf=await page.locator('#ov [data-a=fly2]').boundingBox();await page.touchscreen.tap(tf.x+tf.width/2,tf.y+tf.height/2);await page.touchscreen.tap(tf.x+tf.width/2,tf.y+tf.height/2);
+    await page.waitForTimeout(600);ok(await G('view==="night"&&!!N&&!N.over'),'double tap on "Take off!" starts one night');
+    // the last present is landing when the app is paused: the win counts
+    await G('N.houses.forEach(h=>{h.done=true});N.delivered=N.houses.length;N.matched=N.p.gifts');await page.waitForFunction(()=>window.__G.N.winT>0);
+    await G('pause()');await page.waitForTimeout(200);
+    ok(await G('S.night===3&&S.stars[2]>=2&&!paused&&(ov.querySelector("h2")||{}).textContent==="Merry Christmas!"'),'pausing while the last present lands counts the win',await G('[S.night,S.stars[2],paused]'));
+    await page.waitForTimeout(400);await tap('#ov [data-a=next]');await page.waitForTimeout(300);ok(await G('view==="workshop"&&S.play===3'),'"Play Christmas 3" opens one workshop');
+    ok(g.errors.length===0,'double-tap run: no console errors',g.errors);await g.ctx.close();
+  }
+  { // Android back button
+    const g=await open(br,'p390',srv.url+'/hook',{save:{night:12,cookies:500,elves:12,assign:{teddy:2,train:2,doll:2,robot:2,bike:2},up:{tools:0,speed:0,lantern:0},stars:{1:3,2:3,3:3,4:3,5:3,6:3,7:3,8:3,9:3,10:3,11:2},stock:{},phase:'workshop',wsT:5,mute:false,tipWs:true,tipNight:true,end:0}});
+    const {page,tap,G}=g;await page.waitForTimeout(400);
+    const back=()=>page.evaluate(()=>window.santaBack());const where=()=>G('view+"|"+(ov.hidden?"-":(ov.querySelector("h2")||{textContent:ovKind}).textContent)+"|"+paused');
+    ok(await back()===false,'back on the title: nothing to close, the app may leave');
+    await tap('#ov [data-a=map]');ok(await back()===true&&(await where())==='menu|menu|false','back closes the map');
+    await tap('#ov [data-a=how]');ok(await back()===true&&(await where())==='menu|menu|false','back closes How to play');
+    await tap('#ov [data-a=play]');await page.waitForTimeout(300);
+    ok(await back()===true&&(await where())==='workshop|Paused|true','back in the workshop pauses');
+    ok(await back()===true&&(await where())==='workshop|-|false','back on the pause card keeps playing');
+    await tap('#panel [data-a=shop]');ok(await back()===true&&(await where())==='workshop|-|false','back closes the shop');
+    await tap('#panel [data-a=fly]');ok(await back()===true&&(await where())==='workshop|-|false','back closes "Go now?" (keep building)');
+    await G('S.stock={teddy:30,train:30,doll:30,robot:30,bike:30};goEve(false)');ok(await back()===true&&(await where())==='menu|menu|false','back on Christmas Eve goes to the title');
+    await tap('#ov [data-a=play]');await tap('#ov [data-a=fly2]');await page.waitForTimeout(400);
+    ok(await back()===true&&(await where())==='night|Paused|true','back in flight pauses (never quits)');
+    await G('resume()');await G('N.t=N.limit');await page.waitForTimeout(400);ok(await back()===true&&(await where())==='menu|menu|false','back on "The sun is up!" goes to the title');
+    await tap('#ov [data-a=play]');await tap('#ov [data-a=fly2]');await page.waitForTimeout(300);
+    await G('S.stars[12]=0;N.houses.forEach(h=>{h.done=true});N.delivered=N.houses.length;N.matched=N.p.gifts');await page.waitForFunction(()=>(document.querySelector('#ov h2')||{}).textContent==='Merry Christmas!',null,{timeout:15000});
+    ok(await back()===true&&(await where())==='menu|12 Christmases!|false','back on the Christmas 12 win card still shows the ending card',await where());
+    await G('showEnding(2)');ok(await back()===true&&(await where())==='tree|-|false'&&!(await page.locator('#bar').isHidden()),'back on the all-stars card shows the tree');
+    ok(await back()===true&&(await where())==='menu|menu|false','back on the tree goes to the title');
+    ok(g.errors.length===0,'back-button run: no console errors',g.errors);await g.ctx.close();
+  }
+  { // the loop sleeps while paused or hidden; a long gap is clamped; caps and canvas sharpness
+    const g=await open(br,'store',srv.url+'/hook-perf',{save:{night:12,cookies:500,elves:12,assign:{teddy:2},up:{tools:0,speed:0,lantern:0},stars:{1:3},stock:{teddy:30,train:30,doll:30,robot:30,bike:30},phase:'eve',wsT:62.4,mute:false,tipWs:true,tipNight:true}});
+    const {page,tap,G}=g;await page.waitForTimeout(400);
+    ok(await G('DPR')===2,'canvas drawn at 2x on a 3x phone',await G('DPR+" "+cv.width+"x"+cv.height'));
+    await tap('#ov [data-a=play]');await tap('#ov [data-a=fly2]');await page.waitForTimeout(500);
+    const frames=async ms=>{await page.evaluate(()=>window.__ft=[]);await page.waitForTimeout(ms);return page.evaluate(()=>window.__ft.length);};
+    const run=await frames(1000);await tap('#bPause');await page.waitForTimeout(100);const pz=await frames(1500);
+    ok(run>5&&pz===0,'no frames drawn while paused',[run,pz]);
+    await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});
+    const hz=await frames(1500);await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'));});
+    ok(hz===0,'no frames drawn while hidden',hz);
+    await tap('#ov [data-a=resume]');await page.waitForTimeout(300);ok((await frames(800))>5,'frames come back after Keep playing');
+    const t0=await G('N.t');await G('last-=20000');await page.waitForTimeout(120);const t1=await G('N.t');ok(t1-t0<.3,'a 20 s gap between frames moves the night on by a moment only',[t0,t1]);
+    await G('for(let i=0;i<60;i++)land({tx:N.s.x,ty:N.s.y,ck:2});party(500);0');await page.waitForTimeout(100);
+    ok(await G('N.np.length<=240&&N.puffs.length<=60&&N.pops.length<=12&&confetti.length<=220'),'particles stay bounded',await G('[N.np.length,N.puffs.length,N.pops.length,confetti.length]'));
+    ok(g.errors.length===0,'sleep run: no console errors',g.errors);await g.ctx.close();
+  }
+  { // fonts: system faces only; nothing clips in Roboto (Android) or a wide face
+    const html=require('fs').readFileSync(require('path').join(__dirname,'../../www/index.html'),'utf8');
+    ok(!/Nunito|SF Pro Rounded|@font-face|fonts\.googleapis|https?:\/\//.test(html.replace(/<!--[\s\S]*?-->/g,'')),'no named non-system font, no font download, no web address in the page');
+    for(const face of ['Roboto','DejaVu Sans']){
+      for(const size of ['p360','t768']){
+        const g=await open(br,size,srv.url+'/hook');const {page,tap,G}=g;await page.addStyleTag({content:`*{font-family:"${face}"!important}`});await page.waitForTimeout(200);
+        const clip=()=>page.evaluate(()=>{const out=[];const vis=e=>{const b=e.getBoundingClientRect();return b.width>0&&b.height>0;};
+          document.querySelectorAll('button,.chip,.stat,.nm,.hd span,.tot').forEach(e=>{if(vis(e)&&e.id!=='bShop'&&e.scrollWidth>e.clientWidth+1)out.push((e.dataset.a||e.className||e.id)+': '+e.textContent.slice(0,20));});
+          document.querySelectorAll('#ov .card,#panel').forEach(e=>{if(vis(e)&&e.scrollHeight>e.clientHeight+1)out.push('scrolls '+(e.id||e.className));});return out;});
+        let all=[];const step=async n=>{const c=await clip();if(c.length)all.push(n+': '+c.join(', '));};
+        await step('menu');await G('S.night=7;S.play=7;S.tipWs=true;S.elves=14;S.cookies=1234;S.assign={teddy:3,train:3,doll:3,robot:3,bike:2};S.stock={teddy:12,train:10,doll:11,robot:10,bike:9};startWorkshop();S.wsT=61');await page.waitForTimeout(400);await step('workshop');
+        await tap('#panel [data-a=shop]');await step('shop');await tap('#ov [data-a=close]');await G('goEve(true)');await step('eve');
+        await G('startNight()');await page.waitForTimeout(300);await step('night');await G('N.houses.forEach(h=>{h.done=true});N.delivered=N.houses.length;N.matched=N.p.gifts-1');
+        await page.waitForFunction(()=>(document.querySelector('#ov h2')||{}).textContent==='Merry Christmas!',null,{timeout:15000});await step('win');
+        await G('showMap()');await step('map');
+        ok(all.length===0,size+' in '+face+': nothing clipped on menu, workshop, shop, eve, night, win, map',all);
+        if(size==='p360')await page.screenshot({path:OUT+'font-'+face.replace(' ','')+'-map.png'});
+        await g.ctx.close();
+      }
+    }
+  }
   await br.close();srv.close();
   console.log(fails?('\n'+fails+' CHECK(S) FAILED'):'\nALL CHECKS PASSED');
 })().catch(e=>{console.error(e);process.exit(1);});
