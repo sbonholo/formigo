@@ -338,6 +338,11 @@ const isPhone = Math.min(screen.width, screen.height, Math.max(innerWidth, inner
 const SETTINGS = Object.assign({ quality: isTouch || isPhone ? 'low' : 'high', sound: true, diff: 'easy' }, (() => { try { return JSON.parse(store.get('pedro-stonekeep-settings') || '{}') || {}; } catch (e) { return {}; } })());
 if (!['low', 'medium', 'high'].includes(SETTINGS.quality)) SETTINGS.quality = 'low';
 if (!['easy', 'normal'].includes(SETTINGS.diff)) SETTINGS.diff = 'easy';
+// baked textures start loading now, while the sky and lighting are set up (awaited in materials)
+const TEX_SET = isPhone ? 'lo' : 'hi';
+const BAKED = ['stone', 'stoneN', 'stoneD', 'stoneDN', 'detail', 'detailN', 'wood', 'plaster', 'tiles', 'wheat', 'water'];
+const texLoad = BAKE ? Promise.resolve(null) : Promise.all(BAKED.map(k => new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = () => (im.decode ? im.decode().catch(() => { }) : Promise.resolve()).then(() => res(im)); im.onerror = () => res(null); im.src = `tex/${k}-${TEX_SET}.png`; })))
+  .then(a => a.every(Boolean) ? Object.fromEntries(a.map((im, i) => [BAKED[i], im])) : null);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.62;
 renderer.shadowMap.enabled = true;
@@ -368,10 +373,7 @@ const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x6b5636, 0.75); scene.add(hemi
 // Procedural textures are generated once (tools/bake-textures.cjs) and shipped as PNGs:
 // full size for tablets and computers, half size for phones. If a file is missing the
 // page falls back to generating the texture itself, exactly as before.
-const TEX_SET = isPhone ? 'lo' : 'hi';
-const BAKED = ['stone', 'stoneN', 'stoneD', 'stoneDN', 'detail', 'detailN', 'wood', 'plaster', 'tiles', 'wheat', 'water'];
-const B = BAKE ? null : await Promise.all(BAKED.map(k => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = `tex/${k}-${TEX_SET}.png`; })))
-  .then(a => a.every(Boolean) ? Object.fromEntries(a.map((im, i) => [BAKED[i], im])) : null);
+const B = await texLoad;
 const T = {};
 T.stone = B ? { map: tex(B.stone, true), normalMap: tex(B.stoneN) } : makeStone(3, [150, 138, 120]);
 T.stoneD = B ? { map: tex(B.stoneD, true), normalMap: tex(B.stoneDN) } : makeStone(8, [120, 112, 104]);
@@ -1803,7 +1805,7 @@ function boot() {
   camera.position.set(95, 60, 150); controls.target.set(0, 8, 10);
   startLoop();
   // test hook, only with ?debug=1
-  if (DEBUG) window.__sk = { get S() { return S; }, get units() { return units; }, get raids() { return raids; }, get caravans() { return caravans; }, get checkpoint() { return checkpoint; }, get frames() { return frames; }, get ended() { return ended; }, get audio() { return sfx.state(); }, startWave, goView, camera, controls, sendRaid, sendCaravan: id => sendCaravan(OFFERS.find(o => o.id === id)), step(sec) { for (let t = 0; t < sec && !ended; t += .034) update(.034); }, keepCamOut, camInside };
+  if (DEBUG) window.__sk = { get S() { return S; }, get units() { return units; }, get raids() { return raids; }, get caravans() { return caravans; }, get checkpoint() { return checkpoint; }, get frames() { return frames; }, get ended() { return ended; }, get audio() { return sfx.state(); }, get info() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, pr: renderer.getPixelRatio(), shadow: sun.shadow.mapSize.x, mirror: !!(water && water.visible) }; }, setQuality(q) { SETTINGS.quality = q; applyQuality(); }, startWave, goView, camera, controls, sendRaid, sendCaravan: id => sendCaravan(OFFERS.find(o => o.id === id)), step(sec) { for (let t = 0; t < sec && !ended; t += .034) update(.034); }, keepCamOut, camInside };
 }
 try { boot(); }
 catch (e) { showErr('Oops, the kingdom could not load. Try reloading.'); console.error(e); }
