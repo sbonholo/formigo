@@ -1,11 +1,9 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="claude:viewport-fit-sides" content="cover">
-<title>Pedro · Stonekeep</title>
+<title>Moatwarden</title>
 <style>
 /* VOICE occasion: a game, cinematic medieval kingdom at golden hour
    IDEA a royal war table: gold-edged dark leather panels over a living 3D kingdom
@@ -16,7 +14,9 @@
 :root{color-scheme:dark;--gold:#f2c14e;--gold2:#c9962b;--ink:#f6efe2;--mute:#cbbfa8;--panel:rgba(26,20,15,.84);--panel2:rgba(48,37,26,.9);--edge:rgba(242,193,78,.32);--red:#e8584f;--blue:#5b95ff;--green:#69c77a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:#1b1410;overflow:hidden;overscroll-behavior:none}
-body{font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{position:fixed;inset:0;font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+img,svg{-webkit-user-drag:none;-webkit-touch-callout:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .serif{font-family:"Palatino Linotype","Book Antiqua",Palatino,"URW Palladio L",Georgia,serif}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
@@ -36,8 +36,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #nav button{min-height:54px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:650;color:var(--mute)}
 #nav button svg{width:24px;height:24px}
 #nav button.on{background:var(--panel2);color:var(--gold);box-shadow:inset 0 0 0 1px var(--edge)}
-#sheet{position:fixed;z-index:6;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);max-height:min(56vh,560px);overflow:auto;background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:14px 14px 10px;box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-@media(min-width:820px){#sheet{left:12px;right:auto;width:410px;max-height:calc(100vh - 190px)}}
+#sheet{position:fixed;z-index:6;left:calc(env(safe-area-inset-left,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 74px);max-height:min(56vh,560px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:14px 14px 10px;box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@media(min-width:820px){#sheet{left:calc(env(safe-area-inset-left,0px) + 12px);right:auto;width:410px;max-height:calc(100vh - 190px)}#nav{left:50%;right:auto;transform:translateX(-50%);width:min(680px,100%);border:1px solid var(--edge);border-bottom:0;border-radius:16px 16px 0 0}}
 #sheet h2{margin:0 0 2px;font-size:24px;line-height:1.1;color:var(--gold);font-weight:700}
 #sheet .sub{color:var(--mute);margin:0 0 10px}
 .x{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--mute);font-size:22px}
@@ -74,22 +74,31 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .toast.good{border-color:var(--green)}
 @keyframes tin{from{opacity:0;transform:translateY(-8px)}}
 #labels{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
-.flabel{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;background:var(--panel);border:1px solid rgba(232,88,79,.6);border-radius:10px;padding:5px 10px;min-height:34px;font-size:12.5px;font-weight:700;white-space:nowrap;text-align:center;line-height:1.2}
+.flabel{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;background:var(--panel);border:1px solid rgba(232,88,79,.6);border-radius:10px;padding:6px 12px;min-height:44px;min-width:44px;font-size:12.5px;font-weight:700;white-space:nowrap;text-align:center;line-height:1.2}
 .flabel small{display:block;font-weight:500;color:var(--mute)}
 .flabel.won{border-color:rgba(91,149,255,.7)}
-.ov{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:24px 20px calc(env(safe-area-inset-bottom,0px) + 34px);background:linear-gradient(to top,rgba(18,12,8,.92) 0%,rgba(18,12,8,.55) 40%,rgba(18,12,8,0) 70%)}
+.ov{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 24px) calc(env(safe-area-inset-right,0px) + 20px) calc(env(safe-area-inset-bottom,0px) + 34px) calc(env(safe-area-inset-left,0px) + 20px);overflow:auto;background:linear-gradient(to top,rgba(18,12,8,.92) 0%,rgba(18,12,8,.55) 40%,rgba(18,12,8,0) 70%)}
 .ov h1{margin:0;font-size:clamp(46px,11vw,92px);line-height:1;letter-spacing:-.01em;color:var(--gold);text-shadow:0 3px 0 #6b4a12,0 10px 30px rgba(0,0,0,.6)}
 .ov p{max-width:460px;margin:12px auto 18px;color:var(--ink);font-size:16px;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .ov .row{justify-content:center;gap:10px}
 .ov .btn{min-width:150px;min-height:50px;font-size:16px}
 .ov.dim{justify-content:center;background:rgba(14,10,6,.78)}
-.card{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:18px;max-width:460px;text-align:left}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:18px;max-width:460px;width:100%;text-align:left;margin:auto 0}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 4px}
+.seg button{min-height:64px;border-radius:12px;padding:8px 10px;background:var(--panel2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);text-align:left}
+.seg button b{display:block;font-size:16px}
+.seg button span{display:block;font-size:12.5px;color:var(--mute)}
+.seg button.on{box-shadow:inset 0 0 0 2px var(--gold)}
+.seg button.on b{color:var(--gold)}
+
 .card h3{margin:0 0 8px;font-size:22px;color:var(--gold)}
 .card ul{margin:0;padding-left:18px}
 .card li{margin:5px 0}
 #loading{font-size:14px;color:var(--mute);margin-top:6px}
-#err{position:fixed;z-index:30;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);background:#3a1512;border:1px solid var(--red);border-radius:12px;padding:10px 14px;max-width:90vw;display:none;font-weight:600}
+#err{position:fixed;z-index:30;left:50%;pointer-events:none;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);background:#3a1512;border:1px solid var(--red);border-radius:12px;padding:10px 14px;max-width:90vw;display:none;font-weight:600}
+#confirm{z-index:22}#help{z-index:23}
 [hidden]{display:none!important}
+@media(orientation:landscape) and (max-height:520px){.ov h1{font-size:44px}.ov p{margin:6px auto 10px}}
 @media(max-width:520px){#hud{padding-right:calc(env(safe-area-inset-right,0px) + 8px);gap:5px}#stat{padding-right:52px}#menuBtn{top:calc(env(safe-area-inset-top,0px) + 40px);width:44px;height:44px}.row{gap:4px}.chip{padding:3px 6px 3px 4px;font-size:12.5px;gap:3px}.chip svg{width:15px;height:15px}.bar{width:38px}.long{display:none}#toasts{top:calc(env(safe-area-inset-top,0px) + 92px)}}
 </style>
 </head>
@@ -114,7 +123,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 </nav>
 
 <div class="ov" id="start">
-  <h1 class="serif">Stonekeep</h1>
+  <h1 class="serif">Moatwarden</h1>
   <p>Guard your king and queen. Grow your villages, dig the mine, trade for gold, and raid the enemy forts until the whole land is yours.</p>
   <div class="row">
     <button class="btn" id="bContinue" hidden>Continue</button>
@@ -146,6 +155,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
       <button class="btn alt" data-m="speed">Speed ×1</button>
       <button class="btn alt" data-m="quality">Quality: High</button>
       <button class="btn alt" data-m="sound">Sound: on</button>
+      <button class="btn alt" data-m="diff">Difficulty: Easy</button>
       <button class="btn alt" data-m="help">How to play</button>
       <button class="btn red" data-m="new">New kingdom</button>
     </div>
@@ -154,16 +164,21 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 </div>
 <div class="ov dim" id="confirm" hidden>
   <div class="card">
-    <h3 class="serif">Start a new kingdom?</h3>
-    <p style="margin:0 0 6px;text-align:left;font-size:15px">Your castle, army and treasure will be gone.</p>
-    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn alt" id="cNo">Keep playing</button><button class="btn red" id="cYes">Start over</button></div>
+    <h3 class="serif">New kingdom</h3>
+    <p style="margin:0;text-align:left;font-size:15px">Choose how hard the enemy attacks.</p>
+    <div class="seg" id="diffPick">
+      <button data-d="easy"><b>Easy</b><span>Smaller attacks with more time between them. Best to learn.</span></button>
+      <button data-d="normal"><b>Normal</b><span>Bigger attacks that grow faster.</span></button>
+    </div>
+    <p class="note" id="cWarn" style="font-size:14px">Your castle, army and treasure will be gone.</p>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn alt" id="cNo">Back</button><button class="btn" id="cYes">Start</button></div>
   </div>
 </div>
 <div class="ov dim" id="endOv" hidden>
   <div class="card" style="text-align:center">
     <h3 class="serif" id="endT" style="font-size:30px"></h3>
     <p id="endP" style="margin:0 0 12px;font-size:15px"></p>
-    <div class="row" style="justify-content:center"><button class="btn" id="endB"></button></div>
+    <div class="row" style="justify-content:center"><button class="btn" id="endB"></button><button class="btn alt" id="endB2" hidden></button></div>
   </div>
 </div>
 <div id="err"></div>
@@ -206,7 +221,7 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { ret
 
 /* ================= procedural textures ================= */
 function cv(n) { const c = document.createElement('canvas'); c.width = c.height = n; return c; }
-function tex(c, srgb, rep = 1) { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(rep, rep); return t; }
+function tex(c, srgb, rep = 1) { if (!c) return null; const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(rep, rep); return t; }
 function normalFromHeight(H, N, str) {
   const c = cv(N), g = c.getContext('2d'), im = g.createImageData(N, N), d = im.data;
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
@@ -313,12 +328,16 @@ function makeSoft() {
 }
 
 /* ================= renderer, sky, light ================= */
+const QS = new URLSearchParams(location.search), DEBUG = QS.get('debug') === '1', BAKE = DEBUG && QS.get('bake') === '1';
 const canvas = $('#c');
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
 catch (e) { showErr('This device cannot show 3D graphics.'); throw e; }
-const isPhone = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
-const SETTINGS = Object.assign({ quality: isPhone ? 'medium' : 'high', sound: true }, JSON.parse(store.get('pedro-stonekeep-settings') || '{}'));
+const isTouch = matchMedia('(pointer:coarse)').matches;
+const isPhone = Math.min(screen.width, screen.height, Math.max(innerWidth, innerHeight)) < 600 || (isTouch && Math.min(innerWidth, innerHeight) < 600);
+const SETTINGS = Object.assign({ quality: isTouch || isPhone ? 'low' : 'high', sound: true, diff: 'easy' }, (() => { try { return JSON.parse(store.get('pedro-stonekeep-settings') || '{}') || {}; } catch (e) { return {}; } })());
+if (!['low', 'medium', 'high'].includes(SETTINGS.quality)) SETTINGS.quality = 'low';
+if (!['easy', 'normal'].includes(SETTINGS.diff)) SETTINGS.diff = 'easy';
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.62;
 renderer.shadowMap.enabled = true;
@@ -346,16 +365,30 @@ scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x6b5636, 0.75); scene.add(hemi);
 
 /* ================= materials ================= */
+// Procedural textures are generated once (tools/bake-textures.cjs) and shipped as PNGs:
+// full size for tablets and computers, half size for phones. If a file is missing the
+// page falls back to generating the texture itself, exactly as before.
+const TEX_SET = isPhone ? 'lo' : 'hi';
+const BAKED = ['stone', 'stoneN', 'stoneD', 'stoneDN', 'detail', 'detailN', 'wood', 'plaster', 'tiles', 'wheat', 'water'];
+const B = BAKE ? null : await Promise.all(BAKED.map(k => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = `tex/${k}-${TEX_SET}.png`; })))
+  .then(a => a.every(Boolean) ? Object.fromEntries(a.map((im, i) => [BAKED[i], im])) : null);
 const T = {};
-T.stone = makeStone(3, [150, 138, 120]);
-T.stoneD = makeStone(8, [120, 112, 104]);
-T.detail = makeDetail();
-T.wood = makeWood();
-T.plaster = makePlaster();
-T.tiles = makeTiles();
-T.wheat = makeWheat();
+T.stone = B ? { map: tex(B.stone, true), normalMap: tex(B.stoneN) } : makeStone(3, [150, 138, 120]);
+T.stoneD = B ? { map: tex(B.stoneD, true), normalMap: tex(B.stoneDN) } : makeStone(8, [120, 112, 104]);
+T.detail = B ? { map: tex(B.detail, true, 90), normalMap: tex(B.detailN, false, 90) } : makeDetail();
+T.wood = B ? tex(B.wood, true) : makeWood();
+T.plaster = B ? tex(B.plaster, true) : makePlaster();
+T.tiles = B ? tex(B.tiles, true) : makeTiles();
+T.wheat = B ? tex(B.wheat, true, 2) : makeWheat();
+T.waterN = B ? tex(B.water) : makeWaterNormals();
 T.stripes = makeStripes();
 T.soft = makeSoft();
+if (BAKE) window.__bake = () => {
+  const src = { stone: T.stone.map, stoneN: T.stone.normalMap, stoneD: T.stoneD.map, stoneDN: T.stoneD.normalMap, detail: T.detail.map, detailN: T.detail.normalMap, wood: T.wood, plaster: T.plaster, tiles: T.tiles, wheat: T.wheat, water: T.waterN };
+  const out = {};
+  for (const [k, t] of Object.entries(src)) { const c = t.image; out[k + '-hi'] = c.toDataURL('image/png'); const h = cv(c.width / 2), g = h.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, h.width, h.height); out[k + '-lo'] = h.toDataURL('image/png'); }
+  return out;
+};
 const M = {
   stone: new THREE.MeshStandardMaterial({ map: T.stone.map, normalMap: T.stone.normalMap, normalScale: new THREE.Vector2(1.1, 1.1), roughness: .88 }),
   stoneD: new THREE.MeshStandardMaterial({ map: T.stoneD.map, normalMap: T.stoneD.normalMap, roughness: .9 }),
@@ -481,11 +514,27 @@ function unitH(x, z) {
 }
 
 /* ================= water ================= */
+// The mirror Water renders the whole scene a second time every frame, so it is only used on
+// the High preset. Low and Medium use one animated, environment-lit surface.
 const waterGeo = new THREE.PlaneGeometry(1000, 1000);
-const water = new Water(waterGeo, { textureWidth: 512, textureHeight: 512, waterNormals: makeWaterNormals(), sunDirection: sunDir.clone(), sunColor: 0xfff0d2, waterColor: 0x1b4a58, distortionScale: 2.2, fog: true });
-water.rotation.x = -Math.PI / 2; water.position.y = WATER_Y; water.material.uniforms.size.value = 3; scene.add(water);
-const waterLo = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({ color: 0x2a6070, roughness: .08, metalness: .2 }));
-waterLo.rotation.x = -Math.PI / 2; waterLo.position.y = WATER_Y; scene.add(waterLo);
+let water = null;
+function ensureWater() {
+  if (water) return water;
+  const wn = T.waterN.clone(); wn.repeat.set(1, 1); wn.needsUpdate = true;
+  water = new Water(waterGeo, { textureWidth: 512, textureHeight: 512, waterNormals: wn, sunDirection: sunDir.clone(), sunColor: 0xfff0d2, waterColor: 0x1b4a58, distortionScale: 2.2, fog: true });
+  water.rotation.x = -Math.PI / 2; water.position.y = WATER_Y; water.material.uniforms.size.value = 3; scene.add(water);
+  return water;
+}
+T.waterN.repeat.set(70, 70);
+const waterOff2 = { value: new THREE.Vector2() };
+const waterLo = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({ color: 0x1f5462, roughness: .14, metalness: .25, normalMap: T.waterN, normalScale: new THREE.Vector2(.45, .45) }));
+waterLo.material.onBeforeCompile = sh => {
+  // a second, slower normal layer scrolling the other way breaks up the tiling
+  sh.uniforms.uOff2 = waterOff2;
+  sh.fragmentShader = 'uniform vec2 uOff2;\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>',
+    '#include <normal_fragment_maps>\n\t{ vec3 n2 = texture2D( normalMap, vNormalMapUv.yx * 0.6142 + uOff2 ).xyz * 2.0 - 1.0; n2.xy *= normalScale; normal = normalize( normal + tbn * n2 * 0.6 ); }');
+};
+waterLo.rotation.x = -Math.PI / 2; waterLo.position.y = WATER_Y; waterLo.receiveShadow = false; scene.add(waterLo);
 
 /* ================= castle walls ================= */
 const pickables = [];
@@ -617,14 +666,30 @@ const royals = new THREE.Group();
 }
 
 /* ================= flags ================= */
-const flags = [];
+// Same wave as Pedro's CPU version (two sines growing toward the free edge), computed in the
+// vertex shader with an analytic normal, so nothing is rebuilt on the CPU each frame.
+const flags = [], flagTime = { value: 0 };
+for (const fm of [M.blueFlag, M.redFlag]) fm.onBeforeCompile = sh => {
+  sh.uniforms.uFlagT = flagTime;
+  sh.vertexShader = 'uniform float uFlagT;\nattribute vec2 aFlag;\n' + sh.vertexShader
+    .replace('#include <beginnormal_vertex>', `float fk = position.x / aFlag.x;
+  float fa = position.x * 1.4 - uFlagT * 5.0 + aFlag.y + position.y * 0.3, fb = position.x * 0.7 - uFlagT * 2.3;
+  float fz = sin(fa) * 0.32 * fk + sin(fb) * 0.2 * fk;
+  float fdx = cos(fa) * 0.448 * fk + sin(fa) * 0.32 / aFlag.x + cos(fb) * 0.14 * fk + sin(fb) * 0.2 / aFlag.x;
+  float fdy = cos(fa) * 0.096 * fk;
+  vec3 objectNormal = normalize(vec3(-fdx, -fdy, 1.0));`)
+    .replace('#include <begin_vertex>', 'vec3 transformed = vec3(position); transformed.z += fz;');
+};
 function makeFlag(mat, x, y, z, w = 4, h = 2.6, ry = 0, pole = 7) {
   const g = new THREE.PlaneGeometry(w, h, 12, 5); g.translate(w / 2, 0, 0);
+  const phase = Math.random() * 6, n = g.attributes.position.count, af = new Float32Array(n * 2);
+  for (let i = 0; i < n; i++) { af[i * 2] = w; af[i * 2 + 1] = phase; }
+  g.setAttribute('aFlag', new THREE.BufferAttribute(af, 2));
   const m = new THREE.Mesh(g, mat); m.castShadow = true;
   const grp = new THREE.Group(); grp.position.set(x, y, z); grp.rotation.y = ry;
   const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .12, pole, 6), M.wood); p.position.y = pole / 2; grp.add(p);
   m.position.y = pole - h / 2 - .2; grp.add(m); scene.add(grp);
-  const f = { mesh: m, base: g.attributes.position.array.slice(), w, phase: Math.random() * 6, grp }; flags.push(f); return f;
+  const f = { mesh: m, w, phase, grp }; flags.push(f); return f;
 }
 makeFlag(M.blueFlag, 6.6, KEEP_TOP, 6.6, 6, 3.6, -.6, 10);
 for (const sx of [-1, 1]) makeFlag(M.blueFlag, sx * 7.4, 27.8, 39.4, 3.4, 2.2, -.6, 5);
@@ -744,6 +809,7 @@ function buildFort(f, i) {
 FORTS.forEach(buildFort);
 
 /* ================= trees, rocks, grass ================= */
+let tuftsMesh = null, tuftsN = 0;
 {
   const pine = mergeGeometries([part(new THREE.CylinderGeometry(.25, .4, 3, 6), 0x5a3d26, [0, 1.5, 0]), part(new THREE.ConeGeometry(2.4, 4, 8), 0x2f5a2c, [0, 4, 0]), part(new THREE.ConeGeometry(1.9, 3.4, 8), 0x386a33, [0, 6, 0]), part(new THREE.ConeGeometry(1.3, 2.8, 8), 0x41773a, [0, 7.9, 0])]);
   const ico = new THREE.IcosahedronGeometry(2.6, 1); { const p = ico.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + (hash2(Math.round(p.getX(i) * 9), Math.round(p.getY(i) * 9) + Math.round(p.getZ(i) * 7)) - .5) * .35; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * .85, p.getZ(i) * k); } }
@@ -784,7 +850,7 @@ FORTS.forEach(buildFort);
     if (Math.abs(x) < 46 && z > 150 && z < 192) continue;
     const s = .7 + R() * .9; mP.compose(new V3(x, groundH(x, z) - .05, z), _q.setFromEuler(_e.set(0, R() * 6, 0)), new V3(s, s, s)); tufts.setMatrixAt(n++, mP);
   }
-  tufts.count = n; tufts.receiveShadow = true; scene.add(tufts);
+  tufts.count = n; tufts.receiveShadow = true; scene.add(tufts); tuftsMesh = tufts; tuftsN = n;
 }
 
 /* ================= soldiers (instanced) ================= */
@@ -889,12 +955,20 @@ const wagons = [makeWagon(), makeWagon(), makeWagon()];
 const TRADE_PATH = [[10, 22], [0, 30], [0, 50], [0, 64], [30, 70], [60, 70], [160, 62], [250, 44], [345, 30]];
 
 /* ================= game state ================= */
-let S, units = [], arrows = [], raids = [], caravans = [], uid = 0;
-function freshState() {
+let S, units = [], arrows = [], raids = [], caravans = [], uid = 0, checkpoint = null;
+// Difficulty. Easy: smaller attacks, more time between them, slower growth. Normal is close to
+// Pedro's original pace but the size and strength growth are gentler so the mid game is winnable.
+// Both keep growing without a ceiling on strength, so a kingdom left alone always falls in the end.
+const DIFF = {
+  easy: { label: 'Easy', first: 240, gap: n => Math.max(110, 170 - n * 4), size: n => Math.min(30, Math.round(2 + n * 1.25 + Math.max(0, n - 8) * .8)), str: .04, knightsFrom: 5, garrisonGrow: 3 },
+  normal: { label: 'Normal', first: 180, gap: n => Math.max(85, 145 - n * 5), size: n => Math.min(38, Math.round(3 + n * 1.8 + Math.max(0, n - 6) * 1.1)), str: .06, knightsFrom: 3, garrisonGrow: 2 }
+};
+const D = () => DIFF[S && S.diff] || DIFF.easy;
+function freshState(diff = SETTINGS.diff) {
   return { gold: 260, food: 220, stone: 140, people: 22, treasure: 0, mineLv: 1, wallLv: 1, gateHP: 800, keepHP: 1500, wallArchers: 6,
     houses: [0, 1, 2, 3, 4, 5], burned: [], farms: 3, forts: FORTS.map(f => ({ power: f.power, won: false, guards: f.max })),
-    waveT: 150, waveN: 0, time: 0, prices: { food: 1, stone: 1, treasure: 1 }, priceT: 45, won: false, kills: 0,
-    army: { spear: 8, knight: 3, archer: 4 } };
+    waveT: (DIFF[diff] || DIFF.easy).first, waveN: 0, time: 0, prices: { food: 1, stone: 1, treasure: 1 }, priceT: 45, won: false, kills: 0,
+    army: { spear: 8, knight: 3, archer: 4 }, diff };
 }
 const gateMax = () => 800 * (1 + .35 * (S.wallLv - 1));
 const keepMax = () => 1500 * (1 + .35 * (S.wallLv - 1));
@@ -903,7 +977,7 @@ const armyUnits = () => units.filter(u => !u.dead && u.team === 0 && u.type !== 
 let paused = false, playing = false, speed = 1, ended = false;
 
 function spawn(type, team, x, z, role, extra = {}) {
-  const T0 = UTYPES[type], m = team === 1 ? 1 + .06 * S.waveN : 1;
+  const T0 = UTYPES[type], m = team === 1 ? 1 + D().str * S.waveN : 1;
   const u = { id: ++uid, type, team, x, z, y: unitH(x, z), hp: T0.hp * m, max: T0.hp * m, dmg: T0.dmg * m, speed: T0.speed, role, heading: team ? Math.PI : 0, cd: Math.random(), think: Math.random() * .3, dead: false, deathT: 0, walk: Math.random() * 6, lunge: 0, moving: false, tgt: null, slot: 0, gx: x, gz: z };
   Object.assign(u, extra); units.push(u); return u;
 }
@@ -1092,16 +1166,19 @@ function spawnGarrison(fi, n) {
 }
 function startWave() {
   const open = S.forts.map((f, i) => f.won ? -1 : i).filter(i => i >= 0);
+  // autosave checkpoint: the kingdom as it was the moment before this attack began
+  checkpoint = saveData(true);
   S.waveN++;
-  const n = Math.min(40, 4 + S.waveN * 2 + (S.waveN > 6 ? S.waveN : 0));
+  const n = D().size(S.waveN);
   let ox, oz, name;
   if (open.length) { const fi = open[Math.floor(Math.random() * open.length)]; ox = FORTS[fi].x; oz = FORTS[fi].z; name = FORTS[fi].name; }
   else { const a = Math.random() * 6.28; ox = Math.sin(a) * 300; oz = Math.cos(a) * 300; name = 'Bandits'; }
-  const mix = S.waveN < 3 ? ['spear', 'spear', 'archer'] : ['spear', 'spear', 'archer', 'knight'];
+  const mix = S.waveN < D().knightsFrom ? ['spear', 'spear', 'archer'] : ['spear', 'spear', 'archer', 'knight'];
   for (let i = 0; i < n; i++) spawn(mix[i % mix.length], 1, ox + (Math.random() - .5) * 14, oz + (Math.random() - .5) * 14, 'attack', { spd: 6 });
-  S.waveT = Math.max(75, 140 - S.waveN * 5);
+  S.waveT = D().gap(S.waveN);
   sfx.horn();
   toast(`${name} is attacking with ${n} soldiers! Your army will fight.`, 'bad', 'battle');
+  save();
 }
 function sendRaid(fi, pick) {
   const ids = [];
@@ -1145,7 +1222,7 @@ function updateForts(dt) {
   garrisonT += dt;
   if (garrisonT > 32) {
     garrisonT = 0;
-    S.forts.forEach((st, i) => { if (!st.won) { const a = aliveGuards(i).length; if (a < FORTS[i].max + Math.floor(S.waveN / 2)) { spawnGarrison(i, 1); st.guards = a + 1; } } });
+    S.forts.forEach((st, i) => { if (!st.won) { const a = aliveGuards(i).length; if (a < FORTS[i].max + Math.floor(S.waveN / D().garrisonGrow)) { spawnGarrison(i, 1); st.guards = a + 1; } } });
   }
 }
 
@@ -1165,6 +1242,7 @@ function sendCaravan(o) {
   caravans.push({ w, get, seg: 0, t: 0, dir: 1, wait: 0, label: o.label });
   w.visible = true; sfx.coin();
   toast(`A wagon leaves for River Port.`, 'good');
+  save();
 }
 function updateCaravans(dt) {
   for (const c of caravans) {
@@ -1177,8 +1255,10 @@ function updateCaravans(dt) {
     const x = lerp(a[0], b[0], c.t), z = lerp(a[1], b[1], c.t);
     c.w.position.set(x, unitH(x, z), z); c.w.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]);
   }
-  for (const c of caravans) if (c.done) { c.w.visible = false; for (const k in c.get) S[k] += c.get[k]; sfx.coin(); toast(`The wagon is back: +${Object.entries(c.get).map(([k, v]) => v + ' ' + k).join(', ')}`, 'good'); }
+  let back = false;
+  for (const c of caravans) if (c.done) { back = true; c.w.visible = false; for (const k in c.get) S[k] += c.get[k]; sfx.coin(); toast(`The wagon is back: +${Object.entries(c.get).map(([k, v]) => v + ' ' + k).join(', ')}`, 'good'); }
   caravans = caravans.filter(c => !c.done);
+  if (back) save();
 }
 let growAcc = 0, starveAcc = 0, starveMsg = 0;
 function economy(dt) {
@@ -1241,13 +1321,9 @@ function drawUnits(t) {
 }
 let flagT = 0;
 function animate(dt, gdt, t) {
-  flagT += dt;
-  for (const f of flags) {
-    const p = f.mesh.geometry.attributes.position, b = f.base;
-    for (let i = 0; i < p.count; i++) { const x = b[i * 3], y = b[i * 3 + 1], k = x / f.w; p.setZ(i, Math.sin(x * 1.4 - flagT * 5 + f.phase + y * .3) * .32 * k + Math.sin(x * .7 - flagT * 2.3) * .2 * k); }
-    p.needsUpdate = true; f.mesh.geometry.computeVertexNormals();
-  }
-  water.material.uniforms.time.value += dt * .6;
+  flagT += dt; flagTime.value = flagT;
+  if (water && water.visible) water.material.uniforms.time.value += dt * .6;
+  if (waterLo.visible) { T.waterN.offset.set(flagT * .02, flagT * .013); waterOff2.value.set(-flagT * .012, flagT * .017); }
   for (const tch of torches) tch.scale.setScalar(.85 + Math.sin(t * 13 + tch.position.x) * .1 + Math.random() * .1);
   // portcullis
   const open = units.some(u => !u.dead && u.team === 0 && Math.abs(u.x) < 7 && u.z > 26 && u.z < 66) || caravans.some(c => c.w.visible && Math.abs(c.w.position.x) < 7 && c.w.position.z > 22 && c.w.position.z < 66);
@@ -1290,12 +1366,23 @@ const VIEWS = {
 let camAnim = null, follow = null;
 function goView(k) {
   follow = null;
-  if (k === 'battle' || k === 'raid') { follow = k; const c = focusPoint(k); if (!c) { toast(k === 'battle' ? 'No battle right now.' : 'No raid is marching right now.'); return; } const off = new V3(30, 28, 44); camAnim = { p0: camera.position.clone(), t0: controls.target.clone(), p1: new V3(c[0], 0, c[1]).add(off), t1: new V3(c[0], 3, c[1]), k: 0 }; return; }
+  if (k === 'battle' || k === 'raid') {
+    follow = k; const c = focusPoint(k); if (!c) { follow = null; toast(k === 'battle' ? 'No battle right now.' : 'No raid is marching right now.'); return; }
+    // look from the far side of the fight, away from the castle, so the walls never sit between
+    // the camera and the battle; inside the courtyard, look down from above the walls
+    const r = Math.hypot(c[0], c[1]), a = (r > 1 ? Math.atan2(c[0], c[1]) : 0) + .5, inside = r < 36;
+    const off = inside ? new V3(Math.sin(a) * 14, 46, Math.cos(a) * 14) : new V3(Math.sin(a) * 30, 30, Math.cos(a) * 30);
+    const t1 = new V3(c[0], unitH(c[0], c[1]) + 2, c[1]), p1 = t1.clone().add(off); pushOut(p1);
+    camAnim = { p0: camera.position.clone(), t0: controls.target.clone(), p1, t1, k: 0 }; return;
+  }
   const v = VIEWS[k], t1 = new V3(...v.t), p1 = new V3(...v.p).sub(t1).multiplyScalar(camera.aspect < 1 ? 1 + (1 - camera.aspect) * .55 : 1).add(t1); camAnim = { p0: camera.position.clone(), t0: controls.target.clone(), p1, t1, k: 0 };
 }
 function focusPoint(k) {
   const list = k === 'battle' ? units.filter(u => !u.dead && u.team === 1 && u.role === 'attack') : units.filter(u => !u.dead && u.role === 'raid');
-  if (!list.length) return null; let x = 0, z = 0; for (const u of list) { x += u.x; z += u.z; } return [x / list.length, z / list.length];
+  if (!list.length) return null;
+  // centre on the leading group (closest to the castle), not the average of scattered soldiers
+  let lead = list[0], ld = 1e9; for (const u of list) { const d = Math.hypot(u.x, u.z); if (d < ld) { ld = d; lead = u; } }
+  let x = 0, z = 0, n = 0; for (const u of list) if (dist(u.x, u.z, lead.x, lead.z) < 22) { x += u.x; z += u.z; n++; } return [x / n, z / n];
 }
 function updateCam(dt) {
   if (camAnim) {
@@ -1311,6 +1398,45 @@ function updateCam(dt) {
   // shadow follows view
   const sx = Math.round(tr.x / 8) * 8, sz = Math.round(tr.z / 8) * 8;
   sun.target.position.set(sx, 0, sz); sun.position.set(sx + sunDir.x * 300, sunDir.y * 300, sz + sunDir.z * 300);
+}
+// The camera may never sit inside a wall, tower, the keep, a house or an enemy fort, on any view
+// or while the player drags: after every update it is pushed to the nearest outside face.
+const CAM_PAD = 1.6;
+const COLLIDERS = [];
+COLLIDERS.push({ ring: true, x: 0, z: 0, r0: R_WALL - 2.3, r1: R_WALL + 2.8, top: 15.2 });            // curtain wall + gatehouse
+for (const th of TOWER_ANG) COLLIDERS.push({ x: (R_WALL + .6) * Math.sin(th), z: (R_WALL + .6) * Math.cos(th), r: 5.7, top: 27.5 });
+for (const sx of [-1, 1]) COLLIDERS.push({ x: sx * 7.4, z: 39.4, r: 5.5, top: 29.5 });
+COLLIDERS.push({ box: true, x: 0, z: 0, hx: 14, hz: 14, top: 22.6 }, { box: true, x: 0, z: 0, hx: 8, hz: 8, top: 35 });
+for (const f of FORTS) { const y = groundH(f.x, f.z); COLLIDERS.push({ box: true, x: f.x, z: f.z, hx: 5.2, hz: 5.2, top: y + 16.6 }, { ring: true, x: f.x, z: f.z, r0: 16.2, r1: 17.8, top: y + 7.2 }); }
+function pushOut(p) {
+  let moved = false;
+  for (const c of COLLIDERS) {
+    if (p.y > c.top + CAM_PAD) continue;
+    const dx = p.x - c.x, dz = p.z - c.z, up = c.top + CAM_PAD - p.y;
+    if (c.box) {
+      const ox = c.hx + CAM_PAD - Math.abs(dx), oz = c.hz + CAM_PAD - Math.abs(dz); if (ox <= 0 || oz <= 0) continue;
+      const m = Math.min(ox, oz, up); if (m === up) p.y += up; else if (m === ox) p.x += Math.sign(dx || 1) * ox; else p.z += Math.sign(dz || 1) * oz;
+    } else {
+      const d = Math.hypot(dx, dz) || 1e-3, nx = dx / d, nz = dz / d;
+      if (c.ring) {
+        const inn = d - (c.r0 - CAM_PAD), out = c.r1 + CAM_PAD - d; if (inn <= 0 || out <= 0) continue;
+        const m = Math.min(inn, out, up); if (m === up) p.y += up; else { const k = m === out ? out : -inn; p.x += nx * k; p.z += nz * k; }
+      } else {
+        const out = c.r + CAM_PAD - d; if (out <= 0) continue;
+        if (up < out) p.y += up; else { p.x += nx * out; p.z += nz * out; }
+      }
+    }
+    moved = true;
+  }
+  for (const h of houses) if (h.built && p.y < groundH(h.x, h.z) + 9 && Math.hypot(p.x - h.x, p.z - h.z) < 5.4) {
+    const d = Math.hypot(p.x - h.x, p.z - h.z) || 1e-3, up = groundH(h.x, h.z) + 9 - p.y, out = 5.4 - d;
+    if (up < out) p.y += up; else { p.x += (p.x - h.x) / d * out; p.z += (p.z - h.z) / d * out; } moved = true;
+  }
+  return moved;
+}
+function camInside(p = camera.position) { const q = p.clone(); return pushOut(q) && q.distanceTo(p) > .05; }
+function keepCamOut() {
+  if (pushOut(camera.position)) { const gh = groundH(camera.position.x, camera.position.z) + 2.5; if (camera.position.y < gh) camera.position.y = gh; camera.lookAt(controls.target); }
 }
 canvas.addEventListener('pointerdown', () => { camAnim = null; if (playing) controls.autoRotate = false; });
 controls.addEventListener('start', () => { if (playing) { follow = null; camAnim = null; } });
@@ -1332,13 +1458,20 @@ canvas.addEventListener('pointerup', e => {
 
 /* ================= quality ================= */
 let composer = null, bloom = null;
+// Low (default on phones and tablets): pixel ratio 1.5 max, 1024 shadow map, cheap water, no bloom.
+// Medium: 2048 shadows, soft shadow filter. High: mirror water, bloom, pixel ratio 2.
 function applyQuality() {
   const q = SETTINGS.quality;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, q === 'high' ? 2 : q === 'medium' ? 1.5 : 1));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, q === 'high' ? 2 : 1.5));
   renderer.setSize(innerWidth, innerHeight, false);
-  sun.shadow.mapSize.set(q === 'high' ? 4096 : q === 'medium' ? 2048 : 1024, q === 'high' ? 4096 : q === 'medium' ? 2048 : 1024);
+  const sm = q === 'low' ? 1024 : q === 'medium' || isTouch ? 2048 : 4096;
+  sun.shadow.mapSize.set(sm, sm);
+  renderer.shadowMap.type = q === 'low' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
-  water.visible = q !== 'low'; waterLo.visible = q === 'low';
+  if (q === 'high') ensureWater();
+  if (water) water.visible = q === 'high';
+  waterLo.visible = q !== 'high';
+  tuftsMesh.count = q === 'low' ? Math.min(tuftsN, 2200) : tuftsN;
   if (q === 'high') {
     if (!composer) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .28, .55, .88); composer.addPass(bloom); composer.addPass(new OutputPass()); }
     composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
@@ -1356,10 +1489,14 @@ const sfx = (() => {
   function noise(len) { const b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
   let nb = null;
   return {
-    init() { if (ac) { ac.resume?.(); return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .5; master.connect(ac.destination); nb = noise(2);
+    init() { if (ac) { if (!document.hidden) ac.resume?.(); return; } if (document.hidden) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .5; master.connect(ac.destination); nb = noise(2);
         const w = ac.createBufferSource(); w.buffer = nb; w.loop = true; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380; const g = ac.createGain(); g.gain.value = .05; w.connect(f).connect(g).connect(master); w.start(); this.wind = g;
       } catch (e) { ac = null; } },
     set(on) { if (master) master.gain.value = on ? .5 : 0; },
+    unlock() { if (!ac) { if (playing || !$('#start').hidden) this.init(); return; } if (ac.state !== 'running' && !document.hidden) ac.resume?.(); },
+    suspend() { if (ac && ac.state === 'running') ac.suspend?.(); },
+    resume() { if (ac && ac.state !== 'running' && !document.hidden) ac.resume?.(); },
+    state() { return ac ? ac.state : 'none'; },
     horn(v = 1) { if (!ok('horn')) return; const n = ac.currentTime, g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(.32 * v, n + .25); g.gain.setValueAtTime(.32 * v, n + 1.1); g.gain.exponentialRampToValueAtTime(.001, n + 1.9); f.connect(g).connect(master);
       for (const fr of [146.8, 220, 293.6]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(fr * .97, n); o.frequency.linearRampToValueAtTime(fr, n + .2); o.connect(f); o.start(n); o.stop(n + 2); } },
     clash() { if (!ok('clash')) return; const n = ac.currentTime, s = ac.createBufferSource(); s.buffer = nb; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600 + Math.random() * 1500; f.Q.value = 3; const g = ac.createGain(); g.gain.setValueAtTime(.12, n); g.gain.exponentialRampToValueAtTime(.001, n + .16); s.connect(f).connect(g).connect(master); s.start(n, Math.random(), .2);
@@ -1499,16 +1636,28 @@ function updateLabels() {
 }
 
 /* ================= save / load ================= */
-function saveData() {
+// The save key is unchanged from Pedro's original ('pedro-stonekeep') so existing kingdoms load.
+// v2 adds: wagons in flight (goods are never lost on reload), the wave checkpoint and difficulty.
+const SAVE_KEY = 'pedro-stonekeep', SET_KEY = 'pedro-stonekeep-settings';
+function saveData(bare) {
   if (!S) return null;
   const army = { spear: 0, knight: 0, archer: 0 }; for (const u of armyUnits()) army[u.type]++;
-  return { v: 1, ...S, army, threat: false, rates: undefined };
+  const d = { v: 2, ...S, army, threat: false, rates: undefined, fallen: undefined,
+    wagons: caravans.map(c => ({ get: c.get, seg: c.seg, t: c.t, dir: c.dir, wait: c.wait, label: c.label })) };
+  if (!bare && checkpoint) d.cp = checkpoint;
+  return d;
 }
-function save() { if (!S || ended) return; store.set('pedro-stonekeep', JSON.stringify(saveData())); }
-window.claude?.hot?.snapshot?.(() => saveData());
+function save() { if (!S || ended) return; store.set(SAVE_KEY, JSON.stringify(saveData())); }
 function load(data) {
   units = []; arrows = []; raids = []; caravans = []; wagons.forEach(w => w.visible = false); ended = false; damage.gateMsg = false;
-  S = Object.assign(freshState(), data || {});
+  data = data ? JSON.parse(JSON.stringify(data)) : null;
+  checkpoint = data && data.cp || null;
+  const wagonsIn = data && Array.isArray(data.wagons) ? data.wagons : [];
+  if (data) { delete data.cp; delete data.wagons; }
+  S = Object.assign(freshState(data ? (data.diff || 'easy') : SETTINGS.diff), data || {});
+  if (!DIFF[S.diff]) S.diff = 'easy';
+  for (const k of RES_KEYS) if (!Number.isFinite(S[k])) S[k] = 0;
+  wagonsIn.slice(0, 3).forEach((c, i) => { if (c && c.get) caravans.push({ w: wagons[i], get: c.get, seg: c.seg | 0, t: +c.t || 0, dir: c.dir === -1 ? -1 : 1, wait: +c.wait || 0, label: c.label }); });
   S.forts = FORTS.map((f, i) => Object.assign({ power: f.power, won: false, guards: f.max }, (data && data.forts && data.forts[i]) || {}));
   houses.forEach(h => setHouse(h, S.houses.includes(h.i), S.burned.includes(h.i)));
   farms.forEach((f, i) => setFarm(f, i < S.farms));
@@ -1518,16 +1667,39 @@ function load(data) {
 }
 
 /* ================= end screens ================= */
+// Defeat never deletes the kingdom. The save is kept (marked fallen, so a reload shows the same
+// choice) and the player can go back to the autosave from the start of the attack that broke
+// through, losing a fifth of their gold and food, or start a new kingdom.
+const PENALTY = .2;
 function defeat() {
-  if (ended) return; ended = true; store.del('pedro-stonekeep');
+  if (ended) return; ended = true;
+  S.fallen = S.waveN;
+  const d = saveData(); d.fallen = S.waveN; store.set(SAVE_KEY, JSON.stringify(d));
   showEnd(false);
 }
+function retryPoint() {
+  if (checkpoint) return JSON.parse(JSON.stringify(checkpoint));
+  // saves from before checkpoints existed: the current kingdom, patched up
+  const d = saveData(true); d.keepHP = keepMax() * .6; d.gateHP = gateMax() * .5; d.waveN = Math.max(0, S.waveN - 1); return d;
+}
+function continueFromCheckpoint() {
+  const cp = checkpoint, d = retryPoint();
+  d.gold = Math.floor(d.gold * (1 - PENALTY)); d.food = Math.floor(d.food * (1 - PENALTY));
+  d.waveT = Math.max(60, Math.min(d.waveT || 60, 90)); d.retries = (S.retries || 0) + 1; delete d.fallen;
+  load(d); checkpoint = cp;
+  $('#endOv').hidden = true; begin(true);
+  toast(`Back to the start of attack ${S.waveN + 1}. Get ready!`, 'good');
+}
 function showEnd(win) {
-  $('#endOv').hidden = false; paused = true;
+  $('#endOv').hidden = false; paused = true; closePanel();
+  const n = S.fallen || S.waveN;
   $('#endT').textContent = win ? 'The whole land is yours!' : 'The castle has fallen';
-  $('#endP').textContent = win ? `You took all three enemy palaces in ${Math.ceil(S.time / 60)} minutes. Bandits may still come, so keep your walls strong.` : `The enemy reached the king and queen after ${S.waveN} attacks. Build more soldiers and keep the gate repaired next time.`;
-  $('#endB').textContent = win ? 'Keep ruling' : 'Try again';
-  $('#endB').onclick = () => { $('#endOv').hidden = true; paused = false; if (!win) newGame(); };
+  $('#endP').textContent = win ? `You took all three enemy palaces in ${Math.ceil(S.time / 60)} minutes. Bandits may still come, so keep your walls strong.`
+    : `The enemy reached the king and queen in attack ${n}${n > 1 ? `, after you held off ${n - 1}` : ''}. Your kingdom is saved: go back to just before attack ${n} (you lose a fifth of your gold and food), or start over.`;
+  $('#endB').textContent = win ? 'Keep ruling' : `Back to attack ${n}`;
+  $('#endB2').hidden = win; $('#endB2').textContent = 'Start over';
+  $('#endB').onclick = () => { if (win) { $('#endOv').hidden = true; paused = false; } else continueFromCheckpoint(); };
+  $('#endB2').onclick = () => openNew();
 }
 
 /* ================= menus ================= */
@@ -1536,6 +1708,7 @@ function refreshMenu() {
   document.querySelector('[data-m=pause]').textContent = paused ? 'Resume' : 'Pause';
   document.querySelector('[data-m=speed]').textContent = 'Speed ×' + speed;
   document.querySelector('[data-m=sound]').textContent = 'Sound: ' + (SETTINGS.sound ? 'on' : 'off');
+  document.querySelector('[data-m=diff]').textContent = 'Difficulty: ' + D().label;
   applyQualityLabel();
 }
 function applyQualityLabel() { const b = document.querySelector('[data-m=quality]'); b.textContent = 'Quality: ' + SETTINGS.quality[0].toUpperCase() + SETTINGS.quality.slice(1); }
@@ -1546,23 +1719,55 @@ $('#menu').addEventListener('click', e => {
   if (m === 'pause') paused = !paused;
   if (m === 'speed') speed = speed === 1 ? 2 : 1;
   if (m === 'sound') { SETTINGS.sound = !SETTINGS.sound; sfx.set(SETTINGS.sound); }
-  if (m === 'quality') { SETTINGS.quality = { high: 'medium', medium: 'low', low: 'high' }[SETTINGS.quality]; applyQuality(); }
+  if (m === 'quality') { SETTINGS.quality = { low: 'medium', medium: 'high', high: 'low' }[SETTINGS.quality]; applyQuality(); }
+  if (m === 'diff' && S) { S.diff = S.diff === 'normal' ? 'easy' : 'normal'; SETTINGS.diff = S.diff; save(); toast(`Difficulty: ${D().label}. It changes the next attacks.`); }
   if (m === 'help') { $('#help').hidden = false; }
-  if (m === 'new') { $('#confirm').hidden = false; }
-  store.set('pedro-stonekeep-settings', JSON.stringify(SETTINGS)); refreshMenu();
+  if (m === 'new') { openNew(); }
+  store.set(SET_KEY, JSON.stringify(SETTINGS)); refreshMenu();
 });
+let pickDiff = SETTINGS.diff;
+function paintDiff() { document.querySelectorAll('#diffPick [data-d]').forEach(b => b.classList.toggle('on', b.dataset.d === pickDiff)); }
+function openNew() {
+  pickDiff = SETTINGS.diff; paintDiff();
+  $('#cWarn').hidden = !(store.get(SAVE_KEY) && S && (playing || !$('#bContinue').hidden));
+  $('#confirm').hidden = false;
+}
+$('#diffPick').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; pickDiff = b.dataset.d; paintDiff(); });
 $('#cNo').onclick = () => $('#confirm').hidden = true;
-$('#cYes').onclick = () => { $('#confirm').hidden = true; $('#menu').hidden = true; newGame(); };
+$('#cYes').onclick = () => { $('#confirm').hidden = true; $('#menu').hidden = true; $('#endOv').hidden = true; SETTINGS.diff = pickDiff; store.set(SET_KEY, JSON.stringify(SETTINGS)); newGame(); };
 $('#bHelp').onclick = () => $('#help').hidden = false;
 $('#bHelpOk').onclick = () => $('#help').hidden = true;
-function newGame() { store.del('pedro-stonekeep'); load(null); begin(); toast('Long live the king and queen!', 'good'); }
-function begin() {
-  playing = true; paused = false; $('#start').hidden = true; controls.autoRotate = false; sfx.init(); sfx.set(SETTINGS.sound); goView('castle'); hud(); save();
+function newGame() { store.del(SAVE_KEY); load(null); begin(); toast('Long live the king and queen!', 'good'); }
+function begin(quiet) {
+  playing = true; paused = false; $('#start').hidden = true; controls.autoRotate = false; sfx.init(); sfx.set(SETTINGS.sound);
+  if (!quiet) goView('castle');
+  hud();
+  if (S.fallen) { ended = true; showEnd(false); return; }
+  save();
 }
-$('#bNew').onclick = () => { if (S && store.get('pedro-stonekeep')) { $('#confirm').hidden = false; return; } newGame(); };
-$('#bContinue').onclick = () => { begin(); toast('Welcome back to Stonekeep!', 'good'); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
-addEventListener('pagehide', save);
+$('#bNew').onclick = () => openNew();
+$('#bContinue').onclick = () => { begin(); if (!ended) toast('Welcome back to Moatwarden!', 'good'); };
+
+/* ================= lifecycle: background stops rendering and sound ================= */
+let rafId = 0, frames = 0;
+function startLoop() { if (rafId || document.hidden) return; last = performance.now(); rafId = requestAnimationFrame(frame); }
+function stopLoop() { if (rafId) cancelAnimationFrame(rafId); rafId = 0; }
+function toBackground() { save(); stopLoop(); sfx.suspend(); }
+function toForeground() { if (document.hidden) return; startLoop(); sfx.resume(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) toBackground(); else toForeground(); });
+addEventListener('pagehide', toBackground);
+addEventListener('pageshow', toForeground);
+addEventListener('freeze', toBackground);
+addEventListener('resume', toForeground);
+// sound unlocks (and resumes after an interruption) on the first touch
+addEventListener('pointerdown', () => sfx.unlock(), { capture: true, passive: true });
+// Android back button (MainActivity calls this): close the top sheet or dialog first
+window.__mwBack = () => {
+  for (const id of ['confirm', 'help', 'menu']) { const e = $('#' + id); if (!e.hidden) { e.hidden = true; return true; } }
+  if (!sheet.hidden) { closePanel(); return true; }
+  if (!$('#endOv').hidden) return true;
+  return false;
+};
 
 /* ================= main loop ================= */
 let last = performance.now(), hudT = 0, saveT = 0, chirpT = 4, simT = 0;
@@ -1572,15 +1777,14 @@ function update(gdt) {
   economy(gdt); updateForts(gdt); updateRaids(gdt); updateCaravans(gdt); updateWall(gdt); updateUnits(gdt); updateArrows(gdt);
 }
 function frame(now) {
-  requestAnimationFrame(frame);
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (document.hidden) return;
+  rafId = requestAnimationFrame(frame); frames++;
+  const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
   const run = playing && !paused && !ended && S;
   if (run) { let g = dt * speed; while (g > 0) { const s = Math.min(g, .034); update(s); g -= s; } }
   const t = now / 1000;
   animate(dt, run ? dt : 0, t);
   if (S) drawUnits(t);
-  updateCam(dt); controls.update(dt);
+  updateCam(dt); controls.update(dt); keepCamOut();
   updateLabels();
   hudT -= dt; if (hudT <= 0 && playing) { hudT = .25; hud(); renderPanel(false); }
   saveT -= dt; if (saveT <= 0 && run) { saveT = 8; save(); }
@@ -1590,21 +1794,21 @@ function frame(now) {
 
 /* ================= boot ================= */
 applyQuality();
-function boot(hotData) {
-  const saved = hotData && hotData.v ? hotData : JSON.parse(store.get('pedro-stonekeep') || 'null');
+function boot() {
+  let saved = null; try { saved = JSON.parse(store.get(SAVE_KEY) || 'null'); } catch (e) { saved = null; }
+  if (saved && typeof saved !== 'object') saved = null;
   load(saved);
   if (saved) $('#bContinue').hidden = false;
   $('#loading').textContent = '';
   camera.position.set(95, 60, 150); controls.target.set(0, 8, 10);
-  if (hotData && hotData.v) begin();
-  requestAnimationFrame(frame);
-  window.__sk = { get S() { return S; }, get units() { return units; }, get raids() { return raids; }, get caravans() { return caravans; }, startWave, goView, camera, controls, sendRaid, sendCaravan: id => sendCaravan(OFFERS.find(o => o.id === id)), step(sec) { for (let t = 0; t < sec; t += .034) update(.034); } };
+  startLoop();
+  // test hook, only with ?debug=1
+  if (DEBUG) window.__sk = { get S() { return S; }, get units() { return units; }, get raids() { return raids; }, get caravans() { return caravans; }, get checkpoint() { return checkpoint; }, get frames() { return frames; }, get ended() { return ended; }, get audio() { return sfx.state(); }, startWave, goView, camera, controls, sendRaid, sendCaravan: id => sendCaravan(OFFERS.find(o => o.id === id)), step(sec) { for (let t = 0; t < sec && !ended; t += .034) update(.034); }, keepCamOut, camInside };
 }
-try { window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? null); }
+try { boot(); }
 catch (e) { showErr('Oops, the kingdom could not load. Try reloading.'); console.error(e); }
 }
 </script>
 </body>
 </html>
 
-</body></html>

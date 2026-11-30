@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+ <defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1f3d"/><stop offset=".55" stop-color="#8a4a3a"/><stop offset="1" stop-color="#f2b25a"/></linearGradient>
+  <linearGradient id="stone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8ad9c"/><stop offset=".62" stop-color="#9a8f7f"/><stop offset="1" stop-color="#6e655a"/></linearGradient>
+  <linearGradient id="moat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7f96"/><stop offset="1" stop-color="#173f52"/></linearGradient>
+ </defs>
+ <g id="bg"><rect width="1024" height="1024" fill="url(#sky)"/>
+  <circle cx="760" cy="300" r="120" fill="#ffd77a" opacity=".55"/>
+  <circle cx="760" cy="300" r="70" fill="#ffe7a6"/>
+  <path d="M0 700 Q160 640 300 690 T620 680 T1024 670 V1024 H0Z" fill="#3f5a2c"/>
+  <rect y="760" width="1024" height="264" fill="url(#moat)"/>
+  <g stroke="#9fd6e4" stroke-width="16" stroke-linecap="round" fill="none" opacity=".8">
+   <path d="M90 840 q40 -22 80 0 t80 0"/><path d="M700 880 q40 -22 80 0 t80 0"/><path d="M380 950 q40 -22 80 0 t80 0"/>
+  </g></g>
+ <g id="art" transform="translate(512 520) scale(1.14) translate(-512 -480)"><g>
+  <!-- banner pole and banner -->
+  <rect x="505" y="150" width="16" height="190" rx="6" fill="#4a2f1c"/>
+  <path d="M521 162 H690 L650 210 L690 258 H521 Z" fill="#2456c8" stroke="#16337a" stroke-width="10" stroke-linejoin="round"/>
+  <circle cx="586" cy="210" r="18" fill="#f2c14e"/>
+  <!-- tower body -->
+  <path d="M372 330 h46 v-46 h50 v46 h48 v-46 h50 v46 h48 v-46 h50 v46 h46 V780 H372 Z" fill="url(#stone)" stroke="#3a332c" stroke-width="14" stroke-linejoin="round"/>
+  <rect x="352" y="330" width="320" height="34" rx="6" fill="#8a8072" stroke="#3a332c" stroke-width="12"/>
+  <!-- stones -->
+  <g stroke="#5f574d" stroke-width="10" stroke-linecap="round" opacity=".7">
+   <path d="M392 450 h80 M520 450 h110 M430 560 h90 M570 560 h70 M392 670 h70 M600 670 h50"/>
+  </g>
+  <!-- window and gate -->
+  <path d="M488 470 a24 24 0 0 1 48 0 v56 h-48 Z" fill="#ffb257" stroke="#3a332c" stroke-width="10"/>
+  <path d="M452 780 V680 a60 60 0 0 1 120 0 V780 Z" fill="#2b1d12" stroke="#3a332c" stroke-width="12"/>
+  <g stroke="#6b6f76" stroke-width="9"><path d="M482 640 V780 M512 625 V780 M542 640 V780 M458 700 H566 M458 740 H566"/></g>
+  <!-- bridge -->
+  <path d="M440 776 H584 L604 812 H420 Z" fill="#8a5e36" stroke="#3a2412" stroke-width="10" stroke-linejoin="round"/>
+ </g></g>
+</svg>
