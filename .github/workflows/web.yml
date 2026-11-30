@@ -2,7 +2,7 @@ name: Publish web game and legal pages
 on:
   push:
     branches: [main]
-    paths: ["www/**", "tree-topper/legal/**"]
+    paths: ["www/**", "tree-topper/legal/**", "sky-archer/legal/**"]
   workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
@@ -18,6 +18,10 @@ jobs:
           mkdir -p www/tree-topper/fonts
           cp tree-topper/legal/*.html www/tree-topper/
           cp tree-topper/www/fonts/berkshire-swash-latin-400-normal.woff2 www/tree-topper/fonts/
+      - name: Add Sky Archer legal pages (/sky-archer/)
+        run: |
+          mkdir -p www/sky-archer
+          cp sky-archer/legal/*.html www/sky-archer/
       - uses: actions/upload-pages-artifact@v3
         with: { path: www }
       - id: d
