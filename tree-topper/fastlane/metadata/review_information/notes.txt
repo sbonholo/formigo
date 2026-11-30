@@ -1,1 +1,15 @@
-Single-player game, no account or sign-in. Tap Play to climb the first tree. Left thumb moves, right thumb looks, tap Jump. Progress saves on the device. No ads, no purchases, no data collected.
+Tree Topper: Elf Climb is a single-player Christmas platform game. No account, sign-in, purchases, ads, chat or user-generated content.
+
+Purpose and audience: a short, family-friendly arcade game for all ages (kids and parents). The player guides a little elf who hops from ornament to ornament up a Christmas tree to reach the star on top. It gives a few minutes of festive, skill-based fun.
+
+How to play (no setup needed):
+1. Launch the app. The menu shows the tree levels.
+2. Tap Play. Use the left side of the screen to move and the right side to look; tap Jump to hop. Reach the star to finish the tree.
+3. Stars earned unlock the next trees and can be spent in the Shop to dress up the elf. Today's gift and daily challenge are on the menu.
+Progress is saved on the device.
+
+External services: none. The game runs fully offline; it makes no network requests and uses no third-party SDKs, analytics, authentication, payment or AI services.
+
+Regional differences: none. The app works the same in every country and region.
+
+Regulated industry / third-party material: not applicable. All art, music and characters are original.
