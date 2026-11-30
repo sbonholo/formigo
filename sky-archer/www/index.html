@@ -423,10 +423,18 @@ let save=JSON.parse(JSON.stringify(DEF));
 const SLOTS_N=5,AK=KEY+'-active',SK=i=>KEY+'-slot'+i;let slot=1;
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function readActive(){let a=lsGet(AK);if(!a){a=1;const old=lsGet(KEY);if(old&&old.level&&!lsGet(SK(1)))lsSet(SK(1),old);lsSet(AK,1)}slot=a;return lsGet(SK(a))}
-function load(){try{const raw=readActive();if(raw&&raw.level){save=Object.assign({},DEF,raw);save.up=Object.assign({},DEF.up,raw.up||{});save.bows=Array.isArray(raw.bows)&&raw.bows.length?[...raw.bows]:[0];save.pets=Array.isArray(raw.pets)?[...raw.pets]:[];if(!save.bows.includes(save.bow))save.bow=0;save.party=Array.isArray(raw.party)?raw.party.filter(k=>save.pets.includes(k)).slice(0,3):(raw.pet&&save.pets.includes(raw.pet)?[raw.pet]:[]);delete save.pet;save.records=Object.assign({},raw.records||{});save.evo=Object.assign({},raw.evo||{});save.merge=Object.assign({},raw.merge||{});save.seen=Object.assign({},raw.seen||{});save.quests=Array.isArray(raw.quests)?raw.quests.map(q=>Object.assign({},q)):[];save.gear=Object.assign({},raw.gear||{});save.petxp=Object.assign({},raw.petxp||{});save.stats=Object.assign({heads:0,kills:0,dailies:0},raw.stats||{});save.skins=Array.isArray(raw.skins)?[...raw.skins]:['ranger'];save.badges=Array.isArray(raw.badges)?[...raw.badges]:[];if(!save.skins.includes(save.skin))save.skin='ranger'}}catch(e){}
+function readActive(){let a=lsGet(AK);if(!a){a=1;const old=lsGet(KEY);if(old&&old.level&&!lsGet(SK(1)))lsSet(SK(1),old);lsSet(AK,1)}if(!(Number.isInteger(a)&&a>=1&&a<=SLOTS_N)){a=1;lsSet(AK,1)}slot=a;
+ /* a corrupt slot never bricks the game: keep the bad text under its own key and start that slot fresh */
+ let txt=null;try{txt=localStorage.getItem(SK(a))}catch(e){}if(txt==null)return null;let v=null;try{v=JSON.parse(txt)}catch(e){}
+ if(!v||typeof v!=='object'||!v.level){backupBad(a,txt);return null}return v}
+function backupBad(a,txt){try{localStorage.setItem(SK(a)+'-bad',String(txt))}catch(e){}}
+function num(v,d,lo,hi){v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d}
+/* every number that reaches the save is finite and in range (NaN would turn into null and break the next load) */
+function fixNums(){save.level=Math.floor(num(save.level,1,1,1e6));save.best=Math.max(save.level,Math.floor(num(save.best,1,1,1e6)));save.coins=Math.floor(num(save.coins,0,0,1e13));save.reb=Math.floor(num(save.reb,0,0,1e4));save.qDone=Math.floor(num(save.qDone,0,0,1e7));save.coop=Math.floor(num(save.coop,0,0,1e6));if(save.adapt!=null)save.adapt=num(save.adapt,1,.7,4);
+ for(const u of UPS)save.up[u.k]=Math.floor(num(save.up[u.k],0,0,u.max));for(const k of ['heads','kills','dailies'])save.stats[k]=Math.floor(num(save.stats[k],0,0,1e9))}
+function load(){try{const raw=readActive();if(raw&&raw.level){save=Object.assign({},DEF,raw);save.up=Object.assign({},DEF.up,raw.up||{});save.bows=Array.isArray(raw.bows)&&raw.bows.length?[...raw.bows]:[0];save.pets=Array.isArray(raw.pets)?[...raw.pets]:[];if(!save.bows.includes(save.bow))save.bow=0;save.party=Array.isArray(raw.party)?raw.party.filter(k=>save.pets.includes(k)).slice(0,3):(raw.pet&&save.pets.includes(raw.pet)?[raw.pet]:[]);delete save.pet;save.records=Object.assign({},raw.records||{});save.evo=Object.assign({},raw.evo||{});save.merge=Object.assign({},raw.merge||{});save.seen=Object.assign({},raw.seen||{});save.quests=Array.isArray(raw.quests)?raw.quests.map(q=>Object.assign({},q)):[];save.gear=Object.assign({},raw.gear||{});save.petxp=Object.assign({},raw.petxp||{});save.stats=Object.assign({heads:0,kills:0,dailies:0},raw.stats||{});save.skins=Array.isArray(raw.skins)?[...raw.skins]:['ranger'];save.badges=Array.isArray(raw.badges)?[...raw.badges]:[];if(!save.skins.includes(save.skin))save.skin='ranger';save.bows=save.bows.filter(i=>Number.isInteger(i)&&i>=0&&i<BOWS.length);if(!save.bows.length)save.bows=[0];if(!save.bows.includes(save.bow))save.bow=save.bows[0];save.pets=save.pets.filter(k=>PETS.some(q=>q.k===k));save.party=save.party.filter(k=>save.pets.includes(k));fixNums()}}catch(e){try{backupBad(slot,localStorage.getItem(SK(slot)))}catch(_){}save=JSON.parse(JSON.stringify(DEF))}
  if(save.rm==null)save.rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
-function store(){save.lastSeen=Date.now();lsSet(SK(slot),save)}
+function store(){try{fixNums()}catch(e){}save.lastSeen=Date.now();lsSet(SK(slot),save)}
 function offlineRate(){let r=0;for(const k of save.party){const q=PETS.find(x=>x.k===k);if(q)r+=(2+.5*save.best)*q.atk.f*(1+.1*(petLv(k)-1))*pm(k)*Math.sqrt(q.atk.n||1)}if(save.gear.ally)r*=1.5;return r*(1+.1*save.up.luck)*rbm()}
 function pm(k){return (save.evo[k]?1.5:1)*(1+.5*(save.merge[k]||0))}
 function rbm(){return 1+.25*(save.reb||0)}
@@ -768,8 +776,8 @@ function newFight(opt){opt=opt||{};
  arrows=[];bolts=[];rings=[];texts=[];drag=null;
  banner=2.2;bannerTxt=RU?'Boss Rush '+(opt.rush+1)+'/'+RUSH.length+': '+RUSHN[opt.rush]:CHL?'Daily Challenge: '+todayCh().n:curMode==='coop'?'Co-op level '+L+(ES.wiz?': The Big Wizard':ES.giant?': Giant Boss':ES.boss?': Big Boss':''):curMode==='secret'?'Secret Island!':CAS?'Sky Castle stage '+casSt+(casSt===IS?': The Sky King':ES.drag?': Golden Dragon':''):ICE?'Frost Peaks stage '+iceSt+(ES.mon?(iceSt===IS?': Frost King':': Frost Giant'):''):VOL?'Volcano stage '+(L-PL-WS)+(ES.mon?': The Magma Monster':ES.drag?': Dragon':''):'Level '+L+(ES.wiz?': The Big Wizard':ES.giant?': Giant Boss':ES.boss?': Big Boss and helpers':ES.n>1?': '+ES.n+' archers':'')+(night?' (night)':'');
  if(ride)bannerTxt='Dragon vs Dragon!';
- if(gm>1&&!(curMode===''&&world==='sky'&&portalLeft()>=0))setTimeout(()=>{if(state==='fight'&&gm>1)note((weather==='rain'?'Rain':'Ash')+': arrows drop faster')},2400);
- if(curMode===''&&world==='sky'&&portalLeft()>=0){const m=portalMsg();setTimeout(()=>{if(state==='fight'&&curMode===''&&world==='sky')note(m)},2300)}
+ if(gm>1&&!(curMode===''&&world==='sky'&&portalLeft()>=0))setTimeout(()=>{if(state==='fight'&&!paused&&gm>1)note((weather==='rain'?'Rain':'Ash')+': arrows drop faster')},2400);
+ if(curMode===''&&world==='sky'&&portalLeft()>=0){const m=portalMsg();setTimeout(()=>{if(state==='fight'&&!paused&&curMode===''&&world==='sky')note(m)},2300)}
  hud();
 }
 
@@ -918,11 +926,15 @@ function die(a,dir){
 }
 
 /* ---------- update ---------- */
+/* lists are compacted in place each frame instead of re-allocated with filter() */
+const ACT=[],LIVE=q=>!q.dead,TXT=t=>t.t<1.3,RING=r=>r.t<.6,ZAP=z=>z.t<.35,ANT=a=>!a.dead||a.dt<3;
+function prune(a,f){let j=0;for(let i=0;i<a.length;i++){const v=a[i];if(f(v))a[j++]=v}a.length=j;return a}
 function update(dt){
  T+=dt;shake=Math.max(0,shake-dt*40);mountCast=Math.max(0,mountCast-dt);
  if(ride&&RIDE){RIDE.top=340+Math.sin(T*1.3)*18;RIDE.fx=.17+Math.sin(T*.7)*.015}banner=Math.max(0,banner-dt);
  for(const p of dust){p.x+=(wind*.08+6)*p.z*dt;p.y+=(world==='volcano'?-30:world==='ice'?18:-3)*p.z*dt;if(p.y>WH+5)p.y=-5;if(p.y<-5)p.y=WH+5}
- for(const a of [player,...(mate?[mate]:[]),...enemies]){
+ ACT.length=0;ACT.push(player);if(mate)ACT.push(mate);for(const e of enemies)ACT.push(e);
+ for(const a of ACT){
   a.flinch=Math.max(0,a.flinch-dt);
   if((a.jy<0||a.jv)&&!(a.hold>0)){a.jv+=G*dt;a.jy+=a.jv*dt;if(a.jy>=0){a.jy=0;a.jv=0}}
   a.rec=Math.max(0,(a.rec||0)-dt);
@@ -984,22 +996,22 @@ function update(dt){
    const z=an.tg.big,tx=an.tg.x+an.ox*z,ty=an.tg.y+an.oy*z;
    if(an.att){an.x=tx;an.y=ty;an.bt-=dt;if(an.bt<=0){an.bt=.6;bite(an.tg)}}
    else{const dx=tx-an.x,dy=ty-an.y,L=Math.hypot(dx,dy)||1;if(L<8)an.att=true;else{const v=Math.min(1,210*dt/L);an.x+=dx*v;an.y+=dy*v}}}
-  ants=ants.filter(a=>!a.dead||a.dt<3)}
+  prune(ants,ANT)}
  if(player.swing>0){const p0=player.swing;player.swing+=dt;
   if(p0<.15&&player.swing>=.15)for(const e of enemies)if(!e.dead&&(e.kind==='warrior'||e.kind==='master')&&e.x-player.x>-8&&e.x-player.x<54){if(e.kind==='master'&&e.mode!=='combo'&&Math.random()<.3){pop(e.x,e.y-100,'Parried!','#e3c46a');sfx('clang');continue}const d=Math.max(1,Math.round(PS.dmg*1.6*(.9+Math.random()*.2)));e.hp=Math.max(0,e.hp-d);e.flinch=.2;spark(e.x-4,e.y-40,1,-.3,12);pop(e.x,e.y-92,'-'+d,'#ffd36b');sfx('hit');shake=Math.max(shake,4);if(e.hp<=0)die(e,1)}
   if(player.swing>=.32)player.swing=0}
  for(const ps of petShots){const tg=ps.tg;if(tg.dead){ps.dead=true;continue}const dx=tg.x-ps.x,dy=tg.y-45*tg.big-ps.y,L=Math.hypot(dx,dy)||1;if(L<12){petHit(tg,ps.dm,ps.x,ps.y,ps.lbl);ps.dead=true}else{const v=Math.min(1,520*dt/L);ps.x+=dx*v;ps.y+=dy*v}}
- petShots=petShots.filter(q=>!q.dead);
+ prune(petShots,LIVE);
  if(state==='dend'){endT-=dt;if(endT<=0){state='over';$('duelT').textContent='Player '+duel.win+' wins!';show('ovDuel')}}
  if(state==='won'||state==='lost'){endT-=dt;if(endT<=0){if(state==='won'&&curMode==='rush'){rushI++;if(rushI<RUSH.length){const hp=player.hp;newFight({rush:rushI,hp});state='fight';ctl();hud()}else{save.records.rushBest=RUSH.length;const bonus=5000+300*save.best;save.coins+=bonus;award('rush');store();state='over';msg('Boss Rush complete!','You beat all '+RUSH.length+' bosses. Bonus: +'+bonus.toLocaleString()+' coins.')}}else if(state==='won'&&curMode==='challenge'){const prize=3000+200*save.best;save.coins+=prize;save.dailyCh=new Date().toDateString();award('chal');store();state='over';msg('Challenge complete!','Daily Challenge done. +'+prize.toLocaleString()+' coins. Come back tomorrow for a new one.')}else if(state==='won'&&curMode==='coop'){state='shop';openShop('Team win!','Next up: Co-op level '+save.coop+'. Spend your coins.','Next fight')}else if(state==='won'&&save.level===PL+WS+VS+IS+1&&world==='ice'&&curMode===''&&!save.castleDone){state='portal';portal={off:40};walkDir=0;banner=3;bannerTxt='A portal to the Sky Castle!';sfx('warp');ctl();hud()}else if(state==='won'&&save.level===PL+WS+VS+1&&world==='volcano'&&curMode===''&&!save.iceDone){state='portal';portal={off:40};walkDir=0;banner=3;bannerTxt='A portal to the Frost Peaks!';sfx('warp');ctl();hud()}else if(state==='won'&&save.level===PL+1&&!save.portalDone&&world==='sky'){state='portal';portal={off:40};walkDir=0;banner=3;bannerTxt='The wizard opened a portal!';sfx('warp');ctl();hud()}else if(state==='won'&&save.level===PL+WS+1&&world==='wall'){state='portal';portal={off:player.x+90-islX(islands[0])};walkDir=0;banner=3;bannerTxt='A portal to the Volcano!';sfx('warp');ctl();hud()}else if(state==='won'){state='shop';{const nx=est(save.level);if(curMode==='secret')openShop('Secret Island cleared!','You got 3x coins. Next up: Level '+save.level+'.','Next fight');else if(save.level===PL+1&&!save.portalDone)openShop('Level '+PL+' beaten!','A portal is waiting on a flat floating island. Spend your coins first.','Go to the portal');else if(save.level>PL+WS+VS+IS){const cs=save.level-PL-WS-VS-IS,go2=()=>openShop(kingJust?'The Sky King is beaten!':'Stage cleared','Next up: Sky Castle stage '+cs+(cs===IS?', with the Sky King':cs%5===0?', with a Golden Dragon':'')+'.'+(save.kingDone?' You can Rebirth from the menu for +25% power forever.':'')+' Spend your coins.'+adaptTxt(nx),'Next fight');if(kingJust&&!save.seen.end){kingJust=false;state='story';openStory('end',()=>{state='shop';go2()})}else{kingJust=false;go2()}}else if(save.level>PL+WS+VS)openShop('Stage cleared','Next up: Frost Peaks stage '+(save.level-PL-WS-VS)+((save.level-PL-WS-VS)===IS?', with the Frost King':(save.level-PL-WS-VS)%5===0?', with a Frost Giant':'')+'. Spend your coins.'+adaptTxt(nx),'Next fight');else if(save.level>PL+WS)openShop('Stage cleared','Next up: Volcano stage '+(save.level-PL-WS)+((save.level-PL-WS)===VS?', with the Magma Monster':(save.level-PL-WS)%5===0?', with a Dragon':'')+'. Spend your coins.'+adaptTxt(nx),'Next fight');else if(save.level>PL)openShop('Wave cleared','Next up: The Wall, stage '+(save.level-PL)+((save.level-PL)%10===0?', with the Sword Master':'')+'. Spend your coins.'+adaptTxt(nx),'Next fight');else openShop(ES.n>1?'All archers down':'Enemy down',`Next up: Level ${save.level}, ${nx.wiz?'the Big Wizard':nx.giant?'the Giant Boss, all alone':nx.n+' archer'+(nx.n>1?'s':'')+(nx.boss?' with a Big Boss':'')}. Spend your coins.`+adaptTxt(nx)+(portalLeft()>=0?' '+portalMsg():''),'Next fight')}}else{state='over';adaptLose();store();if(curMode==='rush')save.records.rushBest=Math.max(save.records.rushBest||0,rushI);$('lostS').textContent=curMode==='rush'?'Boss Rush: you beat '+rushI+' of '+RUSH.length+' bosses. Try again!':curMode==='challenge'?'Daily Challenge failed. Try again!':curMode==='coop'?'Co-op level '+(save.coop||save.level)+'. Upgrade or try again together.':world==='castle'?'Sky Castle stage '+(save.level-PL-WS-VS-IS)+'. Upgrade or try again.':world==='ice'?'Frost Peaks stage '+(save.level-PL-WS-VS)+'. Upgrade or try again.':world==='volcano'?'Volcano stage '+(save.level-PL-WS)+'. Upgrade or try again.':world==='wall'?'The Wall, stage '+(save.level-PL)+'. Upgrade or try again.':'Level '+save.level+'. Upgrade or try again; the wind and the enemy rocks stay the same.';show('ovLost')}}}
  for(const dp of drops){dp.t+=dt;if(dp.t<.8)dp.y-=20*dt;else if(!player.dead){const dx=player.x-dp.x,dy=player.y-40-dp.y,L=Math.hypot(dx,dy)||1;if(L<14){dp.dead=true;if(dp.k==='heart'){player.hp=Math.min(player.max,player.hp+player.max*.3);pop(player.x,player.y-100,'+Health','#7fe07a')}else if(dp.k==='speed'){buff.speed=8;pop(player.x,player.y-100,'Fast reload!','#ffd23a')}else{buff.triple=8;pop(player.x,player.y-100,'Triple arrows!','#7fe0ff')}sfx('coin')}else{const v=Math.min(1,420*dt/L);dp.x+=dx*v;dp.y+=dy*v}}}
- drops=drops.filter(q=>!q.dead);
+ prune(drops,LIVE);
  for(const b of bolts){if(b.g)b.vy+=b.g*dt;b.t+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
   if(!player.dead&&Math.abs(b.x-player.x)<12&&b.y>player.y-70&&b.y<player.y&&player.shielding&&b.vx<0){b.dead=true;pop(player.x,player.y-90,'Blocked!','#9fd0ff');sfx('clang')}
   else if(mate&&!mate.dead&&Math.abs(b.x-mate.x)<12&&b.y>mate.y-70&&b.y<mate.y){b.dead=true;const d=Math.max(1,Math.round(b.dmg*(.9+Math.random()*.2)));mate.hp=Math.max(0,mate.hp-d);spark(b.x,b.y,Math.sign(b.vx)||-1,0,12);pop(mate.x,mate.y-92,'-'+d,'#d9a6ff');mate.flinch=.2;sfx('hit');if(mate.hp<=0&&state==='fight')die(mate,-1)}
   else if(!player.dead&&Math.abs(b.x-player.x)<12&&b.y>player.y-70&&b.y<player.y){b.dead=true;const d=Math.max(1,Math.round(b.dmg*(1-PS.block)*(.9+Math.random()*.2)));player.hp=Math.max(0,player.hp-d);spark(b.x,b.y,Math.sign(b.vx)||-1,0,12);pop(player.x,player.y-92,'-'+d,'#d9a6ff');shake=Math.max(shake,9);player.flinch=.2;sfx('hit');if(player.hp<=0&&state==='fight')die(player,-1)}
   if(b.t>5||b.x<-60||b.y>WH+60)b.dead=true}
- bolts=bolts.filter(b=>!b.dead);
+ prune(bolts,LIVE);
  tgts.length=0;tgts.push(player);if(mate)tgts.push(mate);for(const e of enemies)tgts.push(e);
  for(const ar of arrows){if(ar.dead||ar.isl)continue;const n=4,h=dt/n;
   for(let k=0;k<n;k++){ar.vx+=wind*h;ar.vy+=G*gm*h;ar.x+=ar.vx*h;ar.y+=ar.vy*h;
@@ -1014,12 +1026,12 @@ function update(dt){
    if(ar.dead)break;
    let i=inIsland(ar.x,ar.y);if(!i&&world==='wall'&&ar.owner===player&&ar.x>WALL.fx*WW&&ar.y>WALL.top+2)i=WALLI;if(!i&&world==='wall'&&ar.y>islTop(islands[0])+7)i=islands[0];if(i&&ar.sp==='bomb'){boom(ar.x,ar.y,ar.dmg,null);ar.dead=true;break}if(i){if(ar.main&&!ar.counted)missC();ar.isl=i;ar.rx=ar.x-islX(i);ar.ry=ar.y-islTop(i);ar.ang=Math.atan2(ar.vy,ar.vx);if(ar.demo){const E=enemies[0];if(E&&!E.jv&&E.jy===0)E.jv=-190}else{sfx('thunk');part(2,ar.x,ar.y,0,-20,0,.35,7,'#f3ecff',0)}break}
    if(ar.y>WH+300||ar.x<-300||ar.x>WW+300){if(ar.main&&!ar.counted)missC();ar.dead=true;break}}}
- arrows=arrows.filter(a=>!a.dead);
+ prune(arrows,LIVE);
  if(arrows.length>60)arrows.splice(0,arrows.length-60);
  fxUpd(dt);
- for(const t of texts){t.t+=dt;t.y-=28*dt}texts=texts.filter(t=>t.t<1.3);
- for(const r of rings)r.t+=dt;rings=rings.filter(r=>r.t<.6);
- for(const b of booms)b.t+=dt;booms=booms.filter(b=>b.t<.6);for(const z of zaps)z.t+=dt;zaps=zaps.filter(z=>z.t<.35);
+ for(const t of texts){t.t+=dt;t.y-=28*dt}prune(texts,TXT);if(texts.length>40)texts.splice(0,texts.length-40);
+ for(const r of rings)r.t+=dt;prune(rings,RING);
+ for(const b of booms)b.t+=dt;prune(booms,RING);for(const z of zaps)z.t+=dt;prune(zaps,ZAP);
 }
 
 /* ---------- drawing ---------- */
@@ -1554,8 +1566,8 @@ $('spinB').onclick=()=>{$('spR').textContent=spinFree()?'':'You already spun tod
 $('spClose').onclick=()=>{if(spinning)return;refreshStart();show('ovStart')};
 $('spGo').onclick=()=>{if(spinning||!spinFree())return;save.spin=new Date().toDateString();A();
  let tot=SEG.reduce((s,q)=>s+q.w,0),r=Math.random()*tot,idx=0;for(let i=0;i<SEG.length;i++){r-=SEG[i].w;if(r<=0){idx=i;break}}
- const n=SEG.length,target=-idx*2*Math.PI/n,from=spinRot,base=from-(from%(2*Math.PI)),to=base+Math.PI*2*6+target+(Math.random()-.5)*.5*(2*Math.PI/n);spinning=true;spinLbl();$('spR').textContent='';const t0=performance.now(),D=save.rm?900:3200;
- const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);spinRot=from+(to-from)*e;drawWheel();if(Math.floor(e*40)!==step.l){step.l=Math.floor(e*40);if(save.sound)tone(900,700,.03,'square',.03)}if(k<1)requestAnimationFrame(step);else{spinning=false;const msg2=spinPrize(idx);$('spR').textContent=msg2;sfx('coin');store();hud();spinLbl();if(save.pets.length>=3)award('pets3');if(save.bows.length>=5)award('bows5')}};requestAnimationFrame(step);store()};
+ const n=SEG.length,target=-idx*2*Math.PI/n,from=spinRot,base=from-(from%(2*Math.PI)),to=base+Math.PI*2*6+target+(Math.random()-.5)*.5*(2*Math.PI/n);const won=spinPrize(idx);if(save.pets.length>=3)award('pets3');if(save.bows.length>=5)award('bows5');spinning=true;spinLbl();$('spR').textContent='';const t0=performance.now(),D=save.rm?900:3200;
+ const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);spinRot=from+(to-from)*e;drawWheel();if(Math.floor(e*40)!==step.l){step.l=Math.floor(e*40);if(save.sound)tone(900,700,.03,'square',.03)}if(k<1)requestAnimationFrame(step);else{spinning=false;$('spR').textContent=won;sfx('coin');hud();spinLbl()}};requestAnimationFrame(step);store()};
 
 /* ---------- records on this device (local only, nothing leaves the device) ---------- */
 function lbRow(i,name,sub,val){const r=document.createElement('div');r.className='lbr';const a=document.createElement('b');a.textContent=i;const m=document.createElement('div');const nm=document.createElement('div');nm.style.fontWeight='800';nm.textContent=name;const sb=document.createElement('div');sb.className='mut';sb.textContent=sub;m.append(nm,sb);const v=document.createElement('span');v.className='bd';v.textContent=val;r.append(a,m,v);return r}
@@ -1640,8 +1652,9 @@ function setAim(dd){dd=dd||drag;const dx=dd.cx-dd.sx,dy=dd.cy-dd.sy,len=Math.hyp
  const cl=v=>{if(v>1.1)v=v<2.2?1.1:-1.5;if(v<-1.5)v=-1.5;return v};let a=Math.atan2(-dy,-dx);if(shooter().face===-1){let m=Math.PI-a;while(m>Math.PI)m-=2*Math.PI;while(m<=-Math.PI)m+=2*Math.PI;a=Math.PI-cl(m)}else a=cl(a);dd.ang=a;dd.pw=Math.min(1,len/130)}
 cv.addEventListener('pointerdown',e=>{if(state==='portal'&&!paused){walkDir=1;return}if(state!=='fight'||paused)return;if(world==='duel'&&duel.wait)return;if(player.shielding&&world!=='duel')return;if(player.weapon==='sword'&&world!=='duel'){A();if(!player.swing&&!player.dead){player.swing=.001;sfx('slash')}return}A();try{cv.setPointerCapture(e.pointerId)}catch(_){}const D={sx:e.clientX,sy:e.clientY,cx:e.clientX,cy:e.clientY,pw:0,ang:0,id:e.pointerId};if(mate&&!mate.dead&&(e.clientX>cw/2||player.dead)){drag2=D;return}if(player.dead)return;drag=D});
 cv.addEventListener('pointermove',e=>{if(drag2&&e.pointerId===drag2.id){drag2.cx=e.clientX;drag2.cy=e.clientY;setAim(drag2);return}if(!drag||(drag.id!=null&&e.pointerId!==drag.id))return;drag.cx=e.clientX;drag.cy=e.clientY;setAim()});
-const release=()=>{if(!drag)return;if(world==='duel'){if(state==='fight'&&!paused&&drag.pw>.12&&!duel.wait){const SH=shooter();shoot(SH,drag.ang,PS.speed*(.35+.65*drag.pw),25);duel.wait=true;duel.wt=0;SH.draw=0}drag=null;return}if(player.shielding){drag=null;return}if(state==='fight'&&!paused&&!player.dead&&drag.pw>.12){if(player.rl<=0){const n=curMode==='challenge'&&chRule==='one'?1:1+save.up.multi+(buff.triple>0?2:0),mid=(n-1)/2;for(let i=0;i<n;i++)shoot(player,drag.ang+(i-mid)*.075,PS.speed*(.35+.65*drag.pw)*(1-Math.abs(i-mid)*.02),PS.dmg,i>0);if(spArm){const ar=arrows[arrows.length-n];if(ar){ar.sp=spArm;ar.tr=SPC[spArm];ar.fl=SPC[spArm]}const S=SP.find(q=>q.k===spArm);spCd[spArm]=S.cd;spArm=null;qAdd('sp');spUI(true)}player.rl=PS.reload*(buff.speed>0?.45:1);player.draw=0;if(tut)tut.shots++}else pop(player.x,player.y-100,'Reloading','#dfe5ff')}drag=null};
-const release2=()=>{const d=drag2;drag2=null;if(!d||!mate||mate.dead||state!=='fight'||paused||d.pw<=.12)return;if(mate.rl<=0){const n=1+save.up.multi,mid=(n-1)/2;for(let i=0;i<n;i++)shoot(mate,d.ang+(i-mid)*.075,PS.speed*(.35+.65*d.pw)*(1-Math.abs(i-mid)*.02),PS.dmg,i>0);mate.rl=PS.reload;mate.draw=0}else pop(mate.x,mate.y-100,'Reloading','#9a938a')};
+const release=()=>{if(!drag)return;if(world==='duel'){if(state==='fight'&&!paused&&drag.pw>.12&&!duel.wait){const SH=shooter();shoot(SH,drag.ang,PS.speed*(.35+.65*drag.pw),25);duel.wait=true;duel.wt=0;SH.draw=0}drag=null;return}if(player.shielding){drag=null;return}if(state==='fight'&&!paused&&!player.dead&&drag.pw>.12){if(player.rl<=0){const n=curMode==='challenge'&&chRule==='one'?1:1+save.up.multi+(buff.triple>0?2:0),mid=(n-1)/2;for(let i=0;i<n;i++)shoot(player,drag.ang+(i-mid)*.075,PS.speed*(.35+.65*drag.pw)*(1-Math.abs(i-mid)*.02),PS.dmg,i>0);if(spArm){const ar=arrows[arrows.length-n];if(ar){ar.sp=spArm;ar.tr=SPC[spArm];ar.fl=SPC[spArm]}const S=SP.find(q=>q.k===spArm);spCd[spArm]=S.cd;spArm=null;qAdd('sp');spUI(true)}player.rl=PS.reload*(buff.speed>0?.45:1);player.draw=0;if(tut)tut.shots++}else if(!reloadShown(player))pop(player.x,player.y-100,'Reloading','#dfe5ff')}drag=null};
+const release2=()=>{const d=drag2;drag2=null;if(!d||!mate||mate.dead||state!=='fight'||paused||d.pw<=.12)return;if(mate.rl<=0){const n=1+save.up.multi,mid=(n-1)/2;for(let i=0;i<n;i++)shoot(mate,d.ang+(i-mid)*.075,PS.speed*(.35+.65*d.pw)*(1-Math.abs(i-mid)*.02),PS.dmg,i>0);mate.rl=PS.reload;mate.draw=0}else if(!reloadShown(mate))pop(mate.x,mate.y-100,'Reloading','#9a938a')};
+function reloadShown(a){for(const t of texts)if(t.txt==='Reloading'&&t.t<.9&&Math.abs(t.x-a.x)<1)return true;return false}
 cv.addEventListener('pointerup',e=>{if(drag2&&e.pointerId===drag2.id){release2();return}if(state==='portal')walkDir=0;if(drag&&drag.id!=null&&e.pointerId!==drag.id)return;release()});cv.addEventListener('pointercancel',e=>{if(drag2&&e.pointerId===drag2.id)drag2=null;else drag=null});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 for(const ev of ['touchstart','touchmove'])cv.addEventListener(ev,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
@@ -1662,7 +1675,8 @@ function sfx(k){try{if(k==='twang'){tone(260,120,.2,'triangle',.18);noise(.05,.1
 
 /* ---------- UI ---------- */
 const OVS=['ovStart','ovShop','ovLost','ovPause','ovBadges','ovDuel','ovRec','ovMsg','ovSlots','ovOff','ovQuest','ovSpin','ovStory','ovHelp','ovSet'];
-function show(id){for(const o of OVS)$(o).hidden=o!==id;document.body.classList.toggle('hasov',!!id&&id!=='ovStart');ctl()}
+let ovOpen=false,drawnIdle=false;
+function show(id){for(const o of OVS)$(o).hidden=o!==id;ovOpen=!!id&&id!=='ovStart';drawnIdle=false;document.body.classList.toggle('hasov',!!id&&id!=='ovStart');ctl()}
 function ctl(){const vis=OVS.every(o=>$(o).hidden),F=state==='fight'&&world!=='duel';$('jumpB').hidden=!vis||!(F||state==='portal');$('walkC').hidden=!vis||!(state==='portal'||(F&&world==='wall'));$('swapB').hidden=!vis||!F;$('shieldB').hidden=!vis||!F||!save.gear.shield;{const sw=player&&player.weapon==='sword';setL('swapB',sw?'Bow':'Sword');$('swapB').querySelector('use').setAttribute('href',sw?'#i-bow':'#i-sword')}$('hud').classList.toggle('off',state==='menu');$('spBar').hidden=!vis||!F;spUI(true)}
 function hud(){$('hLv').innerHTML='';$('hLv').append(state==='portal'||state==='warp'?'Portal':world==='duel'?'2 Players':curMode==='coop'?'Co-op '+(save.coop||save.level):curMode==='rush'?'Boss Rush '+(rushI+1)+'/'+RUSH.length:curMode==='challenge'?'Daily Challenge':curMode==='secret'?'Secret Island':world==='castle'?'Sky Castle '+(save.level-PL-WS-VS-IS):world==='ice'?'Frost Peaks '+(save.level-PL-WS-VS):world==='volcano'?'Volcano '+(save.level-PL-WS):world==='wall'?'The Wall '+(save.level-PL):world==='portal'?'Portal':'Level '+save.level);{const nx=est(save.level);if(world==='sky'&&curMode===''&&(nx.boss||nx.giant||nx.wiz)){const t=document.createElement('span');t.className='tag';t.textContent=nx.wiz?'Wizard':nx.giant?'Giant Boss':'Boss';$('hLv').append(t)}
  if(save.reb){const t=document.createElement('span');t.className='tag rtag';t.textContent='Rebirth '+save.reb;$('hLv').append(t)}
@@ -1757,18 +1771,21 @@ addEventListener('keyup',e=>{if(['ArrowRight','ArrowLeft','d','a','D','A'].inclu
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3500)}
 addEventListener('error',()=>toast('Something glitched. The game keeps going.'));
 
-function resize(){const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);cw=innerWidth;chh=innerHeight;
- dpr=Math.max(1,Math.min(ios?3:2,window.devicePixelRatio||1,Math.sqrt(6e6/(cw*chh))));
+function resize(){cw=Math.max(1,innerWidth||0);chh=Math.max(1,innerHeight||0);
+ /* 2x is sharp on every phone; 3x canvases cost 2.25x the fill for no visible gain (store captures may set __skyDpr) */
+ dpr=Math.max(1,Math.min(window.__skyDpr||2,window.devicePixelRatio||1,Math.sqrt(6e6/(cw*chh))));
  {const q=getComputedStyle($('safe'));SL=parseFloat(q.paddingLeft)||0;SR=parseFloat(q.paddingRight)||0;ST=parseFloat(q.paddingTop)||0;SB=parseFloat(q.paddingBottom)||0}
  cv.width=Math.round(cw*dpr);cv.height=Math.round(chh*dpr);
  WW=Math.max(680,Math.min(1000,cw/chh*WH));s=Math.min(cw/WW,chh/VMIN);const vh=chh/s;
  ox=(cw-WW*s)/2;oy=vh>=WH?(chh-WH*s)/2:-(WH-vh)*.36*s;
- VX0=-ox/s;VX1=(cw-ox)/s;VY0=-oy/s;VY1=(chh-oy)/s;bgKey=''}
+ VX0=-ox/s;VX1=(cw-ox)/s;VY0=-oy/s;VY1=(chh-oy)/s;bgKey='';drawnIdle=false}
 addEventListener('resize',resize);
 
 let last=0,errd=false,raf=0;
 function loop(ts){if(asleep)return;const dt=last?Math.min(.033,(ts-last)/1000||0):0;last=ts;
- FDT=dt;try{if(!paused&&!document.hidden){if(hitStop>0)hitStop-=dt;else update(dt)}draw();musTick();if(state==='fight'&&(T*10|0)!==spUI.t){spUI.t=T*10|0;spUI()}}catch(e){if(!errd){errd=true;toast('Something glitched. The game keeps going.')}}
+ FDT=dt;try{if(!paused&&!document.hidden){if(hitStop>0)hitStop-=dt;else update(dt)}
+  /* paused or a card covers the fight: draw one frame, then keep the canvas still (saves battery) */
+  const idle=paused||ovOpen;if(!idle||!drawnIdle){draw();drawnIdle=idle}else if(shownC!==save.coins){shownC=save.coins;$('hC').textContent=shownC.toLocaleString()}musTick();if(state==='fight'&&(T*10|0)!==spUI.t){spUI.t=T*10|0;spUI()}}catch(e){if(!errd){errd=true;toast('Something glitched. The game keeps going.')}}
  raf=requestAnimationFrame(loop)}
 /* app to the background: save, pause the fight, stop the loop and suspend audio. Back to the front: resume both, no time jump. */
 function sleep(){if(asleep)return;store();if((state==='fight'||state==='portal')&&!paused)setPause(true);walkDir=0;drag=null;drag2=null;if(player)player.shielding=false;
@@ -1778,6 +1795,11 @@ function wake(){if(!asleep||document.hidden)return;asleep=false;last=0;musN=0;tr
 document.addEventListener('visibilitychange',()=>document.hidden?sleep():wake());
 addEventListener('pagehide',sleep);addEventListener('pageshow',wake);
 document.addEventListener('pause',sleep);document.addEventListener('resume',wake);
+/* Android back: close the top card or pause the fight; only on the bare title does the app go to the background */
+window.skyBack=()=>{const open=OVS.find(o=>!$(o).hidden);
+ if(open&&open!=='ovStart'){const b={ovHelp:'helpClose',ovSet:'setClose',ovBadges:'bdClose',ovRec:'recClose',ovSlots:'slotClose',ovQuest:'qClose',ovSpin:'spClose',ovOff:'offB',ovStory:'stSkip',ovMsg:'msgB',ovDuel:'menuB',ovLost:'lostMenuB',ovShop:'shMenuB'}[open];if(b&&!$(b).disabled)$(b).click();return true}
+ if((state==='fight'||state==='portal')&&!paused){setPause(true);return true}
+ return state!=='menu'};
 
 function start(){load();fillQuests();resize();soundLbl();state='menu';scene();
  refreshStart();
