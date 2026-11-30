@@ -98,7 +98,7 @@ h1{margin:4px 0 8px;font:900 clamp(44px,11vw,84px)/.95 var(--display);letter-spa
 .st-h{margin:18px 0 8px;font:800 18px var(--display)}.st-h2{font-size:15px;margin-top:14px}
 .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mode{min-height:60px;min-width:0;padding:8px 10px;border-radius:14px;border:1.5px solid var(--line);background:rgba(20,36,27,.92);color:var(--ink);font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px}.mode b{font:800 15px/1.1 var(--display)}.mode span{font-size:11.5px;line-height:1.25;color:var(--muted)}.mode[aria-pressed=true]{border-color:var(--amber);background:rgba(242,172,53,.14);box-shadow:0 0 0 3px rgba(242,172,53,.2)}
 .weekly{margin:16px 0 4px;padding:12px 14px;border-radius:16px;border:1.5px solid rgba(242,172,53,.55);background:linear-gradient(135deg,rgba(242,172,53,.16),rgba(20,36,27,.92))}.weekly.won{border-color:var(--leaf)}.wk-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.wk-top b{font:800 17px/1.2 var(--display)}.wk-days{font-size:12px;color:var(--amber);white-space:nowrap}.weekly.won .wk-days{color:var(--leaf)}.weekly p{margin:4px 0 8px;font-size:13px;line-height:1.35;color:#d9dfc9}.wk-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.wk-goal{font-size:12.5px;color:var(--muted)}.wk-go{min-height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--amber);color:var(--amber-ink);font:800 15px var(--display);cursor:pointer;flex:none}
-.daily{display:block;width:100%;box-sizing:border-box;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border-color:rgba(140,198,63,.55);background:linear-gradient(135deg,rgba(140,198,63,.14),rgba(20,36,27,.92))}.daily p{margin:4px 0 0}.daily .wk-top b{font-size:16px;line-height:1.2}#cDaily{flex:none}#cDaily.won{border-color:var(--leaf);color:#d6f0b0}
+.daily{width:100%;box-sizing:border-box;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border-color:rgba(140,198,63,.55);background:linear-gradient(135deg,rgba(140,198,63,.14),rgba(20,36,27,.92))}.daily p{margin:4px 0 0}.daily .wk-bd,.daily .wk-bd p{display:block}.daily .wk-top b{font-size:16px;line-height:1.2}#cDaily{flex:none}#cDaily.won{border-color:var(--leaf);color:#d6f0b0}
 .sp-head{display:flex;justify-content:space-between;align-items:center}.sp.locked{opacity:.55}.sp.locked canvas{filter:grayscale(1) brightness(.6)}
 .langs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.langs button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:rgba(20,36,27,.92);color:var(--ink);font:700 14px var(--display);cursor:pointer}.langs button[aria-pressed=true]{border-color:var(--amber);background:rgba(242,172,53,.14)}
 .mode-note{margin:10px 0 12px;font-size:13px;line-height:1.4;color:#d9dfc9}
@@ -147,6 +147,20 @@ h1{margin:4px 0 8px;font:900 clamp(44px,11vw,84px)/.95 var(--display);letter-spa
 .night .sun{background:transparent;box-shadow:inset 3.5px -1.5px 0 0 #dfe6ff;transform:rotate(-18deg)}
 #bExpo svg{stroke:#ffd27a}#bFeed svg{stroke:#ff9db8;fill:rgba(255,157,184,.25)}#bDig svg{stroke:#e8b884}#bCaste svg{stroke:#ff9a80}#bView svg{stroke:#a8e07a}#bSpeed svg{stroke:#9fd4ff}.btn.hot svg{stroke:currentColor;fill:none}
 .opt.has-ic{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}.opt i.oi{flex:none;width:30px;height:30px;display:grid;place-items:center;font-style:normal}.opt i.oi svg{width:27px;height:27px}.opt em.ot{font-style:normal;display:flex;flex-direction:column;gap:2px;min-width:0}
+/* Start screen: bouncy wordmark, a hopping mascot, pictures on cards, and ants marching along the Start button */
+.wordmark .wm{display:inline-flex;text-shadow:-3px 0 0 #fff3dc,3px 0 0 #fff3dc,0 -3px 0 #fff3dc,0 3px 0 #fff3dc,-2px -2px 0 #fff3dc,2px -2px 0 #fff3dc,-2px 2px 0 #fff3dc,2px 2px 0 #fff3dc,0 7px 0 #5c1a0e,-2px 6px 0 #5c1a0e,2px 6px 0 #5c1a0e,0 12px 26px rgba(0,0,0,.5)}.wordmark .wm span{display:inline-block;transform-origin:50% 80%;animation:wmIn .7s cubic-bezier(.3,1.5,.5,1) calc(var(--i)*70ms + .1s) both,wmWave 7s ease-in-out calc(var(--i)*90ms + 3.2s) infinite}
+@keyframes wmIn{0%{opacity:0;transform:translateY(-.55em) rotate(-14deg) scale(.6)}}@keyframes wmWave{0%,8%,100%{transform:none}4%{transform:translateY(-.09em) rotate(-3deg)}}
+.wordmark svg{transform-origin:50% 90%;animation:hop 3.4s ease-in-out .9s infinite}@keyframes hop{0%,58%,100%{transform:none}66%{transform:translateY(-.16em) rotate(-9deg)}74%{transform:none}82%{transform:translateY(-.08em) rotate(6deg)}90%{transform:none}}
+.mode .mi{display:flex;margin-bottom:3px}.mode .mi svg{width:22px;height:22px}
+.weekly{display:flex;gap:12px;align-items:flex-start}.wk-ic{flex:none;display:flex;margin-top:1px}.wk-ic svg{width:30px;height:30px}.wk-bd{flex:1;min-width:0}
+.jnum{position:relative}.jnum svg{width:20px;height:20px;display:block}.jnum em{position:absolute;right:-6px;bottom:-6px;min-width:17px;height:17px;box-sizing:border-box;border-radius:9px;background:#0d2318;border:1.5px solid rgba(244,237,217,.35);font:800 10.5px/14px var(--display);font-style:normal;text-align:center;color:var(--ink)}
+.jn.won .jnum{background:#245c2c;color:var(--ink);border-color:var(--leaf)}.jn[aria-pressed=true] .jnum{background:#0d2318;color:var(--ink);border-color:var(--amber);box-shadow:0 0 0 3px rgba(245,190,60,.28)}.jn[aria-pressed=true] .jnum em{background:var(--amber);color:var(--amber-ink);border-color:transparent}
+.st-links{gap:8px}.pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px 0 11px;border-radius:999px;border:1.5px solid var(--line);background:rgba(20,36,27,.92);color:var(--ink);font:700 14px var(--display);cursor:pointer;transition:transform .09s ease-out}.pill i{display:flex}.pill svg{width:19px;height:19px}.pill:active{transform:scale(.95)}
+#parade{position:absolute;left:0;top:-7px;width:100%;height:32px;pointer-events:none}.st-actions{padding-top:22px;background:linear-gradient(180deg,rgba(12,24,17,0),rgba(12,24,17,.9) 22%,rgba(12,24,17,.98) 45%)}
+#bStart{position:relative;overflow:hidden}#bStart::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-140%);animation:shine 4.2s ease-in-out 1.5s infinite}@keyframes shine{0%,55%{transform:translateX(-140%)}100%{transform:translateX(330%)}}
+.lowfx .wordmark .wm span,.lowfx .wordmark svg,.lowfx #bStart::after{animation:none}
+@media (prefers-reduced-motion:reduce){.wordmark .wm span,.wordmark svg,#bStart::after{animation:none}}
+@media (max-width:380px){.mode{padding:8px 7px}.mode b{font-size:13.5px}.mode .mi svg{width:20px;height:20px}.pill{font-size:13px;padding:0 12px 0 9px}}
 .chip:active,.opt:active,.big:active,.mode:active,.jn:active,.sp:active,.slot-go:active,.slot-del:active,.wk-go:active,.langs button:active,.fol-b:active,.pwr:active,.daily:active,#place button:active,#ask button:active,#visitBar button:active{transform:scale(.95)}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mascot" viewBox="0 0 64 64"><g stroke-linecap="round" stroke-linejoin="round">
@@ -208,7 +222,7 @@ h1{margin:4px 0 8px;font:900 clamp(44px,11vw,84px)/.95 var(--display);letter-spa
   <div id="party" role="status" hidden><span id="partyI"></span><span class="party-tx"><b id="partyT"></b><i id="partyS"></i></span></div>
   <section id="start">
     <div class="st-in">
-      <h1 class="wordmark"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#mascot"/></svg>Formigo</h1>
+      <h1 class="wordmark" aria-label="Formigo"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#mascot"/></svg><span class="wm" aria-hidden="true"><span style="--i:0">F</span><span style="--i:1">o</span><span style="--i:2">r</span><span style="--i:3">m</span><span style="--i:4">i</span><span style="--i:5">g</span><span style="--i:6">o</span></span></h1>
       <p class="tagline">Grow your ant colony in the jungle.</p>
       <div class="langs" id="langs" role="group" aria-label="Language"></div>
       <p class="lede">Raise a queen, dig a nest and grow your colony. Beat six jungles and their bosses, or build freely.</p>
@@ -218,18 +232,18 @@ h1{margin:4px 0 8px;font:900 clamp(44px,11vw,84px)/.95 var(--display);letter-spa
       <div id="weekly" class="weekly"></div>
       <h2 class="st-h">Start a new game</h2>
       <div id="modes" class="modes">
-        <button class="mode" data-m="jungle" aria-pressed="true"><b>Jungle Map</b><span>6 jungles, bosses and stars</span></button>
-        <button class="mode" data-m="free" aria-pressed="false"><b>Free play</b><span>No rules, no ending</span></button>
-        <button class="mode" data-m="survival" aria-pressed="false"><b>Survival</b><span>Your queen can die</span></button>
+        <button class="mode" data-m="jungle" aria-pressed="true"><i class="mi" data-ic="map"></i><b>Jungle Map</b><span>6 jungles, bosses and stars</span></button>
+        <button class="mode" data-m="free" aria-pressed="false"><i class="mi" data-ic="sprout"></i><b>Free play</b><span>No rules, no ending</span></button>
+        <button class="mode" data-m="survival" aria-pressed="false"><i class="mi" data-ic="heart"></i><b>Survival</b><span>Your queen can die</span></button>
       </div>
       <p id="modeNote" class="mode-note"></p>
       <div id="jmap" class="jmap"></div>
       <label class="namebox" id="nameBox" for="colName">Colony name<input id="colName" maxlength="28" autocomplete="off"></label>
       <h2 class="st-h st-h2 sp-head">Pick your ants <button id="bBook" class="linkb">Ant Book</button></h2>
       <div id="spGrid" class="sp-grid"></div>
-      <div class="st-links"><button id="bVisit" class="linkb">Visit a friend</button><button id="bAch" class="linkb">Achievements</button><button id="bHelp2" class="linkb">How to play</button><button id="bSet" class="linkb">Settings</button></div>
+      <div class="st-links"><button id="bVisit" class="pill"><i data-ic="heart"></i>Visit a friend</button><button id="bAch" class="pill"><i data-ic="trophy"></i>Achievements</button><button id="bHelp2" class="pill"><i data-ic="help"></i>How to play</button><button id="bSet" class="pill"><i data-ic="gear"></i>Settings</button></div>
       <p class="foot">Made by Pedro. Your colonies save on this device by themselves. <span class="ver">Version 1.0.1.</span> <button id="bImport" class="linkb">Load a backup file</button><input id="fImport" type="file" accept=".json,application/json" hidden></p>
-      <div class="st-actions"><button id="bStart" class="big primary">Start colony</button></div>
+      <div class="st-actions"><canvas id="parade" aria-hidden="true"></canvas><button id="bStart" class="big primary">Start colony</button></div>
     </div>
   </section>
 </div>
@@ -1085,7 +1099,7 @@ function startEvent(){const C=curEvent(),E=C.def,id=C.slot,l=slots(),ex=l.find(x
  newGame(sp);S.mode='event';S.ev={k:E.k,id:C.id,done:0};if(!C.season)S.ev.week=C.id;if(E.rival){makeRival(E.rival);if(S.rival){S.rival.sp=sp==='army'?'bullet':'army';S.rival.raidT=150}}recount();begin();const q=S.ants[0];centerOn(q.x,q.y+80,true);
  toast(tr`${tr(E.name)}: ${tr(E.goal[0])}. ${P(C.left,tr`${C.left} day left.`,tr`${C.left} days left.`)}`)}
 function renderWeekly(){const box=$('#weekly');if(!box)return;const C=curEvent(),E=C.def,m=meta(),got=m.badges[String(C.id)],ex=slots().find(x=>x.id===C.slot),nb=Object.keys(m.badges).length;
- box.innerHTML='<div class="wk-top"><b></b><span class="wk-days"></span></div><p></p><div class="wk-row"><span class="wk-goal"></span><button class="wk-go"></button></div>';
+ box.innerHTML='<i class="wk-ic">'+icon('calendar')+'</i><div class="wk-bd"><div class="wk-top"><b></b><span class="wk-days"></span></div><p></p><div class="wk-row"><span class="wk-goal"></span><button class="wk-go"></button></div></div>';
  box.querySelector('b').textContent=C.season?tr`Special event: ${tr(E.name)}`:tr`This week: ${tr(E.name)}`;box.querySelector('.wk-days').textContent=got?tr('Badge earned'):P(C.left,tr`${C.left} day left`,tr`${C.left} days left`);box.classList.toggle('won',!!got);box.classList.toggle('season',!!C.season);
  box.querySelector('p').textContent=tr(E.blurb);box.querySelector('.wk-goal').textContent=`${tr('Goal:')} ${tr(E.goal[0])}${nb?' · '+tr`Badges: ${nb}`:''}`;
  const b=box.querySelector('.wk-go');b.textContent=ex?tr('Continue'):tr('Play');b.onclick=startEvent}
@@ -1103,7 +1117,7 @@ function dailyTick(){const c=$('#cDaily');if(!S||!started||S.visit||S.offline||S
   if(D.done){sfx('win');buzz(40);const open=was&&spOpen(was);paused=true;sheet(tr('Goal done! You earned a golden leaf'),(open?tr`You unlocked the ${SPECIES[was].name}! Pick it when you start a new colony.`+'\n\n':'')+tr('Your ants also found 30 food.')+' '+leafLine()+'\n'+tr('A new goal comes tomorrow.'),[{label:tr('Keep playing'),primary:1},{label:tr('Share my nest'),sub:tr('Send a video or a picture to friends'),fn:shareSheet}],()=>paused=false,null,'leaf');confetti(50)}}
  S._dv=cur;if(c){show('#cDaily',K.w>=5||D.p>0||!!D.done);setT('#vDaily',D.done?'✓':`${Math.floor(D.p)}/${g[2]}`);c.classList.toggle('won',!!D.done)}}
 function dailySheet(){const D=daily(),g=DAILY[D.i];if(S&&started)paused=true;sheet(tr("Today's goal"),`${dailyText()} · ${D.done?tr('Done'):Math.floor(D.p)+'/'+g[2]}\n\n${tr('Finish it in any colony to earn a golden leaf. Golden leaves unlock new ants.')}\n${leafLine()}\n${tr('A new goal comes every day. Miss a day and you lose nothing.')}`,[{label:S&&started?tr('Back to the colony'):tr('Close'),primary:1}],S&&started?()=>paused=false:null)}
-function renderDaily(){const box=$('#daily');if(!box)return;const D=daily(),g=DAILY[D.i];box.classList.toggle('won',!!D.done);box.innerHTML='<div class="wk-top"><b></b><span class="wk-days"></span></div><p></p>';box.querySelector('b').textContent=`${tr("Today's goal")}: ${dailyText()}`;box.querySelector('.wk-days').textContent=D.done?tr('Done'):`${Math.floor(D.p)}/${g[2]}`;box.querySelector('p').textContent=leafLine();box.onclick=dailySheet}
+function renderDaily(){const box=$('#daily');if(!box)return;const D=daily(),g=DAILY[D.i];box.classList.toggle('won',!!D.done);box.innerHTML='<i class="wk-ic">'+icon(D.done?'star':'gold')+'</i><span class="wk-bd"><span class="wk-top"><b></b><span class="wk-days"></span></span><p></p></span>';box.querySelector('b').textContent=`${tr("Today's goal")}: ${dailyText()}`;box.querySelector('.wk-days').textContent=D.done?tr('Done'):`${Math.floor(D.p)}/${g[2]}`;box.querySelector('p').textContent=leafLine();box.onclick=dailySheet}
 
 /* ===== Full Kingdom: one payment unlocks every ant and the colony colors. Off until the store product exists. ===== */
 const STORE_ON=false,KINGDOM_ID='com.arborium.formigo.kingdom';
@@ -1469,11 +1483,12 @@ function buildModes(){try{const m=localStorage.getItem(MKEY);if(m==='jungle'||m=
 function setMode(m){selMode=m;try{localStorage.setItem(MKEY,m)}catch(e){}for(const b of document.querySelectorAll('#modes .mode'))b.setAttribute('aria-pressed',b.dataset.m===m);
  $('#jmap').hidden=m!=='jungle';$('#nameBox').hidden=m==='jungle';$('#modeNote').textContent=m==='jungle'?tr`Stars: ${campStars()} of ${JUNGLES.length*3}. Beat each jungle's boss to unlock the next one.`:m==='survival'?tr`Raids get stronger every few days, and your queen can die. Best run: ${camp().best||0} days.`:tr('No rules and no ending. Build any colony you like.');
  const nm=$('#colName');if(m!=='jungle'&&/^(|Colony \d+|Survival)$/.test(nm.value.trim()))nm.value=m==='survival'?tr('Survival'):tr`Colony ${slots().filter(x=>x.camp==null).length+1}`;renderMap()}
+const JUNGLE_IC=['sun','rain','spider','flag','bee','crown'];
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.9-4.700 4.600 1.100 6.500L12 17.500l-5.800 3.100 1.100-6.500L2.600 9.500l6.500-.9z"/></svg>';
 function renderMap(){const box=$('#jmap');if(!box)return;box.innerHTML='';const cs=camp(),sl=slots();
  JUNGLES.forEach((L,i)=>{const open=unlocked(i),st=cs.stars[i]|0,e=sl.find(x=>x.id===jgId(i)),b=document.createElement('button');b.className='jn'+(open?'':' locked')+(st?' won':'');b.setAttribute('aria-pressed',selMode==='jungle'&&selLv===i);if(!open)b.setAttribute('aria-disabled','true');
   b.innerHTML=`<span class="jnum"></span><span class="jtx"><b></b><i></i></span><span class="jst" role="img">${[1,2,3].map(k=>`<span class="${k<=st?'on':''}">${STAR}</span>`).join('')}</span>`;
-  b.querySelector('.jnum').textContent=i+1;b.querySelector('b').textContent=L.name;b.querySelector('.jst').setAttribute('aria-label',tr`${st} of 3 stars`);
+  b.querySelector('.jnum').innerHTML=icon(JUNGLE_IC[i]||'leaf')+'<em>'+(i+1)+'</em>';b.querySelector('b').textContent=L.name;b.querySelector('.jst').setAttribute('aria-label',tr`${st} of 3 stars`);
   b.querySelector('i').textContent=!open?tr`Locked. Finish jungle ${i} first.`:e&&!e.won?tr`In progress: day ${e.day}, ${e.ants} ants. ${L.blurb}`:tr`${L.goals.map(g=>g[0]).join(', ')}. Boss: ${capName(L.boss[1])}.`;
   b.onclick=()=>{if(!open){toast(tr`Finish jungle ${i} first to unlock this one.`);return}selLv=i;renderMap()};box.appendChild(b)});
  const bs=$('#bStart');if(bs){const e=sl.find(x=>x.id===jgId(selLv));bs.textContent=selMode==='jungle'?(e&&!e.won?tr`Continue jungle ${selLv+1}`:tr`Start jungle ${selLv+1}`):selMode==='survival'?tr('Start Survival'):tr('Start colony')}}
@@ -1758,10 +1773,17 @@ function begin(){hideVisitor();FOLLOW=null;$('#visitBar').hidden=true;$('#start'
 $('#bStart').onclick=()=>{if(!spOpen(selSp))selSp='leafcutter';if(selMode==='jungle'){startJungleAsk(selLv,selSp);return}const l=slots();if(l.filter(x=>x.camp==null).length>=MAXSLOTS){toast(tr`You already have ${MAXSLOTS} colonies. Delete one first.`,'bad');return}const id='c'+Date.now().toString(36),sv=selMode==='survival';SLOT=id;l.push({id,name:($('#colName').value||'').trim().slice(0,28)||(sv?tr('Survival'):tr`Colony ${l.length+1}`),sp:selSp,day:1,ants:1,queens:1,at:Date.now(),mode:sv?'survival':'free'});setSlots(l);newGame(selSp);if(sv)S.mode='survival';begin();const q=S.ants[0];centerOn(q.x,q.y+80,true);toast(sv?tr('Survival: protect your queen. If she dies, the colony is over.'):tr`You chose the ${SPECIES[selSp].name}. Here comes your queen!`,sv?'bad':'')};
 migrateOld();
 
+/* ===== Start screen parade: workers of the chosen species carry food along the top of the Start button ===== */
+const PAR={t:0,sk:0,el:null,a:{x:0,y:0,ang:0,ph:0,size:1,kind:'worker',state:'idle',carry:null}},PAR_C=['leaf','seed','leaf','berry','leaf','sugar','leaf','honey'];
+function paradeTick(dt){if(started)return;const el=PAR.el||(PAR.el=$('#parade'));if(!el||!el.offsetParent)return;PAR.t+=dt;if(PAR.sk^=1)return;
+ const w=el.clientWidth,dpr=Math.min(2,devicePixelRatio||1);if(!w)return;if(el.width!==Math.round(w*dpr)){el.width=Math.round(w*dpr);el.height=Math.round(32*dpr)}
+ const c=el.getContext('2d'),sp=skinned(SPECIES[selSp]||SPECIES.leafcutter),k=1.85/Math.max(1,sp.size*.9),n=clamp(Math.round(w/64),4,9),span=w+70,a=PAR.a,still=lessFx();c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,32);
+ for(let i=0;i<n;i++){const tt=still?4:PAR.t,x=((tt*22+i*span/n)%span)-35;a.x=x/k;a.y=21.5/k;a.ph=tt*11+i*1.7;a.size=sp.size*(i===n-1?.72:i%5===2?1.2:1);a.carry=i===n-1?null:PAR_C[i%PAR_C.length];c.save();c.scale(k,k);drawAntVec(c,a,sp);c.restore()}}
+
 /* ===== Loop ===== */
 let last=performance.now(),hudT=0;
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,rdt=Math.min(.05,Math.max(0,raw));last=now;if(!REC&&!document.hidden)quality(raw);
- try{if(REC){if(REC.t0&&!document.hidden)recFrame(now);return}if(S&&started&&!paused&&!document.hidden){{const bm=S._boost>0&&S.phase!=='colony'?3:1,st=Math.min(S.speed,2),sd=rdt*S.speed/st;if(S._boost>0)S._boost-=rdt;for(let i=0;i<st*bm;i++)update(sd)}}if(!document.hidden){updDecor(rdt);updCam(rdt);render(now/1000);if(PTN){ctx.setTransform(DPR,0,0,DPR,0,0);drawPt(ctx,1)}audioTick(rdt)}hudT-=rdt;musicTick();if(S&&started)achTick(rdt);if(hudT<=0&&S&&started){hudT=.25;hud();tutTick();followTick();dailyTick();pwrHud();sealHud();tipsTick(.25)}}catch(err){reportErr(err)}}
+ try{if(REC){if(REC.t0&&!document.hidden)recFrame(now);return}if(S&&started&&!paused&&!document.hidden){{const bm=S._boost>0&&S.phase!=='colony'?3:1,st=Math.min(S.speed,2),sd=rdt*S.speed/st;if(S._boost>0)S._boost-=rdt;for(let i=0;i<st*bm;i++)update(sd)}}if(!document.hidden){updDecor(rdt);updCam(rdt);render(now/1000);if(PTN){ctx.setTransform(DPR,0,0,DPR,0,0);drawPt(ctx,1)}audioTick(rdt)}hudT-=rdt;musicTick();if(S&&started)achTick(rdt);else paradeTick(rdt);if(hudT<=0&&S&&started){hudT=.25;hud();tutTick();followTick();dailyTick();pwrHud();sealHud();tipsTick(.25)}}catch(err){reportErr(err)}}
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(REC){REC.cancel=1;try{REC.rec.stop()}catch(e){recEnd(false)}}save(true);hidAt=Date.now()}else{last=performance.now();if(hidAt&&S&&started)catchUp((Date.now()-hidAt)/1000);hidAt=0}});
 addEventListener('pagehide',()=>save(true));setInterval(save,8000);
 addEventListener('resize',()=>{if(REC){REC.vw=innerWidth;REC.vh=innerHeight;return}resize()});
