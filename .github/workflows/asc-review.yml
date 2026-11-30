@@ -1,0 +1,38 @@
+# App Review helper: read what a reviewer sees for one app, or attach a build and send the
+# version to App Review. Manual only. UMEVI is refused by the script.
+name: App Review
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_id:
+        description: "Bundle ID (e.g. com.arborium.formigo)"
+        required: true
+      mode:
+        description: "probe = read-only; submit = attach build and send to App Review"
+        type: choice
+        options: [probe, submit]
+        default: probe
+      version:
+        description: "Version string to send (submit only), e.g. 1.1.0"
+        default: ""
+      build:
+        description: "Build number, or latest (submit only)"
+        default: "latest"
+concurrency:
+  group: asc-review-${{ inputs.bundle_id }}
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUNDLE: ${{ inputs.bundle_id }}
+          MODE: ${{ inputs.mode }}
+          VERSION: ${{ inputs.version }}
+          BUILD: ${{ inputs.build }}
+        run: node tree-topper/tools/asc-review.mjs "$BUNDLE" "$MODE" "$VERSION" "$BUILD"
