@@ -2,117 +2,226 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/text.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Moatwarden</title>
 <style>
-/* VOICE occasion: a game, cinematic medieval kingdom at golden hour
-   IDEA a royal war table: gold-edged dark leather panels over a living 3D kingdom
-   PICTURE the whole screen is the 3D world: stone walls, moat, keep, villages, enemy forts
-   COLOUR deep leather brown panels, parchment ink, royal gold, blue for us, crimson for them
-   TYPE Palatino-style serif for titles + system sans for numbers
-   LAYOUT laptop: resources top, side sheet left, nav bottom; phone: resources top, sheet above bottom nav */
-:root{color-scheme:dark;--gold:#f2c14e;--gold2:#c9962b;--ink:#f6efe2;--mute:#cbbfa8;--panel:rgba(26,20,15,.84);--panel2:rgba(48,37,26,.9);--edge:rgba(242,193,78,.32);--red:#e8584f;--blue:#5b95ff;--green:#69c77a}
+/* A royal war table: dark leather panels with a gold hairline over a living 3D kingdom.
+   Display type: Almendra Bold (subset, as "MW Display"); text and numbers: Nunito (subset, "MW Text").
+   Both are bundled in fonts/ under the SIL Open Font License. Blue is us, crimson is them. */
+@font-face{font-family:"MW Display";src:url(fonts/display.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"MW Text";src:url(fonts/text.woff2) format("woff2");font-weight:600 900;font-display:swap}
+:root{color-scheme:dark;--gold:#f2c14e;--gold2:#c9962b;--ink:#f8f0e0;--mute:#cfc2a4;--panel:rgba(30,22,15,.9);--panel2:rgba(62,46,30,.94);--edge:rgba(242,193,78,.4);--red:#ef5a4c;--blue:#6aa6ff;--green:#7bd389;--amber:#ffb44a;
+  --st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:#1b1410;overflow:hidden;overscroll-behavior:none}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{position:fixed;inset:0;font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{position:fixed;inset:0;font:700 14px/1.3 "MW Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 img,svg{-webkit-user-drag:none;-webkit-touch-callout:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.serif{font-family:"Palatino Linotype","Book Antiqua",Palatino,"URW Palladio L",Georgia,serif}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
-#hud{position:fixed;left:0;right:0;top:0;z-index:5;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 60px) 0 calc(env(safe-area-inset-left,0px) + 10px);display:flex;flex-direction:column;gap:6px}
+.serif{font-family:"MW Display",Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:.01em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+.pn{background:linear-gradient(180deg,rgba(56,41,27,.93),rgba(27,20,14,.93));border:1px solid var(--edge);box-shadow:0 4px 14px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,232,170,.14)}
+/* ---- top: resources, then the watch (next attack, gate, castle, day) ---- */
+#hud{position:fixed;left:0;right:0;top:0;z-index:5;pointer-events:none;padding:calc(var(--st) + 8px) calc(var(--sr) + 8px) 0 calc(var(--sl) + 8px);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+#res{display:flex;border-radius:14px;padding:0 2px;margin-right:52px;max-width:calc(100% - 52px)}
+.cell{position:relative;display:flex;align-items:center;gap:4px;padding:0 8px;height:36px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell + .cell::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:1px;background:rgba(242,193,78,.22)}
+.cell svg{width:17px;height:17px;flex:none}
+.cell small{color:var(--mute);font-weight:700;font-size:11px}
+.cell.up b{animation:fup .5s}.cell.dn b{animation:fdn .5s}
+@keyframes fup{30%{color:var(--green);transform:scale(1.18)}}@keyframes fdn{30%{color:var(--red);transform:scale(1.12)}}
+.cell b{display:inline-block}
+.pop{position:absolute;left:50%;top:30px;transform:translateX(-50%);font-weight:900;font-size:13px;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.7);animation:pop 1.3s ease-out forwards;pointer-events:none}
+.pop.up{color:var(--green)}.pop.dn{color:#ff8c7e}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-6px) scale(.8)}15%{opacity:1;transform:translate(-50%,2px) scale(1.08)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,20px)}}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.chip{display:inline-flex;align-items:center;gap:5px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:4px 9px 4px 6px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.chip svg{width:18px;height:18px;flex:none}
-.chip small{color:var(--mute);font-weight:500}
-.chip.warn{border-color:var(--red);animation:pulse 1s infinite}
-@keyframes pulse{50%{background:rgba(120,30,25,.85)}}
-.bar{display:inline-block;width:64px;height:8px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden;vertical-align:middle}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#7fd38b,#4fae62);border-radius:5px}
-.bar.lo i{background:linear-gradient(90deg,#ff8a70,#d8443c)}
-#menuBtn{position:fixed;z-index:6;top:calc(env(safe-area-inset-top,0px) + 6px);right:calc(env(safe-area-inset-right,0px) + 8px);width:46px;height:46px;border-radius:12px;background:var(--panel);border:1px solid var(--edge);display:grid;place-items:center}
+#stat{display:flex;gap:6px;align-items:stretch;max-width:100%}
+#stat > *{height:32px;border-radius:11px;display:flex;align-items:center;gap:5px;padding:0 9px;font-size:13px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+#stat svg{width:16px;height:16px;flex:none}
+#threat{position:relative;pointer-events:auto;overflow:visible;min-width:96px;transition:border-color .3s}
+#threat::after{content:"";position:absolute;inset:-7px -4px}
+#threat i{position:absolute;left:8px;right:8px;bottom:3px;height:3px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+#threat u{display:block;height:100%;background:var(--gold);border-radius:2px}
+#threat.soon{border-color:var(--amber);color:#ffe2b0}#threat.soon u{background:var(--amber)}
+#threat.now{border-color:var(--red);color:#fff;animation:throb .7s infinite}#threat.now u{background:var(--red)}
+#threat.fight{border-color:var(--red);min-width:150px}
+#threat.fight i{height:6px;bottom:4px;background:var(--red);left:34px;right:34px}#threat.fight u{background:var(--blue);border-radius:2px 0 0 2px}
+#threat.fight #thT{display:flex;justify-content:space-between;flex:1;padding-bottom:7px;font-size:12px}
+#threat .us{color:var(--blue)}#threat .them{color:#ff8c7e}
+@keyframes throb{50%{background:rgba(130,30,24,.95);transform:scale(1.05)}}
+.bar{display:inline-block;width:38px;height:7px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#8fe09c,#4fae62);border-radius:4px;transition:width .3s}
+.bar.lo i{background:linear-gradient(90deg,#ff9a80,#d8443c)}
+.hp.hit{animation:hpHit .4s}
+@keyframes hpHit{40%{border-color:var(--red);background:rgba(120,30,24,.9)}}
+#day{color:var(--mute);padding:0 8px}
+#vig{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 26px rgba(214,40,28,.6);transition:opacity .6s}
+#vig.on{animation:vig 1.1s infinite}
+@keyframes vig{0%,100%{opacity:.25}50%{opacity:.85}}
+#menuBtn{position:fixed;z-index:6;top:calc(var(--st) + 4px);right:calc(var(--sr) + 6px);width:44px;height:44px;border-radius:13px;display:grid;place-items:center}
 #menuBtn svg{width:22px;height:22px}
-#nav{position:fixed;z-index:6;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px calc(env(safe-area-inset-right,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px) calc(env(safe-area-inset-left,0px) + 8px);background:linear-gradient(to top,rgba(20,15,10,.92),rgba(20,15,10,.7));border-top:1px solid var(--edge)}
-#nav button{min-height:54px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:650;color:var(--mute)}
+/* ---- bottom navigation ---- */
+#nav{position:fixed;z-index:6;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:5px calc(var(--sr) + 6px) calc(var(--sb) + 5px) calc(var(--sl) + 6px);background:linear-gradient(180deg,rgba(40,29,19,.95),rgba(20,15,10,.97));border-top:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,232,170,.12)}
+#nav button{position:relative;min-height:52px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;font-weight:800;color:var(--mute)}
 #nav button svg{width:24px;height:24px}
 #nav button.on{background:var(--panel2);color:var(--gold);box-shadow:inset 0 0 0 1px var(--edge)}
-#sheet{position:fixed;z-index:6;left:calc(env(safe-area-inset-left,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 74px);max-height:min(56vh,560px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:14px 14px 10px;box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-@media(min-width:820px){#sheet{left:calc(env(safe-area-inset-left,0px) + 12px);right:auto;width:410px;max-height:calc(100vh - 190px)}#nav{left:50%;right:auto;transform:translateX(-50%);width:min(680px,100%);border:1px solid var(--edge);border-bottom:0;border-radius:16px 16px 0 0}}
-#sheet h2{margin:0 0 2px;font-size:24px;line-height:1.1;color:var(--gold);font-weight:700}
-#sheet .sub{color:var(--mute);margin:0 0 10px}
-.x{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--mute);font-size:22px}
-.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid rgba(242,193,78,.14)}
-.item b{font-size:15px}
-.item .d{color:var(--mute);font-size:12.5px}
-.costs{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.cost{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums}
+#nav button .dot{position:absolute;top:5px;left:calc(50% + 9px);width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #1b1410}
+/* ---- the sheet (one panel at a time) ---- */
+#sheet{position:fixed;z-index:6;left:calc(var(--sl) + 6px);right:calc(var(--sr) + 6px);bottom:calc(var(--sb) + 68px);max-height:min(45vh,420px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;border-radius:18px;padding:10px 12px 12px;animation:rise .18s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media(min-width:820px){#sheet{left:calc(var(--sl) + 12px);right:auto;width:400px;max-height:calc(100vh - 200px);bottom:calc(var(--sb) + 76px)}#nav{left:50%;right:auto;transform:translateX(-50%);width:min(640px,100%);border:1px solid var(--edge);border-bottom:0;border-radius:18px 18px 0 0}}
+#sheet h2{margin:0;font-size:25px;line-height:44px;height:44px;color:var(--gold)}
+#sheet .sub{color:var(--mute);margin:-4px 52px 8px 0;font-size:12.5px;font-weight:700;line-height:1.25}
+.x{position:absolute;right:6px;top:6px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--mute)}
+.x svg{width:18px;height:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.cb{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:8px;row-gap:1px;align-content:center;text-align:left;min-height:66px;padding:7px 9px;border-radius:14px;background:var(--panel2);box-shadow:inset 0 0 0 1px rgba(242,193,78,.2),0 2px 0 rgba(0,0,0,.4)}
+.cb.ok{box-shadow:inset 0 0 0 1.5px rgba(242,193,78,.75),0 2px 0 #7a5716}
+.cb.no{opacity:.62}
+.cb.done{box-shadow:inset 0 0 0 1.5px rgba(123,211,137,.6)}
+.cb:active{transform:translateY(1px)}
+.cb.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.cb .ci{grid-row:1/4;align-self:center;position:relative;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:rgba(242,193,78,.13);color:var(--gold)}
+.cb .ci svg{width:24px;height:24px}
+.cb .ci em{position:absolute;right:-5px;bottom:-5px;min-width:18px;padding:0 4px;height:17px;border-radius:9px;background:#1b1410;box-shadow:0 0 0 1px var(--edge);font:800 11px/17px "MW Text",system-ui,sans-serif;color:var(--ink);text-align:center}
+.cb b{font-size:14px;line-height:1.15;font-weight:800}
+.cb .d{color:var(--mute);font-size:11.5px;line-height:1.2;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cb.wide{grid-column:1/-1}
+.costs{display:flex;gap:7px;flex-wrap:wrap;align-items:center;min-height:17px}
+.cost{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums}
 .cost svg{width:14px;height:14px}
-.cost.no{color:var(--red)}
-.btn{min-height:44px;min-width:92px;padding:0 14px;border-radius:11px;background:linear-gradient(#f6cd63,#d9a335);color:#2a1a08;font-weight:750;box-shadow:0 2px 0 #8a6219}
+.cost.no{color:#ff8c7e}
+.arrow{width:14px;height:14px;opacity:.7}
+.btn{min-height:44px;min-width:92px;padding:0 14px;border-radius:13px;background:linear-gradient(#f8d36b,#dba536);color:#2a1a08;font-weight:800;box-shadow:0 2px 0 #7a5716,inset 0 1px 0 rgba(255,255,255,.45)}
 .btn:active{transform:translateY(1px);box-shadow:none}
 .btn.alt{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge)}
-.btn.red{background:linear-gradient(#ef6d5f,#c3392f);color:#fff;box-shadow:0 2px 0 #7d2019}
-.btn[disabled]{opacity:.38;pointer-events:none}
-.wide{width:100%;margin-top:10px}
-.forts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 8px}
-.fort{border-radius:12px;padding:8px;background:var(--panel2);border:1px solid rgba(255,255,255,.08);text-align:left;min-height:64px}
-.fort.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
-.fort b{display:block;font-size:14px}
-.fort span{font-size:12px;color:var(--mute)}
+.btn.red{background:linear-gradient(#f37262,#c3392f);color:#fff;box-shadow:0 2px 0 #7d2019}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.wide{width:100%;margin-top:8px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 8px}
+.tabs button{min-height:44px;border-radius:12px;background:rgba(0,0,0,.25);color:var(--mute);font-weight:800;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.tabs button.on{background:var(--panel2);color:var(--gold);box-shadow:inset 0 0 0 1px var(--edge)}
+.forts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 8px}
+.fort{border-radius:13px;padding:6px 8px;background:var(--panel2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);text-align:left;min-height:56px}
+.fort.sel{box-shadow:inset 0 0 0 2px var(--gold)}
+.fort b{display:block;font-size:14px;font-weight:800}
+.fort span{display:block;font-size:11.5px;color:var(--mute)}
+.fort .pips{letter-spacing:2px;color:var(--red);font-size:10px}
 .fort.won b{color:var(--blue)}
-.pick{display:grid;grid-template-columns:minmax(0,1fr) 44px 52px 44px;gap:6px;align-items:center;padding:6px 0}
-.pick .n{text-align:center;font-weight:750;font-variant-numeric:tabular-nums}
-.sq{height:44px;border-radius:10px;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--edge);font-size:20px;font-weight:700}
-.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.views .btn{width:100%}
-.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;background:rgba(105,199,122,.2);color:var(--green);margin-left:4px}
-.tag.bad{background:rgba(232,88,79,.2);color:var(--red)}
-.note{font-size:12.5px;color:var(--mute);margin:6px 0 0}
-#toasts{position:fixed;z-index:7;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 86px);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(92vw,440px)}
-.toast{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:8px 14px;font-weight:600;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4);animation:tin .25s ease-out}
+.odds{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:12.5px}
+.odds .bar{flex:1;height:8px}.odds .bar i{background:var(--blue)}
+.odds b.g{color:var(--green)}.odds b.a{color:var(--amber)}.odds b.r{color:#ff8c7e}
+.pick{display:grid;grid-template-columns:28px minmax(0,1fr) 44px 34px 44px;gap:6px;align-items:center;padding:2px 0}
+.pick svg{width:24px;height:24px;color:var(--gold)}
+.pick .d{color:var(--mute);font-size:11.5px;display:block}
+.pick .n{text-align:center;font-weight:900;font-size:16px;font-variant-numeric:tabular-nums}
+.sq{height:44px;border-radius:12px;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--edge);font-size:22px;font-weight:800;line-height:1}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.views .btn{width:100%;min-width:0;padding:0 6px;font-size:13px}
+.menu2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.menu2 .btn{width:100%;min-width:0}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:6px;background:rgba(123,211,137,.2);color:var(--green);margin-left:5px;vertical-align:1px}
+.tag.bad{background:rgba(239,90,76,.2);color:#ff8c7e}
+.note{font-size:12.5px;color:var(--mute);margin:6px 0 0;font-weight:700}
+.rank{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 10px;align-items:center;margin:0 0 8px;padding:8px 10px;border-radius:14px;background:rgba(0,0,0,.25)}
+.rank svg{grid-row:1/3;width:40px;height:40px;color:var(--gold)}
+.rank b{font-size:17px}.rank .bar{width:100%;height:7px}.rank .bar i{background:linear-gradient(90deg,#f8d36b,#dba536)}
+.rank small{color:var(--mute);font-weight:700;font-size:11.5px}
+/* ---- feed: big moments and small messages ---- */
+#toasts{position:fixed;z-index:7;left:50%;transform:translateX(-50%);top:calc(var(--st) + 92px);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(94vw,440px)}
+.toast{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:7px 13px;font-weight:700;font-size:13.5px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.4);animation:tin .25s ease-out}
 .toast.bad{border-color:var(--red)}
 .toast.good{border-color:var(--green)}
 @keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+#banner{pointer-events:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;min-width:min(88vw,340px);max-width:100%;padding:9px 12px 10px 16px;border-radius:16px;text-align:left;animation:ban .45s cubic-bezier(.2,1.5,.4,1)}
+#banner h4,#banner p{grid-column:1}
+#banner h4{margin:0;font-size:23px;line-height:1.05;color:var(--gold)}
+#banner p{margin:0;font-size:13px;color:var(--ink);font-weight:700}
+#banner .btn{grid-row:1/3;grid-column:2;min-width:74px}
+#banner.bad{border-color:var(--red)}#banner.bad h4{color:#ffb0a4}
+#banner.win{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,193,78,.35),0 10px 30px rgba(0,0,0,.5)}
+@keyframes ban{from{opacity:0;transform:translateY(-14px) scale(.9)}}
+/* ---- fort names over the land ---- */
 #labels{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
-.flabel{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;background:var(--panel);border:1px solid rgba(232,88,79,.6);border-radius:10px;padding:6px 12px;min-height:44px;min-width:44px;font-size:12.5px;font-weight:700;white-space:nowrap;text-align:center;line-height:1.2}
-.flabel small{display:block;font-weight:500;color:var(--mute)}
-.flabel.won{border-color:rgba(91,149,255,.7)}
-.ov{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 24px) calc(env(safe-area-inset-right,0px) + 20px) calc(env(safe-area-inset-bottom,0px) + 34px) calc(env(safe-area-inset-left,0px) + 20px);overflow:auto;background:linear-gradient(to top,rgba(18,12,8,.92) 0%,rgba(18,12,8,.55) 40%,rgba(18,12,8,0) 70%)}
-.ov h1{margin:0;font-size:clamp(46px,11vw,92px);line-height:1;letter-spacing:-.01em;color:var(--gold);text-shadow:0 3px 0 #6b4a12,0 10px 30px rgba(0,0,0,.6)}
-.ov p{max-width:460px;margin:12px auto 18px;color:var(--ink);font-size:16px;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.flabel{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;background:var(--panel);border:1px solid rgba(239,90,76,.7);border-radius:12px;padding:5px 12px;min-height:44px;min-width:44px;font-size:13px;font-weight:800;white-space:nowrap;text-align:center;line-height:1.2;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.flabel small{display:block;font-weight:700;color:var(--mute);font-size:11px}
+.flabel.won{border-color:rgba(106,166,255,.8)}
+.flabel.warn{animation:throb .8s infinite;border-color:var(--red)}.flabel.warn small{color:#ffb0a4}
+/* ---- overlays ---- */
+.ov{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:calc(var(--st) + 24px) calc(var(--sr) + 20px) calc(var(--sb) + 30px) calc(var(--sl) + 20px);overflow:auto;background:linear-gradient(to top,rgba(18,12,8,.94) 0%,rgba(18,12,8,.6) 38%,rgba(18,12,8,0) 68%)}
+.ov h1{margin:0;font-size:clamp(50px,13.5vw,104px);line-height:.95;color:var(--gold);text-shadow:0 3px 0 #6b4a12,0 10px 30px rgba(0,0,0,.6)}
+.ov .crest{width:clamp(54px,14vw,84px);height:auto;margin-bottom:6px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.ov p{max-width:440px;margin:10px auto 16px;color:var(--ink);font-size:15.5px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .ov .row{justify-content:center;gap:10px}
 .ov .btn{min-width:150px;min-height:50px;font-size:16px}
 .ov.dim{justify-content:center;background:rgba(14,10,6,.78)}
-.card{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:18px;max-width:460px;width:100%;text-align:left;margin:auto 0}
+.ov.soft{justify-content:flex-end;background:linear-gradient(to top,rgba(14,10,6,.85),rgba(14,10,6,0) 60%)}
+.card{border-radius:18px;padding:16px;max-width:460px;width:100%;text-align:left;margin:auto 0}
+.ov.soft .card{margin:0}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 4px}
-.seg button{min-height:64px;border-radius:12px;padding:8px 10px;background:var(--panel2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);text-align:left}
-.seg button b{display:block;font-size:16px}
+.seg button{min-height:64px;border-radius:13px;padding:8px 10px;background:var(--panel2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);text-align:left}
+.seg button b{display:block;font-size:16px;font-weight:800}
 .seg button span{display:block;font-size:12.5px;color:var(--mute)}
 .seg button.on{box-shadow:inset 0 0 0 2px var(--gold)}
 .seg button.on b{color:var(--gold)}
-
-.card h3{margin:0 0 8px;font-size:22px;color:var(--gold)}
+.card h3{margin:0 0 8px;font-size:26px;line-height:1.1;color:var(--gold)}
 .card ul{margin:0;padding-left:18px}
-.card li{margin:5px 0}
-#loading{font-size:14px;color:var(--mute);margin-top:6px}
-#err{position:fixed;z-index:30;left:50%;pointer-events:none;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);background:#3a1512;border:1px solid var(--red);border-radius:12px;padding:10px 14px;max-width:90vw;display:none;font-weight:600}
+.card li{margin:5px 0;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.stats div{border-radius:12px;background:rgba(0,0,0,.28);padding:7px 4px;text-align:center;font-size:11.5px;color:var(--mute)}
+.stats b{display:block;font-size:19px;color:var(--ink);font-weight:900}
+#loading{font-size:14px;color:var(--mute);margin-top:6px;min-height:19px}
+#err{position:fixed;z-index:30;left:50%;pointer-events:none;bottom:calc(var(--sb) + 90px);transform:translateX(-50%);background:#3a1512;border:1px solid var(--red);border-radius:12px;padding:10px 14px;max-width:90vw;display:none;font-weight:700}
 #confirm{z-index:22}#help{z-index:23}
+/* ---- first-run guide ---- */
+#coach{position:fixed;z-index:9;left:50%;transform:translateX(-50%);top:calc(var(--st) + 92px);width:min(92vw,400px);border-radius:16px;padding:10px 12px 8px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,193,78,.28),0 10px 26px rgba(0,0,0,.5)}
+#coach p{margin:0;font-size:16px;line-height:1.25;font-weight:800}
+#coach .dots{display:flex;gap:5px;align-items:center}
+#coach .dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2)}
+#coach .dots i.d{background:var(--green)}#coach .dots i.c{background:var(--gold);box-shadow:0 0 0 2px rgba(242,193,78,.3)}
+#coach .skip{grid-column:2;grid-row:1/3;min-width:54px;min-height:44px;border-radius:11px;color:var(--mute);font-size:13px;font-weight:800;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+#coach .go{grid-column:2;grid-row:1/3;min-width:76px}
+#coach.yay{animation:yay .5s}#coach.yay p{color:var(--green)}
+@keyframes yay{30%{transform:translateX(-50%) scale(1.07)}}
+#ptr{position:fixed;z-index:8;pointer-events:none;border-radius:16px;box-shadow:0 0 0 3px var(--gold),0 0 0 9999px rgba(10,7,4,.0);animation:ptr 1s infinite}
+#ptr::after{content:"";position:absolute;left:50%;top:-30px;width:22px;height:22px;margin-left:-11px;background:var(--gold);clip-path:polygon(50% 100%,0 35%,30% 35%,30% 0,70% 0,70% 35%,100% 35%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));animation:bob .7s infinite}
+#ptr.below::after{top:auto;bottom:-30px;transform:rotate(180deg)}
+@keyframes ptr{50%{box-shadow:0 0 0 3px var(--gold),0 0 0 10px rgba(242,193,78,.28)}}
+@keyframes bob{50%{margin-top:-7px}}
+#hand{position:fixed;z-index:8;left:50%;top:46%;width:54px;height:54px;margin:-27px 0 0 -27px;pointer-events:none;animation:drag 2.2s ease-in-out infinite;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+@keyframes drag{0%,100%{transform:translateX(-64px)}50%{transform:translateX(64px)}}
+body.coach #toasts{top:calc(var(--st) + 178px)}
+body:not(.play) #hud,body:not(.play) #nav,body:not(.play) #menuBtn{visibility:hidden}
 [hidden]{display:none!important}
 @media(orientation:landscape) and (max-height:520px){.ov h1{font-size:44px}.ov p{margin:6px auto 10px}}
-@media(max-width:520px){#hud{padding-right:calc(env(safe-area-inset-right,0px) + 8px);gap:5px}#stat{padding-right:52px}#menuBtn{top:calc(env(safe-area-inset-top,0px) + 40px);width:44px;height:44px}.row{gap:4px}.chip{padding:3px 6px 3px 4px;font-size:12.5px;gap:3px}.chip svg{width:15px;height:15px}.bar{width:38px}.long{display:none}#toasts{top:calc(env(safe-area-inset-top,0px) + 92px)}}
+@media(max-width:400px){.cell{padding:0 6px;font-size:13px;gap:3px}.cell svg{width:15px;height:15px}#stat > *{padding:0 7px;font-size:12.5px}.bar{width:30px}}
+@media(max-width:340px){.cell small{display:none}#day{display:none}}
+@media(prefers-reduced-motion:reduce){#threat.now,.flabel.warn,#vig.on,#ptr,#ptr::after,#hand{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="labels"></div>
+<div id="vig"></div>
 
 <div id="hud">
-  <div class="row" id="res"></div>
-  <div class="row" id="stat"></div>
+  <div id="res" class="pn"></div>
+  <div id="stat">
+    <button id="threat" class="pn" aria-label="Next attack"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 16L15 5M13 3h4v4M6 12l2 2M3 17l2-2"/></svg><span id="thT"></span><i><u></u></i></button>
+    <span class="pn hp" id="hpGate" aria-label="Gate"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 18V9a6 6 0 0112 0v9"/><path d="M8 18V9M12 18V9M4 13h12"/></svg><span class="bar"><i></i></span></span>
+    <span class="pn hp" id="hpKeep" aria-label="Castle"><svg viewBox="0 0 20 20" fill="#f2c14e" stroke="#8a6219" stroke-width="1.2" stroke-linejoin="round"><path d="M3 15l-1-8 4.5 3L10 4l3.5 6L18 7l-1 8z"/></svg><span class="bar"><i></i></span></span>
+    <span class="pn" id="day"></span>
+  </div>
 </div>
-<button id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<button id="menuBtn" class="pn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <div id="toasts"></div>
-<div id="sheet" hidden></div>
+<div id="sheet" class="pn" hidden></div>
+<div id="coach" class="pn" hidden></div>
+<div id="ptr" hidden></div>
+<svg id="hand" hidden viewBox="0 0 48 48"><path d="M19 22V9a3.5 3.5 0 017 0v10l9.5 2.2A4.5 4.5 0 0139 25.6V31c0 7-4.5 12-11.5 12h-2c-4 0-6.5-1.6-8.6-4.6l-6.5-9.2a3.3 3.3 0 015-4.3z" fill="#f8f0e0" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round"/></svg>
 
 <nav id="nav">
   <button data-p="army"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.3-7 10-3.8-1.7-7-5-7-10V6z"/><path d="M12 7v10M8.5 11h7"/></svg>Army</button>
@@ -123,8 +232,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 </nav>
 
 <div class="ov" id="start">
+  <svg class="crest" viewBox="0 0 64 64"><path d="M32 3l24 7v20c0 15-10 25-24 31C18 55 8 45 8 30V10z" fill="#2a5fd0" stroke="#f2c14e" stroke-width="3" stroke-linejoin="round"/><path d="M20 44V26h4v-5h4v5h8v-5h4v5h4v18z" fill="#f8f0e0"/><path d="M29 44v-8a3 3 0 016 0v8z" fill="#2a1a08"/><path d="M12 47c5 3 9-3 13 0s9-3 14 0 8-3 13 0" fill="none" stroke="#9fd0ff" stroke-width="3" stroke-linecap="round"/></svg>
   <h1 class="serif">Moatwarden</h1>
-  <p>Guard your king and queen. Grow your villages, dig the mine, trade for gold, and raid the enemy forts until the whole land is yours.</p>
+  <p>Guard your king and queen. Grow the village, trade for gold and raid the three enemy forts until the whole land is yours.</p>
   <div class="row">
     <button class="btn" id="bContinue" hidden>Continue</button>
     <button class="btn" id="bNew">New kingdom</button>
@@ -133,24 +243,24 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
   <div id="loading">Building the kingdom…</div>
 </div>
 <div class="ov dim" id="help" hidden>
-  <div class="card">
+  <div class="card pn">
     <h3 class="serif">How to play</h3>
     <ul>
-      <li><b>Drag</b> to look around, <b>pinch or scroll</b> to zoom, two fingers to move.</li>
-      <li><b>Army:</b> hire spearmen (beat horses), knights on horses (fast) and archers. Put archers on the wall.</li>
-      <li>Enemy forts attack every few minutes. Your soldiers march out of the gate to fight. If the castle falls, the king and queen are lost.</li>
-      <li><b>Raid:</b> send soldiers to an enemy fort to steal gold, food, treasure and people. Win enough raids and their palace becomes yours.</li>
-      <li><b>Trade:</b> send wagons to River Port to swap food, stone and treasure for gold. Your people also make gold in the market.</li>
-      <li><b>Build:</b> dig deeper in the mine, build houses for more people, plant farms, fix the gate.</li>
-      <li>Tap an enemy fort's name to plan a raid. Tap the castle to see the king and queen.</li>
+      <li><b>Drag</b> to look around, <b>pinch</b> to zoom, two fingers to move.</li>
+      <li><b>Army:</b> hire spearmen (they beat horses), fast knights and archers. Put archers on the wall.</li>
+      <li>The enemy attacks every few minutes. Your soldiers march out of the gate to fight. If the castle falls, the king and queen are lost.</li>
+      <li><b>Raid:</b> send soldiers to an enemy fort to win gold, food, treasure and people. Win enough raids and the fort is yours.</li>
+      <li><b>Trade:</b> send wagons to River Port to swap food, stone and treasure for gold.</li>
+      <li><b>Build:</b> dig the mine, build houses, plant farms, fix the gate, and raise royal works for glory.</li>
     </ul>
     <button class="btn wide" id="bHelpOk">Got it</button>
   </div>
 </div>
 <div class="ov dim" id="menu" hidden>
-  <div class="card" style="min-width:min(92vw,340px)">
+  <div class="card pn" style="min-width:min(92vw,340px)">
     <h3 class="serif">Menu</h3>
-    <div class="views">
+    <p class="note" id="menuRank" style="margin:-4px 0 10px"></p>
+    <div class="menu2">
       <button class="btn alt" data-m="pause">Pause</button>
       <button class="btn alt" data-m="speed">Speed ×1</button>
       <button class="btn alt" data-m="quality">Quality: High</button>
@@ -163,7 +273,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
   </div>
 </div>
 <div class="ov dim" id="confirm" hidden>
-  <div class="card">
+  <div class="card pn">
     <h3 class="serif">New kingdom</h3>
     <p style="margin:0;text-align:left;font-size:15px">Choose how hard the enemy attacks.</p>
     <div class="seg" id="diffPick">
@@ -175,9 +285,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
   </div>
 </div>
 <div class="ov dim" id="endOv" hidden>
-  <div class="card" style="text-align:center">
-    <h3 class="serif" id="endT" style="font-size:30px"></h3>
-    <p id="endP" style="margin:0 0 12px;font-size:15px"></p>
+  <div class="card pn" style="text-align:center">
+    <h3 class="serif" id="endT" style="font-size:32px"></h3>
+    <p id="endP" style="margin:0 auto 12px;font-size:15px"></p>
+    <div class="stats" id="endS" hidden></div>
     <div class="row" style="justify-content:center"><button class="btn" id="endB"></button><button class="btn alt" id="endB2" hidden></button></div>
   </div>
 </div>
@@ -320,6 +431,14 @@ function makeStripes() {
   const N = 64, c = cv(N), g = c.getContext('2d');
   for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#ffffff' : '#9a9a9a'; g.fillRect(i * 8, 0, 8, N); }
   return tex(c, true);
+}
+function makeBannerTex() {
+  // royal blue cloth with gold edges and the tower crest near the hanging end (u runs along the length)
+  const c = cv(256), g = c.getContext('2d'); c.height = 64;
+  g.fillStyle = '#2456c8'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#f2c14e'; g.fillRect(0, 0, 256, 5); g.fillRect(0, 59, 256, 5); g.fillRect(244, 0, 12, 64); g.fillRect(0, 0, 6, 64);
+  g.fillStyle = '#1c3f96'; for (let i = 0; i < 5; i++) g.fillRect(24 + i * 34, 5, 14, 54);
+  g.fillStyle = '#f2c14e'; g.fillRect(196, 20, 30, 24); for (const y of [16, 28, 40]) g.fillRect(188, y, 10, 8); g.fillStyle = '#2456c8'; g.fillRect(206, 28, 9, 8);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 function makeSoft() {
   const N = 64, c = cv(N), g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -488,6 +607,8 @@ const M = {
   wheat: new THREE.MeshStandardMaterial({ map: T.wheat, roughness: .95 }),
   roof: new THREE.MeshStandardMaterial({ map: T.tiles, roughness: .78 }),
   awning: new THREE.MeshStandardMaterial({ map: T.stripes, vertexColors: true, roughness: .8 }),
+  goldRoof: new THREE.MeshStandardMaterial({ map: T.tiles, color: 0xffc640, metalness: .9, roughness: .3 }),
+  banner: new THREE.MeshStandardMaterial({ map: makeBannerTex(), roughness: .75, side: THREE.DoubleSide }),
   vc: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72, metalness: .08 }),
   vcFlat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, flatShading: true }),
   blueFlag: new THREE.MeshStandardMaterial({ color: 0x2456c8, roughness: .7, side: THREE.DoubleSide }),
@@ -701,6 +822,7 @@ const TORCH_POS = [[-4.6, 7.5, 42.6], [4.6, 7.5, 42.6], [-3, 5, 11.6], [3, 5, 11
 /* ================= the keep + royals ================= */
 const KEEP_TOP = 33.2;
 const royals = new THREE.Group();
+let keepRoofs = null;
 {
   const g = [], roofs = [], win = [];
   g.push(box(24, 2.4, 24, 0, 2.2, 0));
@@ -719,7 +841,7 @@ const royals = new THREE.Group();
     for (const o of [-6, 0, 6]) if (!(nz === 1 && o === 0)) win.push(box(1.3, 2.6, .3, nx * 11.05 + Math.cos(ry) * o, 14, nz * 11.05 - Math.sin(ry) * o, ry));
   }
   const keep = meshOf(g, M.stone); pickable(keep, { kind: 'keep' });
-  meshOf(roofs, M.slate);
+  keepRoofs = meshOf(roofs, M.slate);
   meshOf(win, M.glow, false, false);
   const door = new THREE.Mesh(new THREE.BoxGeometry(4.2, 6, .5), M.wood); door.position.set(0, 4.4, 11.1); scene.add(door);
   // royal terrace (merged: one gold mesh, one velvet mesh)
@@ -772,8 +894,9 @@ const royals = new THREE.Group();
 // Same wave as Pedro's CPU version (two sines growing toward the free edge), computed in the
 // vertex shader with an analytic normal, so nothing is rebuilt on the CPU each frame.
 const flags = [], flagTime = { value: 0 };
+let flagT = 0;
 let flagPoles = [];   // poles of the flags made at start-up are merged into one mesh after the forts are built
-for (const fm of [M.blueFlag, M.redFlag]) fm.onBeforeCompile = sh => {
+for (const fm of [M.blueFlag, M.redFlag, M.banner]) fm.onBeforeCompile = sh => {
   sh.uniforms.uFlagT = flagTime;
   sh.vertexShader = 'uniform float uFlagT;\nattribute vec2 aFlag;\n' + sh.vertexShader
     .replace('#include <beginnormal_vertex>', `float fk = position.x / aFlag.x;
@@ -1056,9 +1179,9 @@ function geoKnight(team) {
   return mergeGeometries(P);
 }
 const UTYPES = {
-  spear: { name: 'Spearman', plural: 'Spearmen', hp: 110, dmg: 13, range: 2.3, speed: 6, cd: 1, cost: { gold: 25, food: 15, people: 1 }, desc: 'Strong against horses' },
-  knight: { name: 'Knight', plural: 'Knights', hp: 210, dmg: 21, range: 2.9, speed: 10, cd: 1.2, cost: { gold: 70, food: 30, people: 1 }, desc: 'Rides a horse, fast and tough' },
-  archer: { name: 'Archer', plural: 'Archers', hp: 65, dmg: 11, range: 24, speed: 6, cd: 1.7, ranged: true, cost: { gold: 35, food: 15, people: 1 }, desc: 'Shoots arrows from far away' },
+  spear: { name: 'Spearman', plural: 'Spearmen', hp: 110, dmg: 13, range: 2.3, speed: 6, cd: 1, cost: { gold: 25, food: 15, people: 1 }, desc: 'Beats horses' },
+  knight: { name: 'Knight', plural: 'Knights', hp: 210, dmg: 21, range: 2.9, speed: 10, cd: 1.2, cost: { gold: 70, food: 30, people: 1 }, desc: 'Fast and tough' },
+  archer: { name: 'Archer', plural: 'Archers', hp: 65, dmg: 11, range: 24, speed: 6, cd: 1.7, ranged: true, cost: { gold: 35, food: 15, people: 1 }, desc: 'Shoots from afar' },
   peasant: { name: 'Villager', hp: 30, dmg: 0, range: 0, speed: 4.6, cd: 1 }
 };
 const IM = {};
@@ -1114,10 +1237,10 @@ function puff(x, y, z, dark, size = 2) { spark(x, y, z, .6 + Math.random() * .4,
 function dust(x, y, z, n = 3, col = 0xb9a583, size = 1.3) { for (let i = 0; i < n; i++) spark(x + rnd(.5), y + .2, z + rnd(.5), rnd(1.2), .5 + Math.random() * .9, rnd(1.2), .7 + Math.random() * .6, size * (.7 + Math.random() * .6), 1.6, col, .42, 0, 0, 1.5, false); }
 function hitSparks(x, y, z, n = 4) { for (let i = 0; i < n; i++) spark(x, y, z, rnd(4), 1.5 + Math.random() * 3.5, rnd(4), .22 + Math.random() * .22, .32, -.6, i % 2 ? 0xffe9a8 : 0xffb04a, 1, .25, 14, 0, true); }
 function flame(x, y, z, size = 1) { spark(x + rnd(.12 * size), y, z + rnd(.12 * size), rnd(.25), 1.6 + Math.random() * 1.2, rnd(.25), .32 + Math.random() * .25, .75 * size, -.75, Math.random() < .5 ? 0xff8a2a : 0xffc24a, .8, 0, 0, 0, true); }
-const FW_COLS = [0xffd75a, 0x6ab8ff, 0xff6a5a, 0x8cff9a, 0xffa6f0, 0xffffff];
-function firework(x, y, z, col = FW_COLS[Math.floor(Math.random() * FW_COLS.length)], n = 26, power = 9) {
-  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, e = Math.acos(rnd(1)), s = power * (.55 + Math.random() * .45); spark(x, y, z, Math.sin(e) * Math.cos(a) * s, Math.cos(e) * s, Math.sin(e) * Math.sin(a) * s, 1 + Math.random() * .7, .7, -.25, col, 1, .1, 5, 1.6, true); }
-  spark(x, y, z, 0, 0, 0, .35, 9, 2, col, .5, 0, 0, 0, true);
+const FW_COLS = [0xffb81c, 0x2f8cff, 0xff3a26, 0x3cf06a, 0xff4fd8, 0xfff2c0];
+function firework(x, y, z, col = FW_COLS[Math.floor(Math.random() * FW_COLS.length)], n = 26, power = 11) {
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, e = Math.acos(rnd(1)), s = power * (.55 + Math.random() * .45); spark(x, y, z, Math.sin(e) * Math.cos(a) * s, Math.cos(e) * s, Math.sin(e) * Math.sin(a) * s, 1 + Math.random() * .7, 1.15, -.3, col, .9, .45, 5, 1.6, true); }
+  spark(x, y, z, 0, 0, 0, .3, 9, 1.5, col, .22, 0, 0, 0, true);
 }
 function confetti(x, y, z, n = 30, spread = 6) { for (let i = 0; i < n; i++) spark(x + rnd(spread), y + Math.random() * 3, z + rnd(spread), rnd(2), 2 + Math.random() * 4, rnd(2), 2.2 + Math.random() * 1.6, .34, 0, FW_COLS[i % 5], 1, .8, 5, 1.2, false); }
 // glows that are simply there (torches, lit windows, lanterns): drawn straight into the additive batch
@@ -1141,6 +1264,13 @@ function flushFX() {
   fxN.m.material.uniforms.uTint.value.copy(AMB);
 }
 const FXHOOKS = [];   // extra per-frame effects (celebrations, royal works) register here
+const fwQueue = [];
+function fireworks(x, y, z, n, secs, spread) { for (let i = 0; i < n; i++) fwQueue.push({ t: flagT + .15 + Math.random() * secs, x: x + rnd(spread), y: y + rnd(spread * .35), z: z + rnd(spread) }); }
+FXHOOKS.push(() => { for (let i = fwQueue.length - 1; i >= 0; i--) if (flagT >= fwQueue[i].t) { const q = fwQueue[i]; firework(q.x, q.y, q.z); sfx.boom(); fwQueue.splice(i, 1); } });
+// beacons on the wall burn day and night
+FXHOOKS.push((dt, t) => { for (const [x, y, z] of BRAZIERS) { if (Math.random() < dt * 16) flame(x, y, z, 1.5); glowAt(x, y + .4, z, 4 + NIGHT * 4, 0xff8a3a, .2 + NIGHT * .3); } });
+// the fountain sparkles
+FXHOOKS.push(dt => { if (W('fountain') && Math.random() < dt * 14) spark(FOUNTAIN.x + rnd(.3), 6.9, FOUNTAIN.z + rnd(.3), rnd(1.2), 2.2 + Math.random(), rnd(1.2), .9, .3, 0, 0xdff2ff, .8, .2, 7, 0, false); });
 const birdIM = new THREE.InstancedMesh(mergeGeometries([part(new THREE.BoxGeometry(.9, .05, .3), 0x222222, [-.42, 0, 0], [0, 0, .3]), part(new THREE.BoxGeometry(.9, .05, .3), 0x222222, [.42, 0, 0], [0, 0, -.3])]), M.vc, 14);
 birdIM.frustumCulled = false; scene.add(birdIM);
 const birds = Array.from({ length: 14 }, (_, i) => ({ r: 30 + Math.random() * 60, a: Math.random() * 6.28, y: 48 + Math.random() * 30, s: .12 + Math.random() * .1, ph: Math.random() * 6 }));
@@ -1156,6 +1286,71 @@ function makeWagon() {
 const wagons = [makeWagon(), makeWagon(), makeWagon()];
 const TRADE_PATH = [[10, 22], [0, 30], [0, 50], [0, 64], [30, 70], [60, 70], [160, 62], [250, 44], [345, 30]];
 
+/* ================= royal works and trophies ================= */
+// Late-game gold has somewhere to go: works that change how the castle looks and give a small
+// edge, and a trophy on the keep terrace for every captured fort. A handful of merged meshes.
+const worksGrp = new THREE.Group(); scene.add(worksGrp);
+const BRAZIERS = [], OBS_WORKS = [], workFlags = [];
+const BELL = { x: 21, z: -23 }, FOUNTAIN = { x: 0, z: 17 };
+const W = k => (S && S.works && S.works[k]) || 0;
+function makeBanner(x, yTop, z, len, wid, ry) {
+  const g = new THREE.PlaneGeometry(len, wid, 14, 4); g.translate(len / 2, 0, 0);
+  const n = g.attributes.position.count, af = new Float32Array(n * 2), ph = Math.random() * 6; for (let i = 0; i < n; i++) { af[i * 2] = len; af[i * 2 + 1] = ph; }
+  g.setAttribute('aFlag', new THREE.BufferAttribute(af, 2));
+  const m = new THREE.Mesh(g, M.banner); m.castShadow = true; m.rotation.z = -Math.PI / 2;
+  const grp = new THREE.Group(); grp.position.set(x, yTop, z); grp.rotation.y = ry; grp.add(m); return grp;
+}
+function rebuildWorks() {
+  while (worksGrp.children.length) { const c = worksGrp.children[0]; worksGrp.remove(c); c.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  for (const f of workFlags) { scene.remove(f.grp); f.mesh.geometry.dispose(); } workFlags.length = 0;
+  BRAZIERS.length = 0; OBS_WORKS.length = 0;
+  const stone = [], gold = [], vc = [], iron = [], slate = [], wood = [];
+  if (W('fountain')) {
+    const { x, z } = FOUNTAIN;
+    stone.push(cyl(2.7, 2.9, 1.1, 20, x, 2.75, z), cyl(.45, .6, 3.2, 10, x, 4.8, z), cyl(1.4, .5, .5, 14, x, 6.4, z));
+    gold.push(new THREE.CylinderGeometry(.34, .42, 1.2, 8).translate(x, 7.2, z), new THREE.ConeGeometry(.55, .8, 8).translate(x, 8.2, z));
+    const wtr = new THREE.Mesh(new THREE.CircleGeometry(2.45, 20).rotateX(-Math.PI / 2).translate(x, 3.22, z), waterLo.material); worksGrp.add(wtr);
+    OBS_WORKS.push({ x, z, r: 3.5 });
+  }
+  if (W('bell')) {
+    const { x, z } = BELL;
+    stone.push(box(5.6, 5.4, 8, x, 4.6, z - 1.5), box(3.6, 11.4, 3.6, x, 7.6, z + 4.2), box(4, .5, 4, x, 13.5, z + 4.2));
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) stone.push(box(.6, 3, .6, x + sx * 1.5, 15.2, z + 4.2 + sz * 1.5));
+    { const r = roofPrism(8.4, 6.6, 3).rotateY(Math.PI / 2).translate(x, 7.3 + 1, z - 1.5); worldUV(r, 1 / 3); slate.push(r); }
+    slate.push(cone(3.2, 4.6, 4, 0, 16.7 + 2.3, 0).rotateY(Math.PI / 4).translate(x, 0, z + 4.2));
+    gold.push(new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI * .6).translate(x, 14.9, z + 4.2), new THREE.CylinderGeometry(1.08, 1.08, .14, 14).translate(x, 14.55, z + 4.2), new THREE.SphereGeometry(.3, 8, 6).translate(x, 21.5, z + 4.2));
+    wood.push(box(1.3, 2.4, .2, x - 2.82, 3.1, z - 1.5, Math.PI / 2, 1 / 3));
+    OBS_WORKS.push({ x, z: z - 1, r: 5.4 }, { x, z: z + 4, r: 3.4 });
+  }
+  BELL_COL.top = W('bell') ? 17 : -99;
+  if (W('beacons')) {
+    const spots = []; for (const th of TOWER_ANG) spots.push(th + .19); spots.push(.33, -.33);
+    for (const th of spots) { const x = 38.9 * Math.sin(th), z = 38.9 * Math.cos(th);
+      iron.push(new THREE.CylinderGeometry(.09, .14, 2.3, 6).translate(x, 13.35, z), new THREE.CylinderGeometry(.62, .3, .45, 10).translate(x, 14.7, z)); BRAZIERS.push([x, 15.05, z]); }
+  }
+  for (let i = 0; i < W('hall'); i++) {
+    const x = -21.2, z = -2.6 + i * 3.3;
+    vc.push(part(new THREE.CylinderGeometry(.09, .11, 6.4, 6), 0x6b4a2e, [x, 5.4, z]), part(new THREE.BoxGeometry(.06, 1.5, 1.9), 0x2f66e6, [x, 7.6, z + 1.05]), part(new THREE.BoxGeometry(.07, .28, 1.9), 0xf2c14e, [x, 8.24, z + 1.05]));
+    gold.push(new THREE.ConeGeometry(.2, .6, 6).translate(x, 8.9, z));
+  }
+  if (keepRoofs) keepRoofs.material = W('gilded') ? M.goldRoof : M.slate;
+  if (W('gilded')) for (const sx of [-1, 1]) for (const sz of [-1, 1]) gold.push(new THREE.SphereGeometry(.42, 10, 8).translate(sx * 11, 34.9, sz * 11));
+  if (W('banners')) {
+    for (const sx of [-1, 1]) worksGrp.add(makeBanner(sx * 3.1, 19.6, 11.65, 9.6, 2.5, 0));
+    for (const sx of [-1, 1]) worksGrp.add(makeBanner(sx * 7.4, 16.2, 44.6, 8.4, 2.2, 0));
+    wood.push(box(2.9, .16, .16, -3.1, 19.7, 11.45, 0, 1 / 3), box(2.9, .16, .16, 3.1, 19.7, 11.45, 0, 1 / 3), box(2.6, .16, .16, -7.4, 16.3, 44.35, 0, 1 / 3), box(2.6, .16, .16, 7.4, 16.3, 44.35, 0, 1 / 3));
+  }
+  // a trophy on the keep terrace for every captured fort: a golden cup on a plinth under their banner
+  if (S) S.forts.forEach((st, i) => {
+    if (!st.won) return; const x = -6 + i * 6, y = 20.4, z = 9.4;
+    stone.push(box(1.7, 1.2, 1.7, x, y + .6, z));
+    gold.push(new THREE.CylinderGeometry(.62, .2, .9, 12).translate(x, y + 2.25, z), new THREE.CylinderGeometry(.12, .12, .5, 8).translate(x, y + 1.55, z), new THREE.CylinderGeometry(.5, .5, .14, 12).translate(x, y + 1.27, z));
+    workFlags.push(makeFlag(M.redFlag, x + .95, y, z - .5, 2.3, 1.4, -.6, 4.4));
+  });
+  const add = (list, mat, cast = true) => { if (!list.length) return; const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = cast; m.receiveShadow = true; worksGrp.add(m); };
+  add(stone, M.stone); add(gold, M.gold); add(vc, M.vc); add(iron, M.iron); add(slate, M.slate); add(wood, M.wood);
+}
+
 /* ================= game state ================= */
 let S, units = [], arrows = [], raids = [], caravans = [], uid = 0, checkpoint = null;
 // Difficulty. Easy: smaller attacks, more time between them, slower growth. Normal is close to
@@ -1170,21 +1365,24 @@ function freshState(diff = SETTINGS.diff) {
   return { gold: 260, food: 220, stone: 140, people: 22, treasure: 0, mineLv: 1, wallLv: 1, gateHP: 800, keepHP: 1500, wallArchers: 6,
     houses: [0, 1, 2, 3, 4, 5], burned: [], farms: 3, forts: FORTS.map(f => ({ power: f.power, won: false, guards: f.max })),
     waveT: (DIFF[diff] || DIFF.easy).first, waveN: 0, time: 0, prices: { food: 1, stone: 1, treasure: 1 }, priceT: 45, won: false, kills: 0,
-    army: { spear: 8, knight: 3, archer: 4 }, diff };
+    army: { spear: 8, knight: 3, archer: 4 }, diff, works: {}, feasts: 0, mercs: 0, beaten: 0 };
 }
 const gateMax = () => 800 * (1 + .35 * (S.wallLv - 1));
 const keepMax = () => 1500 * (1 + .35 * (S.wallLv - 1));
-const popCap = () => 10 + S.houses.length * 6;
+const popCap = () => 10 + S.houses.length * 6 + (W('bell') ? 12 : 0);
+const hallMul = () => 1 + .08 * W('hall');
 const armyUnits = () => units.filter(u => !u.dead && u.team === 0 && u.type !== 'peasant');
 let paused = false, playing = false, speed = 1, ended = false;
 
 function spawn(type, team, x, z, role, extra = {}) {
-  const T0 = UTYPES[type], m = team === 1 ? 1 + D().str * S.waveN : 1;
+  const T0 = UTYPES[type], m = team === 1 ? 1 + D().str * S.waveN : type === 'peasant' ? 1 : hallMul();
   const u = { id: ++uid, type, team, x, z, y: unitH(x, z), hp: T0.hp * m, max: T0.hp * m, dmg: T0.dmg * m, speed: T0.speed, role, heading: team ? Math.PI : 0, cd: Math.random(), think: Math.random() * .3, dead: false, deathT: 0, walk: Math.random() * 6, lunge: 0, moving: false, tgt: null, slot: 0, gx: x, gz: z };
   Object.assign(u, extra); units.push(u); return u;
 }
 function slotPos(i) {
-  if (i < 60) { const row = Math.floor(i / 12), r = 31 - row * 3.1, a = ((i % 12) - 5.5) * .1; return [r * Math.sin(a), r * Math.cos(a)]; }
+  if (i < 60) { const row = Math.floor(i / 12), r = 31 - row * 3.1, a = ((i % 12) - 5.5) * .1; let x = r * Math.sin(a), z = r * Math.cos(a);
+    if (W('fountain')) { const dx = x - FOUNTAIN.x, dz = z - FOUNTAIN.z, dd = Math.hypot(dx, dz) || 1; if (dd < 4.4) { x = FOUNTAIN.x + dx / dd * 4.4; z = FOUNTAIN.z + dz / dd * 4.4; } }
+    return [x, z]; }
   const j = i - 60, row = Math.floor(j / 12), r = 31 - row * 3.1, a = Math.PI + ((j % 12) - 5.5) * .1; return [r * Math.sin(a), r * Math.cos(a)];
 }
 function shelterPos(u) { const k = u.id % 14; return [-14 + (k % 7) * 4.5, -20 - Math.floor(k / 7) * 4]; }
@@ -1218,7 +1416,7 @@ function steer(u, dx, dz, wx, wz) {
     if (!(Math.abs(wx) < 1 && wz > 40 && wz < 70 && Math.abs(u.x) < 10 && u.z > 50)) check({ x: 0, z: 0, r: 58 });
     for (const o of OBS_OUT) check(o);
     for (const h of houses) if (h.built && Math.abs(h.x - u.x) < 9 && Math.abs(h.z - u.z) < 9) check({ x: h.x, z: h.z, r: 4.6 });
-  } else if (ps === 'in') for (const o of OBS_IN) check(o);
+  } else if (ps === 'in') { for (const o of OBS_IN) check(o); for (const o of OBS_WORKS) check(o); }
   const l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l];
 }
 function moveTo(u, gx, gz, dt, spd) {
@@ -1246,11 +1444,11 @@ function kill(u) {
   if (u.team === 0 && u.type !== 'peasant' && battle) battle.lost++;
   if (u.team === 1 && u.role === 'attack' && battle) battle.beaten++;
   if (u.team === 0 && u.type === 'peasant') S.people = Math.max(0, S.people - 1);
-  if (u.team === 1) { S.kills++; S.gold += 4; if (u.role === 'garrison') S.forts[u.fort].guards = Math.max(0, S.forts[u.fort].guards - 1); }
+  if (u.team === 1) { S.kills++; S.gold += 4; pop('gold', 4); if (u.role === 'garrison') S.forts[u.fort].guards = Math.max(0, S.forts[u.fort].guards - 1); }
   sfx.clash();
 }
 function burnHouse(h) {
-  setHouse(h, true, true); S.burned.push(h.i); S.people = Math.max(0, S.people - 2); S.food = Math.max(0, S.food - 25);
+  setHouse(h, true, true); S.burned.push(h.i); S.people = Math.max(0, S.people - 2); S.food = Math.max(0, S.food - 25); pop('people', -2); pop('food', -25);
   toast('A village house is burning! They stole food.', 'bad');
 }
 let fxBudget = 8, gateShake = 0, cheerT = 0, unitScale = 1, battle = null;
@@ -1285,7 +1483,7 @@ function think(u, threats, foes) {
   for (const v of mine0) { const d = dist(u.x, u.z, v.x, v.z); if (d < bd) { bd = d; best = v; } }
   if (best) { u.tgt = { kind: 'unit', u: best }; return; }
   let hb = null, hd = 26;
-  for (const h of houses) if (h.built && !h.burned) { const d = dist(u.x, u.z, h.x, h.z); if (d < hd) { hd = d; hb = h; } }
+  if (!u.scout) for (const h of houses) if (h.built && !h.burned) { const d = dist(u.x, u.z, h.x, h.z); if (d < hd) { hd = d; hb = h; } }
   if (hb) { u.tgt = { kind: 'house', h: hb }; return; }
   u.tgt = S.gateHP > 0 ? { kind: 'gate' } : { kind: 'keep' };
 }
@@ -1320,7 +1518,7 @@ function act(u, dt) {
     turn(u, Math.atan2(gx - u.x, gz - u.z), dt * 8);
     if (u.cd <= 0 && T0.dmg > 0) {
       u.cd = T0.cd * (.85 + Math.random() * .3); u.lunge = 1;
-      const mul = t.kind === 'unit' ? dmgMul(u, t.u) : (u.type === 'knight' ? .7 : 1);
+      const mul = (t.kind === 'unit' ? dmgMul(u, t.u) : (u.type === 'knight' ? .7 : 1)) * (u.team === 0 && W('banners') ? 1.1 : 1);
       if (T0.ranged) fireArrow(u, gx, t.kind === 'unit' ? t.u.y + 1.2 : t.kind === 'house' ? unitH(gx, gz) + 3 : 6, gz, t, u.dmg * mul);
       else { damage(t, u.dmg * mul, u); if (Math.random() < .5) sfx.clash(); }
     }
@@ -1370,21 +1568,35 @@ function spawnGarrison(fi, n) {
     spawn(type, 1, x, z, 'garrison', { fort: fi, px: x, pz: z });
   }
 }
-function startWave() {
+function pickNext() {
   const open = S.forts.map((f, i) => f.won ? -1 : i).filter(i => i >= 0);
+  S.nextFrom = open.length ? open[Math.floor(Math.random() * open.length)] : -1; S.nextA = Math.random() * 6.28;
+}
+function startWave() {
   // autosave checkpoint: the kingdom as it was the moment before this attack began
   checkpoint = saveData(true);
+  if (S.nextFrom == null || (S.nextFrom >= 0 && S.forts[S.nextFrom].won)) pickNext();
   S.waveN++;
-  const n = D().size(S.waveN);
+  const n = D().size(S.waveN), fi = S.nextFrom;
   let ox, oz, name;
-  if (open.length) { const fi = open[Math.floor(Math.random() * open.length)]; ox = FORTS[fi].x; oz = FORTS[fi].z; name = FORTS[fi].name; }
-  else { const a = Math.random() * 6.28; ox = Math.sin(a) * 300; oz = Math.cos(a) * 300; name = 'Bandits'; }
+  if (fi >= 0) { ox = FORTS[fi].x; oz = FORTS[fi].z; name = FORTS[fi].name; }
+  else { ox = Math.sin(S.nextA) * 300; oz = Math.cos(S.nextA) * 300; name = 'Bandits'; }
   const mix = S.waveN < D().knightsFrom ? ['spear', 'spear', 'archer'] : ['spear', 'spear', 'archer', 'knight'];
   for (let i = 0; i < n; i++) spawn(mix[i % mix.length], 1, ox + (Math.random() - .5) * 14, oz + (Math.random() - .5) * 14, 'attack', { spd: 6 });
-  S.waveT = D().gap(S.waveN);
+  S.waveGap = S.waveT = D().gap(S.waveN); S.nextFrom = null;
+  if (battle && !battle.scout) { battle.n = S.waveN; battle.size += n; } else battle = { n: S.waveN, size: n, beaten: 0, lost: 0 };
   sfx.horn();
-  toast(`${name} is attacking with ${n} soldiers! Your army will fight.`, 'bad', 'battle');
+  banner(fi >= 0 ? `${name} attacks!` : 'Bandits attack!', `${n} soldiers march on your castle. Your army will fight.`, 'bad', 'Watch', () => goView('battle'), 7);
   save();
+}
+// the attack is over when no attacker is left standing
+function battleWon() {
+  const b = battle; battle = null; if (ended || !b) return;
+  cheerT = 4.5; confetti(0, 17, 44, 30, 7);
+  if (b.scout) { banner('Victory!', 'The scouts are beaten.', 'win'); sfx.fanfare(); tutEvent('won'); goView('castle'); return; }
+  S.beaten = (S.beaten || 0) + 1; const bounty = 10 + 2 * b.n; gain({ gold: bounty });
+  banner(`Attack ${b.n} beaten!`, `${b.beaten} enemies down, ${b.lost ? b.lost + ' of yours lost' : 'no one lost'}. +${bounty} gold`, 'win');
+  sfx.fanfare(); save();
 }
 function sendRaid(fi, pick) {
   const ids = [];
@@ -1394,7 +1606,7 @@ function sendRaid(fi, pick) {
   }
   if (!ids.length) return;
   raids.push({ fort: fi, ids, cap: 0, done: false });
-  toast(`${ids.length} soldiers march to ${FORTS[fi].name}!`, 'good', 'raid');
+  banner(`To ${FORTS[fi].name}!`, `${ids.length} soldiers march out to raid.`, '', 'Follow', () => goView('raid'), 5);
   sfx.horn(.6);
 }
 function updateRaids(dt) {
@@ -1408,14 +1620,16 @@ function updateRaids(dt) {
       r.cap += dt;
       if (r.cap > 5) {
         const g = 140 + 70 * r.fort + Math.floor(Math.random() * 80), fd = 70 + 20 * r.fort, sto = 40, tr = 1 + r.fort, pp = 4 + 2 * r.fort;
-        S.gold += g; S.food += fd; S.stone += sto; S.treasure += tr; S.people += pp;
+        gain({ gold: g, food: fd, stone: sto, treasure: tr, people: pp });
         st.power--;
         sfx.coin();
         if (st.power <= 0 && !st.won) {
-          st.won = true; f.flag.mesh.material = M.blueFlag;
-          toast(`You captured the ${f.name} palace! It is yours now.`, 'good');
-          if (S.forts.every(x => x.won) && !S.won) { S.won = true; setTimeout(() => showEnd(true), 1200); }
-        } else toast(`Raid won! +${g} gold, +${fd} food, +${tr} treasure, +${pp} people`, 'good');
+          st.won = true; f.flag.mesh.material = M.blueFlag; rebuildWorks();
+          const all = S.forts.every(x => x.won);
+          fireworks(f.x, f.y + 25, f.z, 16, 7, 15); fireworks(0, 50, 0, 6, 5, 22); confetti(f.x, f.y + 17, f.z, 40, 9); cheerT = 6;
+          if (all && !S.won) { S.won = true; sfx.bigFanfare(); fireworks(0, 52, 0, 26, 12, 34); for (const ff of FORTS) fireworks(ff.x, ff.y + 25, ff.z, 8, 10, 15); goView('castle'); controls.autoRotate = true; setTimeout(() => showEnd(true), 4200); }
+          else { sfx.bigFanfare(); banner(`${f.name} is yours!`, `Your flag flies over the fort. A trophy stands on the keep. +${g} gold`, 'win', 'See it', () => goView('fort' + r.fort), 9); }
+        } else { banner('Raid won!', `+${g} gold, +${fd} food, +${tr} treasure, +${pp} villagers`, 'win', null, null, 5); sfx.fanfare(); }
         for (const u of mem) { u.role = 'return'; u.tgt = null; }
         st.guards = 0; r.done = true; save();
       }
@@ -1446,7 +1660,7 @@ function sendCaravan(o) {
   const give = val(o.give), get = val(o.get); if (!afford(give)) return; pay(give);
   const w = wagons.find(w => !caravans.some(c => c.w === w));
   caravans.push({ w, get, seg: 0, t: 0, dir: 1, wait: 0, label: o.label });
-  w.visible = true; sfx.coin();
+  w.visible = true; sfx.coin(); sfx.bell();
   toast(`A wagon leaves for River Port.`, 'good');
   save();
 }
@@ -1462,17 +1676,18 @@ function updateCaravans(dt) {
     c.w.position.set(x, unitH(x, z), z); c.w.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]);
   }
   let back = false;
-  for (const c of caravans) if (c.done) { back = true; c.w.visible = false; for (const k in c.get) S[k] += c.get[k]; sfx.coin(); toast(`The wagon is back: +${Object.entries(c.get).map(([k, v]) => v + ' ' + k).join(', ')}`, 'good'); }
+  for (const c of caravans) if (c.done) { back = true; c.w.visible = false; gain(c.get); sfx.coin(); toast(`The wagon is back: +${Object.entries(c.get).map(([k, v]) => v + ' ' + k).join(', ')}`, 'good'); }
   caravans = caravans.filter(c => !c.done);
   if (back) save();
 }
 let growAcc = 0, starveAcc = 0, starveMsg = 0;
+const marketRate = () => .03 * (W('fountain') ? 1.5 : 1);
 function economy(dt) {
   const army = armyUnits().length, won = S.forts.filter(f => f.won).length;
-  S.rates = { gold: S.mineLv * 1.0 + S.people * .03 + won * 1.6, stone: S.mineLv * .55, food: S.farms * 1.15 + won * 1 - S.people * .03 - army * .045 };
+  S.rates = { gold: S.mineLv * 1.0 + S.people * marketRate() + won * 1.6, stone: S.mineLv * .55, food: S.farms * 1.15 + won * 1 - S.people * .03 - army * .045 };
   S.gold += S.rates.gold * dt; S.stone += S.rates.stone * dt; S.food += S.rates.food * dt;
-  if (S.food > 4 && S.people < popCap()) { growAcc += dt * (.1 + S.houses.length * .012); if (growAcc > 1) { growAcc = 0; S.people++; } }
-  if (S.food <= 0) { S.food = 0; starveAcc += dt; if (starveAcc > 12) { starveAcc = 0; S.people = Math.max(0, S.people - 1); if (S.time - starveMsg > 40) { starveMsg = S.time; toast('Your people are hungry! Plant farms or buy food.', 'bad'); } } }
+  if (S.food > 4 && S.people < popCap()) { growAcc += dt * (.1 + S.houses.length * .012) * (W('bell') ? 2 : 1); if (growAcc > 1) { growAcc = 0; S.people++; } }
+  if (S.food <= 0) { S.food = 0; starveAcc += dt; if (starveAcc > 12) { starveAcc = 0; S.people = Math.max(0, S.people - 1); pop('people', -1); if (S.time - starveMsg > 40) { starveMsg = S.time; toast('Your people are hungry! Plant farms or buy food.', 'bad'); } } }
   S.priceT -= dt;
   if (S.priceT <= 0) { S.priceT = 45; for (const k in S.prices) S.prices[k] = clamp(S.prices[k] * (.82 + Math.random() * .36), .65, 1.5); }
   // peasants on screen follow population
@@ -1488,7 +1703,7 @@ function updateWall(dt) {
     const w = WALL_SLOTS[i]; w.cd -= dt; w.tilt = Math.max(0, w.tilt - dt * 3);
     let best = null, bd = 55;
     for (const e of foes) { const d = dist(w.x, w.z, e.x, e.z); if (d < bd) { bd = d; best = e; } }
-    if (best) { w.h = Math.atan2(best.x - w.x, best.z - w.z); if (w.cd <= 0) { w.cd = 1.8 + Math.random() * .4; w.tilt = 1; fireArrow({ x: w.x, y: w.y + 1.4, z: w.z }, best.x, best.y + 1.2, best.z, { kind: 'unit', u: best }, 12); } }
+    if (best) { w.h = Math.atan2(best.x - w.x, best.z - w.z); if (w.cd <= 0) { w.cd = 1.8 + Math.random() * .4; w.tilt = 1; fireArrow({ x: w.x, y: w.y + 1.4, z: w.z }, best.x, best.y + 1.2, best.z, { kind: 'unit', u: best }, W('beacons') ? 16.8 : 12); } }
     else w.h = lerp(w.h, w.th, dt);
   }
 }
@@ -1532,7 +1747,6 @@ function drawUnits(t) {
   }
   arrowIM.instanceMatrix.needsUpdate = true; dummy.scale.setScalar(1);
 }
-let flagT = 0;
 function animate(dt, gdt, t) {
   flagT += dt; flagTime.value = flagT;
   fxBudget = 8; cheerT = Math.max(0, cheerT - dt); gateShake = Math.max(0, gateShake - dt * 4);
@@ -1592,6 +1806,7 @@ const VIEWS = {
   mine: { label: 'Mine', p: [-52, 24, 26], t: [-84, 6, -18] },
   world: { label: 'Whole land', p: [0, 340, 210], t: [0, 0, -50] }
 };
+const XVIEWS = { bell: { p: [31, 27, 4], t: [21, 9, -20] }, hall: { p: [4, 16, 34], t: [-21, 5, 4] } };
 let camAnim = null, follow = null;
 function goView(k) {
   follow = null;
@@ -1604,7 +1819,8 @@ function goView(k) {
     const t1 = new V3(c[0], unitH(c[0], c[1]) + 2, c[1]), p1 = t1.clone().add(off); pushOut(p1);
     camAnim = { p0: camera.position.clone(), t0: controls.target.clone(), p1, t1, k: 0 }; return;
   }
-  const v = VIEWS[k], t1 = new V3(...v.t), p1 = new V3(...v.p).sub(t1).multiplyScalar(camera.aspect < 1 ? 1 + (1 - camera.aspect) * .55 : 1).add(t1); camAnim = { p0: camera.position.clone(), t0: controls.target.clone(), p1, t1, k: 0 };
+  if (k.startsWith('fort')) { const f = FORTS[+k.slice(4)], a = Math.atan2(-f.x, -f.z), t1 = new V3(f.x, f.y + 9, f.z), p1 = new V3(f.x + Math.sin(a) * 46, f.y + 26, f.z + Math.cos(a) * 46); camAnim = { p0: camera.position.clone(), t0: controls.target.clone(), p1, t1, k: 0 }; return; }
+  const v = VIEWS[k] || XVIEWS[k], t1 = new V3(...v.t), p1 = new V3(...v.p).sub(t1).multiplyScalar(camera.aspect < 1 ? 1 + (1 - camera.aspect) * .55 : 1).add(t1); camAnim = { p0: camera.position.clone(), t0: controls.target.clone(), p1, t1, k: 0 };
 }
 function focusPoint(k) {
   const list = k === 'battle' ? units.filter(u => !u.dead && u.team === 1 && u.role === 'attack') : units.filter(u => !u.dead && u.role === 'raid');
@@ -1636,6 +1852,7 @@ COLLIDERS.push({ ring: true, x: 0, z: 0, r0: R_WALL - 2.3, r1: R_WALL + 2.8, top
 for (const th of TOWER_ANG) COLLIDERS.push({ x: (R_WALL + .6) * Math.sin(th), z: (R_WALL + .6) * Math.cos(th), r: 5.7, top: 27.5 });
 for (const sx of [-1, 1]) COLLIDERS.push({ x: sx * 7.4, z: 39.4, r: 5.5, top: 29.5 });
 COLLIDERS.push({ box: true, x: 0, z: 0, hx: 14, hz: 14, top: 22.6 }, { box: true, x: 0, z: 0, hx: 8, hz: 8, top: 35 });
+const BELL_COL = { box: true, x: BELL.x, z: BELL.z + 1.2, hx: 3.2, hz: 5.4, top: -99 }; COLLIDERS.push(BELL_COL);
 for (const f of FORTS) { const y = groundH(f.x, f.z); COLLIDERS.push({ box: true, x: f.x, z: f.z, hx: 5.2, hz: 5.2, top: y + 16.6 }, { ring: true, x: f.x, z: f.z, r0: 16.2, r1: 17.8, top: y + 7.2 }); }
 function pushOut(p) {
   let moved = false;
@@ -1669,6 +1886,7 @@ function keepCamOut() {
 }
 canvas.addEventListener('pointerdown', () => { camAnim = null; if (playing) controls.autoRotate = false; });
 controls.addEventListener('start', () => { if (playing) { follow = null; camAnim = null; } });
+controls.addEventListener('end', () => tutEvent('look'));
 
 /* ================= picking ================= */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let downAt = null;
@@ -1712,28 +1930,67 @@ fitFov();
 addEventListener('resize', () => { fitFov(); camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight, false); if (composer && SETTINGS.quality === 'high') composer.setSize(innerWidth, innerHeight); });
 
 /* ================= sound ================= */
+// Everything is synthesized here (no audio files): ambience that follows the time of day, battle
+// layers, small ticks for the buttons and fanfares for victories. One AudioContext, suspended
+// whenever the app is in the background.
 const sfx = (() => {
-  let ac = null, master = null, last = {};
-  const ok = k => { if (!ac || !SETTINGS.sound) return false; const n = ac.currentTime; if (last[k] && n - last[k] < .07) return false; last[k] = n; return true; };
+  let ac = null, master = null, last = {}, nb = null, wind = null, crick = null, drumT = 0, birdT = 3, owlT = 12, tickS = -1;
+  const ok = (k, gap = .07) => { if (!ac || !SETTINGS.sound || ac.state !== 'running') return false; const n = ac.currentTime; if (last[k] && n - last[k] < gap) return false; last[k] = n; return true; };
   function noise(len) { const b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
-  let nb = null;
+  // a looping bed of cricket chirps for the night
+  function crickets() { const sr = ac.sampleRate, b = ac.createBuffer(1, sr * 2, sr), d = b.getChannelData(0); for (const [t0, f] of [[.05, 4300], [.55, 4300], [1.05, 4300], [1.5, 4700], [.3, 3900], [1.3, 3900]]) for (let k = 0; k < 3; k++) { const s = Math.floor((t0 + k * .055) * sr), n = Math.floor(.03 * sr); for (let i = 0; i < n && s + i < d.length; i++) d[s + i] += Math.sin(i / sr * 6.283 * f) * Math.sin(i / n * Math.PI) * .5; } return b; }
+  // one note: oscillator with a pitch glide and a short envelope
+  function tone(type, f0, f1, at, dur, vol, a = .008) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, at); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, at + dur); g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + a); g.gain.exponentialRampToValueAtTime(.0001, at + dur); o.connect(g).connect(master); o.start(at); o.stop(at + dur + .02); }
+  // one burst of filtered noise
+  function hiss(ft, f0, f1, q, at, dur, vol) { const s = ac.createBufferSource(); s.buffer = nb; const f = ac.createBiquadFilter(); f.type = ft; f.frequency.setValueAtTime(f0, at); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, at + dur); f.Q.value = q; const g = ac.createGain(); g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.0001, at + dur); s.connect(f).connect(g).connect(master); s.start(at, Math.random() * 1.5, dur + .05); }
+  // a brassy note for the fanfares
+  function brass(f, at, dur, vol) { const g = ac.createGain(), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(500, at); lp.frequency.linearRampToValueAtTime(2600, at + .06); lp.frequency.linearRampToValueAtTime(1200, at + dur); g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + .03); g.gain.setValueAtTime(vol, at + dur * .7); g.gain.exponentialRampToValueAtTime(.0001, at + dur); lp.connect(g).connect(master); for (const dt of [-4, 5]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; o.connect(lp); o.start(at); o.stop(at + dur + .02); } }
   return {
-    init() { if (ac) { if (!document.hidden) ac.resume?.(); return; } if (document.hidden) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .5; master.connect(ac.destination); nb = noise(2);
-        const w = ac.createBufferSource(); w.buffer = nb; w.loop = true; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380; const g = ac.createGain(); g.gain.value = .05; w.connect(f).connect(g).connect(master); w.start(); this.wind = g;
-      } catch (e) { ac = null; } },
+    init() {
+      if (ac) { if (!document.hidden) ac.resume?.(); return; } if (document.hidden) return;
+      try {
+        ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = SETTINGS.sound ? .5 : 0; master.connect(ac.destination); nb = noise(2);
+        const w = ac.createBufferSource(); w.buffer = nb; w.loop = true; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380; wind = ac.createGain(); wind.gain.value = .05; w.connect(f).connect(wind).connect(master); w.start();
+        const c = ac.createBufferSource(); c.buffer = crickets(); c.loop = true; crick = ac.createGain(); crick.gain.value = 0; c.connect(crick).connect(master); c.start();
+      } catch (e) { ac = null; }
+    },
     set(on) { if (master) master.gain.value = on ? .5 : 0; },
     unlock() { if (!ac) { if (playing || !$('#start').hidden) this.init(); return; } if (ac.state !== 'running' && !document.hidden) ac.resume?.(); },
     suspend() { if (ac && ac.state === 'running') ac.suspend?.(); },
     resume() { if (ac && ac.state !== 'running' && !document.hidden) ac.resume?.(); },
     state() { return ac ? ac.state : 'none'; },
-    horn(v = 1) { if (!ok('horn')) return; const n = ac.currentTime, g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(.32 * v, n + .25); g.gain.setValueAtTime(.32 * v, n + 1.1); g.gain.exponentialRampToValueAtTime(.001, n + 1.9); f.connect(g).connect(master);
+    // ambience and battle drums, driven from the frame loop (so they stop with it)
+    amb(dt, night, tod, threat, run) {
+      if (!ac || ac.state !== 'running') return; const n = ac.currentTime;
+      crick.gain.setTargetAtTime(run && !threat ? night * .05 : 0, n, .8); wind.gain.setTargetAtTime(.04 + night * .025, n, 1);
+      if (!run || !SETTINGS.sound) return;
+      if (threat) { drumT -= dt; if (drumT <= 0) { drumT = .56; const k = this._d = ((this._d || 0) + 1) % 8; if (k !== 3 && k !== 7) { tone('sine', k % 4 === 0 ? 92 : 74, 44, n, .22, k % 4 === 0 ? .3 : .17); hiss('lowpass', 300, 120, .7, n, .1, .12); } } return; }
+      if (night < .5) { birdT -= dt * (tod < .14 ? 2.6 : 1); if (birdT <= 0) { birdT = 2.5 + Math.random() * 6; this.bird(); } }
+      else { owlT -= dt; if (owlT <= 0) { owlT = 14 + Math.random() * 18; tone('sine', 392, 349, n, .28, .05, .05); tone('sine', 349, 330, n + .42, .5, .05, .06); } }
+    },
+    bird() { if (!ok('bird')) return; const n = ac.currentTime, k = Math.floor(Math.random() * 3), f = 2600 + Math.random() * 1400;
+      if (k === 0) { tone('sine', f, f * 1.5, n, .08, .028); tone('sine', f * 1.5, f * .9, n + .08, .1, .028); }
+      else if (k === 1) for (let i = 0; i < 4; i++) tone('sine', f * 1.2, f * 1.28, n + i * .07, .05, .022);
+      else { tone('sine', f * .8, f * 1.3, n, .12, .026); tone('sine', f * 1.3, f * 1.25, n + .16, .1, .02); tone('sine', f * 1.1, f * 1.5, n + .3, .09, .024); } },
+    chirp() { this.bird(); },
+    horn(v = 1) { if (!ok('horn', .5)) return; const n = ac.currentTime, g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(.32 * v, n + .25); g.gain.setValueAtTime(.32 * v, n + 1.1); g.gain.exponentialRampToValueAtTime(.001, n + 1.9); f.connect(g).connect(master);
       for (const fr of [146.8, 220, 293.6]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(fr * .97, n); o.frequency.linearRampToValueAtTime(fr, n + .2); o.connect(f); o.start(n); o.stop(n + 2); } },
-    clash() { if (!ok('clash')) return; const n = ac.currentTime, s = ac.createBufferSource(); s.buffer = nb; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600 + Math.random() * 1500; f.Q.value = 3; const g = ac.createGain(); g.gain.setValueAtTime(.12, n); g.gain.exponentialRampToValueAtTime(.001, n + .16); s.connect(f).connect(g).connect(master); s.start(n, Math.random(), .2);
-      const o = ac.createOscillator(); o.frequency.value = 1800 + Math.random() * 900; const g2 = ac.createGain(); g2.gain.setValueAtTime(.04, n); g2.gain.exponentialRampToValueAtTime(.001, n + .3); o.connect(g2).connect(master); o.start(n); o.stop(n + .3); },
-    whoosh() { if (!ok('whoosh')) return; const n = ac.currentTime, s = ac.createBufferSource(); s.buffer = nb; const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.setValueAtTime(800, n); f.frequency.linearRampToValueAtTime(3000, n + .2); const g = ac.createGain(); g.gain.setValueAtTime(.05, n); g.gain.exponentialRampToValueAtTime(.001, n + .22); s.connect(f).connect(g).connect(master); s.start(n, Math.random(), .25); },
-    coin() { if (!ok('coin')) return; const n = ac.currentTime; [1320, 1760].forEach((fr, i) => { const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = fr; const g = ac.createGain(); g.gain.setValueAtTime(.0001, n + i * .08); g.gain.exponentialRampToValueAtTime(.12, n + i * .08 + .01); g.gain.exponentialRampToValueAtTime(.001, n + i * .08 + .3); o.connect(g).connect(master); o.start(n + i * .08); o.stop(n + i * .08 + .32); }); },
-    thud() { if (!ok('thud')) return; const n = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(110, n); o.frequency.exponentialRampToValueAtTime(48, n + .14); g.gain.setValueAtTime(.2, n); g.gain.exponentialRampToValueAtTime(.001, n + .2); o.connect(g).connect(master); o.start(n); o.stop(n + .22); },
-    chirp() { if (!ok('chirp')) return; const n = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(3200, n); o.frequency.exponentialRampToValueAtTime(4800, n + .08); o.frequency.exponentialRampToValueAtTime(2900, n + .16); g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(.03, n + .02); g.gain.exponentialRampToValueAtTime(.0001, n + .18); o.connect(g).connect(master); o.start(n); o.stop(n + .2); }
+    clash() { if (!ok('clash')) return; const n = ac.currentTime; hiss('bandpass', 2600 + Math.random() * 1500, 2600, 3, n, .16, .12); tone('sine', 1800 + Math.random() * 900, 1700, n, .3, .04, .002); if (Math.random() < .25) tone('sawtooth', 150 + Math.random() * 60, 110, n + .02, .16, .035, .02); },
+    whoosh() { if (!ok('whoosh')) return; const n = ac.currentTime; hiss('highpass', 800, 3000, .7, n, .22, .05); },
+    thud() { if (!ok('thud', .12)) return; const n = ac.currentTime; tone('sine', 110, 48, n, .2, .2, .004); hiss('lowpass', 500, 200, .7, n, .09, .1); },
+    coin() { if (!ok('coin')) return; const n = ac.currentTime; tone('triangle', 1320, 1320, n, .3, .12); tone('triangle', 1760, 1760, n + .08, .3, .12); },
+    tick() { if (!ok('tick', .04)) return; const n = ac.currentTime; tone('triangle', 1500, 1100, n, .045, .07, .002); },
+    open() { if (!ok('open')) return; const n = ac.currentTime; hiss('bandpass', 700, 1800, 1.2, n, .12, .05); tone('triangle', 520, 780, n, .09, .04); },
+    deny() { if (!ok('deny', .2)) return; const n = ac.currentTime; tone('square', 190, 170, n, .09, .05); tone('square', 150, 130, n + .1, .14, .05); },
+    good() { if (!ok('good', .15)) return; const n = ac.currentTime; tone('triangle', 660, 660, n, .12, .1); tone('triangle', 990, 990, n + .1, .22, .1); },
+    build() { if (!ok('build', .2)) return; const n = ac.currentTime; for (const t of [0, .14, .3]) { tone('square', 240, 120, n + t, .05, .09, .002); hiss('bandpass', 1400, 900, 2, n + t, .05, .12); } },
+    hire() { if (!ok('hire', .1)) return; const n = ac.currentTime; hiss('highpass', 3000, 6000, 1, n, .14, .06); tone('triangle', 880, 1320, n + .03, .16, .09); },
+    bell() { if (!ok('bell', .3)) return; const n = ac.currentTime; for (const [m, v] of [[1, .12], [2.01, .07], [2.76, .05], [4.07, .03]]) tone('sine', 520 * m, 520 * m, n, 1.4 / Math.sqrt(m), v, .004); },
+    drum() { if (!ok('drum', .2)) return; const n = ac.currentTime; tone('sine', 120, 50, n, .2, .3, .003); },
+    boom() { if (!ok('boom', .09)) return; const n = ac.currentTime; hiss('lowpass', 900, 200, .6, n, .4, .12); hiss('bandpass', 5000, 2500, .8, n + .05, .5, .03); },
+    cheer() { if (!ok('cheer', 1)) return; const n = ac.currentTime; const s = ac.createBufferSource(); s.buffer = nb; s.loop = true; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(700, n); f.frequency.linearRampToValueAtTime(1500, n + .5); f.frequency.linearRampToValueAtTime(1000, n + 1.8); const g = ac.createGain(); g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(.11, n + .35); g.gain.exponentialRampToValueAtTime(.0001, n + 1.9); s.connect(f).connect(g).connect(master); s.start(n); s.stop(n + 2); },
+    fanfare() { if (!ok('fan', .8)) return; const n = ac.currentTime; [[392, 0, .14], [523.3, .14, .14], [659.3, .28, .14], [784, .42, .5]].forEach(([f, t, dd]) => brass(f, n + t, dd + .05, .1)); brass(523.3, n + .42, .55, .06); this.cheer(); },
+    bigFanfare() { if (!ok('bigfan', 2)) return; const n = ac.currentTime; [[392, 0, .16], [392, .18, .08], [392, .27, .08], [523.3, .36, .3], [659.3, .68, .16], [587.3, .86, .16], [659.3, 1.04, .16], [784, 1.22, 1.1]].forEach(([f, t, dd]) => brass(f, n + t, dd + .05, .1)); for (const f of [523.3, 659.3]) brass(f, n + 1.22, 1.15, .06); for (let i = 0; i < 10; i++) tone('sine', 98, 60, n + 1.1 + i * .05, .09, .12 + i * .012, .003); tone('sine', 110, 45, n + 1.22, .7, .35, .004); this.cheer(); }
   };
 })();
 
@@ -1743,116 +2000,301 @@ const IC = {
   food: '<svg viewBox="0 0 20 20" fill="none" stroke="#e7c36a" stroke-width="1.8" stroke-linecap="round"><path d="M10 18V5"/><path d="M10 7c-2-1-3-3-3-5 2 1 3 3 3 5zM10 7c2-1 3-3 3-5-2 1-3 3-3 5zM10 11c-2-1-3.5-3-3.5-5 2 1 3.5 3 3.5 5zM10 11c2-1 3.5-3 3.5-5-2 1-3.5 3-3.5 5zM10 15c-2-1-3.5-3-3.5-5 2 1 3.5 3 3.5 5zM10 15c2-1 3.5-3 3.5-5-2 1-3.5 3-3.5 5z" fill="#e7c36a"/></svg>',
   stone: '<svg viewBox="0 0 20 20"><path d="M3 8l4-4h7l3 4v7l-3 2H6l-3-3z" fill="#a9a196" stroke="#5f584f" stroke-width="1.4"/><path d="M7 4l1 5 6 1M8 9l-2 8" stroke="#6f675c" stroke-width="1" fill="none"/></svg>',
   people: '<svg viewBox="0 0 20 20" fill="#9cc3ff"><circle cx="10" cy="6" r="3.4"/><path d="M3.5 18c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5z"/></svg>',
-  treasure: '<svg viewBox="0 0 20 20"><path d="M5 3h10l3 5-8 10L2 8z" fill="#d36be6" stroke="#7a2d8c" stroke-width="1.3"/><path d="M2 8h16M7 3L10 18 13 3" stroke="#f3c2ff" stroke-width=".9" fill="none"/></svg>',
-  sword: '<svg viewBox="0 0 20 20" fill="none" stroke="#f6efe2" stroke-width="1.8" stroke-linecap="round"><path d="M4 16L15 5M13 3h4v4M6 12l2 2M3 17l2-2"/></svg>'
+  treasure: '<svg viewBox="0 0 20 20"><path d="M5 3h10l3 5-8 10L2 8z" fill="#d36be6" stroke="#7a2d8c" stroke-width="1.3"/><path d="M2 8h16M7 3L10 18 13 3" stroke="#f3c2ff" stroke-width=".9" fill="none"/></svg>'
+};
+// one family of line icons for the panels (24 px grid, 2 px stroke, drawn for this game)
+const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const UI = {
+  spear: ico('<path d="M4 20L15 9"/><path d="M14 5l6-1-1 6-3 1-3-3z" fill="currentColor"/><path d="M7 13l4 4"/>'),
+  knight: ico('<path d="M8 21v-4l-3-3 3-8 3-3 1 3c4 1 6 4 6 9v6z"/><path d="M8 9l-2 4 2 1 2-2"/><path d="M12 9h.5"/>'),
+  archer: ico('<path d="M6 3c9 0 15 6 15 15"/><path d="M6 3l15 15"/><path d="M3 21L15 9"/><path d="M11 9h4v4"/>'),
+  wall: ico('<path d="M5 21V9H3V4h4v2h3V4h4v2h3V4h4v5h-2v12z"/><path d="M12 11v5"/>'),
+  merc: ico('<path d="M5 14a7 7 0 0114 0v5H5z"/><path d="M12 7v8M5 14h14"/><path d="M12 4v3"/>'),
+  mine: ico('<path d="M3 10c5-6 13-6 18 0"/><path d="M12 5.5V21"/>'),
+  house: ico('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
+  farm: ico('<path d="M12 21V7"/><path d="M12 9c-3-1-4-3-4-6 3 1 4 3 4 6zM12 9c3-1 4-3 4-6-3 1-4 3-4 6zM12 14c-3-1-5-3-5-6 3 1 5 3 5 6zM12 14c3-1 5-3 5-6-3 1-5 3-5 6zM12 19c-3-1-5-3-5-6 3 1 5 3 5 6zM12 19c3-1 5-3 5-6-3 1-5 3-5 6z"/>'),
+  walls: ico('<path d="M3 6h18v12H3z"/><path d="M3 12h18M9 6v6M15 6v6M6 12v6M12 12v6M18 12v6"/>'),
+  gate: ico('<path d="M5 21V10a7 7 0 0114 0v11"/><path d="M9.5 21V10.5M14.5 21V10.5M5 14h14M5 18h14"/>'),
+  keep: ico('<path d="M4 18l-1-10 5 4 4-7 4 7 5-4-1 10z"/><path d="M4 21h16"/>'),
+  hammer: ico('<path d="M14 4l6 6-3 3-6-6z"/><path d="M11 7L3.5 14.5a2 2 0 002.8 2.8L14 10"/>'),
+  banners: ico('<path d="M6 3v18"/><path d="M6 4h12v12l-6-3-6 3"/>'),
+  fountain: ico('<path d="M3 20h18"/><path d="M6 20c0-3 2-4 6-4s6 1 6 4"/><path d="M12 16V8"/><path d="M12 8c-3-4-6-2-6 1M12 8c3-4 6-2 6 1"/>'),
+  bell: ico('<path d="M6 17c1-2 2-3 2-7a4 4 0 018 0c0 4 1 5 2 7z"/><path d="M10 20a2 2 0 004 0M12 4v2"/>'),
+  beacons: ico('<path d="M5 15h14l-2 5H7z"/><path d="M12 3c3 3 4 5 4 7a4 4 0 01-8 0c0-1 .5-2 1.5-3 .5 1 1 1.5 1.5 1.5 0-2 0-3.5 1-5.5z"/>'),
+  hall: ico('<path d="M4 4l12 12M20 4L8 16"/><path d="M14 18l4-4M10 18l-4-4M4 20l3-3M20 20l-3-3"/>'),
+  gilded: ico('<path d="M7 21V12h10v9"/><path d="M5 12l7-9 7 9z" fill="currentColor"/><path d="M11 21v-4h2v4"/>'),
+  feast: ico('<path d="M7 4h10v4a5 5 0 01-10 0z"/><path d="M12 13v6M8 20h8"/>'),
+  home: ico('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'),
+  x: ico('<path d="M5 5l14 14M19 5L5 19"/>'),
+  arrow: '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
+  sun: '<svg viewBox="0 0 20 20" fill="#f2c14e" stroke="#f2c14e" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="3.6" stroke="none"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.4 4.4l1.4 1.4M14.2 14.2l1.4 1.4M4.4 15.6l1.4-1.4M14.2 5.8l1.4-1.4" fill="none"/></svg>',
+  moon: '<svg viewBox="0 0 20 20" fill="#cfe0ff"><path d="M15.5 12.5A7 7 0 017.5 4.5a7 7 0 108 8z"/></svg>',
+  crown: '<svg viewBox="0 0 40 40" fill="currentColor"><path d="M6 30L4 12l9 7 7-13 7 13 9-7-2 18z"/><rect x="6" y="32" width="28" height="4" rx="1.5"/></svg>'
 };
 const RES_KEYS = ['gold', 'food', 'stone', 'people', 'treasure'];
-const toastsEl = $('#toasts');
-function toast(msg, kind = '', view) {
+const RES_NAME = { gold: 'gold', food: 'food', stone: 'stone', people: 'villagers', treasure: 'treasure' };
+const resEl = $('#res'), toastsEl = $('#toasts');
+resEl.innerHTML = RES_KEYS.map(k => `<span class="cell" data-k="${k}">${IC[k]}<b></b>${k === 'people' ? '<small></small>' : ''}</span>`).join('');
+const cells = Object.fromEntries(RES_KEYS.map(k => { const c = resEl.querySelector(`[data-k=${k}]`); return [k, { c, b: c.querySelector('b'), s: c.querySelector('small'), t: '' }]; }));
+const fmt = n => n >= 10000 ? (n / 1000).toFixed(1) + 'k' : Math.floor(n).toString();
+// "+140" / "−25" drift out of a resource when it changes in a step (never for the slow trickle)
+const pending = {};
+function pop(k, v) { if (playing && cells[k] && v) pending[k] = (pending[k] || 0) + v; }
+function flushPops() {
+  for (const k in pending) {
+    const v = Math.round(pending[k]); delete pending[k]; if (!v) continue;
+    const c = cells[k].c, el = document.createElement('i'); el.className = 'pop ' + (v > 0 ? 'up' : 'dn'); el.textContent = (v > 0 ? '+' : '−') + fmt(Math.abs(v));
+    for (const o of c.querySelectorAll('.pop')) if (o.dataset.old) o.remove(); else o.dataset.old = 1;
+    c.appendChild(el); c.classList.remove('up', 'dn'); void c.offsetWidth; c.classList.add(v > 0 ? 'up' : 'dn'); setTimeout(() => el.remove(), 1300);
+  }
+}
+function toast(msg, kind = '') {
   const d = document.createElement('div'); d.className = 'toast ' + kind; d.textContent = msg;
-  toastsEl.appendChild(d); while (toastsEl.children.length > 3) toastsEl.firstChild.remove();
+  toastsEl.appendChild(d); const max = bannerEl ? 2 : 3; while (toastsEl.querySelectorAll('.toast').length > max) toastsEl.querySelector('.toast').remove();
   setTimeout(() => d.remove(), 4200);
 }
-const fmt = n => n >= 10000 ? (n / 1000).toFixed(1) + 'k' : Math.floor(n).toString();
+// a banner for the big moments (an attack, a victory, a captured fort), with one optional button
+let bannerEl = null;
+function banner(title, sub, kind = '', btn, fn, secs = 5.5) {
+  if (bannerEl) bannerEl.remove();
+  const d = document.createElement('div'); d.id = 'banner'; d.className = 'pn ' + kind;
+  d.innerHTML = '<h4 class="serif"></h4><p></p>' + (btn ? '<button class="btn"></button>' : '');
+  d.children[0].textContent = title; d.children[1].textContent = sub || '';
+  const gone = () => { d.remove(); if (bannerEl === d) bannerEl = null; };
+  if (btn) { d.children[2].textContent = btn; d.children[2].onclick = () => { sfx.tick(); fn(); gone(); }; }
+  toastsEl.prepend(d); bannerEl = d; setTimeout(gone, secs * 1000);
+}
+const thEl = $('#threat'), thT = $('#thT'), thU = thEl.querySelector('u'), vig = $('#vig'), dayEl = $('#day');
+const hpEls = { gate: $('#hpGate'), keep: $('#hpKeep') }, hpLast = { gate: 1, keep: 1 };
+let lastSec = -1;
 function hud() {
   if (!S) return;
-  $('#res').innerHTML = RES_KEYS.map(k => `<span class="chip" title="${k}">${IC[k]}${fmt(S[k])}${k === 'people' ? `<small>/${popCap()}</small>` : ''}</span>`).join('');
-  const w = Math.ceil(S.waveT), gate = S.gateHP / gateMax(), keep = S.keepHP / keepMax();
-  const att = units.some(u => !u.dead && u.team === 1 && u.role === 'attack');
-  $('#stat').innerHTML = `<span class="chip ${att || w <= 15 ? 'warn' : ''}">${IC.sword}${att ? 'Battle!' : `<span class="long">Attack in </span>${Math.floor(w / 60)}:${String(w % 60).padStart(2, '0')}`}</span>
-    <span class="chip">Gate <span class="bar ${gate < .35 ? 'lo' : ''}"><i style="width:${gate * 100}%"></i></span></span>
-    <span class="chip">Castle <span class="bar ${keep < .35 ? 'lo' : ''}"><i style="width:${keep * 100}%"></i></span></span>`;
+  for (const k of RES_KEYS) { const c = cells[k], t = fmt(S[k]); if (c.t !== t) { c.t = t; c.b.textContent = t; } }
+  const cap = '/' + popCap(); if (cells.people.s.textContent !== cap) cells.people.s.textContent = cap;
+  flushPops();
+  // the watch: next attack (it grows louder as it nears), or the battle as it stands
+  const foes = units.reduce((n, u) => n + (!u.dead && u.team === 1 && u.role === 'attack' ? 1 : 0), 0);
+  let cls = '', html, fill;
+  if (foes) { const us = armyUnits().filter(u => u.role !== 'raid').length + S.wallArchers; cls = 'fight'; html = `<span class="us">${us}</span><span>Battle</span><span class="them">${foes}</span>`; fill = us / (us + foes); }
+  else if (tut.freeze) { html = 'All quiet'; fill = 0; }
+  else {
+    const w = Math.max(0, Math.ceil(S.waveT)); cls = w <= 15 ? 'now' : w <= 60 ? 'soon' : '';
+    html = (w <= 60 && S.nextFrom != null ? (S.nextFrom >= 0 ? FORTS[S.nextFrom].name : 'Bandits') + ' ' : '') + Math.floor(w / 60) + ':' + String(w % 60).padStart(2, '0');
+    fill = 1 - clamp(S.waveT / (S.waveGap || D().first), 0, 1);
+    if (w !== lastSec) { lastSec = w; if (w <= 10 && w > 0 && playing && !paused) sfx.drum(); }
+  }
+  if (thEl._h !== html) { thEl._h = html; thT.innerHTML = html; }
+  if (thEl._c !== cls) { thEl._c = cls; thEl.className = 'pn ' + cls; }
+  thU.style.width = (fill * 100).toFixed(1) + '%';
+  vig.className = (!foes && cls === 'now' && S.waveT <= 10) || (foes && S.gateHP <= 0) ? 'on' : '';
+  const hp = { gate: S.gateHP / gateMax(), keep: S.keepHP / keepMax() };
+  for (const k in hp) { const e = hpEls[k], v = clamp(hp[k], 0, 1), bar = e.querySelector('.bar'); bar.firstChild.style.width = (v * 100).toFixed(0) + '%'; bar.classList.toggle('lo', v < .35); if (v < hpLast[k] - .002) { e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); } hpLast[k] = v; }
+  const dn = 'Day ' + (Math.floor(S.time / DAYLEN + TOD0) + 1), dh = (NIGHT > .5 ? UI.moon : UI.sun) + dn; if (dayEl._h !== dh) { dayEl._h = dh; dayEl.innerHTML = dh; }
+  const needFix = S.gateHP < gateMax() * .4 || S.keepHP < keepMax() * .5 || S.burned.length > 0, bb = $('#nav [data-p=build]'); if (!!bb._dot !== needFix) { bb._dot = needFix; if (needFix) bb.insertAdjacentHTML('beforeend', '<i class="dot"></i>'); else bb.querySelector('.dot')?.remove(); }
+  checkRank();
 }
+thEl.addEventListener('click', () => { if (!playing) return; sfx.tick(); if (units.some(u => !u.dead && u.team === 1 && u.role === 'attack')) { goView('battle'); tutEvent('watch'); } else if (S.nextFrom != null && S.nextFrom >= 0 && S.waveT <= 60) goView('fort' + S.nextFrom); else toast(tut.freeze ? 'No attack yet. Follow the guide, or skip it.' : 'The next attack is on its way. Get your army ready.'); });
 function afford(c) { for (const k in c) if ((S[k] || 0) < c[k]) return false; return true; }
-function pay(c) { for (const k in c) S[k] -= c[k]; }
-const costHTML = c => `<div class="costs">${Object.entries(c).map(([k, v]) => `<span class="cost ${(S[k] || 0) >= v ? '' : 'no'}">${IC[k]}${v}</span>`).join('')}</div>`;
+function pay(c) { for (const k in c) { S[k] -= c[k]; pop(k, -c[k]); } }
+function gain(c) { for (const k in c) { S[k] += c[k]; pop(k, c[k]); } }
+const costHTML = c => `<span class="costs">${Object.entries(c).map(([k, v]) => `<span class="cost ${(S[k] || 0) >= v ? '' : 'no'}">${IC[k]}${v}</span>`).join('')}</span>`;
+const card = o => `<button class="cb ${o.done ? 'done' : o.ok ? 'ok' : 'no'} ${o.cls || ''}" data-act="${o.act}"><span class="ci">${o.icon}${o.badge != null ? `<em>${o.badge}</em>` : ''}</span><b>${o.title}</b>${o.desc ? `<span class="d">${o.desc}</span>` : ''}${o.cost ? costHTML(o.cost) : ''}${o.extra || ''}</button>`;
+
+/* ---- royal works, sellswords, glory ---- */
+const WORKS = [
+  { k: 'banners', name: 'Royal banners', cost: () => ({ gold: 350 }), desc: 'Soldiers hit 10% harder', glory: 10 },
+  { k: 'fountain', name: 'Market fountain', cost: () => ({ gold: 500, stone: 250 }), desc: 'More gold from the market', glory: 10 },
+  { k: 'bell', name: 'Bell tower', cost: () => ({ gold: 700, stone: 350 }), desc: 'More villagers, sooner', glory: 12 },
+  { k: 'beacons', name: 'Wall beacons', cost: () => ({ gold: 900, stone: 300 }), desc: 'Wall archers hit harder', glory: 12 },
+  { k: 'hall', name: 'War hall', max: 5, cost: l => ({ gold: 400 * (l + 1), stone: 120 * (l + 1) }), desc: 'Soldiers 8% stronger', glory: 6 },
+  { k: 'gilded', name: 'Golden roofs', cost: () => ({ gold: 2500, treasure: 5 }), desc: 'Glory for all to see', glory: 30 }
+];
+const FEAST = { gold: 300, food: 200 };
+const mercCost = () => ({ gold: Math.min(620, 320 + 30 * (S.mercs || 0)) });
+const glory = () => (S.beaten || 0) * 2 + S.forts.filter(f => f.won).length * 15 + (S.won ? 30 : 0) + (S.feasts || 0) * 2 + WORKS.reduce((n, w) => n + W(w.k) * w.glory, 0);
+const RANKS = [[0, 'Squire'], [12, 'Knight'], [30, 'Captain'], [60, 'Baron'], [100, 'Lord Warden'], [150, 'High Warden'], [210, 'Warden of the Land']];
+const rankAt = g => { let i = 0; while (i < RANKS.length - 1 && g >= RANKS[i + 1][0]) i++; return i; };
+function checkRank() {
+  const r = rankAt(glory()); if (S.rank == null) { S.rank = r; return; }
+  if (r > S.rank) { S.rank = r; banner(RANKS[r][1] + '!', 'Your glory grows. The whole castle cheers your new rank.', 'win'); sfx.fanfare(); cheerT = 4; fireworks(0, 48, 0, 5, 2.5, 16); save(); }
+}
+let buildTab = 'works';
 const RS = { fort: 0, spear: 0, knight: 0, archer: 0 };
 let panel = null, sheetBusy = false;
 const sheet = $('#sheet');
 const PANELS = {
   army() {
-    const home = armyUnits().filter(u => u.role === 'guard' || u.role === 'return'), away = armyUnits().length - home.length;
-    const cnt = t => armyUnits().filter(u => u.type === t).length;
-    return `<h2 class="serif">Army</h2><p class="sub">${home.length} soldiers at home${away ? ` · ${away} on a raid` : ''}</p>
-    ${['spear', 'knight', 'archer'].map(t => { const T0 = UTYPES[t]; return `<div class="item"><div><b>${T0.plural}</b> <span class="d">(${cnt(t)})</span><div class="d">${T0.desc}</div>${costHTML(T0.cost)}</div><button class="btn" data-act="rec:${t}" ${afford(T0.cost) ? '' : 'disabled'}>Hire</button></div>`; }).join('')}
-    <div class="item"><div><b>Wall archers</b> <span class="d">(${S.wallArchers}/24)</span><div class="d">Stand on the stone wall and shoot</div>${costHTML({ gold: 45, people: 1 })}</div><button class="btn" data-act="wall" ${afford({ gold: 45, people: 1 }) && S.wallArchers < 24 ? '' : 'disabled'}>Hire</button></div>
-    <button class="btn alt wide" data-act="home">Call everyone home</button>`;
+    const all = armyUnits(), home = all.filter(u => u.role === 'guard' || u.role === 'return').length, away = all.length - home;
+    const cnt = t => all.filter(u => u.type === t).length;
+    return `<h2 class="serif">Army</h2><p class="sub">${home} soldiers at home${away ? ` · ${away} on a raid` : ''}</p><div class="grid">
+    ${['spear', 'knight', 'archer'].map(t => { const T0 = UTYPES[t]; return card({ act: 'rec:' + t, icon: UI[t], badge: cnt(t), title: T0.plural, desc: T0.desc, cost: T0.cost, ok: afford(T0.cost) }); }).join('')}
+    ${card({ act: 'wall', icon: UI.wall, badge: S.wallArchers, title: 'Wall archers', desc: S.wallArchers < 24 ? 'Shoot from the wall' : 'The wall is full', cost: S.wallArchers < 24 ? { gold: 45, people: 1 } : null, ok: afford({ gold: 45, people: 1 }) && S.wallArchers < 24, done: S.wallArchers >= 24 })}
+    ${card({ act: 'merc', icon: UI.merc, title: 'Sellswords', desc: 'Five soldiers at once. They need gold, not villagers.', cost: mercCost(), ok: afford(mercCost()), cls: 'wide' })}
+    </div>${away ? `<button class="btn alt wide" data-act="home">Call everyone home</button>` : ''}`;
   },
   raid() {
     const f = FORTS[RS.fort], st = S.forts[RS.fort];
     const avail = t => armyUnits().filter(u => u.type === t && u.role === 'guard').length;
     for (const t of ['spear', 'knight', 'archer']) RS[t] = Math.min(RS[t], avail(t));
-    const total = RS.spear + RS.knight + RS.archer, guards = aliveGuards(RS.fort).length;
-    return `<h2 class="serif">Raid</h2><p class="sub">Steal gold, food, treasure and people. Win enough raids and the palace is yours.</p>
-    <div class="forts">${FORTS.map((ff, i) => { const s = S.forts[i]; return `<button class="fort ${i === RS.fort ? 'sel' : ''} ${s.won ? 'won' : ''}" data-act="fort:${i}"><b>${ff.name}</b><span>${s.won ? 'Yours' : `${aliveGuards(i).length} guards`}</span></button>`; }).join('')}</div>
-    ${st.won ? `<p class="note">${f.name} belongs to you. It sends you gold and food.</p>` : `
-    <p class="note" style="margin-bottom:6px">${f.name}: ${guards} guards · ${st.power} more raid${st.power > 1 ? 's' : ''} to take the palace</p>
-    ${['spear', 'knight', 'archer'].map(t => `<div class="pick"><div><b>${UTYPES[t].plural}</b> <span class="d">${avail(t)} at home</span></div><button class="sq" data-act="rs:${t}:-1">−</button><span class="n">${RS[t]}</span><button class="sq" data-act="rs:${t}:1">+</button></div>`).join('')}
-    <div class="row" style="margin-top:6px"><button class="btn alt" data-act="rsall">Send everyone</button><button class="btn" data-act="raidgo" ${total ? '' : 'disabled'} style="flex:1">Send ${total} soldier${total === 1 ? '' : 's'}</button></div>
-    <p class="note">Tip: bring more soldiers than they have guards. Keep some at home to guard the gate.</p>`}
-    ${raids.length ? `<div class="item"><div>${raids.map(r => `<div><b>${FORTS[r.fort].name}</b> <span class="d">${r.status || 'Marching'} · ${units.filter(u => r.ids.includes(u.id) && !u.dead).length} soldiers</span></div>`).join('')}</div><button class="btn alt" data-act="view:raid">Watch</button></div>` : ''}`;
+    const total = RS.spear + RS.knight + RS.archer, guards = aliveGuards(RS.fort).length, k = total / Math.max(1, guards);
+    return `<h2 class="serif">Raid</h2><p class="sub">Win raids to take a fort for good.</p>
+    <div class="forts">${FORTS.map((ff, i) => { const s = S.forts[i]; return `<button class="fort ${i === RS.fort ? 'sel' : ''} ${s.won ? 'won' : ''}" data-act="fort:${i}"><b>${ff.name}</b><span>${s.won ? 'Yours' : `${aliveGuards(i).length} guards`}</span>${s.won ? '' : `<span class="pips">${'●'.repeat(s.power)}</span>`}</button>`; }).join('')}</div>
+    ${st.won ? `<p class="note">${f.name} flies your flag. It sends you gold and food.</p>` : `
+    <div class="odds"><span>You send <b>${total}</b> · they have <b>${guards}</b></span><span class="bar"><i style="width:${clamp(k / 2, 0, 1) * 100}%"></i></span><b class="${k >= 1.5 ? 'g' : k >= 1 ? 'a' : 'r'}">${!total ? 'Pick soldiers' : k >= 1.5 ? 'Good odds' : k >= 1 ? 'Risky' : 'Too few'}</b></div>
+    ${['spear', 'knight', 'archer'].map(t => `<div class="pick">${UI[t]}<div><b>${UTYPES[t].plural}</b><span class="d">${avail(t)} at home</span></div><button class="sq" data-act="rs:${t}:-1" aria-label="Fewer">−</button><span class="n">${RS[t]}</span><button class="sq" data-act="rs:${t}:1" aria-label="More">+</button></div>`).join('')}
+    <div class="row" style="margin-top:6px;flex-wrap:nowrap"><button class="btn alt" data-act="rsall">Everyone</button><button class="btn" data-act="raidgo" ${total ? '' : 'disabled'} style="flex:1">Send ${total} to ${f.name}</button></div>
+    <p class="note">${st.power} more raid${st.power > 1 ? 's' : ''} to take ${f.name}. Keep some soldiers at home.</p>`}
+    ${raids.length ? raids.map(r => `<div class="row" style="margin-top:8px;flex-wrap:nowrap"><div style="flex:1"><b>${FORTS[r.fort].name}</b><div class="note" style="margin:0">${r.status || 'Marching'} · ${units.filter(u => r.ids.includes(u.id) && !u.dead).length} soldiers</div></div><button class="btn alt" data-act="view:raid">Watch</button></div>`).join('') : ''}`;
   },
   trade() {
-    const r = S.rates || { gold: 0 };
-    return `<h2 class="serif">Trade</h2><p class="sub">Your ${Math.floor(S.people)} people trade in the market: +${Math.round(S.people * .03 * 60)} gold a minute. Wagons out: ${caravans.length}/3</p>
-    ${OFFERS.map(o => { const give = val(o.give), get = val(o.get), p = S.prices[o.key], good = o.buy ? p > 1.12 : p > 1.12, bad = o.buy ? p < .88 : p < .88;
-      return `<div class="item"><div><b>${o.label}</b>${good ? '<span class="tag">good price</span>' : bad ? '<span class="tag bad">low price</span>' : ''}<div class="d">Give</div>${costHTML(give)}<div class="d" style="margin-top:3px">Get back</div><div class="costs">${Object.entries(get).map(([k, v]) => `<span class="cost">${IC[k]}${v}</span>`).join('')}</div></div><button class="btn" data-act="trade:${o.id}" ${afford(give) && caravans.length < 3 ? '' : 'disabled'}>Send wagon</button></div>`; }).join('')}
-    <p class="note">Prices change every 45 seconds. Wagons take about 40 seconds.</p>`;
+    return `<h2 class="serif">Trade</h2><p class="sub">Wagons out ${caravans.length}/3 · market: ${Math.round(S.people * marketRate() * 60)} gold a minute</p><div class="grid">
+    ${OFFERS.map(o => { const give = val(o.give), get = val(o.get), p = S.prices[o.key], good = p > 1.12, bad = p < .88;
+      return card({ act: 'trade:' + o.id, icon: IC[o.buy ? Object.keys(get)[0] : Object.keys(give)[0]], title: o.label + (good ? '<span class="tag">good</span>' : bad ? '<span class="tag bad">low</span>' : ''), ok: afford(give) && caravans.length < 3,
+        extra: `<span class="costs">${Object.entries(give).map(([k, v]) => `<span class="cost ${(S[k] || 0) >= v ? '' : 'no'}">${IC[k]}${v}</span>`).join('')}${UI.arrow}${Object.entries(get).map(([k, v]) => `<span class="cost">${IC[k]}${v}</span>`).join('')}</span>` }); }).join('')}
+    </div><p class="note">Prices change every 45 seconds. A wagon is back in about 40.</p>`;
   },
   build() {
+    const tabs = `<div class="tabs"><button data-act="tab:works" class="${buildTab === 'works' ? 'on' : ''}">Village and walls</button><button data-act="tab:royal" class="${buildTab === 'royal' ? 'on' : ''}">Royal works</button></div>`;
+    if (buildTab === 'royal') {
+      const g = glory(), r = rankAt(g), next = RANKS[r + 1];
+      return `<h2 class="serif">Build</h2>${tabs}
+      <div class="rank">${UI.crown}<div><b class="serif">${RANKS[r][1]}</b> <small>${g} glory${next ? ` · ${next[1]} at ${next[0]}` : ''}</small></div><span class="bar"><i style="width:${next ? clamp((g - RANKS[r][0]) / (next[0] - RANKS[r][0]), 0, 1) * 100 : 100}%"></i></span></div><div class="grid">
+      ${WORKS.map(w => { const lv = W(w.k), max = w.max || 1, full = lv >= max, c = full ? null : w.cost(lv); return card({ act: 'work:' + w.k, icon: UI[w.k], badge: w.max ? lv + '/' + max : null, title: w.name, desc: full && !w.max ? 'Built' : w.desc, cost: c, ok: !full && afford(c), done: full }); }).join('')}
+      ${card({ act: 'feast', icon: UI.feast, badge: S.feasts || null, title: 'Royal feast', desc: 'Heals every soldier. Fireworks!', cost: FEAST, ok: afford(FEAST), cls: 'wide' })}</div>`;
+    }
     const burned = S.burned.length, mineC = { gold: 120 * S.mineLv, stone: 50 * S.mineLv }, houseC = { gold: 80, stone: 40 }, farmC = { gold: 60, food: 20 }, gateC = { stone: 45 }, keepC = { stone: 70 }, wallC = { gold: 260 * S.wallLv, stone: 180 * S.wallLv };
-    const row = (name, d, c, act, ok, lbl = 'Build') => `<div class="item"><div><b>${name}</b><div class="d">${d}</div>${c ? costHTML(c) : ''}</div><button class="btn" data-act="${act}" ${ok && (!c || afford(c)) ? '' : 'disabled'}>${lbl}</button></div>`;
-    return `<h2 class="serif">Build</h2><p class="sub">Gold ${(S.rates?.gold * 60 | 0)}/min · Food ${(S.rates?.food * 60 | 0)}/min · Stone ${(S.rates?.stone * 60 | 0)}/min</p>
-    ${row(`Dig deeper in the mine (level ${S.mineLv}/5)`, 'More gold and stone every minute', S.mineLv < 5 ? mineC : null, 'mine', S.mineLv < 5, 'Dig')}
-    ${row(`Village house (${S.houses.length}/${HOUSE_SLOTS.length})`, 'Room for 6 more people', houseC, 'house', S.houses.length < HOUSE_SLOTS.length)}
-    ${burned ? row(`Rebuild burned houses (${burned})`, 'Fix one house', { gold: 40 }, 'rebuild', true, 'Rebuild') : ''}
-    ${row(`Farm (${S.farms}/8)`, 'More food every minute', farmC, 'farm', S.farms < 8, 'Plant')}
-    ${row('Repair the gate', `Gate ${Math.round(S.gateHP)}/${Math.round(gateMax())}`, gateC, 'gate', S.gateHP < gateMax(), 'Repair')}
-    ${row('Repair the castle', `Castle ${Math.round(S.keepHP)}/${Math.round(keepMax())}`, keepC, 'keep', S.keepHP < keepMax(), 'Repair')}
-    ${row(`Stronger walls (level ${S.wallLv}/4)`, 'Gate and castle get 35% stronger', S.wallLv < 4 ? wallC : null, 'walls', S.wallLv < 4, 'Upgrade')}`;
+    const gFull = S.gateHP >= gateMax(), kFull = S.keepHP >= keepMax(), hFull = S.houses.length >= HOUSE_SLOTS.length;
+    return `<h2 class="serif">Build</h2>${tabs}<div class="grid">
+    ${card({ act: 'gate', icon: UI.gate, title: 'Repair gate', desc: `${Math.round(S.gateHP)} / ${Math.round(gateMax())}`, cost: gFull ? null : gateC, ok: !gFull && afford(gateC), done: gFull })}
+    ${card({ act: 'keep', icon: UI.keep, title: 'Repair castle', desc: `${Math.round(S.keepHP)} / ${Math.round(keepMax())}`, cost: kFull ? null : keepC, ok: !kFull && afford(keepC), done: kFull })}
+    ${burned ? card({ act: 'rebuild', icon: UI.hammer, badge: burned, title: 'Rebuild house', desc: 'Fix a burned house', cost: { gold: 40 }, ok: afford({ gold: 40 }) }) : ''}
+    ${card({ act: 'farm', icon: UI.farm, badge: S.farms + '/8', title: 'Farm', desc: 'More food', cost: S.farms < 8 ? farmC : null, ok: S.farms < 8 && afford(farmC), done: S.farms >= 8 })}
+    ${card({ act: 'house', icon: UI.house, badge: S.houses.length + '/' + HOUSE_SLOTS.length, title: 'House', desc: 'Room for 6 villagers', cost: hFull ? null : houseC, ok: !hFull && afford(houseC), done: hFull })}
+    ${card({ act: 'mine', icon: UI.mine, badge: S.mineLv + '/5', title: 'Dig the mine', desc: 'More gold and stone', cost: S.mineLv < 5 ? mineC : null, ok: S.mineLv < 5 && afford(mineC), done: S.mineLv >= 5 })}
+    ${card({ act: 'walls', icon: UI.walls, badge: S.wallLv + '/4', title: 'Stronger walls', desc: 'Gate and castle +35%', cost: S.wallLv < 4 ? wallC : null, ok: S.wallLv < 4 && afford(wallC), done: S.wallLv >= 4 })}
+    </div><p class="note">Each minute: ${(S.rates?.gold * 60 | 0)} gold · ${(S.rates?.food * 60 | 0)} food · ${(S.rates?.stone * 60 | 0)} stone</p>`;
   },
   views() {
-    return `<h2 class="serif">Views</h2><p class="sub">Fly the camera around your kingdom.</p><div class="views">${Object.entries(VIEWS).map(([k, v]) => `<button class="btn alt" data-act="view:${k}">${v.label}</button>`).join('')}<button class="btn red" data-act="view:battle">Watch battle</button><button class="btn alt" data-act="view:raid">Follow raid</button></div>`;
+    return `<h2 class="serif">Views</h2><div class="views" style="margin-top:2px">${Object.entries(VIEWS).map(([k, v]) => `<button class="btn alt" data-act="view:${k}">${v.label}</button>`).join('')}<button class="btn red" data-act="view:battle">Battle</button><button class="btn alt" data-act="view:raid">Raid</button></div>`;
   }
 };
 function openPanel(name) {
   if (panel === name && !sheet.hidden) { closePanel(); return; }
-  panel = name; sheet.hidden = false; renderPanel(true);
+  panel = name; sheet.hidden = false; sheet._h = ''; sheet.scrollTop = 0; renderPanel(true); sfx.open();
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.p === name));
 }
 function closePanel() { panel = null; sheet.hidden = true; document.querySelectorAll('#nav button').forEach(b => b.classList.remove('on')); }
 function renderPanel(force) {
   if (!panel || !S || (sheetBusy && !force)) return;
-  const st = sheet.scrollTop; sheet.innerHTML = `<button class="x" data-act="close" aria-label="Close">×</button>` + PANELS[panel](); sheet.scrollTop = st;
+  const html = `<button class="x" data-act="close" aria-label="Close">${UI.x}</button>` + PANELS[panel]();
+  if (html === sheet._h) return;   // nothing changed: leave the DOM (and any pressed button) alone
+  const st = sheet.scrollTop; sheet._h = html; sheet.innerHTML = html; sheet.scrollTop = st;
 }
 sheet.addEventListener('pointerdown', () => sheetBusy = true);
 addEventListener('pointerup', () => setTimeout(() => sheetBusy = false, 120));
+// a tap on something you cannot pay for says what is missing
+function deny(b, c) {
+  sfx.deny(); if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+  const k = c && Object.keys(c).find(k => (S[k] || 0) < c[k]); if (k) toast(`Not enough ${RES_NAME[k]}: you need ${c[k]}.`, 'bad');
+}
+function buy(b, c, cond = true) { if (!cond) { sfx.deny(); return false; } if (!afford(c)) { deny(b, c); return false; } pay(c); return true; }
 sheet.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return; const [a, x, y] = b.dataset.act.split(':');
-  if (a === 'close') return closePanel();
-  if (a === 'rec') { const T0 = UTYPES[x]; if (!afford(T0.cost)) return; pay(T0.cost); spawn(x, 0, -21, 12 + Math.random() * 4, 'guard'); sfx.coin(); toast(`A new ${T0.name.toLowerCase()} joins your army.`, 'good'); }
-  else if (a === 'wall') { const c = { gold: 45, people: 1 }; if (!afford(c) || S.wallArchers >= 24) return; pay(c); S.wallArchers++; sfx.coin(); }
-  else if (a === 'home') { for (const u of armyUnits()) if (u.role === 'raid') { u.role = 'return'; u.tgt = null; } raids = []; toast('Everyone is coming home.'); }
-  else if (a === 'fort') RS.fort = +x;
-  else if (a === 'rs') RS[x] = Math.max(0, RS[x] + (+y));
-  else if (a === 'rsall') { for (const t of ['spear', 'knight', 'archer']) RS[t] = armyUnits().filter(u => u.type === t && u.role === 'guard').length; }
+  if (a === 'close') { sfx.tick(); return closePanel(); }
+  if (a === 'rec') { const T0 = UTYPES[x]; if (!buy(b, T0.cost)) return; spawn(x, 0, -21, 12 + Math.random() * 4, 'guard'); sfx.hire(); toast(`A new ${T0.name.toLowerCase()} joins your army.`, 'good'); }
+  else if (a === 'wall') { if (!buy(b, { gold: 45, people: 1 }, S.wallArchers < 24)) return; S.wallArchers++; sfx.hire(); }
+  else if (a === 'merc') { if (!buy(b, mercCost())) return; S.mercs = (S.mercs || 0) + 1; ['spear', 'spear', 'archer', 'archer', 'knight'].forEach((t, i) => spawn(t, 0, -21 + (i % 2) * 1.5, 10 + i * 1.4, 'guard')); sfx.hire(); sfx.horn(.4); toast('Five sellswords ride in to join your army.', 'good'); }
+  else if (a === 'home') { sfx.tick(); for (const u of armyUnits()) if (u.role === 'raid') { u.role = 'return'; u.tgt = null; } raids = []; toast('Everyone is coming home.'); }
+  else if (a === 'fort') { sfx.tick(); RS.fort = +x; }
+  else if (a === 'rs') { sfx.tick(); RS[x] = Math.max(0, RS[x] + (+y)); }
+  else if (a === 'rsall') { sfx.tick(); for (const t of ['spear', 'knight', 'archer']) RS[t] = armyUnits().filter(u => u.type === t && u.role === 'guard').length; }
   else if (a === 'raidgo') { sendRaid(RS.fort, { ...RS }); RS.spear = RS.knight = RS.archer = 0; }
-  else if (a === 'trade') { sendCaravan(OFFERS.find(o => o.id === x)); }
-  else if (a === 'mine') { const c = { gold: 120 * S.mineLv, stone: 50 * S.mineLv }; if (!afford(c)) return; pay(c); S.mineLv++; poolsDirty = true; toast(`The mine is now level ${S.mineLv}.`, 'good'); sfx.coin(); }
-  else if (a === 'house') { const c = { gold: 80, stone: 40 }; if (!afford(c)) return; const h = houses.find(h => !h.built); if (!h) return; pay(c); S.houses.push(h.i); setHouse(h, true, false); toast('A new house is built in the village.', 'good'); }
-  else if (a === 'rebuild') { if (!afford({ gold: 40 })) return; pay({ gold: 40 }); const i = S.burned.shift(); setHouse(houses[i], true, false); }
-  else if (a === 'farm') { const c = { gold: 60, food: 20 }; if (!afford(c) || S.farms >= 8) return; pay(c); setFarm(farms[S.farms], true); S.farms++; toast('A new farm is planted.', 'good'); }
-  else if (a === 'gate') { if (!afford({ stone: 45 })) return; pay({ stone: 45 }); S.gateHP = gateMax(); damage.gateMsg = false; toast('The gate is fixed.', 'good'); }
-  else if (a === 'keep') { if (!afford({ stone: 70 })) return; pay({ stone: 70 }); S.keepHP = Math.min(keepMax(), S.keepHP + keepMax() * .4); }
-  else if (a === 'walls') { const c = { gold: 260 * S.wallLv, stone: 180 * S.wallLv }; if (!afford(c)) return; pay(c); S.wallLv++; S.gateHP = gateMax(); S.keepHP = keepMax(); toast('Your walls are stronger!', 'good'); }
-  else if (a === 'view') { goView(x); if (innerWidth < 820) closePanel(); }
+  else if (a === 'trade') { const o = OFFERS.find(o => o.id === x); if (caravans.length >= 3) { sfx.deny(); toast('All three wagons are out.', 'bad'); return; } if (!afford(val(o.give))) { deny(b, val(o.give)); return; } sendCaravan(o); }
+  else if (a === 'mine') { if (!buy(b, { gold: 120 * S.mineLv, stone: 50 * S.mineLv }, S.mineLv < 5)) return; S.mineLv++; poolsDirty = true; toast(`The mine is now level ${S.mineLv}.`, 'good'); sfx.build(); }
+  else if (a === 'house') { const h = houses.find(h => !h.built); if (!buy(b, { gold: 80, stone: 40 }, !!h)) return; S.houses.push(h.i); setHouse(h, true, false); dust(h.x, groundH(h.x, h.z) + 1, h.z, 8, 0xcfc2a8, 2.4); toast('A new house is built in the village.', 'good'); sfx.build(); }
+  else if (a === 'rebuild') { if (!buy(b, { gold: 40 }, S.burned.length > 0)) return; const i = S.burned.shift(); setHouse(houses[i], true, false); sfx.build(); }
+  else if (a === 'farm') { if (!buy(b, { gold: 60, food: 20 }, S.farms < 8)) return; setFarm(farms[S.farms], true); S.farms++; toast('A new farm is planted.', 'good'); sfx.build(); }
+  else if (a === 'gate') { if (!buy(b, { stone: 45 }, S.gateHP < gateMax())) return; S.gateHP = gateMax(); damage.gateMsg = false; toast('The gate is fixed.', 'good'); sfx.build(); }
+  else if (a === 'keep') { if (!buy(b, { stone: 70 }, S.keepHP < keepMax())) return; S.keepHP = Math.min(keepMax(), S.keepHP + keepMax() * .4); sfx.build(); }
+  else if (a === 'walls') { if (!buy(b, { gold: 260 * S.wallLv, stone: 180 * S.wallLv }, S.wallLv < 4)) return; S.wallLv++; S.gateHP = gateMax(); S.keepHP = keepMax(); toast('Your walls are stronger!', 'good'); sfx.build(); }
+  else if (a === 'tab') { sfx.tick(); buildTab = x; sheet.scrollTop = 0; }
+  else if (a === 'work') {
+    const w = WORKS.find(w => w.k === x), lv = W(x); if (!buy(b, w.cost(lv), lv < (w.max || 1))) return;
+    if (x === 'hall') { const k = (1 + .08 * (lv + 1)) / (1 + .08 * lv); for (const u of armyUnits()) { u.max *= k; u.hp *= k; u.dmg *= k; } }
+    S.works[x] = lv + 1; rebuildWorks(); sfx.build(); sfx.fanfare(); cheerT = 3;
+    banner(w.name + (w.max ? ` ${lv + 1}` : '') + ' raised!', w.desc + '.', 'win', 'See it', () => { goView(x === 'bell' ? 'bell' : x === 'hall' ? 'hall' : x === 'beacons' ? 'walls' : x === 'banners' ? 'gate' : 'castle'); if (innerWidth < 820) closePanel(); });
+    fireworks(0, 46, 0, 4, 2, 14);
+  }
+  else if (a === 'feast') { if (!buy(b, FEAST)) return; S.feasts = (S.feasts || 0) + 1; for (const u of armyUnits()) u.hp = u.max; cheerT = 6; sfx.fanfare(); fireworks(0, 50, 0, 12, 5, 26); banner('A royal feast!', 'Every soldier is rested and ready.', 'win'); }
+  else if (a === 'view') { sfx.tick(); goView(x); if (innerWidth < 820) closePanel(); }
+  tutEvent(a, x);
   renderPanel(true); hud(); save();
 });
-document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => { if (playing) openPanel(b.dataset.p); }));
+document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => { if (playing) { openPanel(b.dataset.p); tutEvent('nav', b.dataset.p); } }));
+
+/* ================= first-run guide ================= */
+// A new player's first kingdom starts with six short hands-on steps: look around, hire, build,
+// win a small fight, send a wagon, plan a raid. One line of text, a pointer on the exact control,
+// a little cheer when each is done, and Skip always there. Attacks wait while the guide runs.
+// It is offered once: after it ends (or is skipped) SETTINGS.tut is set and it never returns.
+const coach = $('#coach'), ptr = $('#ptr'), hand = $('#hand');
+const tut = { on: false, i: 0, freeze: false, frozen: 0, pause: 0, sub: '', text: '' };
+const TUT = [
+  { say: 'Drag to look around your castle.', hand: true, done: e => e === 'look', yay: 'Good! Pinch to zoom in and out.' },
+  { nav: 'army', sayNav: 'Soldiers keep the castle safe. Tap Army.', say: 'Hire a spearman.', sel: '[data-act="rec:spear"]', done: e => e === 'rec', can: () => afford(UTYPES.spear.cost), yay: 'A new soldier joins you!' },
+  { nav: 'build', sayNav: 'Soldiers need food. Tap Build.', say: 'Plant a farm.', sel: '[data-act=farm]', done: e => e === 'farm' || e === 'house' || e === 'mine', can: () => S.farms < 8 && afford({ gold: 60, food: 20 }), yay: 'The wheat is growing!' },
+  { enter: spawnScouts, say: 'Bandit scouts! Tap the red badge to watch.', say2: 'Your soldiers fight on their own. Watch them win!', sel: '#threat', done: e => e === 'won', yay: 'Victory! The castle is safe.' },
+  { nav: 'trade', sayNav: 'Wagons bring gold. Tap Trade.', say: 'Sell some stone: send a wagon.', sel: '[data-act="trade:ss"]', done: e => e === 'trade', can: () => S.stone >= 40 && caravans.length < 3, yay: 'The wagon rolls out!' },
+  { nav: 'raid', sayNav: 'Enemy forts hold gold and treasure. Tap Raid.', say: 'Plan a raid: tap + to pick soldiers.', sel: '[data-act="rs:spear:1"]', done: e => e === 'rs', yay: 'That is a raid plan!' },
+  { say: 'Send them when you are ready. The first real attack is on its way!', btn: 'Start ruling', sel: '#threat', done: e => e === 'ok' }
+];
+function spawnScouts() {
+  closePanel();
+  // four scouts come up the village road; they go for the gate and leave the houses alone
+  for (let i = 0; i < 4; i++) spawn('spear', 1, rnd(3), 150 + rnd(4), 'attack', { spd: 6, scout: true });
+  battle = { scout: true, n: 0, beaten: 0, lost: 0 }; sfx.horn(.7);
+}
+function tutStart(i = 0) { tut.on = true; tut.i = i; tut.freeze = true; tut.frozen = 0; tut.pause = 0; document.body.classList.add('coach'); tutEnter(); }
+function tutEnter() {
+  const s = TUT[tut.i]; if (!s) return tutEnd();
+  if (s.can && !s.can()) { tut.i++; return tutEnter(); }
+  S.tutI = tut.i; tut.sub = ''; tut.text = ''; if (s.enter) s.enter();
+}
+function tutEvent(e, x) {
+  if (!tut.on || tut.pause > 0) return; const s = TUT[tut.i]; if (!s) return;
+  if (e === 'watch' && s.say2) { tut.sub = 'watch'; return; }
+  if (!s.done(e, x)) return;
+  // a little celebration, then the next step
+  if (s.yay) { tut.text = ''; coach.innerHTML = `<p>${s.yay}</p>${tutDots(tut.i + 1)}`; coach.classList.remove('yay'); void coach.offsetWidth; coach.classList.add('yay'); sfx.good(); confetti(0, KEEP_TOP + 6, 0, 26, 7); gain({ gold: 10 }); tut.pause = 1.7; }
+  else tut.pause = .01;
+  ptr.hidden = hand.hidden = true;
+}
+const tutDots = n => `<span class="dots">${TUT.slice(0, -1).map((_, i) => `<i class="${i < n ? 'd' : i === n ? 'c' : ''}"></i>`).join('')}</span>`;
+function tutEnd() {
+  tut.on = false; tut.freeze = false; coach.hidden = ptr.hidden = hand.hidden = true; document.body.classList.remove('coach');
+  if (S) delete S.tutI; SETTINGS.tut = 1; store.set(SET_KEY, JSON.stringify(SETTINGS)); save();
+}
+coach.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx.tick(); if (b.dataset.t === 'skip') { tutEnd(); toast('Guide skipped. Tap the menu for How to play.'); } else { tutEnd(); sfx.fanfare(); toast('Long live the king and queen!', 'good'); } });
+function tutFrame(dt, gdt) {
+  if (tut.freeze) { tut.frozen += gdt; if (tut.frozen > 240) tut.freeze = false; }
+  if (tut.pause > 0) { tut.pause -= dt; if (tut.pause <= 0) { tut.i++; tutEnter(); } return; }
+  const s = TUT[tut.i]; if (!s || !playing) return;
+  const needNav = s.nav && (panel !== s.nav || sheet.hidden);
+  if (s.nav === 'build' && !needNav && buildTab !== 'works') { buildTab = 'works'; renderPanel(true); }
+  if (s.nav === 'raid' && !needNav && S.forts[RS.fort].won) { RS.fort = S.forts.findIndex(f => !f.won); renderPanel(true); }
+  const text = needNav ? s.sayNav : tut.sub === 'watch' ? s.say2 : s.say;
+  if (text !== tut.text) { tut.text = text; coach.classList.remove('yay'); coach.innerHTML = `<p>${text}</p>${tutDots(tut.i)}` + (s.btn ? `<button class="btn go" data-t="ok">${s.btn}</button>` : '<button class="skip" data-t="skip">Skip</button>'); }
+  coach.hidden = false; hand.hidden = !s.hand;
+  const el = tut.sub === 'watch' ? null : needNav ? $(`#nav [data-p=${s.nav}]`) : s.sel ? $(s.sel) : null;
+  if (!el) { ptr.hidden = true; return; }
+  if (!needNav && s.nav && el.closest('#sheet')) { const sr = sheet.getBoundingClientRect(), er = el.getBoundingClientRect(); if (er.bottom > sr.bottom - 4 || er.top < sr.top + 44) el.scrollIntoView({ block: 'center' }); }
+  const r = el.getBoundingClientRect(); ptr.hidden = false; ptr.classList.toggle('below', r.top < 120);
+  ptr.style.left = (r.left - 3) + 'px'; ptr.style.top = (r.top - 3) + 'px'; ptr.style.width = (r.width + 6) + 'px'; ptr.style.height = (r.height + 6) + 'px';
+}
 
 /* ================= labels ================= */
 const labelsEl = $('#labels');
-const fortLabels = FORTS.map((f, i) => { const d = document.createElement('button'); d.className = 'flabel'; d.addEventListener('click', () => { RS.fort = i; openPanel('raid'); }); labelsEl.appendChild(d); return d; });
+const fortLabels = FORTS.map((f, i) => { const d = document.createElement('button'); d.className = 'flabel'; d.addEventListener('click', () => { RS.fort = i; if (panel !== 'raid' || sheet.hidden) openPanel('raid'); else renderPanel(true); }); labelsEl.appendChild(d); return d; });
 const _v = new V3();
 function updateLabels() {
   FORTS.forEach((f, i) => {
@@ -1860,8 +2302,8 @@ function updateLabels() {
     _v.set(f.x, f.y + 26, f.z).project(camera);
     if (_v.z > 1 || Math.abs(_v.x) > 1.1 || Math.abs(_v.y) > 1.1) { el.hidden = true; return; }
     el.hidden = false; el.style.left = ((_v.x * .5 + .5) * innerWidth) + 'px'; el.style.top = ((-_v.y * .5 + .5) * innerHeight) + 'px';
-    const st = S.forts[i], html = `${f.name}<small>${st.won ? 'Your palace' : aliveGuards(i).length + ' guards · tap to raid'}</small>`;
-    if (el._h !== html) { el.innerHTML = html; el._h = html; el.classList.toggle('won', st.won); }
+    const st = S.forts[i], warn = !st.won && S.nextFrom === i && S.waveT <= 60 && !tut.freeze, html = `${f.name}<small>${st.won ? 'Your fort' : warn ? 'Getting ready to attack!' : aliveGuards(i).length + ' guards · tap to raid'}</small>`;
+    if (el._h !== html) { el.innerHTML = html; el._h = html; el.classList.toggle('won', st.won); el.classList.toggle('warn', warn); }
   });
 }
 
@@ -1872,20 +2314,21 @@ const SAVE_KEY = 'pedro-stonekeep', SET_KEY = 'pedro-stonekeep-settings';
 function saveData(bare) {
   if (!S) return null;
   const army = { spear: 0, knight: 0, archer: 0 }; for (const u of armyUnits()) army[u.type]++;
-  const d = { v: 2, ...S, army, threat: false, rates: undefined, fallen: undefined,
+  const d = { v: 2, ...S, works: { ...(S.works || {}) }, army, threat: false, rates: undefined, fallen: undefined,
     wagons: caravans.map(c => ({ get: c.get, seg: c.seg, t: c.t, dir: c.dir, wait: c.wait, label: c.label })) };
   if (!bare && checkpoint) d.cp = checkpoint;
   return d;
 }
 function save() { if (!S || ended) return; store.set(SAVE_KEY, JSON.stringify(saveData())); }
 function load(data) {
-  units = []; arrows = []; raids = []; caravans = []; wagons.forEach(w => w.visible = false); ended = false; damage.gateMsg = false;
+  units = []; arrows = []; raids = []; caravans = []; wagons.forEach(w => w.visible = false); ended = false; damage.gateMsg = false; battle = null; fwQueue.length = 0;
   data = data ? JSON.parse(JSON.stringify(data)) : null;
   checkpoint = data && data.cp || null;
   const wagonsIn = data && Array.isArray(data.wagons) ? data.wagons : [];
   if (data) { delete data.cp; delete data.wagons; }
   S = Object.assign(freshState(data ? (data.diff || 'easy') : SETTINGS.diff), data || {});
   if (!DIFF[S.diff]) S.diff = 'easy';
+  S.works = Object.assign({}, S.works || {}); if (S.beaten == null) S.beaten = Math.max(0, S.waveN - (S.fallen ? 1 : 0)); if (!S.waveGap) S.waveGap = Math.max(S.waveT, D().gap(S.waveN));
   for (const k of RES_KEYS) if (!Number.isFinite(S[k])) S[k] = 0;
   wagonsIn.slice(0, 3).forEach((c, i) => { if (c && c.get) caravans.push({ w: wagons[i], get: c.get, seg: c.seg | 0, t: +c.t || 0, dir: c.dir === -1 ? -1 : 1, wait: +c.wait || 0, label: c.label }); });
   S.forts = FORTS.map((f, i) => Object.assign({ power: f.power, won: false, guards: f.max }, (data && data.forts && data.forts[i]) || {}));
@@ -1894,6 +2337,7 @@ function load(data) {
   FORTS.forEach((f, i) => { f.flag.mesh.material = S.forts[i].won ? M.blueFlag : M.redFlag; if (!S.forts[i].won) spawnGarrison(i, Math.max(2, Math.min(S.forts[i].guards, f.max + 6))); });
   let k = 0; for (const t of ['spear', 'knight', 'archer']) for (let i = 0; i < (S.army[t] || 0); i++) { const [x, z] = slotPos(k++); spawn(t, 0, x, z, 'guard'); }
   for (let i = 0; i < Math.min(14, Math.floor(S.people / 3)); i++) { const p = wanderPos(); spawn('peasant', 0, p[0] + Math.random() * 3, p[1], 'civ'); }
+  rebuildWorks(); poolsDirty = true; S.rank = rankAt(glory());
 }
 
 /* ================= end screens ================= */
@@ -1902,7 +2346,7 @@ function load(data) {
 // through, losing a fifth of their gold and food, or start a new kingdom.
 const PENALTY = .2;
 function defeat() {
-  if (ended) return; ended = true;
+  if (ended) return; ended = true; battle = null;
   S.fallen = S.waveN;
   const d = saveData(); d.fallen = S.waveN; store.set(SAVE_KEY, JSON.stringify(d));
   showEnd(false);
@@ -1921,30 +2365,33 @@ function continueFromCheckpoint() {
   toast(`Back to the start of attack ${S.waveN + 1}. Get ready!`, 'good');
 }
 function showEnd(win) {
-  $('#endOv').hidden = false; paused = true; closePanel();
+  const ov = $('#endOv'); ov.hidden = false; ov.className = 'ov ' + (win ? 'soft' : 'dim'); paused = !win; closePanel();
   const n = S.fallen || S.waveN;
   $('#endT').textContent = win ? 'The whole land is yours!' : 'The castle has fallen';
-  $('#endP').textContent = win ? `You took all three enemy palaces in ${Math.ceil(S.time / 60)} minutes. Bandits may still come, so keep your walls strong.`
+  $('#endP').textContent = win ? 'All three forts fly your flag. The king and queen name you Warden of the Land. Bandits may still come, so keep your walls strong.'
     : `The enemy reached the king and queen in attack ${n}${n > 1 ? `, after you held off ${n - 1}` : ''}. Your kingdom is saved: go back to just before attack ${n} (you lose a fifth of your gold and food), or start over.`;
+  $('#endS').hidden = !win;
+  if (win) $('#endS').innerHTML = `<div><b>${Math.floor(S.time / DAYLEN + TOD0) + 1}</b>days</div><div><b>${S.beaten || 0}</b>attacks beaten</div><div><b>${glory()}</b>glory</div>`;
   $('#endB').textContent = win ? 'Keep ruling' : `Back to attack ${n}`;
   $('#endB2').hidden = win; $('#endB2').textContent = 'Start over';
-  $('#endB').onclick = () => { if (win) { $('#endOv').hidden = true; paused = false; } else continueFromCheckpoint(); };
+  $('#endB').onclick = () => { sfx.tick(); if (win) { ov.hidden = true; paused = false; controls.autoRotate = false; fireworks(0, 52, 0, 10, 4, 30); save(); } else continueFromCheckpoint(); };
   $('#endB2').onclick = () => openNew();
 }
 
 /* ================= menus ================= */
-$('#menuBtn').addEventListener('click', () => { $('#menu').hidden = false; refreshMenu(); });
+$('#menuBtn').addEventListener('click', () => { sfx.tick(); $('#menu').hidden = false; refreshMenu(); });
 function refreshMenu() {
   document.querySelector('[data-m=pause]').textContent = paused ? 'Resume' : 'Pause';
   document.querySelector('[data-m=speed]').textContent = 'Speed ×' + speed;
   document.querySelector('[data-m=sound]').textContent = 'Sound: ' + (SETTINGS.sound ? 'on' : 'off');
   document.querySelector('[data-m=diff]').textContent = 'Difficulty: ' + D().label;
+  $('#menuRank').textContent = S && playing ? `${RANKS[rankAt(glory())][1]} · ${glory()} glory · day ${Math.floor(S.time / DAYLEN + TOD0) + 1}` : '';
   applyQualityLabel();
 }
 function applyQualityLabel() { const b = document.querySelector('[data-m=quality]'); b.textContent = 'Quality: ' + SETTINGS.quality[0].toUpperCase() + SETTINGS.quality.slice(1); }
 $('#menu').addEventListener('click', e => {
   const b = e.target.closest('[data-m]'); if (!b) { if (e.target.id === 'menu') $('#menu').hidden = true; return; }
-  const m = b.dataset.m;
+  const m = b.dataset.m; sfx.tick();
   if (m === 'close') $('#menu').hidden = true;
   if (m === 'pause') paused = !paused;
   if (m === 'speed') speed = speed === 1 ? 2 : 1;
@@ -1967,16 +2414,17 @@ $('#cNo').onclick = () => $('#confirm').hidden = true;
 $('#cYes').onclick = () => { $('#confirm').hidden = true; $('#menu').hidden = true; $('#endOv').hidden = true; SETTINGS.diff = pickDiff; store.set(SET_KEY, JSON.stringify(SETTINGS)); newGame(); };
 $('#bHelp').onclick = () => $('#help').hidden = false;
 $('#bHelpOk').onclick = () => $('#help').hidden = true;
-function newGame() { store.del(SAVE_KEY); load(null); begin(); toast('Long live the king and queen!', 'good'); }
+function newGame() { store.del(SAVE_KEY); if (tut.on) { tut.on = false; coach.hidden = ptr.hidden = hand.hidden = true; document.body.classList.remove('coach'); tut.freeze = false; } load(null); begin(); if (!SETTINGS.tut) tutStart(); else toast('Long live the king and queen!', 'good'); }
 function begin(quiet) {
-  playing = true; paused = false; $('#start').hidden = true; controls.autoRotate = false; sfx.init(); sfx.set(SETTINGS.sound);
+  playing = true; paused = false; $('#start').hidden = true; document.body.classList.add('play'); controls.autoRotate = false; sfx.init(); sfx.set(SETTINGS.sound);
   if (!quiet) goView('castle');
   hud();
   if (S.fallen) { ended = true; showEnd(false); return; }
+  if (S.tutI != null && !SETTINGS.tut && !tut.on) tutStart(S.tutI);
   save();
 }
 $('#bNew').onclick = () => openNew();
-$('#bContinue').onclick = () => { begin(); if (!ended) toast('Welcome back to Moatwarden!', 'good'); };
+$('#bContinue').onclick = () => { begin(); if (!ended && !tut.on) toast(`Welcome back, ${RANKS[rankAt(glory())][1]}!`, 'good'); };
 
 /* ================= lifecycle: background stops rendering and sound ================= */
 let rafId = 0, frames = 0;
@@ -2000,11 +2448,12 @@ window.__mwBack = () => {
 };
 
 /* ================= main loop ================= */
-let last = performance.now(), hudT = 0, saveT = 0, chirpT = 4, simT = 0;
+let last = performance.now(), hudT = 0, saveT = 0;
 function update(gdt) {
   S.time += gdt;
-  S.waveT -= gdt; if (S.waveT <= 0) startWave();
+  if (!tut.freeze) { S.waveT -= gdt; if (S.waveT <= 60 && S.nextFrom == null) pickNext(); if (S.waveT <= 0) startWave(); }
   economy(gdt); updateForts(gdt); updateRaids(gdt); updateCaravans(gdt); updateWall(gdt); updateUnits(gdt); updateArrows(gdt);
+  if (battle && !units.some(u => !u.dead && u.team === 1 && u.role === 'attack')) battleWon();
 }
 function frame(now) {
   rafId = requestAnimationFrame(frame); frames++;
@@ -2014,12 +2463,13 @@ function frame(now) {
   if (run) { let g = dt * speed; while (g > 0) { const s = Math.min(g, .034); update(s); g -= s; } }
   const t = now / 1000;
   animate(dt, run ? dt : 0, t);
+  if (tut.on) tutFrame(dt, run ? dt * speed : 0);
+  sfx.amb(dt, NIGHT, TOD, !!(S && S.threat), !!run);
   if (S) drawUnits(t);
   updateCam(dt); controls.update(dt); keepCamOut(); skyDome.position.copy(camera.position);
   updateLabels();
   hudT -= dt; if (hudT <= 0 && playing) { hudT = .25; hud(); renderPanel(false); }
   saveT -= dt; if (saveT <= 0 && run) { saveT = 8; save(); }
-  chirpT -= dt; if (chirpT <= 0) { chirpT = 3 + Math.random() * 7; if (run && !S.threat) sfx.chirp(); }
   let _p1 = 0; if (DEBUG) { _p1 = performance.now(); renderer.info.autoReset = false; renderer.info.reset(); }
   if (composer && SETTINGS.quality === 'high') composer.render(); else renderer.render(scene, camera);
   if (DEBUG) { const P = window.__perf || (window.__perf = { js: 0, rd: 0, n: 0 }); P.js += _p1 - _p0; P.rd += performance.now() - _p1; P.n++; }
@@ -2031,7 +2481,7 @@ function boot() {
   let saved = null; try { saved = JSON.parse(store.get(SAVE_KEY) || 'null'); } catch (e) { saved = null; }
   if (saved && typeof saved !== 'object') saved = null;
   load(saved);
-  if (saved) $('#bContinue').hidden = false;
+  if (saved) { $('#bContinue').hidden = false; if (saved.tutI == null && !SETTINGS.tut) { SETTINGS.tut = 1; store.set(SET_KEY, JSON.stringify(SETTINGS)); } }
   $('#loading').textContent = '';
   camera.position.set(95, 60, 150); controls.target.set(0, 8, 10);
   startLoop();
