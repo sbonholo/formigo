@@ -80,6 +80,7 @@ p{margin:0 0 12px;color:#dfe5ff}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 16px 8px;flex:none}
 .tab{min-height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.1);color:var(--mut);font:800 14px var(--f)}
 .tab.on{background:#fff3c4;color:#3d2203}
+.mid{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 .sw{display:inline-block;width:26px;height:7px;border-radius:4px;margin-right:8px;vertical-align:2px}
 .bd{font:800 14px var(--f);color:var(--gold);white-space:nowrap}
 .bd.on{color:var(--good)}
@@ -96,6 +97,7 @@ p{margin:0 0 12px;color:#dfe5ff}
 #stT{font-size:17px;color:var(--ink);min-height:50px;margin:0 0 6px}
 .split{display:grid;gap:12px}
 #note{position:fixed;left:50%;top:calc(60px + var(--st));transform:translateX(-50%);z-index:30;background:#fff3c4;border:2px solid #b3620c;color:#3d2203;padding:8px 16px;border-radius:999px;font:800 14px var(--f);pointer-events:none;max-width:calc(100vw - 32px - var(--sl) - var(--sr));text-align:center;box-shadow:0 4px 0 rgba(8,12,48,.4)}
+body.hasov #note{top:calc(4px + var(--st))}
 #toast{position:fixed;left:50%;bottom:calc(16px + var(--sb));transform:translateX(-50%);z-index:40;background:#3a1420;border:2px solid #ff8577;color:#ffe1dc;padding:10px 16px;border-radius:14px;font-size:14px;max-width:90vw}
 
 /* ---- title screen ---- */
@@ -140,6 +142,8 @@ p{margin:0 0 12px;color:#dfe5ff}
  h2{font-size:20px}
  .hd{padding:9px 14px 6px}.bdy{padding:2px 14px 8px}.ft{padding:8px 14px 13px}.tabs{padding:0 14px 6px}
  .btn{min-height:46px;font-size:15px}
+ .mid{flex-direction:row}.mid .tabs{grid-template-columns:1fr;align-content:start;width:124px;padding:2px 0 8px 14px}
+ #shS{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .split{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center}
  .split.sq{grid-template-columns:auto minmax(0,1fr)}
  #spC{width:min(52vh,230px)}
@@ -154,6 +158,28 @@ p{margin:0 0 12px;color:#dfe5ff}
  .logo{grid-column:1/-1;grid-row:2;justify-self:center;width:min(100%,420px)}
  #spBar{bottom:calc(max(12px,calc(var(--sb) + 4px)) + 96px)}
  .hud{flex-wrap:wrap}
+}
+/* ---- tablets: the same layout, bigger pieces ---- */
+@media(min-width:1000px) and (min-height:700px){
+ .pill{min-height:46px;font-size:18px;padding:6px 16px}.lv{font-size:21px}.coin{width:21px;height:21px}.tag{font-size:13px}
+ .ib{width:60px;height:60px;font-size:26px}.ib .ic{width:28px;height:28px}
+ .cb{width:84px;height:84px;font-size:13.5px}.cb .ic{width:32px;height:32px}
+ #jumpB{width:100px;height:100px;font-size:15px;right:max(22px,var(--sr));bottom:max(20px,calc(var(--sb) + 8px))}
+ #swapB{right:calc(max(22px,var(--sr)) + 116px);bottom:max(20px,calc(var(--sb) + 8px))}
+ #shieldB{right:calc(max(22px,var(--sr)) + 8px);bottom:calc(max(20px,calc(var(--sb) + 8px)) + 116px)}
+ .walk{left:max(22px,var(--sl));bottom:max(20px,calc(var(--sb) + 8px));gap:16px}.walk .cb{width:92px;height:92px}.walk .ic{width:40px;height:40px}
+ #spBar{gap:12px;bottom:max(16px,calc(var(--sb) + 6px))}.spb{width:72px;height:72px}.spb .ic{width:26px;height:26px}.spb i{font-size:12.5px}
+ .card{max-width:580px;border-radius:24px}.card.wide{max-width:1020px}
+ .hd{padding:18px 22px 12px}.bdy{padding:2px 22px 14px}.ft{padding:14px 22px 22px;gap:16px}.tabs{padding:0 22px 12px;gap:8px}
+ h2{font-size:30px}p{font-size:17px}.mut{font-size:16px}.row{padding:12px 0}.row b{font-size:19px}.sec{font-size:14px}
+ .btn{min-height:60px;font-size:20px;border-radius:16px}.buy{min-height:52px;min-width:124px;font-size:17px}.tab{min-height:52px;font-size:17px}.x{width:52px;height:52px}.x:before,.x:after{left:14px;right:14px;top:22px;height:4px}
+ .pip{width:16px;height:7px}.bd{font-size:17px}.how div{font-size:17px;grid-template-columns:110px minmax(0,1fr)}#stT{font-size:22px}#spC{max-width:400px}
+ .tmid{width:min(100%,520px);gap:16px}.btn.big{min-height:86px;font-size:34px;border-radius:22px}.btn.big small{font-size:16px}
+ .chips{gap:12px}.chip{min-height:66px;font-size:17px;border-radius:18px}.chip small,.tile small{font-size:13.5px}
+ .dock{gap:12px}.tile{flex-basis:124px;min-height:88px;font-size:15px;border-radius:18px}.tile .ic{width:30px;height:30px}
+ .dot{width:18px;height:18px}.logo{width:clamp(420px,50vw,760px)}
+ #note{font-size:18px;padding:10px 22px;top:calc(78px + var(--st))}.hud{gap:10px;padding:calc(12px + var(--st)) max(18px,var(--sr)) 0 max(18px,var(--sl))}
+ .ov{padding:max(20px,var(--st)) max(20px,var(--sr)) max(20px,var(--sb)) max(20px,var(--sl))}
 }
 </style>
 </head>
@@ -346,8 +372,8 @@ p{margin:0 0 12px;color:#dfe5ff}
 <div class="ov" id="ovShop" hidden>
   <div class="card wide">
     <div class="hd"><div><h2 id="shT">Enemy down</h2><div class="mut" id="shS"></div></div><div class="pill coins"><i class="coin"></i><span id="shC">0</span></div></div>
-    <div class="tabs" id="tabs"><button class="tab on" data-t="up">Upgrades</button><button class="tab" data-t="bow">Bows</button><button class="tab" data-t="pet">Pets</button><button class="tab" data-t="gear">Gear</button></div>
-    <div class="bdy"><div class="cols" id="ups"></div></div>
+    <div class="mid"><div class="tabs" id="tabs"><button class="tab on" data-t="up">Upgrades</button><button class="tab" data-t="bow">Bows</button><button class="tab" data-t="pet">Pets</button><button class="tab" data-t="gear">Gear</button></div>
+    <div class="bdy"><div class="cols" id="ups"></div></div></div>
     <div class="ft"><button class="btn alt" id="shMenuB" style="flex:.6">Menu</button><button class="btn alt" id="shQ">Quests</button><button class="btn" id="nextB" style="flex:1.6">Next fight</button></div>
   </div>
 </div>
@@ -883,7 +909,7 @@ function die(a,dir){
  poof(a.x,a.y-40*a.big,Math.min(2.2,a.big));
  if(world==='duel'){duel.win=a===player?2:1;state='dend';endT=1.6;sfx('coin');return}
  if(mate&&a===mate){if(player.dead&&state==='fight'){state='lost';endT=1.6;sfx('lose');store()}return}
- if(a!==player){const each=Math.round(ES.coins/ES.n*(1+.1*save.up.luck)*rbm());qAdd('kills');if(a.boss||a.kind==='master')qAdd('boss');save.coins+=each;pop(a.x,a.y-100,'+'+each+' coins','#ffd24a',true);flyCoins(a.x,a.y-50*a.big,3+Math.min(5,each/60|0));sfx('coin');
+ if(a!==player){const each=Math.round(ES.coins/ES.n*(1+.1*save.up.luck)*rbm());qAdd('kills');if(a.boss||a.kind==='master')qAdd('boss');save.coins+=each;pop(a.x,a.y-126*a.big,'+'+each+' coins','#ffd24a',true);flyCoins(a.x,a.y-50*a.big,3+Math.min(5,each/60|0));sfx('coin');
   save.stats.kills++;award('first');if(save.stats.kills>=200)award('kills200');if(a.king){award('king');unlockPet('kingp');if(!save.kingDone&&curMode==='')kingJust=true;save.kingDone=true}else if(a.kind==='wizard'){award('wizard');unlockPet('wizardp')}else if(a.kind==='master'){award('master');unlockPet('masterp')}else if(a.kind==='dragonB'){award('dragon');unlockPet('dragonp')}else if(a.kind==='monster'){if(a.ice){award('frost');unlockPet('frostp')}else{award('monster');unlockPet('monsterp')}}else if(a.giant){award('giant');unlockPet('giantp')}else if(a.boss){award('boss');unlockPet('bossp')}
   if(a.boss||a.kind==='wizard'||a.kind==='master'){const key=a.king?'king':a.kind==='monster'?(a.ice?'frost':'monster'):a.kind==='dragonB'?'dragon':a.kind||(a.giant?'giant':'boss'),f=save.records.fast||(save.records.fast={});if(FASTN[key]&&(!f[key]||fightT<f[key]))f[key]=Math.round(fightT*10)/10}
   if(!a.boss&&a.kind!=='p2'&&curMode!=='rush'&&!(curMode==='challenge'&&chRule==='one')&&Math.random()<.22)drops.push({x:a.x,y:a.y-40*a.big,k:['heart','speed','triple'][Math.random()*3|0],t:0});
@@ -1425,7 +1451,7 @@ function draw(){
  c.setTransform(dpr,0,0,dpr,0,0);c.globalAlpha=1;c.drawImage(bgC,0,0,cw,chh);
  const rm=save.rm,sh=rm?0:shake,swx=rm?0:Math.sin(skyT*.13)*8*s,swy=rm?0:Math.cos(skyT*.17)*3*s;
  drawFar(swx,FDT);
- c.save();c.translate(ox-swx+(Math.random()-.5)*sh,oy-swy+(Math.random()-.5)*sh);c.scale(s,s);
+ c.save();c.translate(ox-swx+(Math.random()-.5)*sh,oy-swy+(Math.random()-.5)*sh-(world==='wall'&&chh<520?26*s:0));c.scale(s,s);
  drawDust();
  if(world==='volcano')drawLava();
  if(world==='ice')drawAurora();
@@ -1636,15 +1662,15 @@ function sfx(k){try{if(k==='twang'){tone(260,120,.2,'triangle',.18);noise(.05,.1
 
 /* ---------- UI ---------- */
 const OVS=['ovStart','ovShop','ovLost','ovPause','ovBadges','ovDuel','ovRec','ovMsg','ovSlots','ovOff','ovQuest','ovSpin','ovStory','ovHelp','ovSet'];
-function show(id){for(const o of OVS)$(o).hidden=o!==id;ctl()}
+function show(id){for(const o of OVS)$(o).hidden=o!==id;document.body.classList.toggle('hasov',!!id&&id!=='ovStart');ctl()}
 function ctl(){const vis=OVS.every(o=>$(o).hidden),F=state==='fight'&&world!=='duel';$('jumpB').hidden=!vis||!(F||state==='portal');$('walkC').hidden=!vis||!(state==='portal'||(F&&world==='wall'));$('swapB').hidden=!vis||!F;$('shieldB').hidden=!vis||!F||!save.gear.shield;{const sw=player&&player.weapon==='sword';setL('swapB',sw?'Bow':'Sword');$('swapB').querySelector('use').setAttribute('href',sw?'#i-bow':'#i-sword')}$('hud').classList.toggle('off',state==='menu');$('spBar').hidden=!vis||!F;spUI(true)}
 function hud(){$('hLv').innerHTML='';$('hLv').append(state==='portal'||state==='warp'?'Portal':world==='duel'?'2 Players':curMode==='coop'?'Co-op '+(save.coop||save.level):curMode==='rush'?'Boss Rush '+(rushI+1)+'/'+RUSH.length:curMode==='challenge'?'Daily Challenge':curMode==='secret'?'Secret Island':world==='castle'?'Sky Castle '+(save.level-PL-WS-VS-IS):world==='ice'?'Frost Peaks '+(save.level-PL-WS-VS):world==='volcano'?'Volcano '+(save.level-PL-WS):world==='wall'?'The Wall '+(save.level-PL):world==='portal'?'Portal':'Level '+save.level);{const nx=est(save.level);if(world==='sky'&&curMode===''&&(nx.boss||nx.giant||nx.wiz)){const t=document.createElement('span');t.className='tag';t.textContent=nx.wiz?'Wizard':nx.giant?'Giant Boss':'Boss';$('hLv').append(t)}
  if(save.reb){const t=document.createElement('span');t.className='tag rtag';t.textContent='Rebirth '+save.reb;$('hLv').append(t)}
  {const n=portalLeft();if(world==='sky'&&curMode===''&&state!=='portal'&&state!=='warp'&&n>0){const t=document.createElement('span');t.className='tag ptag';t.textContent='Portal in '+n;$('hLv').append(t)}}}
- const left=enemies.filter(e=>!e.dead).length;$('hE').textContent=state==='menu'||world==='portal'?'':world==='duel'?(duel?'Player '+duel.turn+' turn':''):world==='wall'?'Enemies '+(left+wq):'Archers '+left;const w=$('hW'),parts=[];if(Math.abs(wind)>1){const n=Math.min(3,Math.ceil(Math.abs(wind)/50));parts.push('Wind <b class="wa">'+(wind>0?'\u203a':'\u2039').repeat(n)+'</b>')}if(night)parts.push('Night');if(weather!=='clear')parts.push({rain:'Rain',fog:'Fog',snow:'Snow',ash:'Ash'}[weather]);w.hidden=!parts.length||state==='menu';w.innerHTML=parts.join(' \u00b7 ');if(combo>=3&&state==='fight')$('hE').textContent+=' \u00b7 Combo x'+combo}
+ const left=enemies.filter(e=>!e.dead).length;$('hE').textContent=state==='menu'||world==='portal'?'':world==='duel'?(duel?'Player '+duel.turn+' turn':''):world==='wall'?'Enemies '+(left+wq):(enemies.some(e=>e.kind&&e.kind!=='p2')?'Enemies ':'Archers ')+left;const w=$('hW'),parts=[];if(Math.abs(wind)>1){const n=Math.min(3,Math.ceil(Math.abs(wind)/50));parts.push('Wind <b class="wa">'+(wind>0?'\u203a':'\u2039').repeat(n)+'</b>')}if(night)parts.push('Night');if(weather!=='clear')parts.push({rain:'Rain',fog:'Fog',snow:'Snow',ash:'Ash'}[weather]);w.hidden=!parts.length||state==='menu';w.innerHTML=parts.join(' \u00b7 ');if(combo>=3&&state==='fight')$('hE').textContent+=' \u00b7 Combo x'+combo}
 let nextLabel='Next fight';
 function openShop(title,sub,btn){$('shT').textContent=title;$('shS').textContent=sub;$('nextB').textContent=btn;renderShop();show('ovShop')}
-function renderShop(){$('shC').textContent=save.coins;
+function renderShop(){$('shC').textContent=save.coins.toLocaleString();
  let html='';
  if(tab==='up')html=UPS.map(u=>{const l=save.up[u.k],mx=l>=u.max,cs=cost(u);return '<div class="row"><div><b>'+u.name+'</b><div class="mut">'+(mx?'Maxed out':statLine(u.k))+'</div><div class="pips">'+Array.from({length:u.max},(_,i)=>'<i class="pip'+(i<l?' on':'')+'"></i>').join('')+'</div></div><button class="buy" data-k="'+u.k+'"'+(mx||save.coins<cs?' disabled':'')+'>'+(mx?'Max':cs+' coins')+'</button></div>'}).join('');
  else if(tab==='bow')html=BOWS.map((b,i)=>{const own=save.bows.includes(i),eq=save.bow===i,rl=b.r<1?', reloads '+Math.round((1-b.r)*100)+'% faster':b.r>1?', reloads '+Math.round((b.r-1)*100)+'% slower':'';

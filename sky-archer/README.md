@@ -7,3 +7,21 @@ packaged for iOS and Android with Capacitor. Landscape only.
 - App ID / bundle ID: `com.arborium.skyarcher` (publisher Arborium App LLC)
 - iOS: `.github/workflows/sky-archer-ios.yml` (TestFlight, cloud signing)
 - Android: `.github/workflows/sky-archer-android.yml` (signed AAB, optional Play upload)
+
+## App notes (store build)
+
+- **Offline, nothing leaves the device.** The page makes no network requests and uses no
+  online runtime. Progress lives in `localStorage` (`pedro-sky-archer-v1-*`, 5 save slots);
+  the Records screen ranks the slots on this device.
+- **Free.** No ads, no purchases. The daily prize wheel is one free spin a day and every
+  slice is a prize; nothing is ever paid or staked.
+- **Kid-friendly.** Cartoon archery only: hits make sparks and stars, defeated characters
+  pop in a puff of smoke and tumble away. No blood.
+- **Touch controls.** Drag back anywhere to aim, let go to shoot. On-screen buttons: pause,
+  Jump, Sword/Bow, Shield (once bought), Fire/Ice/Zap/Bomb specials, and walk left/right in
+  The Wall and at portals. Keyboard still works on desktop (Space, Q, S/Shift, 1-4, A/D, P).
+- **Lifecycle.** Sound unlocks on the first touch; in the background the fight pauses, the
+  frame loop stops and audio is suspended.
+- **Settings.** Sound, music, reduce motion (no shake, no hit-stop, fewer particles), hard
+  mode, rebirth, reset.
+- Everything is drawn in code (canvas and CSS). `www/index.html` is about 220 KB.
