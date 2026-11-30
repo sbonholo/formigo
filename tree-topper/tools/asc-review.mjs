@@ -2,7 +2,7 @@
 //   node asc-review.mjs <bundleId> probe
 //       Read-only. Prints the versions, the review submissions and their items, the review
 //       notes, the age rating and the listing text a reviewer sees.
-//   node asc-review.mjs <bundleId> submit <versionString> [buildNumber|latest]
+//   node asc-review.mjs <bundleId> submit <versionString> [buildNumber|latest] [replace]
 //       Points the editable version at <versionString>, attaches the build, and sends it to
 //       App Review. A rejected submission is resubmitted; a fresh one is created otherwise.
 // Needs ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8. Never prints the key.
@@ -110,8 +110,25 @@ const fail = (m) => { console.log(`STOP: ${m}`); process.exit(1); };
 
 // 1. The version to send.
 const live = versions.data.find((x) => ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(x.attributes.appStoreState));
-if (live) fail(`version ${live.attributes.versionString} is already ${live.attributes.appStoreState}; nothing sent.`);
-let ver = versions.data.find((x) => EDITABLE.includes(x.attributes.appStoreState));
+if (live) {
+  // "replace" pulls a version that is still waiting in the queue (never one a reviewer has opened) so a newer build can go instead.
+  if (process.argv[6] !== 'replace' || live.attributes.appStoreState !== 'WAITING_FOR_REVIEW') fail(`version ${live.attributes.versionString} is already ${live.attributes.appStoreState}; nothing sent.`);
+  const waiting = subs.data.find((x) => x.attributes.platform === 'IOS' && x.attributes.state === 'WAITING_FOR_REVIEW');
+  if (!waiting) fail('no waiting review submission found to replace');
+  const c = await call('PATCH', `/reviewSubmissions/${waiting.id}`, { type: 'reviewSubmissions', id: waiting.id, attributes: { canceled: true } });
+  console.log(`pulled waiting submission ${waiting.id}: HTTP ${c.status} ${c.err}`);
+  if (!c.ok) fail('could not pull the waiting submission; nothing changed');
+  let st = live.attributes.appStoreState;
+  for (let i = 0; i < 40 && ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(st); i++) {
+    await sleep(15000);
+    st = (await get(`/appStoreVersions/${live.id}`)).data?.attributes?.appStoreState ?? st;
+    console.log(`  version is now ${st}`);
+  }
+  if (['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(st)) fail('version did not leave the queue in time; check App Store Connect');
+  live.attributes.appStoreState = st;
+  subs.data = subs.data.filter((x) => x.id !== waiting.id);
+}
+let ver = versions.data.find((x) => EDITABLE.includes(x.attributes.appStoreState) && !['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(x.attributes.appStoreState));
 if (!ver) {
   const made = await call('POST', '/appStoreVersions', { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: wantVersion }, relationships: { app: { data: { type: 'apps', id: app.id } } } });
   if (!made.ok) fail(`could not create version ${wantVersion}: ${made.err}`);

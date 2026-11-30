@@ -18,6 +18,10 @@ on:
       build:
         description: "Build number, or latest (submit only)"
         default: "latest"
+      replace:
+        description: "submit only: pull a version that is still Waiting for Review and send this build instead"
+        type: boolean
+        default: false
 concurrency:
   group: asc-review-${{ inputs.bundle_id }}
   cancel-in-progress: false
@@ -35,4 +39,5 @@ jobs:
           MODE: ${{ inputs.mode }}
           VERSION: ${{ inputs.version }}
           BUILD: ${{ inputs.build }}
-        run: node tree-topper/tools/asc-review.mjs "$BUNDLE" "$MODE" "$VERSION" "$BUILD"
+          REPLACE: ${{ inputs.replace && 'replace' || '' }}
+        run: node tree-topper/tools/asc-review.mjs "$BUNDLE" "$MODE" "$VERSION" "$BUILD" "$REPLACE"
