@@ -10,7 +10,7 @@
    PICTURE the whole screen is the battlefield canvas
    COLOUR painted sky, warm stone, moss green, gold #ffcf4a (no red splatter anywhere)
    TYPE system sans at 900 for titles (project rule: no remote fonts), system sans text
-   LAYOUT laptop: full canvas, thin HUD on top, overlays centred; phone: same, world scaled, tip to turn sideways */
+   LAYOUT landscape phone first: full canvas, thin HUD on top, touch controls at the bottom; overlays fit the safe area */
 :root{color-scheme:dark;--gold:#e3b04b;--red:#b3141d;--ink:#ece7df;--mut:#9a938a;--line:#2a2a2a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -107,7 +107,6 @@ p{margin:0 0 16px;color:#cfc8bd}
       <span>Shop</span><span>Upgrades, 12 bows and pets between fights</span>
       <span>Win</span><span>Earn coins, upgrade, face more and tougher archers</span>
     </div>
-    <p class="mut" id="turn" hidden>Turn your phone sideways for a bigger view.</p>
     <button class="btn" id="playB">Play</button>
     <button class="btn alt" id="slotB">Save slot 1: change</button>
     <p class="mut" id="offR" style="margin:8px 0 0" hidden></p>
@@ -1299,8 +1298,11 @@ cv.addEventListener('pointerup',e=>{if(drag2&&e.pointerId===drag2.id){release2()
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- sound ---------- */
-let ac=null,nb=null;
-function A(){if(!save.sound)return null;try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+let ac=null,nb=null,asleep=false;
+function A(){if(!save.sound||asleep)return null;try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();return ac}catch(e){return null}}
+/* phones keep the AudioContext locked until a real touch: unlock on the first one and again after any interruption (call, app switch) */
+function unlock(){const a=A();if(!a||unlock.ok)return;try{const src=a.createBufferSource();src.buffer=a.createBuffer(1,1,22050);src.connect(a.destination);src.start(0);unlock.ok=true}catch(e){}}
+for(const ev of ['pointerdown','touchstart','touchend','mousedown','keydown'])addEventListener(ev,unlock,{capture:true,passive:true});
 function tone(f1,f2,d,type,v,delay){const a=A();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
 function noise(d,v,f){const a=A();if(!a)return;if(!nb){nb=a.createBuffer(1,a.sampleRate*.5,a.sampleRate);const ch=nb.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1}
  const t=a.currentTime,src=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();src.buffer=nb;fl.type='lowpass';fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);src.connect(fl).connect(g).connect(a.destination);src.start(t);src.stop(t+d+.02)}
@@ -1375,7 +1377,7 @@ $('slotL').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||
  const i=+b.dataset.slot;store();slot=i;lsSet(AK,i);save=JSON.parse(JSON.stringify(DEF));load();fillQuests();store();state='menu';scene();soundLbl();refreshStart();renderSlots();note('Slot '+i+' loaded');checkOffline()});
 $('offB').onclick=()=>{refreshStart();hud();show('ovStart')};
 setInterval(()=>{if(!document.hidden)store()},20000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)store();else if(state==='menu'){checkOffline();refreshStart()}});
+
 $('recB').onclick=()=>{renderRec();lbDevice();show('ovRec')};$('recClose').onclick=()=>{refreshStart();show('ovStart')};
 $('msgB').onclick=()=>{state='menu';scene();refreshStart();show('ovStart')};
 $('lostShopB').onclick=()=>openShop('Shop','Level '+save.level+'. Get stronger, then try again.','Try again');
@@ -1389,7 +1391,7 @@ let reset2=false;
 $('resetB').onclick=()=>{if(!reset2){reset2=true;$('resetB').textContent='Tap again to erase everything';return}
  save=JSON.parse(JSON.stringify(DEF));fillQuests();store();paused=false;state='menu';scene();soundLbl();refreshStart();show('ovStart')};
 addEventListener('keydown',e=>{if(state==='fight'&&!paused&&world!=='duel'&&'1234'.includes(e.key)&&e.key.length===1){armSp(SP[+e.key-1].k);return}if((e.key==='q'||e.key==='Q')&&state==='fight'){swap();return}if((e.key===' '||e.key==='ArrowUp'||e.key==='w')&&state==='fight'){e.preventDefault();jump();return}if(e.key==='Escape'||e.key==='p')setPause(!paused)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='fight'||state==='portal')&&!paused)setPause(true)});
+
 for(const [id,d] of [['walkL',-1],['walkR',1]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();A();walkDir=d});for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{if(walkDir===d)walkDir=0})}
 addEventListener('keydown',e=>{if(!(state==='portal'||(state==='fight'&&world==='wall'))||paused)return;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')walkDir=1;else if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')walkDir=-1});
 addEventListener('keyup',e=>{if(['ArrowRight','ArrowLeft','d','a','D','A'].includes(e.key))walkDir=0});
@@ -1397,17 +1399,25 @@ function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout
 addEventListener('error',()=>toast('Something glitched. The game keeps going.'));
 
 function resize(){dpr=Math.min(2,window.devicePixelRatio||1);cw=innerWidth;chh=innerHeight;cv.width=Math.round(cw*dpr);cv.height=Math.round(chh*dpr);
- WW=Math.max(680,Math.min(1000,cw/chh*WH));s=Math.min(cw/WW,chh/WH);ox=(cw-WW*s)/2;oy=(chh-WH*s)/2;$('turn').hidden=!(chh>cw*1.15)}
+ WW=Math.max(680,Math.min(1000,cw/chh*WH));s=Math.min(cw/WW,chh/WH);ox=(cw-WW*s)/2;oy=(chh-WH*s)/2}
 addEventListener('resize',resize);
 
-let last=0,errd=false;
-function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;
+let last=0,errd=false,raf=0;
+function loop(ts){if(asleep)return;const dt=last?Math.min(.033,(ts-last)/1000||0):0;last=ts;
  try{if(!paused&&!document.hidden)update(dt);draw();musTick();if(state==='fight'&&(T*10|0)!==spUI.t){spUI.t=T*10|0;spUI()}}catch(e){if(!errd){errd=true;toast('Something glitched. The game keeps going.')}}
- requestAnimationFrame(loop)}
+ raf=requestAnimationFrame(loop)}
+/* app to the background: save, pause the fight, stop the loop and suspend audio. Back to the front: resume both, no time jump. */
+function sleep(){if(asleep)return;store();if((state==='fight'||state==='portal')&&!paused)setPause(true);walkDir=0;drag=null;drag2=null;if(player)player.shielding=false;
+ asleep=true;cancelAnimationFrame(raf);try{if(ac&&ac.state==='running')ac.suspend()}catch(e){}}
+function wake(){if(!asleep||document.hidden)return;asleep=false;last=0;musN=0;try{if(ac&&save.sound&&ac.state!=='running')ac.resume()}catch(e){}
+ if(state==='menu'){checkOffline();refreshStart()}cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+document.addEventListener('visibilitychange',()=>document.hidden?sleep():wake());
+addEventListener('pagehide',sleep);addEventListener('pageshow',wake);
+document.addEventListener('pause',sleep);document.addEventListener('resume',wake);
 
 function start(){load();fillQuests();resize();soundLbl();state='menu';scene();
  refreshStart();
- show('ovStart');checkOffline();requestAnimationFrame(loop)}
+ show('ovStart');checkOffline();if(document.hidden)asleep=true;else raf=requestAnimationFrame(loop)}
 start();
 }
 </script>
