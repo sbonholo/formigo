@@ -2,7 +2,7 @@
 
 Tree Topper es un juego de escalada en 3D en una sala acogedora en Nochebuena, iluminada solo por las luces del árbol. Con Jingle Bells y otros villancicos.
 
-DOCE ÁRBOLES MÁGICOS
+24 ÁRBOLES MÁGICOS
 Empieza en el Cozy Tree y sube hasta el Snowy Tree, Candy Tree, Golden Night, Glass Palace, Rocket Tree, Disco Tree y el gigante Mega Tree, donde te espera el Rey de las Nieves.
 
 ADORNOS CON SORPRESA
@@ -21,7 +21,7 @@ COLECCIONA Y PERSONALIZA
 - Gana 14 medallas y abre un regalo cada día
 
 PARA TODA LA FAMILIA
-- Modos Fácil, Normal y Difícil
+- Fácil, Medio y Difícil: supera todos los árboles para subir de nivel
 - Controles táctiles sencillos, en vertical u horizontal
 - Funciona sin conexión. Sin anuncios, sin cuentas, sin recopilar datos
 - Textos del juego en inglés
