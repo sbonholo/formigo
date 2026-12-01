@@ -9,7 +9,7 @@ on:
         required: true
       mode:
         type: choice
-        options: [probe, create]
+        options: [probe, create, send]
         default: probe
       spec:
         description: "create: path to the event spec JSON in the repo"

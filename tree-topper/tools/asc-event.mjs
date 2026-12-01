@@ -5,6 +5,8 @@
 //       Creates (or updates, matched by referenceName) the event described in spec.json, uploads its
 //       media for every localization, and adds it to the app's draft review submission so it goes to
 //       App Review together with the next version sent by asc-review.mjs. Never submits by itself.
+//   node asc-event.mjs <bundleId> send
+//       Sends the app's draft review submission (with the event in it) to App Review.
 // spec.json: { referenceName, badge, priority, purpose, start, end, publishStart?, deepLink?, media: { card, details },
 //              localizations: { "en-US": { name, short, long }, ... } }   (media paths relative to spec.json)
 // Needs ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8. Never prints the key.
@@ -43,7 +45,7 @@ const fail = (m) => { console.log(`FAILED: ${m}`); process.exit(1); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const [bundle, mode, specPath] = process.argv.slice(2);
-if (!bundle || !['probe', 'create'].includes(mode)) { console.log('usage: asc-event.mjs <bundleId> probe|create [spec.json]'); process.exit(2); }
+if (!bundle || !['probe', 'create', 'send'].includes(mode)) { console.log('usage: asc-event.mjs <bundleId> probe|create|send [spec.json]'); process.exit(2); }
 if (/umevi|beija|faska/i.test(bundle)) { console.log('UMEVI is out of scope for this tool.'); process.exit(2); }
 const app = (await get(`/apps?filter[bundleId]=${bundle}`)).data[0];
 if (!app) fail(`no app for ${bundle}`);
@@ -64,6 +66,15 @@ async function show() {
 }
 
 if (mode === 'probe') { await show(); process.exit(0); }
+if (mode === 'send') {
+  // Sends the app's draft review submission (the one create parked the event in) to App Review.
+  const subs = await get(`/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&limit=10`);
+  const sub = subs.data.find((x) => x.attributes.state === 'READY_FOR_REVIEW');
+  if (!sub) fail('no draft submission to send');
+  const r = await call('PATCH', `/reviewSubmissions/${sub.id}`, { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } });
+  console.log(r.ok ? `SENT submission ${sub.id}` : `send: HTTP ${r.status} ${r.err}`);
+  await show(); process.exit(r.ok ? 0 : 1);
+}
 
 const spec = JSON.parse(readFileSync(specPath, 'utf8'));
 const base = dirname(resolve(specPath));
