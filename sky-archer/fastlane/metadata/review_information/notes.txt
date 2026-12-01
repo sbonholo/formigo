@@ -1,1 +1,13 @@
-Single-player game (plus same-device co-op and 2-player modes), no account or sign-in. Tap Play, then drag back anywhere on the screen and release to shoot. Progress saves on the device. No ads, no purchases, no data collected, no online features.
+About the app (answers to the usual Guideline 2.1 questions)
+
+Purpose and audience: Sky Archer: Bow Battle is a casual archery duel game for players of all ages. The player stands on a floating rock and shoots arrows at cartoon enemy archers, who pop in a puff of smoke (no blood). It offers quick, skill-based fun with a long progression: 12 bows, pets, upgrades, bosses and a daily challenge.
+
+Setup and access: No account, sign-in or setup. Launch the app, tap Play, then drag back anywhere on the screen and release to shoot; tap Jump to dodge. Co-op and 2 Players modes run on the same device from the main menu. Progress saves on the device (five save slots). The game is landscape only.
+
+External services: None. The game runs fully offline. No servers, authentication, analytics, ads, payment processors, AI services or third-party SDKs. No in-app purchases. No data collected.
+
+Regional differences: None. The app works the same in every region.
+
+Regulated industry / third-party material: Not applicable. All art, audio and content are original and owned by Arborium App LLC.
+
+Other: No user-generated content and no accounts, so account deletion and content reporting do not apply. The daily prize spin awards in-game coins only; nothing can be bought or cashed out.
