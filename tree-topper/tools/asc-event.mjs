@@ -106,7 +106,7 @@ async function upload(locId, type, file) {
     if (!u.ok) fail(`upload ${type}: HTTP ${u.status}`);
   }
   const md5 = createHash('md5').update(bytes).digest('hex');
-  const c = await call('PATCH', `/appEventScreenshots/${shot.id}`, { type: 'appEventScreenshots', id: shot.id, attributes: { uploaded: true, sourceFileChecksum: md5 } });
+  const c = await call('PATCH', `/appEventScreenshots/${shot.id}`, { type: 'appEventScreenshots', id: shot.id, attributes: { uploaded: true } });
   if (!c.ok) fail(`commit ${type}: ${c.err}`);
   for (let i = 0; i < 20; i++) {
     const s = (await get(`/appEventScreenshots/${shot.id}`)).data?.attributes?.assetDeliveryState?.state;
