@@ -212,10 +212,12 @@ if (!sent) {
     if (!r.ok) fail(`could not open a review submission: ${r.err}`);
     sub = r.j.data;
   }
-  const has = (await state(sub.id)).included?.some((x) => x.type === 'reviewSubmissionItems' && x.attributes.state !== 'REMOVED');
-  if (!has) {
+  // The draft may already hold other items (an In-App Event): add the version unless it is already in.
+  const items = await get(`/reviewSubmissions/${sub.id}/items?include=appStoreVersion&limit=50`, true);
+  const hasVer = (items.data ?? []).some((x) => x.attributes?.state !== 'REMOVED' && x.relationships?.appStoreVersion?.data?.id === ver.id);
+  if (!hasVer) {
     const r = await call('POST', '/reviewSubmissionItems', { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.id } }, appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } } });
-    if (!r.ok) fail(`could not add version to the submission: ${r.err}`);
+    if (!r.ok && !/already/i.test(r.err)) fail(`could not add version to the submission: ${r.err}`);
   }
   const r = await call('PATCH', `/reviewSubmissions/${sub.id}`, { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } });
   if (!r.ok) fail(`could not submit: ${r.err}`);

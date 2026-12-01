@@ -1,0 +1,26 @@
+{
+  "referenceName": "Christmas Countdown 2026",
+  "badge": "CHALLENGE",
+  "priority": "HIGH",
+  "purpose": "APPROPRIATE_FOR_ALL_USERS",
+  "start": "2026-12-01T06:00:00Z",
+  "end": "2026-12-26T06:00:00Z",
+  "media": { "card": "event-card.jpg", "details": "event-details.jpg" },
+  "localizations": {
+    "en-US": {
+      "name": "Christmas Countdown Climb",
+      "short": "A new challenge and gift every day until Dec 25",
+      "long": "Every day until Christmas, open a free gift and beat a new climbing challenge to earn stars for new elf outfits."
+    },
+    "pt-BR": {
+      "name": "Contagem para o Natal",
+      "short": "Um desafio e um presente novo a cada dia",
+      "long": "Todo dia até o Natal, abra um presente grátis e vença um novo desafio para ganhar estrelas e roupas para o duende."
+    },
+    "es-MX": {
+      "name": "Cuenta regresiva navideña",
+      "short": "Un reto y un regalo nuevo cada día hasta el 25",
+      "long": "Cada día hasta Navidad, abre un regalo gratis y supera un nuevo reto para ganar estrellas y trajes para tu duende."
+    }
+  }
+}

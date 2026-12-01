@@ -16,6 +16,9 @@ on:
       probe_packages:
         description: "google-probe: extra package names to probe (space separated)"
         default: ""
+      app_version:
+        description: "Apple: App Store version to fill (created if it does not exist yet)"
+        default: "1.0.1"
       google_images:
         description: "Google: also upload icon, feature graphic and screenshots"
         type: boolean
@@ -41,7 +44,7 @@ jobs:
       - name: Upload App Store listing and screenshots
         run: |
           fastlane deliver --api_key_path "$RUNNER_TEMP/asc.json" --app_identifier com.arborium.treetopper \
-            --platform ios --app_version 1.0.0 --metadata_path fastlane/metadata --screenshots_path fastlane/screenshots \
+            --platform ios --app_version "${{ inputs.app_version }}" --metadata_path fastlane/metadata --screenshots_path fastlane/screenshots \
             --skip_binary_upload true --overwrite_screenshots true --submit_for_review false \
             --run_precheck_before_submit false --force true
   google:

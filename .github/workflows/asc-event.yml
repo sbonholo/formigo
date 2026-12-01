@@ -1,0 +1,33 @@
+# In-App Event helper: read an app's events, or create/update one from a spec file and park it in
+# the app's draft review submission (sent to App Review with the next version). Manual only.
+name: In-App Event
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_id:
+        description: "Bundle ID (e.g. com.arborium.treetopper)"
+        required: true
+      mode:
+        type: choice
+        options: [probe, create]
+        default: probe
+      spec:
+        description: "create: path to the event spec JSON in the repo"
+        default: "tree-topper/store/event/christmas-countdown.json"
+concurrency:
+  group: asc-review-${{ inputs.bundle_id }}
+  cancel-in-progress: false
+jobs:
+  event:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUNDLE: ${{ inputs.bundle_id }}
+          MODE: ${{ inputs.mode }}
+          SPEC: ${{ inputs.spec }}
+        run: node tree-topper/tools/asc-event.mjs "$BUNDLE" "$MODE" "$SPEC"
