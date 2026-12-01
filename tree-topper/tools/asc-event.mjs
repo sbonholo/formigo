@@ -5,7 +5,7 @@
 //       Creates (or updates, matched by referenceName) the event described in spec.json, uploads its
 //       media for every localization, and adds it to the app's draft review submission so it goes to
 //       App Review together with the next version sent by asc-review.mjs. Never submits by itself.
-// spec.json: { referenceName, badge, priority, purpose, start, end, publishStart?, media: { card, details },
+// spec.json: { referenceName, badge, priority, purpose, start, end, publishStart?, deepLink?, media: { card, details },
 //              localizations: { "en-US": { name, short, long }, ... } }   (media paths relative to spec.json)
 // Needs ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8. Never prints the key.
 import { createPrivateKey, sign, createHash } from 'node:crypto';
@@ -80,6 +80,7 @@ const attrs = {
   referenceName: spec.referenceName, badge: spec.badge, primaryLocale: Object.keys(spec.localizations)[0],
   priority: spec.priority ?? 'NORMAL', purpose: spec.purpose ?? 'APPROPRIATE_FOR_ALL_USERS',
   purchaseRequirement: 'NO_COST_ASSOCIATED', territorySchedules: schedule,
+  ...(spec.deepLink ? { deepLink: spec.deepLink } : {}),
 };
 const existing = (await get(`/apps/${app.id}/appEvents?limit=50`)).data.find((e) => e.attributes.referenceName === spec.referenceName);
 let ev;

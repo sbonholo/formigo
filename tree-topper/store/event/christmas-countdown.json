@@ -5,7 +5,12 @@
   "purpose": "APPROPRIATE_FOR_ALL_USERS",
   "start": "2026-12-01T06:00:00Z",
   "end": "2026-12-26T06:00:00Z",
-  "media": { "card": "event-card.jpg", "details": "event-details.jpg" },
+  "publishStart": "2026-12-01T06:00:00Z",
+  "deepLink": "treetopper://event/christmas-countdown",
+  "media": {
+    "card": "event-card.jpg",
+    "details": "event-details.jpg"
+  },
   "localizations": {
     "en-US": {
       "name": "Christmas Countdown Climb",
