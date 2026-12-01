@@ -544,6 +544,7 @@ const I18N_ROWS=[
 ['Vibration: On','Vibração: Ligada','Vibración: Activada'],['Vibration: Off','Vibração: Desligada','Vibración: Desactivada'],
 ['Fewer effects: On','Menos efeitos: Ligado','Menos efectos: Activado'],['Fewer effects: Off','Menos efeitos: Desligado','Menos efectos: Desactivado'],
 ['Bigger text: On','Texto maior: Ligado','Texto más grande: Activado'],['Bigger text: Off','Texto maior: Desligado','Texto más grande: Desactivado'],
+["Your babies are hungry and the food store is empty! Send an Expedition or tap the grass to drop a sugar cube.","Seus bebês estão com fome e o depósito de comida está vazio! Mande uma Expedição ou toque na grama para jogar um cubo de açúcar.","¡Tus bebés tienen hambre y el almacén de comida está vacío! Envía una Expedición o toca el pasto para dejar un cubo de azúcar."],
 /* ---- Static page text (start screen, buttons, labels) ---- */
 ['Formigo: Ant Colony','Formigo: Colônia de Formigas','Formigo: Colonia de Hormigas'],
 ['Formigo: raise a queen, dig a nest and grow your ant colony across six jungles.','Formigo: crie uma rainha, cave um ninho e faça sua colônia de formigas crescer em seis selvas.','Formigo: cría una reina, cava un nido y haz crecer tu colonia de hormigas en seis selvas.'],
