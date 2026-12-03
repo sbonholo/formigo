@@ -181,7 +181,7 @@ const I18N_ROWS=[
 ['Beat 2 bee attacks','Vença 2 ataques de abelhas','Vence 2 ataques de abejas'],
 ['Anteater Valley','Vale do Tamanduá','Valle del Oso Hormiguero'],['The last jungle. Only a mighty kingdom can win.','A última selva. Só um reino poderoso pode vencer.','La última selva. Solo un reino poderoso puede ganar.'],
 ['Grow to 400 ants','Chegue a 400 formigas','Llega a 400 hormigas'],['Raise 40 soldiers','Crie 40 soldados','Cría 40 soldados'],
-['Jungle {0}: {1}','Selva {0}: {1}','Selva {0}: {1}'],['Survival','Sobrevivência','Supervivencia'],['Free play','Modo livre','Juego libre'],
+['Jungle {0}','Selva {0}','Selva {0}'],['Jungle {0}: {1}','Selva {0}: {1}','Selva {0}: {1}'],['Survival','Sobrevivência','Supervivencia'],['Free play','Modo livre','Juego libre'],
 ['The boss is resting. Raise more soldiers!','O chefe está descansando. Crie mais soldados!','El jefe está descansando. ¡Cría más soldados!'],
 ['Boss fight: beat {0}!','Luta contra o chefe: vença {0}!','¡Pelea de jefe: {0}!'],
 ['{0}\n\n{1}\n{2} · Beat the boss: {3}\n\nToday is day {4}.\n3 stars: finish by day {5}.\n2 stars: finish by day {6}.\n1 star: finish any time.','{0}\n\n{1}\n{2} · Vencer o chefe: {3}\n\nHoje é o dia {4}.\n3 estrelas: termine até o dia {5}.\n2 estrelas: termine até o dia {6}.\n1 estrela: termine quando quiser.','{0}\n\n{1}\n{2} · Vencer al jefe: {3}\n\nHoy es el día {4}.\n3 estrellas: termina antes del día {5}.\n2 estrellas: termina antes del día {6}.\n1 estrella: termina cuando quieras.'],
@@ -545,6 +545,7 @@ const I18N_ROWS=[
 ['Fewer effects: On','Menos efeitos: Ligado','Menos efectos: Activado'],['Fewer effects: Off','Menos efeitos: Desligado','Menos efectos: Desactivado'],
 ['Bigger text: On','Texto maior: Ligado','Texto más grande: Activado'],['Bigger text: Off','Texto maior: Desligado','Texto más grande: Desactivado'],
 ["Your babies are hungry and the food store is empty! Send an Expedition or tap the grass to drop a sugar cube.","Seus bebês estão com fome e o depósito de comida está vazio! Mande uma Expedição ou toque na grama para jogar um cubo de açúcar.","¡Tus bebés tienen hambre y el almacén de comida está vacío! Envía una Expedición o toca el pasto para dejar un cubo de azúcar."],
+['The rain washed some food away.','A chuva levou um pouco de comida.','La lluvia se llevó un poco de comida.'],
 /* ---- Static page text (start screen, buttons, labels) ---- */
 ['Formigo: Ant Colony','Formigo: Colônia de Formigas','Formigo: Colonia de Hormigas'],
 ['Formigo: raise a queen, dig a nest and grow your ant colony across six jungles.','Formigo: crie uma rainha, cave um ninho e faça sua colônia de formigas crescer em seis selvas.','Formigo: cría una reina, cava un nido y haz crecer tu colonia de hormigas en seis selvas.'],
