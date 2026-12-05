@@ -1,0 +1,20 @@
+{
+  "name": "stud-rush",
+  "version": "1.0.0",
+  "description": "Stud Rush: Tower Meltdown - climb a steel tower ahead of rising magma, by Pedro (web, iOS, Android)",
+  "private": true,
+  "scripts": { "sync": "cap sync" },
+  "dependencies": {
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/haptics": "^8.0.0",
+    "@capacitor/preferences": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/ios": "^8.6.3"
+  }
+}

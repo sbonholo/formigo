@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Stud Rush</string>
+    <string name="title_activity_main">Stud Rush</string>
+    <string name="package_name">com.arborium.studrush</string>
+    <string name="custom_url_scheme">com.arborium.studrush</string>
+</resources>

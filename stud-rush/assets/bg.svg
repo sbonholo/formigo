@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a96ff"/><stop offset=".62" stop-color="#3a5fe0"/><stop offset="1" stop-color="#5a3bd0"/></linearGradient>
+  <linearGradient id="lava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6a0"/><stop offset=".12" stop-color="#ffd23a"/><stop offset=".45" stop-color="#ff8a1f"/><stop offset="1" stop-color="#f0381f"/></linearGradient>
+  <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a1f" stop-opacity="0"/><stop offset="1" stop-color="#ff8a1f" stop-opacity=".55"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#sky)"/>
+<g stroke="#ffffff" stroke-opacity=".10" stroke-width="30.72"><path d="M0,0 L1024,1024 M1024,0 L0,1024"/></g>
+<rect x="0" y="0" width="61.44" height="1024" fill="#3a46ad"/><rect x="962.56" y="0" width="61.44" height="1024" fill="#3a46ad"/>
+<g fill="#7c8bf0"><circle cx="30.72" cy="61" r="12.288"/><circle cx="993.28" cy="61" r="12.288"/><circle cx="30.72" cy="173" r="12.288"/><circle cx="993.28" cy="173" r="12.288"/><circle cx="30.72" cy="285" r="12.288"/><circle cx="993.28" cy="285" r="12.288"/><circle cx="30.72" cy="397" r="12.288"/><circle cx="993.28" cy="397" r="12.288"/><circle cx="30.72" cy="509" r="12.288"/><circle cx="993.28" cy="509" r="12.288"/><circle cx="30.72" cy="621" r="12.288"/><circle cx="993.28" cy="621" r="12.288"/><circle cx="30.72" cy="733" r="12.288"/><circle cx="993.28" cy="733" r="12.288"/><circle cx="30.72" cy="845" r="12.288"/><circle cx="993.28" cy="845" r="12.288"/><circle cx="30.72" cy="957" r="12.288"/><circle cx="993.28" cy="957" r="12.288"/></g>
+<rect x="0" y="532.48" width="1024" height="307.2" fill="url(#glow)"/>
+<path d="M0,819 Q85,783 170,819 Q256,855 341,819 Q426,783 512,819 Q597,855 682,819 Q768,783 853,819 Q938,855 1024,819 L1024,1024 L0,1024 Z" fill="url(#lava)" stroke="#ffffff" stroke-opacity=".8" stroke-width="12.288"/></svg>

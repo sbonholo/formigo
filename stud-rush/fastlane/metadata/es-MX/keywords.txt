@@ -1,0 +1,1 @@
+torre,escalar,saltar,plataformas,arcade,carrera,lava,magma,dash,rivales,offline,casual,mejoras,juego
