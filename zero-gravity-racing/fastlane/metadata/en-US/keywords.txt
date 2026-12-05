@@ -1,1 +1,1 @@
-racing,race,space,spaceship,anti gravity,hover,speed,turbo,drift,arcade,asteroid,time trial,offline,cars
+racing,race,space,spaceship,anti gravity,hover,speed,turbo,drift,arcade,asteroid,time trial,offline
