@@ -19,9 +19,12 @@ subtitle, keywords, description or screenshots.
 
 ## Questionnaire answers (general audience, not Kids / Families)
 
-- **Apple age rating:** Cartoon or fantasy violence: *Infrequent/Mild* (cartoon climbers are knocked out by magma
+- **Apple age rating:** Cartoon or fantasy violence: *Infrequent* (cartoon climbers are knocked out by magma
   and embers, no blood). Everything else: *None*. All capability questions (web access, user-generated content,
-  messaging, advertising): *No*. Expected 9+. Made for Kids: **No**.
+  messaging, advertising): *No*. Result: 9+ (12+ in Brazil and Vietnam, ALL in Korea). Made for Kids: **No**
+  ("Not Applicable").
+- **Apple content rights:** does not contain, show or access third-party content.
+- **Apple price and availability:** free, all countries and regions. Release: automatically after approval.
 - **Google content rating (IARC):** Category Game. Mild cartoon violence, no blood. No user interaction, no
   sharing of location, no purchases. Expected Everyone / PEGI 3 to 7.
 - **Google target audience:** 13+ (general audience; keeps the app out of the Families program).
@@ -37,6 +40,8 @@ subtitle, keywords, description or screenshots.
 2. Run **Stud Rush iOS** (first run registers the bundle ID; the App Store Connect app record is created once by
    hand: Apps > + > New App, bundle `com.arborium.studrush`, SKU `studrush`).
 3. Run **Stud Rush Android** (the first .aab is uploaded by hand in the Play Console; later runs can tick *Upload*).
-4. Run **Stud Rush listing** for text and screenshots.
+4. Run **Stud Rush listing** for text and screenshots. The screenshots and Play graphics are generated: in the game
+   repo run `node tools/store/shots.js` and `node tools/store/compose.js`, copy `store-out/fastlane` over `fastlane/`
+   here, then `node tools/play-graphics.js` for the Play icon and feature graphic.
 5. TestFlight testers: **App Store Connect status** with `testers_for=com.arborium.studrush`.
 6. Review: **App Review** (`mode=submit`) and **Play release**.
