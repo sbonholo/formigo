@@ -2,7 +2,7 @@ name: Publish web game and legal pages
 on:
   push:
     branches: [main]
-    paths: ["www/**", "tree-topper/legal/**", "sky-archer/legal/**", "santas-big-night/legal/**", "marombinha/legal/**", "zero-gravity-racing/legal/**"]
+    paths: ["www/**", "tree-topper/legal/**", "sky-archer/legal/**", "santas-big-night/legal/**", "stud-rush/legal/**", "marombinha/legal/**", "zero-gravity-racing/legal/**"]
   workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
@@ -34,6 +34,10 @@ jobs:
         run: |
           mkdir -p www/zero-gravity-racing
           cp zero-gravity-racing/legal/*.html www/zero-gravity-racing/
+      - name: Add Stud Rush legal pages (/stud-rush/)
+        run: |
+          mkdir -p www/stud-rush
+          cp stud-rush/legal/*.html www/stud-rush/
       - uses: actions/upload-pages-artifact@v3
         with: { path: www }
       - id: d

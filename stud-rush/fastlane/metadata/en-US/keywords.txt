@@ -1,0 +1,1 @@
+tower,climb,jump,platformer,arcade,runner,lava,magma,dash,rivals,race,offline,casual,upgrade,skins
