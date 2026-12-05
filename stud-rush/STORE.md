@@ -25,8 +25,13 @@ subtitle, keywords, description or screenshots.
   ("Not Applicable").
 - **Apple content rights:** does not contain, show or access third-party content.
 - **Apple price and availability:** free, all countries and regions. Release: automatically after approval.
-- **Google content rating (IARC):** Category Game. Mild cartoon violence, no blood. No user interaction, no
-  sharing of location, no purchases. Expected Everyone / PEGI 3 to 7. Contact e-mail info@arborium.app.
+- **Google content rating (IARC):** Category Game. Violence against humans: yes, in a fantastical setting,
+  childlike style, unrealistic reactions, often shown from a distance, no blood, no war setting, no defenceless
+  victims, no dark overtones. Everything else: no (fear, sexuality, gambling, language, substances, crude humour,
+  purchases, user interaction, location sharing). Result: ESRB Everyone 10+ (Fantasy Violence), PEGI 3, USK 6,
+  Brazil all ages, Australia PG. Contact e-mail info@arborium.app.
+- **Google AI asset declaration:** "Don't label assets" (owner's decision, 5 Dec 2026). For the record: the icon and
+  feature graphic are drawn in code, and the screenshots are real captures of the game with a caption added.
 - **Google target audience:** 13-15, 16-17 and 18+ (general audience; keeps the app out of the Families program).
 - **Google declarations:** sign-in details: nothing restricted. Ads: none. Advertising ID: not used. Government
   app: no. Financial features: none. Health features: none. Category: Game > Arcade. All countries and regions.
