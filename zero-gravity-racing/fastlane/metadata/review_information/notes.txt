@@ -1,0 +1,13 @@
+About the app (answers to the usual Guideline 2.1 questions)
+
+Purpose and audience: Zero Gravity Racing is a casual anti-gravity racing game for players of all ages. The player races a spaceship for three laps around a track in an asteroid field against 9 computer-controlled ships. Crashes are cartoon sparks only; there is no violence.
+
+Setup and access: No account, sign-in or setup. Launch the app and tap Race. Steer with the on-screen left and right buttons; gas, brake, turbo, drift and barrel-roll buttons are on screen. Time Trial, Ship (designs and colors), Settings and How to Play are on the main menu. Progress saves on the device. The game is landscape only.
+
+External services: None. The game runs fully offline. No servers, authentication, analytics, ads, payment processors, AI services or third-party SDKs. No in-app purchases. No data collected.
+
+Regional differences: None. The app works the same in every region.
+
+Regulated industry / third-party material: Not applicable. All art, audio and content are original and owned by Arborium App LLC. The 3D engine is the open-source three.js library (MIT license).
+
+Other: No user-generated content and no accounts, so account deletion and content reporting do not apply.

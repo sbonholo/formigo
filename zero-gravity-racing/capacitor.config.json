@@ -1,0 +1,12 @@
+{
+  "appId": "com.arborium.zerogravityracing",
+  "appName": "Zero Gravity Racing",
+  "webDir": "www",
+  "backgroundColor": "#04060d",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#04060d" },
+  "android": { "backgroundColor": "#04060d", "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 900, "launchAutoHide": true, "backgroundColor": "#04060d", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "StatusBar": { "overlaysWebView": true, "style": "DARK", "backgroundColor": "#00000000" }
+  }
+}
