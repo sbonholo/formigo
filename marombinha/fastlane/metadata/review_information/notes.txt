@@ -1,0 +1,11 @@
+Purpose and audience: Marombinha is a single-player life-simulation game in Portuguese (Brazil) for casual players aged 12 and up. You care for a character who trains at the gym (Strength, Endurance, Body fat) and works an office career from intern to CEO, while keeping Health, Energy, Hunger and Water balanced.
+
+Setup and access: no sign-in or setup. Launch the app, pick "Ele" or "Ela" and play. Main buttons: Treinar (train), Usar (eat/drink/use items), Trabalhar (work), Dormir (sleep). Progress saves automatically to an anonymous guest account.
+
+User-generated content: the only user content is the character name (letters only, validated). Other players can be found by name or 6-digit ID in Comunidade (Community); each player profile has Denunciar (report, emails info@arborium.app) and Bloquear (block). Account deletion: Ajustes > Conta > Apagar conta.
+
+External services: Supabase (anonymous guest account, cloud save, community profiles, anonymous usage statistics). Game videos stream from our website (sbonholo.github.io). No ads, no in-app purchases, no AI services, no payment processors, no tracking.
+
+Regional differences: none. The game is in Portuguese (Brazil) and works the same in all regions.
+
+Regulated or third-party material: not applicable. All art, music and text are original and owned by Arborium App LLC.
