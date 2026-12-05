@@ -1,7 +1,7 @@
 # Tree Topper: Elf Climb
 
 Pedro's Christmas 3D platformer: help the elf hop from ornament to ornament up
-12 trees to the star. Built as a single web page (`www/index.html`, three.js
+24 trees to the star. Built as a single web page (`www/index.html`, three.js
 bundled in), packaged for iOS and Android with Capacitor.
 
 - App ID / bundle ID: `com.arborium.treetopper` (publisher Arborium App LLC)

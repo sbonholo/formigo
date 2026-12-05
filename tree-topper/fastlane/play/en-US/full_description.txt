@@ -2,8 +2,8 @@ Help the little elf climb the Christmas tree! Hop from ornament to ornament, dod
 
 Tree Topper is a cozy 3D climbing game set in a dark living room on Christmas night, lit only by the tree's own lights. The soundtrack plays Jingle Bells and other Christmas carols.
 
-TWELVE MAGICAL TREES
-Start on the Cozy Tree and work your way up to the Snowy Tree, Candy Tree, Golden Night, Glass Palace, Rocket Tree, Disco Tree and the giant Mega Tree, where the Snow King waits at the top.
+24 MAGICAL TREES
+Start on the Cozy Tree and work your way up to the Snowy Tree, Candy Tree, Golden Night, Glass Palace, Rocket Tree, Disco Tree and the giant Mega Tree, then on to Season 2 and the Snow King's Castle.
 
 ORNAMENTS WITH A TWIST
 - Candy canes bounce you sky high
@@ -22,7 +22,7 @@ COLLECT, DRESS UP, SHOW OFF
 - Race your best-run ghost
 
 MADE FOR EVERYONE
-- Easy, Normal and Hard modes
+- Easy, Medium and Hard: beat every tree to move up a level
 - Simple touch controls in portrait or landscape: left thumb moves, right thumb looks, tap Jump
 - Plays offline. No ads, no accounts, no data collected
 
