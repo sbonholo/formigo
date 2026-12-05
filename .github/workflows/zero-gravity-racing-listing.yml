@@ -1,0 +1,63 @@
+# Zero Gravity Racing store listings as code: App Store product page (fastlane deliver)
+# and Google Play store listing (fastlane supply). Text, links, categories and
+# screenshots only: no binary, never submits for review.
+name: Zero Gravity Racing listing
+on:
+  workflow_dispatch:
+    inputs:
+      store:
+        description: "Which store"
+        type: choice
+        options: [both, apple, google]
+        default: both
+      version_code:
+        description: "Google: version code of the latest uploaded build (supply needs a release to attach to)"
+        default: "1"
+      google_images:
+        description: "Google: also upload icon, feature graphic and screenshots"
+        type: boolean
+        default: true
+jobs:
+  apple:
+    if: ${{ inputs.store == 'both' || inputs.store == 'apple' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: zero-gravity-racing } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: '3.3' }
+      - run: gem install fastlane -N
+      - name: API key file
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          python3 -c "import json,os; json.dump({'key_id':os.environ['KEY_ID'],'issuer_id':os.environ['ISSUER_ID'],'key':os.environ['KEY_P8'],'in_house':False},open(os.path.join(os.environ['RUNNER_TEMP'],'asc.json'),'w'))"
+      - name: Upload App Store listing and screenshots
+        run: |
+          fastlane deliver --api_key_path "$RUNNER_TEMP/asc.json" --app_identifier com.arborium.zerogravityracing \
+            --platform ios --app_version 1.0.0 --metadata_path fastlane/metadata --screenshots_path fastlane/screenshots \
+            --skip_binary_upload true --overwrite_screenshots true --submit_for_review false \
+            --run_precheck_before_submit false --force true
+  google:
+    if: ${{ inputs.store == 'both' || inputs.store == 'google' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: zero-gravity-racing } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: '3.3' }
+      - run: gem install fastlane -N
+      - name: Service account file
+        env: { JSON: "${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}" }
+        run: printf '%s' "$JSON" > "$RUNNER_TEMP/play.json"
+      - name: Upload Google Play listing and graphics
+        run: |
+          fastlane supply --json_key "$RUNNER_TEMP/play.json" --package_name com.arborium.zerogravityracing \
+            --metadata_path fastlane/play --skip_upload_apk true --skip_upload_aab true \
+            --skip_upload_changelogs true --sync_image_upload true \
+            --track internal --release_status draft --version_code "${{ inputs.version_code }}" \
+            --skip_upload_images ${{ !inputs.google_images }} --skip_upload_screenshots ${{ !inputs.google_images }}

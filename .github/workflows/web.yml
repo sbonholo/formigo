@@ -2,7 +2,7 @@ name: Publish web game and legal pages
 on:
   push:
     branches: [main]
-    paths: ["www/**", "tree-topper/legal/**", "sky-archer/legal/**", "santas-big-night/legal/**", "marombinha/legal/**"]
+    paths: ["www/**", "tree-topper/legal/**", "sky-archer/legal/**", "santas-big-night/legal/**", "marombinha/legal/**", "zero-gravity-racing/legal/**"]
   workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
@@ -30,6 +30,10 @@ jobs:
         run: |
           mkdir -p www/marombinha
           cp marombinha/legal/*.html www/marombinha/
+      - name: Add Zero Gravity Racing legal pages (/zero-gravity-racing/)
+        run: |
+          mkdir -p www/zero-gravity-racing
+          cp zero-gravity-racing/legal/*.html www/zero-gravity-racing/
       - uses: actions/upload-pages-artifact@v3
         with: { path: www }
       - id: d
