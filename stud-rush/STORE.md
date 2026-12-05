@@ -26,8 +26,14 @@ subtitle, keywords, description or screenshots.
 - **Apple content rights:** does not contain, show or access third-party content.
 - **Apple price and availability:** free, all countries and regions. Release: automatically after approval.
 - **Google content rating (IARC):** Category Game. Mild cartoon violence, no blood. No user interaction, no
-  sharing of location, no purchases. Expected Everyone / PEGI 3 to 7.
-- **Google target audience:** 13+ (general audience; keeps the app out of the Families program).
+  sharing of location, no purchases. Expected Everyone / PEGI 3 to 7. Contact e-mail info@arborium.app.
+- **Google target audience:** 13-15, 16-17 and 18+ (general audience; keeps the app out of the Families program).
+- **Google declarations:** sign-in details: nothing restricted. Ads: none. Advertising ID: not used. Government
+  app: no. Financial features: none. Health features: none. Category: Game > Arcade. All countries and regions.
+- **Google store listing is entered by hand** in Play Console (Grow users > Store listings): the pipeline's
+  service account can upload builds but not store listings ("The caller does not have permission"). The listing
+  workflow still uploads the images, which then appear in the console's asset library ready to attach. Granting the
+  service account "Manage store presence" in Users and permissions would make the listing fully automatic.
 - **Apple App Privacy:** Data Not Collected.
 - **Google Data safety:** No data collected, no data shared.
 - **Ads:** No. **In-app purchases:** No.
@@ -39,7 +45,8 @@ subtitle, keywords, description or screenshots.
 1. Copy `index.html` from `sbonholo/stud-rush` `main` to `www/index.html`.
 2. Run **Stud Rush iOS** (first run registers the bundle ID; the App Store Connect app record is created once by
    hand: Apps > + > New App, bundle `com.arborium.studrush`, SKU `studrush`).
-3. Run **Stud Rush Android** (the first .aab is uploaded by hand in the Play Console; later runs can tick *Upload*).
+3. Run **Stud Rush Android** with *Upload* ticked: the build goes to internal testing as a draft (this worked for
+   the very first build too, because the package name is set when the app is created in Play Console).
 4. Run **Stud Rush listing** for text and screenshots. The screenshots and Play graphics are generated: in the game
    repo run `node tools/store/shots.js` and `node tools/store/compose.js`, copy `store-out/fastlane` over `fastlane/`
    here, then `node tools/play-graphics.js` for the Play icon and feature graphic.
