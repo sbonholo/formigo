@@ -1,11 +1,9 @@
 # Marombinha (code in the private repo sbonholo/Gymgosh; native shell in marombinha/):
 # iOS build and TestFlight upload with the Arborium App LLC App Store Connect key.
-# Needs the GYMGOSH_READ_TOKEN secret (fine-grained token, Gymgosh, Contents: read-only).
+# The game comes from the public store zip on Gymgosh's Pages site (tools/web-build.sh); no token needed.
 name: Marombinha iOS
 on:
   workflow_dispatch:
-    inputs:
-      ref: { description: "Gymgosh branch or commit", default: main }
 concurrency: { group: marombinha-ios, cancel-in-progress: false }
 jobs:
   build:
@@ -15,11 +13,9 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - uses: actions/checkout@v5
-        with: { repository: sbonholo/Gymgosh, ref: "${{ inputs.ref || 'main' }}", token: "${{ secrets.GYMGOSH_READ_TOKEN }}", path: gymgosh-src }
       - name: Build the game (store build)
         working-directory: .
-        run: marombinha/tools/web-build.sh "$GITHUB_WORKSPACE/gymgosh-src"
+        run: marombinha/tools/web-build.sh
       - run: npm ci
       - name: Register bundle ID / check App Store Connect app
         id: asc

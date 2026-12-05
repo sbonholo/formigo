@@ -1,11 +1,10 @@
 # Marombinha (code in the private repo sbonholo/Gymgosh; native shell in marombinha/):
 # signed Android App Bundle, optionally sent to Google Play internal testing as a draft.
-# Needs the GYMGOSH_READ_TOKEN secret (fine-grained token, Gymgosh, Contents: read-only).
+# The game comes from the public store zip on Gymgosh's Pages site (tools/web-build.sh); no token needed.
 name: Marombinha Android
 on:
   workflow_dispatch:
     inputs:
-      ref: { description: "Gymgosh branch or commit", default: main }
       upload: { description: "Upload to Google Play internal testing (draft)", type: boolean, default: false }
 jobs:
   build:
@@ -14,14 +13,12 @@ jobs:
       BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/checkout@v5
-        with: { repository: sbonholo/Gymgosh, ref: "${{ inputs.ref }}", token: "${{ secrets.GYMGOSH_READ_TOKEN }}", path: gymgosh-src }
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
       - name: Build the game (store build)
-        run: marombinha/tools/web-build.sh "$GITHUB_WORKSPACE/gymgosh-src"
+        run: marombinha/tools/web-build.sh
       - run: npm ci && npx cap sync android
         working-directory: marombinha
       - name: Restore upload key
