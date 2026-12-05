@@ -5,23 +5,24 @@ import { RenderPass } from '../vendor/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from '../vendor/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from '../vendor/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from '../vendor/addons/postprocessing/OutputPass.js';
-import { buildTrackData } from './track/data.js';
+import { buildTrackData, TRACKS } from './track/data.js';
 import { buildTrackMesh } from './track/mesh.js';
 import { buildSpace, SUN_DIR } from './world/space.js';
 import { Ship, ENGINES, PAINTS } from './ships/ship.js';
 import { Trails, Particles, Streaks } from './fx/fx.js';
-import { Sim, TUNE } from './game/sim.js';
+import { Sim, TUNE, DIFFICULTY, DIFF_ORDER } from './game/sim.js';
 import { GameAudio } from './core/audio.js';
 import { Input } from './core/input.js';
-import { load, store } from './core/save.js';
-import { Hud } from './ui/hud.js';
+import { load, store, addTime } from './core/save.js';
+import { Hud, LAP_CHOICES } from './ui/hud.js';
+import { Board, boardKey } from './core/board.js';
+import { Friends, cleanCode } from './net/friends.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
-const VERSION = '0.2.0';
-const LAPS = 3;
+const VERSION = '0.4.0';
 const QUALITY = {
   low: { pr: 1, post: false, blur: false, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
-  medium: { pr: 1.5, post: true, blur: false, msaa: 0, sky: 2048, stars: 6000, giants: 14, giantDetail: 22, mediumDetail: 5, medium: 150, small: 330, far: 200 },
+  medium: { pr: 1.5, post: true, blur: false, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
   high: { pr: 2, post: true, blur: true, msaa: 4, sky: 2048, stars: 8000, giants: 18, giantDetail: 30, mediumDetail: 7, medium: 190, small: 420, far: 260 },
 };
 const RadialBlur = {
@@ -35,9 +36,17 @@ const RadialBlur = {
 
 const canvas = document.getElementById('view');
 const params = new URLSearchParams(location.search);
+const touchDevice = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // less shake and no speed blur for players who ask for it
-const G = { state: 'boot', prev: 'menu', mode: 'race', time: 0, countT: 0, countN: 0, finT: 0, resultsShown: false, wrongT: 0, topSpeed: 0, shipView: false, fireT: 0 };
-let save, renderer, scene, camera, composer = null, bloom, blurPass, td, sim, trackMesh, space, hud, quality, Q;
+const G = { state: 'boot', prev: 'menu', mode: 'race', time: 0, countT: 0, countN: 0, finT: 0, resultsShown: false, wrongT: 0, topSpeed: 0, shipView: false, fireT: 0, laps: 3, level: 'normal' };
+// Automatic resolution: the picture gets a little sharper or softer to keep the game smooth (see frame()).
+const perf = { t: 0, frames: 0, scale: touchDevice ? 0.85 : 1, min: 0.55, lock: false, lastFps: 0, good: 0 };
+let save, renderer, scene, camera, composer = null, bloom, blurPass, td, sim, trackMesh, space, hud, quality, Q, sun, hemi;
+const board = new Board();
+const friends = new Friends();
+// Friend races: G.online is true during one; G.go is the host's start order; remotes are the other players' ships.
+const remotes = new Map();
+let names = {};
 const audio = new GameAudio(), input = new Input();
 const ships = [];
 let trails, particles, streaks, engineLight;
@@ -57,10 +66,13 @@ function fail(text) {
 
 async function boot() {
   save = load();
-  const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+  const touch = touchDevice;
   if (!QUALITY[save.settings.quality]) save.settings.quality = touch ? 'medium' : 'high';
   if (save.settings.autoGas == null) save.settings.autoGas = touch;
   if (QUALITY[params.get('q')]) save.settings.quality = params.get('q');
+  if (!TRACKS.some((t) => t.id === save.settings.track)) save.settings.track = 'highway';
+  if (!DIFFICULTY[save.settings.difficulty]) save.settings.difficulty = 'normal';
+  if (!LAP_CHOICES.includes(save.settings.laps)) save.settings.laps = 3;
   quality = save.settings.quality; Q = QUALITY[quality];
   try { await Promise.race([document.fonts.load('800 40px Oxanium'), new Promise((r) => setTimeout(r, 1200))]); } catch (e) { /* fall back to system font */ }
 
@@ -71,31 +83,22 @@ async function boot() {
   if (!canFloat && Q.post) { quality = save.settings.quality = 'low'; Q = QUALITY.low; }
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Q.pr));
+  renderer.setPixelRatio(pixelRatio());
   renderer.setSize(canvas.clientWidth || innerWidth, canvas.clientHeight || innerHeight, false);
 
   scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x0a1c46, 0.00017);
   camera = new THREE.PerspectiveCamera(68, 1, 0.6, 60000);
 
-  td = buildTrackData();
-  sim = new Sim(td);
-  space = buildSpace(renderer, td, Q);
-  scene.add(space.group);
-  scene.background = space.background;
-  scene.environment = space.env;
-  scene.environmentIntensity = 0.95;
-  trackMesh = buildTrackMesh(td, { aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), quality === 'low' ? 4 : 12) });
-  scene.add(trackMesh.group);
-
-  const sun = new THREE.DirectionalLight(0xfff0dc, 1.3);
-  sun.position.copy(SUN_DIR).multiplyScalar(100);
-  scene.add(sun, new THREE.HemisphereLight(0x6f90ff, 0x0b0d1c, 0.95));
+  sun = new THREE.DirectionalLight(0xfff0dc, 1.3);
+  hemi = new THREE.HemisphereLight(0x6f90ff, 0x0b0d1c, 0.95);
+  scene.add(sun, hemi);
+  loadTrack(save.settings.track);
   engineLight = new THREE.PointLight(0x4aa0ff, 0, 60, 1.7);
   scene.add(engineLight);
 
   for (let i = 0; i < 10; i++) {
-    const ship = new Ship(i === 0 ? save.look : { design: i % 3, paint: (i * 3 + 1) % PAINTS.length, engine: i % ENGINES.length });
+    const ship = new Ship(i === 0 ? save.look : aiLook(i));
     ship.pw = 0.2; ship.bs = 0; ship.lean = 0; ship.fresh = true;
     ships.push(ship); scene.add(ship.group);
   }
@@ -104,11 +107,12 @@ async function boot() {
 
   hud = new Hud({
     click: () => { audio.unlock(); audio.sfx('click'); },
-    startRace, pause, resume, restart: () => startRace(G.mode), quit: toMenu,
+    startRace, pause, resume, restart: () => (G.mode === 'online' ? backToLobby() : startRace(G.mode)), quit: toMenu,
+    friendsCreate, friendsJoin, friendsLeave, friendsStart,
     setSetting, setLook, sheetChanged,
-  }, input, td);
+  }, input, td, board, save);
   input.onMenuKey = (k) => {
-    if (k === 'pause') { if (G.state === 'paused') resume(); else if (G.state === 'race' || G.state === 'countdown') pause(); else if (hud.sheet && hud.sheet !== 'results') hud.close(); }
+    if (k === 'pause') { if (G.state === 'paused' || G.onlinePaused) resume(); else if (G.state === 'race' || G.state === 'countdown') pause(); else if (hud.sheet && hud.sheet !== 'results') hud.close(); }
     if (k === 'confirm' && G.state === 'menu' && !hud.sheet) { audio.unlock(); startRace('race'); }
   };
   applySettings();
@@ -125,12 +129,18 @@ async function boot() {
   const onErr = () => { const n = performance.now(); if (n - lastErr > 10000) { lastErr = n; hud.toast('Something went wrong. If the game stops, restart the app.'); } };
   addEventListener('error', onErr); addEventListener('unhandledrejection', onErr);
 
-  update(0); render();
+  update(0);
+  try { renderer.compile(scene, camera); } catch (e) { /* compiles on first draw instead */ }
+  render();
   window.__zgBooted = true;
+  board.start();
+  friends.onChange = onFriends;
+  friends.onError = () => { hud.toast('Lost the connection to the race. You can keep driving on your own.'); drawFriends(); };
+  friends.init();
   hud.loaded();
   last = performance.now();
   requestAnimationFrame(frame);
-  window.__zg = { G, sim, td, cam, save, ships, startRace, toMenu, pause, resume, step: (sec, dt = 1 / 60) => { for (let t = 0; t < sec; t += dt) update(dt); }, render, version: VERSION,
+  window.__zg = { G, friends, remotes, startOnline, get camera() { return camera; }, get sim() { return sim; }, get td() { return td; }, board, perf, loadTrack, cam, save, ships, startRace, toMenu, pause, resume, step: (sec, dt = 1 / 60) => { for (let t = 0; t < sec; t += dt) update(dt); }, render, version: VERSION,
     stats: () => { renderer.info.autoReset = false; renderer.info.reset(); render(); const r = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; renderer.info.autoReset = true; return r; }, noAuto: params.has('q') };
 }
 
@@ -143,9 +153,66 @@ function applySettings() {
 }
 function setSetting(key, val) {
   save.settings[key] = val;
-  if (key === 'quality' && val !== quality) { quality = val; Q = QUALITY[val]; buildComposer(); resize(); }
+  if (key === 'quality' && val !== quality) {
+    quality = val; Q = QUALITY[val]; perf.scale = 1; perf.lock = false; buildComposer(); resize();
+    if (G.state === 'menu' || G.state === 'paused') switchTrack(td.id, true); // asteroid counts and detail depend on it
+  }
   applySettings(); store(save);
-  if (G.state === 'menu') { if (key === 'difficulty') { sim.reset({ mode: 'race', difficulty: val, laps: LAPS }); for (const s of ships) s.fresh = true; } hud.showMenu(save); }
+  if (key === 'track') switchTrack(val);
+  if ((key === 'track' || key === 'laps') && friends.host) { friends.send({ cfg: { track: save.settings.track, laps: save.settings.laps } }); drawFriends(); }
+  if (G.state === 'menu') {
+    if (key === 'difficulty') { sim.reset({ mode: 'race', difficulty: val, laps: save.settings.laps }); freshShips(); }
+    hud.showMenu(save);
+  }
+}
+
+// ---------- tracks ----------
+// Frees everything a track built (shapes, materials, pictures), so switching tracks does not eat memory.
+function disposeTree(root) {
+  root.traverse((o) => {
+    if (o.geometry) o.geometry.dispose();
+    const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const m of mats) {
+      for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose();
+      if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k].value; if (v && v.isTexture) v.dispose(); }
+      m.dispose();
+    }
+  });
+}
+function loadTrack(id, force) {
+  if (td && td.id === id && trackMesh && !force) return;
+  if (trackMesh) { scene.remove(trackMesh.group); disposeTree(trackMesh.group); }
+  if (space) { scene.remove(space.group); disposeTree(space.group); space.dispose(); }
+  td = buildTrackData(id);
+  sim = new Sim(td);
+  sim.reset({ mode: 'race', difficulty: save.settings.difficulty, laps: save.settings.laps });
+  const th = td.def.theme;
+  space = buildSpace(renderer, td, Q, th);
+  scene.add(space.group);
+  scene.background = space.background;
+  scene.environment = space.env;
+  scene.environmentIntensity = 0.95;
+  scene.fog.color.set(th.fog); scene.fog.density = th.fogDensity;
+  sun.position.copy(SUN_DIR).multiplyScalar(100); sun.color.set(th.sunColor);
+  hemi.color.set(th.hemi[0]); hemi.groundColor.set(th.hemi[1]);
+  trackMesh = buildTrackMesh(td, { aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), quality === 'low' ? 4 : 12) });
+  scene.add(trackMesh.group);
+  if (hud) hud.setTrack(td);
+  if (ships.length) freshShips();
+}
+// Track picked on the menu: show the loading screen, then build it a moment later so the screen can paint first.
+let switchT = 0;
+function switchTrack(id, force) {
+  clearTimeout(switchT);
+  if (!force && td && td.id === id) return;
+  const name = (TRACKS.find((t) => t.id === id) || TRACKS[0]).name;
+  hud.loading('Building ' + name);
+  switchT = setTimeout(() => {
+    try { loadTrack(id, force); } catch (e) { console.error(e); hud.toast('That track could not be built. Try another one.'); }
+    if (G.state === 'menu') setCam('orbit');
+    try { renderer.compile(scene, camera); } catch (e) { /* compiles on first draw instead */ }
+    hud.loaded();
+  }, 380);
 }
 function setLook(key, idx) {
   save.look[key] = idx;
@@ -154,12 +221,15 @@ function setLook(key, idx) {
 }
 function sheetChanged(name) {
   G.shipView = name === 'ship';
+  if (name === 'friends') { hud.friendNote(friends.ready && !friends.available ? notHere() : ''); drawFriends(); }
   if (name === 'ship') { cam.from.copy(camera.position); cam.fromQ.copy(camera.quaternion); cam.blend = 0; }
 }
 
+function pixelRatio() { return Math.max(0.5, Math.min(devicePixelRatio || 1, Q.pr) * perf.scale); }
+
 function buildComposer() {
   if (composer) { composer.dispose(); composer = null; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Q.pr));
+  renderer.setPixelRatio(pixelRatio());
   if (space) space.setPixelRatio(renderer.getPixelRatio());
   if (!Q.post) return;
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
@@ -170,8 +240,16 @@ function buildComposer() {
   G.samples = samples;
   const rt = new THREE.WebGLRenderTarget(Math.max(size.x, 2), Math.max(size.y, 2), { type: THREE.HalfFloatType, samples });
   composer = new EffectComposer(renderer, rt);
+  // The sizes passed in are already real pixels. Without this the composer multiplies them by the pixel ratio
+  // again, and the post effects were drawn at up to 2.25 times the screen's pixels.
+  composer.setPixelRatio(1);
   composer.addPass(new RenderPass(scene, camera));
   bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.5, 0.5, 1.0);
+  if (touchDevice) {
+    // On phones the glow is worked out at half the usual size: it looks almost the same and costs a quarter.
+    const setSize = bloom.setSize.bind(bloom);
+    bloom.setSize = (w, h) => setSize(Math.max(2, w / 2), Math.max(2, h / 2));
+  }
   composer.addPass(bloom);
   blurPass = new ShaderPass(RadialBlur);
   blurPass.enabled = false;
@@ -184,7 +262,7 @@ function resize() {
   const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
   if (!renderer || !w || !h) return;
   vw = w; vh = h;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Q.pr));
+  renderer.setPixelRatio(pixelRatio());
   renderer.setSize(w, h, false);
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   if (composer) composer.setSize(size.x, size.y);
@@ -194,11 +272,15 @@ function resize() {
 
 // ---------- game states ----------
 function freshShips() {
+  if (!sim) return;
   for (let i = 0; i < ships.length; i++) { ships[i].fresh = true; ships[i].group.visible = i < sim.racers.length; if (i >= sim.racers.length) trails.hide(i); }
 }
+const aiLook = (i) => ({ design: i % 3, paint: (i * 3 + 1) % PAINTS.length, engine: i % ENGINES.length });
 function toMenu() {
+  if (G.online) { G.online = false; friends.send({ ph: 'lobby', fin: null }); for (let i = 1; i < ships.length; i++) ships[i].setLook(aiLook(i)); }
+  G.onlinePaused = false;
   G.state = 'menu';
-  sim.reset({ mode: 'race', difficulty: save.settings.difficulty, laps: LAPS });
+  sim.reset({ mode: 'race', difficulty: save.settings.difficulty, laps: save.settings.laps });
   freshShips();
   hud.sheet = null; document.getElementById('sheet').hidden = true;
   hud.showMenu(save); hud.sync(save);
@@ -207,30 +289,40 @@ function toMenu() {
   cam.orbit = 2.55;
   setCam('orbit');
 }
-function startRace(mode) {
+function startRace(mode, go) {
   audio.unlock();
+  const trackId = go ? go.track : save.settings.track;
+  if (td.id !== trackId) { clearTimeout(switchT); loadTrack(trackId); hud.loaded(); }
+  G.laps = go ? go.laps : save.settings.laps; G.level = save.settings.difficulty;
+  G.online = mode === 'online'; G.onlinePaused = false;
   G.mode = mode; G.state = 'countdown'; G.countT = 3.7; G.countN = 4; G.finT = 0; G.resultsShown = false; G.wrongT = 0; G.topSpeed = 0; G.newLap = false; G.newRace = false;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  sim.reset({ mode, difficulty: save.settings.difficulty, laps: LAPS, autopilot: params.has('autopilot') });
+  sim.reset({ mode, difficulty: G.level, laps: G.laps, autopilot: params.has('autopilot') });
   freshShips();
   hud.sheet = null; hud.returnTo = null; document.getElementById('sheet').hidden = true;
   hud.showHud(mode); hud.sync(save);
   const tip = save.stats.races > 0 ? '' : hud.touch ? '<small>ARROWS STEER. ROLL HOPS SIDEWAYS. BOOST IS ON THE RIGHT.</small>' : '<small>A D STEER. SPACE = BOOST. SHIFT = DRIFT. Q E = ROLL.</small>';
-  hud.message(mode === 'trial' ? 'TIME TRIAL<small>3 LAPS, NO OTHER SHIPS</small>' : 'GET READY' + tip, '', 2600);
+  if (G.online) setupOnline(go);
+  else hud.message(mode === 'trial' ? `TIME TRIAL<small>${G.laps} ${G.laps === 1 ? 'LAP' : 'LAPS'}, NO OTHER SHIPS</small>` : (G.level === 'impossible' ? 'GOOD LUCK' : 'GET READY') + tip, G.level === 'impossible' && mode !== 'trial' ? 'bad' : '', 2600);
   input.enabled = true; input.clear();
   audio.intense = true; audio.setPaused(false);
   cam.d = sim.player.d; cam.ang = 0;
   setCam('chase');
-  slow.t = 0; slow.frames = 0;
+  perf.t = 0; perf.frames = 0;
 }
 function pause() {
   if (G.state !== 'race' && G.state !== 'countdown') return;
+  if (G.online) { // a friends race cannot stop for one player: show the menu, keep racing
+    if (G.onlinePaused) return;
+    G.onlinePaused = true; input.clear(); hud.open('pause'); return;
+  }
   G.prev = G.state; G.state = 'paused';
   input.enabled = false; input.clear();
   audio.setPaused(true);
   hud.open('pause');
 }
 function resume() {
+  if (G.onlinePaused) { G.onlinePaused = false; hud.returnTo = null; hud.sheet = null; document.getElementById('sheet').hidden = true; return; }
   if (G.state !== 'paused') return;
   G.state = G.prev;
   hud.returnTo = null; hud.sheet = null; document.getElementById('sheet').hidden = true;
@@ -252,20 +344,26 @@ function finishRace() {
   audio.sfx('finish');
   hud.message(G.mode === 'trial' ? 'FINISH' : p.place === 1 ? 'YOU WIN' : 'FINISH', '', 2200);
   // Records
-  const rec = save.records, st = save.stats;
-  G.newRace = false;
-  if (G.mode === 'trial') { if (!rec.trial || p.finishTime < rec.trial) { rec.trial = p.finishTime; G.newRace = true; } }
-  else {
-    st.races++; if (p.place === 1) st.wins++; if (p.place <= 3) st.podiums++;
-    const d = save.settings.difficulty;
-    if (!rec.race[d] || p.finishTime < rec.race[d]) { rec.race[d] = p.finishTime; G.newRace = true; }
+  if (G.online) {
+    // Friend races go on the best-lap board only: race times there are for races against the AI.
+    friends.send({ ph: 'done', fin: Math.round(p.finishTime * 1000) / 1000 });
+    if (!params.has('autopilot') && isFinite(p.bestLap)) board.submit({ [boardKey(td.id, 'lap')]: p.bestLap });
+    hud.message(onlinePlace().place === 1 ? 'YOU WIN' : 'FINISH', '', 2200);
+    return;
   }
+  const st = save.stats;
+  G.key = boardKey(td.id, G.mode === 'trial' ? 'trial' : 'race', G.level, G.laps);
+  G.newRace = addTime(save, G.key, p.finishTime);
+  if (G.mode !== 'trial') { st.races++; if (p.place === 1) st.wins++; if (p.place <= 3) st.podiums++; }
   store(save);
+  // Shared leaderboard: the race time, and the best lap of this race. Test runs with the autopilot never count.
+  if (!params.has('autopilot')) board.submit({ [G.key]: p.finishTime, ...(isFinite(p.bestLap) ? { [boardKey(td.id, 'lap')]: p.bestLap } : {}) });
 }
 function showResults() {
+  if (G.online) { hud.results(onlineResults()); return; }
   const p = sim.player, order = sim.standings();
   hud.results({
-    mode: G.mode, laps: LAPS, place: p.place, total: sim.racers.length, time: p.finishTime, bestLap: p.bestLap,
+    mode: G.mode, laps: G.laps, levelLabel: DIFFICULTY[G.level].label, rank: () => (board.shared ? board.rankOf(G.key) : null), place: p.place, total: sim.racers.length, time: p.finishTime, bestLap: p.bestLap,
     newLap: !!G.newLap, newRace: !!G.newRace, topSpeed: G.topSpeed * 3.6, lapTimes: p.lapTimes,
     table: order.map((r) => ({ place: r.place, name: r.name, you: r.isPlayer, time: sim.estimate(r), est: !r.finished })),
   });
@@ -289,17 +387,17 @@ function handleEvents() {
       case 'driftboost': audio.sfx('driftboost'); cam.shake = Math.max(cam.shake, 0.2); hud.message(e.v > 1 ? 'SUPER DRIFT BOOST' : 'DRIFT BOOST', '', 800); break;
       case 'checkpoint': {
         audio.sfx('checkpoint');
-        const best = save.records.splits, d = best && best[e.v.idx] != null ? e.v.time - best[e.v.idx] : null;
+        const best = save.records.splits[td.id], d = best && best[e.v.idx] != null ? e.v.time - best[e.v.idx] : null;
         hud.message(`CHECKPOINT ${e.v.idx + 1}/3<small>${fmtTime(e.v.time)}${d == null ? '' : '  ' + (d <= 0 ? '' : '+') + d.toFixed(2)}</small>`, d != null && d > 0 ? 'warn' : '', 1400);
         break;
       }
       case 'lap': {
         audio.sfx('lap');
         const rec = save.records;
-        if (!rec.bestLap || e.v.time < rec.bestLap) { rec.bestLap = e.v.time; rec.splits = e.v.splits; G.newLap = true; store(save); }
+        if (!rec.lap[td.id] || e.v.time < rec.lap[td.id]) { rec.lap[td.id] = e.v.time; rec.splits[td.id] = e.v.splits; G.newLap = true; store(save); }
         if (!p.finished) {
           const lapNo = p.lapDone + 1;
-          hud.message(`${lapNo === LAPS ? 'FINAL LAP' : 'LAP ' + lapNo}<small>LAST LAP ${fmtTime(e.v.time)}</small>`, lapNo === LAPS ? 'warn' : '', 1900);
+          hud.message(`${lapNo === G.laps ? 'FINAL LAP' : 'LAP ' + lapNo}<small>LAST LAP ${fmtTime(e.v.time)}</small>`, lapNo === G.laps ? 'warn' : '', 1900);
         }
         break;
       }
@@ -423,7 +521,6 @@ function updateCamera(dt) {
 }
 
 let boostWas = false, mapTick = 0;
-const slow = { t: 0, frames: 0 };
 function update(dt) {
   G.time += dt;
   const inp = input.read();
@@ -438,6 +535,7 @@ function update(dt) {
     }
   }
   const live = G.state === 'countdown' || G.state === 'race' || G.state === 'finished';
+  if (G.onlinePaused) { inp.steer = 0; inp.gas = false; inp.boost = false; inp.drift = false; inp.dash = 0; }
   if (live) { sim.step(dt, inp); handleEvents(); }
   if (G.state === 'race') {
     if (p.v > G.topSpeed) G.topSpeed = p.v;
@@ -456,10 +554,13 @@ function update(dt) {
       pos.copy(P).addScaledVector(N, 6 + Math.random() * 11).addScaledVector(R, (Math.random() - 0.5) * 30);
       particles.spawn(pos, tmp.set(0, 0, 0), 44, 52, [e[0] * 3, e[1] * 3, e[2] * 3], 0.6, 1.5);
     }
-    if (G.finT > 2.4 && !G.resultsShown) { G.resultsShown = true; showResults(); }
+    if (G.finT > 2.4 && !G.resultsShown) { G.resultsShown = true; G.onlinePaused = false; showResults(); }
+    // Friends still racing: keep the results table up to date.
+    if (G.online && G.resultsShown && hud.sheet === 'results' && (G.resT = (G.resT || 0) + dt) > 0.5) { G.resT = 0; hud.drawResults(onlineResults()); }
   }
 
   const R_ = sim.racers;
+  if (G.online && live) updateRemotes(dt, p);
   for (let k = 0; k < R_.length; k++) {
     const r = R_[k];
     const gasOn = sim.running ? r.ctl.gas : (r.isPlayer && G.state === 'countdown' ? inp.gas : false);
@@ -476,6 +577,7 @@ function update(dt) {
 
   trackMesh.tick(G.time, sim.time);
   space.tick(G.time, dt, camera);
+  hemi.intensity = 0.95 + 2.2 * space.flash();
   const sf = clamp(p.v / TUNE.vmax, 0, 1.45);
   streaks.update(camera, cam.vel, cam.mode === 'chase' ? clamp((sf - 0.3) * 1.3, 0, 1.4) : 0);
   particles.update(dt, vh * renderer.getPixelRatio() / (2 * Math.tan((camera.fov * Math.PI) / 360)));
@@ -486,26 +588,203 @@ function update(dt) {
 
   if (live) {
     audio.engine(sf, (sim.running ? p.ctl.gas : inp.gas) ? 1 : 0.2, ships[0].bs, p.wallT > 0 && p.v > 20 ? 1 : p.drifting && Math.abs(p.slip) > 0.08 ? 0.3 : 0);
+    const op = G.online ? onlinePlace() : null;
     hud.race({
-      place: p.place, total: R_.length, lap: clamp(p.lapDone + 1, 1, LAPS), laps: LAPS,
-      time: p.finished ? p.finishTime : sim.raceTime, best: isFinite(p.bestLap) ? p.bestLap : save.records.bestLap,
+      place: op ? op.place : p.place, total: op ? op.total : R_.length, lap: clamp(p.lapDone + 1, 1, G.laps), laps: G.laps,
+      time: p.finished ? p.finishTime : sim.raceTime, best: isFinite(p.bestLap) ? p.bestLap : save.records.lap[td.id],
       speed: p.v * 3.6, energy: p.energy, boosting: p.boosting, recharge: p.inRecharge, wrong: G.wrongT > 0.7,
     });
-    if (mapTick++ % 2 === 0) hud.drawMap(R_);
+    if (mapTick++ % (touchDevice ? 3 : 2) === 0) hud.drawMap(G.online ? [...R_, ...[...remotes.values()].filter((r) => r.present)] : R_);
   }
 
-  // If the picture is too slow, step the graphics down once.
-  if (G.state === 'race' && dt > 0 && !(window.__zg && window.__zg.noAuto)) {
-    slow.t += dt; slow.frames++;
-    if (slow.t > 3) {
-      const fps = slow.frames / slow.t;
-      slow.t = 0; slow.frames = 0;
-      if (fps < 26 && quality !== 'low') {
+  // Keep it smooth: once a second, check the frame rate. Below 50 frames a second the picture gets a little
+  // softer, and when it runs well again it gets sharper. A phone in battery saver is held at 30 whatever
+  // we do, so if a step down did not help, it is undone and left alone. If the picture is already as soft
+  // as it goes (or a softer picture does not help) and it is still slow, the graphics level steps down.
+  if ((G.state === 'race' || G.state === 'countdown') && dt > 0 && !(window.__zg && window.__zg.noAuto)) {
+    perf.t += dt; perf.frames++;
+    if (perf.t >= 1) {
+      const fps = perf.frames / perf.t;
+      perf.t = 0; perf.frames = 0;
+      if (fps < 50 && !perf.lock && perf.scale > perf.min + 0.01) {
+        if (perf.dropped && fps < perf.lastFps + 2) { perf.lock = true; perf.scale = Math.min(1, perf.scale + 0.1); perf.dropped = false; }
+        else { perf.scale = Math.max(perf.min, perf.scale - 0.1); perf.dropped = true; }
+        resize(); perf.good = 0;
+      } else if (fps >= 57) {
+        perf.dropped = false;
+        if (++perf.good >= 4 && perf.scale < 1) { perf.scale = Math.min(1, perf.scale + 0.05); perf.good = 0; resize(); }
+      } else { perf.dropped = false; perf.good = 0; }
+      perf.lastFps = fps;
+      if (fps < 26 && (perf.scale <= perf.min + 0.01 || perf.lock) && quality !== 'low') {
         setSetting('quality', quality === 'high' ? 'medium' : 'low');
         hud.toast('Graphics set to ' + (quality === 'medium' ? 'Balanced' : 'Fast') + ' to keep the race smooth.');
       }
     }
   }
+}
+
+// ---------- race friends ----------
+function notHere() {
+  return 'Racing friends works when the game is opened from its Claude link. Your friends need to be able to open it too: ask the owner to share it with them.';
+}
+function lookArr() { return [save.look.design, save.look.paint, save.look.engine]; }
+function base() { return { look: lookArr(), cfg: { track: save.settings.track, laps: save.settings.laps } }; }
+const FAIL = {
+  short: 'A race code has 5 letters and numbers.',
+  nohost: 'There is no race with that code right now. Check the code and try again.',
+  full: 'That race is full. A race can have 10 players.',
+  denied: 'You cannot join races in this game. Ask the owner to share it with you.',
+  unreachable: 'Could not reach the race. Check your internet and try again.',
+  unavailable: notHere(),
+};
+async function friendsCreate() {
+  if (!friends.available) { hud.friendNote(notHere()); return; }
+  hud.friendNote('Making a race...');
+  try { await friends.create(base()); hud.friendNote(''); G.lastGo = null; } catch (e) { hud.friendNote(FAIL[e.message] || FAIL.unreachable); }
+  drawFriends();
+}
+async function friendsJoin(code) {
+  if (!friends.available) { hud.friendNote(notHere()); return; }
+  code = cleanCode(code);
+  hud.friendNote('Looking for race ' + code + '...');
+  try {
+    await friends.join(code, base());
+    const g = friends.goOrder();
+    G.lastGo = g ? g.n : null; // a race already running is not joined halfway: wait for the next one
+    hud.friendNote('');
+  } catch (e) { hud.friendNote(FAIL[e.message] || FAIL.unreachable); }
+  drawFriends();
+}
+async function friendsLeave() {
+  await friends.leave();
+  remotes.clear(); G.lastGo = null;
+  hud.friendNote('');
+  drawFriends();
+}
+function friendsStart() {
+  if (!friends.host) return;
+  const go = friends.start(save.settings.track, save.settings.laps);
+  if (go) { G.lastGo = go.n; startOnline(go); }
+}
+function startOnline(go) {
+  startRace('online', go);
+}
+function backToLobby() {
+  toMenu();
+  hud.open('friends');
+}
+// Everything a friend sends changes the lobby; a new start order from the host starts the race here.
+function onFriends() {
+  // Names are looked up only when someone joins or leaves, not on every position update.
+  const ids = friends.peers.filter((p) => p.kind === 'viewer'), key = ids.map((p) => p.peer).join();
+  if (key !== G.namesKey) { G.namesKey = key; friends.names(ids).then((m) => { names = m; drawFriends(); }); }
+  if (friends.room && !friends.host) {
+    const g = friends.goOrder(), me = friends.me();
+    if (g && g.n !== G.lastGo && me && g.order.includes(me.peer) && (G.state === 'menu' || G.state === 'finished')) {
+      G.lastGo = g.n;
+      hud.toast('The race is starting!', 1500);
+      startOnline(g);
+    }
+  }
+  drawFriends();
+}
+function drawFriends() {
+  if (!hud || hud.sheet !== 'friends') return;
+  const players = friends.peers.filter((p) => p.kind === 'viewer').slice()
+    .sort((a, b) => (b.presence && b.presence.h === 1) - (a.presence && a.presence.h === 1) || (a.peer < b.peer ? -1 : 1))
+    .map((p) => {
+      const st = friends.state(p);
+      return { name: names[p.peer] || (p.sameTab ? 'You' : 'Player'), you: p.sameTab, host: !!(p.presence && p.presence.h === 1),
+        status: st.ph === 'race' ? 'RACING' : st.ph === 'done' ? 'FINISHED' : 'READY' };
+    });
+  const g = friends.goOrder(), me = friends.me();
+  const racing = friends.others().some((p) => friends.state(p).ph === 'race');
+  hud.drawFriends({
+    available: friends.available, inRoom: !!friends.room, code: friends.code, host: friends.host, players,
+    config: friends.host ? { track: save.settings.track, laps: save.settings.laps } : friends.config(),
+    canStart: friends.host && !racing,
+    waiting: !friends.host && racing && g && me && !g.order.includes(me.peer),
+  });
+}
+// Grid slots, other players' ships, and the start message for a friends race.
+function setupOnline(go) {
+  G.go = go;
+  remotes.clear();
+  const me = friends.me(), p = sim.player;
+  const k = Math.max(0, me ? go.order.indexOf(me.peer) : 0);
+  const g = td.grid(k);
+  p.dist = g.dist; p.s = td.wrap(g.dist); p.d = g.d; cam.d = p.d;
+  let i = 1;
+  for (const peer of go.order) {
+    if (me && peer === me.peer) continue;
+    if (i >= ships.length) break;
+    const gg = td.grid(go.order.indexOf(peer));
+    remotes.set(peer, { id: i, peer, isPlayer: false, present: false, grid: gg, dist: gg.dist, s: td.wrap(gg.dist), d: gg.d, phi: 0, v: 0, steer: 0, slip: 0,
+      boosting: false, drifting: false, padT: 0, hitT: 0, dashT: 0, dashDir: 1, ddPrev: 0, fin: null, lapDone: 0, ctl: { gas: true }, upd: -1, recv: 0, tx: gg.dist, look: null });
+    i++;
+  }
+  for (let j = 1; j < ships.length; j++) { ships[j].group.visible = false; trails.hide(j); }
+  friends.send({ ph: 'race', r: go.n, fin: null, look: lookArr() });
+  hud.message(`FRIENDS RACE<small>${go.order.length} PLAYERS, ${go.laps} ${go.laps === 1 ? 'LAP' : 'LAPS'}</small>`, '', 2600);
+}
+let sendTick = 0;
+function updateRemotes(dt, p) {
+  const now = performance.now();
+  const byPeer = new Map(friends.peers.map((q) => [q.peer, q]));
+  for (const r of remotes.values()) {
+    const q = byPeer.get(r.peer);
+    const st = q ? friends.state(q) : null;
+    const inRace = st && (st.ph === 'race' || st.ph === 'done') && st.r === G.go.n;
+    r.present = !!q;
+    if (q && st && (!r.look || r.look.design !== st.look.design || r.look.paint !== st.look.paint || r.look.engine !== st.look.engine)) { r.look = st.look; ships[r.id].setLook(st.look); ships[r.id].fresh = true; }
+    ships[r.id].group.visible = r.present;
+    if (!r.present) { trails.hide(r.id); continue; }
+    if (!inRace) { r.dist = r.grid.dist; r.s = td.wrap(r.dist); r.d = r.grid.d; r.v = 0; continue; }
+    if (q.updatedAt !== r.upd) { r.upd = q.updatedAt; r.recv = now; r.tx = st.x; }
+    // Their last report, moved on by their speed for the time since it arrived (at most half a second).
+    const target = r.tx + (st.fin ? 0 : st.sp * Math.min(0.5, (now - r.recv) / 1000));
+    r.dist = Math.abs(target - r.dist) > 80 ? target : damp(r.dist, target, 9, dt);
+    r.s = td.wrap(r.dist);
+    r.d = damp(r.d, st.d, 10, dt);
+    r.phi = st.a; r.slip = st.sl; r.steer = st.st; r.v = st.sp;
+    r.boosting = !!(st.f & 1); r.drifting = !!(st.f & 2); r.padT = st.f & 4 ? 0.2 : 0; r.hitT = st.f & 8 ? 0.4 : 0;
+    if (st.dd && !r.ddPrev) { r.dashT = TUNE.dashTime; r.dashDir = st.dd; }
+    r.ddPrev = st.dd; r.dashT = Math.max(0, r.dashT - dt);
+    r.fin = st.fin; r.lapDone = st.lap;
+  }
+  for (const r of remotes.values()) if (r.present) placeShip(r.id, r, dt, true);
+  // Send this player's state about 30 times a second.
+  if (sendTick++ % 2 === 0) {
+    const f = (p.boosting ? 1 : 0) | (p.drifting ? 2 : 0) | (p.padT > 0 ? 4 : 0) | (p.hitT > 0.3 ? 8 : 0);
+    friends.send({ ph: p.finished ? 'done' : 'race', r: G.go.n, x: Math.round(p.dist * 10) / 10, d: Math.round(p.d * 100) / 100,
+      a: Math.round(p.phi * 1000) / 1000, sl: Math.round(p.slip * 100) / 100, st: Math.round(p.steer * 100) / 100, sp: Math.round(p.v * 10) / 10,
+      f, dd: p.dashT > 0 ? p.dashDir : 0, lap: Math.max(0, p.lapDone), fin: p.finished ? Math.round(p.finishTime * 1000) / 1000 : null });
+  }
+  // The host left: carry on alone.
+  if (G.state === 'race' && friends.room && !friends.hostPeer()) {
+    G.noHostT = (G.noHostT || 0) + dt;
+    if (G.noHostT > 4 && !G.noHostSaid) { G.noHostSaid = true; hud.toast('The host left. You can still finish the race.'); }
+  } else G.noHostT = 0;
+}
+// Everyone in this friends race, in race order: finished players by time, then by distance.
+function onlineList() {
+  const p = sim.player, me = friends.me();
+  const list = [{ peer: me ? me.peer : 'me', you: true, dist: p.dist, fin: p.finished ? p.finishTime : null, v: p.v }];
+  for (const r of remotes.values()) if (r.present || r.fin) list.push({ peer: r.peer, you: false, dist: r.dist, fin: r.fin, v: r.v });
+  list.sort((a, b) => (a.fin && b.fin ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.dist - a.dist));
+  return list;
+}
+function onlinePlace() {
+  const list = onlineList();
+  return { place: list.findIndex((x) => x.you) + 1, total: list.length };
+}
+function onlineResults() {
+  const p = sim.player, list = onlineList();
+  return {
+    mode: 'online', laps: G.laps, levelLabel: '', rank: () => null, place: list.findIndex((x) => x.you) + 1, total: list.length,
+    time: p.finishTime, bestLap: p.bestLap, newLap: !!G.newLap, newRace: false, topSpeed: G.topSpeed * 3.6, lapTimes: p.lapTimes,
+    table: list.map((x, i) => ({ place: i + 1, name: x.you ? 'You' : names[x.peer] || 'Player', you: x.you, time: x.fin || 0, racing: !x.fin })),
+  };
 }
 
 function render() {
@@ -532,4 +811,4 @@ function bindCanvas() {
   addEventListener('keydown', () => audio.unlock(), { once: true });
 }
 
-boot().catch((e) => { console.error(e); fail('The game could not start. Reload the page to try again.'); });
+boot().catch((e) => { console.error(e); fail('The game could not start. Restart the app to try again.'); });

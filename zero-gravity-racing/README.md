@@ -1,6 +1,6 @@
 # Zero Gravity Racing
 
-Pedro's anti-gravity space racer: three laps of Asteroid Highway against 9 AI ships.
+Pedro's anti-gravity space racer: 5 tracks, 9 AI ships.
 Three.js (vendored, r170) ES modules in `www/`, packaged for iOS and Android with Capacitor.
 Landscape only. Source of truth while Pedro iterates: his claude.ai artifact
 "Pedro · Zero Gravity Racing"; re-sync `www/` from it before each release.
@@ -15,4 +15,5 @@ Landscape only. Source of truth while Pedro iterates: his claude.ai artifact
 
 - Page title without the "Pedro ·" prefix; error toasts say "restart the app" instead of "reload the page".
 - Keyboard help hidden on touch screens.
+- "Race friends" hidden: it and the shared leaderboard need the claude.ai artifact runtime (`window.claude`). Without it the leaderboard shows this device's times.
 - Fully offline: fonts are inline, no network requests. Saves in `localStorage` (`pedro.zero-gravity-racing.v1`).

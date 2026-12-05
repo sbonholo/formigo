@@ -1,6 +1,13 @@
-Strap into an anti-gravity racing ship and blast around Asteroid Highway against 9 rival pilots!
+Strap into an anti-gravity racing ship and race 9 rival pilots across 5 tracks in deep space!
 
-Zero Gravity Racing is a fast, pick-up-and-play space racer. The road twists through an asteroid field, rolls into a full corkscrew, splits around a rock island and narrows into tight gaps. Finish three laps first to win.
+Zero Gravity Racing is a fast, pick-up-and-play space racer. Roads twist through asteroid fields, roll into full corkscrews, split around rock islands and cross themselves in a figure eight. Cross the line first to win.
+
+FIVE TRACKS
+- Asteroid Highway: giant rocks, a corkscrew and a split road
+- Nebula Rush: a long, fast run through pink and purple clouds
+- Black Hole Circuit: dark, tight and twisty, beside a black hole
+- Planetary Ring: a giant circle high above a ringed planet
+- Galaxy Storm: a figure eight under a blazing galaxy
 
 FEEL THE SPEED
 - Turbo boost, glowing boost pads and recharge strips
@@ -9,9 +16,9 @@ FEEL THE SPEED
 - Bloom lighting, engine trails, speed streaks and fireworks
 
 RACE YOUR WAY
-- Race on Easy, Normal or Hard against 9 AI pilots
+- Race on Easy, Normal or Hard against 9 AI pilots, from 1 to 10 laps
 - Time Trial: chase your best lap, with split times at every checkpoint
-- Records and stats saved on your device
+- Leaderboard of your best times on every track, saved on your device
 
 BUILD YOUR SHIP
 - 3 ship designs: Falcon, Manta and Dart

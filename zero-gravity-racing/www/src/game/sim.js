@@ -19,7 +19,10 @@ export const DIFFICULTY = {
   easy: { v: [0.84, 0.92], skill: [0.7, 0.82], grid: 5, band: 1, label: 'Easy' },
   normal: { v: [0.895, 0.972], skill: [0.8, 0.92], grid: 7, band: 0.6, label: 'Normal' },
   hard: { v: [0.955, 1.012], skill: [0.86, 0.94], grid: 9, band: 0.25, label: 'Hard' },
+  extreme: { v: [1.0, 1.06], skill: [0.92, 0.98], grid: 9, band: 0.1, label: 'Extreme', grip: 1.06, boostAt: [35, 60] },
+  impossible: { v: [1.07, 1.14], skill: [0.96, 1.0], grid: 9, band: 0, label: 'Impossible', grip: 1.14, boostAt: [20, 40] },
 };
+export const DIFF_ORDER = ['easy', 'normal', 'hard', 'extreme', 'impossible'];
 const NAMES = ['Vega', 'Orion', 'Nyx', 'Atlas', 'Lyra', 'Draco', 'Juno', 'Rigel', 'Astra'];
 const LOOK = [0, 22, 48, 80, 118, 162, 212, 270];
 
@@ -58,7 +61,7 @@ export class Sim {
     const D = DIFFICULTY[o.difficulty] || DIFFICULTY.normal;
     this.band = D.band;
     const rnd = rng(o.seed || 20261205);
-    const count = o.mode === 'trial' ? 1 : 10;
+    const count = o.mode === 'trial' || o.mode === 'online' ? 1 : 10; // friend races: other players are not simulated here
     const ais = [];
     for (let i = 1; i < count; i++) {
       const r = makeRacer(i, false);
@@ -67,14 +70,15 @@ export class Sim {
       r.skill = lerp(D.skill[1], D.skill[0], clamp(q + (rnd() - 0.5) * 0.3, 0, 1));
       r.lane = (rnd() * 2 - 1) * 3.5;
       r.lineGain = 0.55 + rnd() * 0.45;
-      r.boostAt = 45 + rnd() * 40;
+      r.boostAt = D.boostAt ? D.boostAt[0] + rnd() * (D.boostAt[1] - D.boostAt[0]) : 45 + rnd() * 40;
+      if (D.grip) r.latA = TUNE.latA * D.grip;
       r.side = rnd() < 0.5 ? -1 : 1;
       ais.push(r);
     }
     ais.sort((a, b) => b.vmax0 - a.vmax0);
     const p = makeRacer(0, true);
     p.auto = !!o.autopilot;
-    const slot = o.mode === 'trial' ? 0 : D.grid;
+    const slot = count === 1 ? 0 : D.grid;
     const order = ais.slice();
     order.splice(Math.min(slot, order.length), 0, p);
     order.forEach((r, k) => {
