@@ -1,0 +1,57 @@
+# Marombinha (code in the private repo sbonholo/Gymgosh; native shell in marombinha/):
+# iOS build and TestFlight upload with the Arborium App LLC App Store Connect key.
+# Needs the GYMGOSH_READ_TOKEN secret (fine-grained token, Gymgosh, Contents: read-only).
+name: Marombinha iOS
+on:
+  workflow_dispatch:
+    inputs:
+      ref: { description: "Gymgosh branch or commit", default: main }
+concurrency: { group: marombinha-ios, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults: { run: { working-directory: marombinha } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/checkout@v5
+        with: { repository: sbonholo/Gymgosh, ref: "${{ inputs.ref || 'main' }}", token: "${{ secrets.GYMGOSH_READ_TOKEN }}", path: gymgosh-src }
+      - name: Build the game (store build)
+        working-directory: .
+        run: marombinha/tools/web-build.sh "$GITHUB_WORKSPACE/gymgosh-src"
+      - run: npm ci
+      - name: Register bundle ID / check App Store Connect app
+        id: asc
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: node tools/asc-bundle.mjs com.arborium.marombinha "Marombinha"
+      - run: npx cap sync ios
+        if: steps.asc.outputs.ready == 'true'
+      - name: App Store Connect API key
+        if: steps.asc.outputs.ready == 'true'
+        env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s' "$P8" > "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8"
+      - name: Archive (unsigned; signed once at export)
+        if: steps.asc.outputs.ready == 'true'
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Marombinha.xcarchive" \
+            DEVELOPMENT_TEAM=WR3V9FHY3A CODE_SIGN_STYLE=Automatic CODE_SIGNING_ALLOWED=NO \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            archive
+      - name: Export, sign and upload to App Store Connect
+        if: steps.asc.outputs.ready == 'true'
+        run: |
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Marombinha.xcarchive" \
+            -exportOptionsPlist ios/ExportOptions/AppStore.plist -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8" \
+            -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" \
+            -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}"

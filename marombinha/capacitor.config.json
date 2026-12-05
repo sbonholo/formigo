@@ -1,0 +1,29 @@
+{
+  "appId": "com.arborium.marombinha",
+  "appName": "Marombinha",
+  "webDir": "www",
+  "backgroundColor": "#0c0a1c",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#0c0a1c"
+  },
+  "android": {
+    "backgroundColor": "#0c0a1c",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "launchAutoHide": true,
+      "backgroundColor": "#0c0a1c",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK",
+      "backgroundColor": "#00000000"
+    }
+  }
+}

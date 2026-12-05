@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Marombinha</string>
+    <string name="title_activity_main">Marombinha</string>
+    <string name="package_name">com.arborium.marombinha</string>
+    <string name="custom_url_scheme">com.arborium.marombinha</string>
+</resources>
