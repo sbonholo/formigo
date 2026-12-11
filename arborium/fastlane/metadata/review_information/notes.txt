@@ -1,0 +1,13 @@
+Arborium 2.0 replaces the earlier Arborium App with a new, fully rebuilt app. No account or sign-in: the demo login from earlier versions no longer applies.
+
+Purpose and audience: a single-player, outdoor game for a general audience. The player photographs real trees, registers each one at its GPS position to get a collectible Tree Card, and gathers Leaves, a play credit that grows with the tree's estimated carbon capture.
+
+How to test: enter any steward name, tap the glowing button in the bottom bar, allow camera and location, photograph a tree (any object works for testing), wait for the GPS lock, add species and size, and register it. The card opens in the Grove tab; tap it to turn it over. Leaves grow every second; open the Leaves tab and tap Gather.
+
+Permissions: camera (photograph the tree; the photo stays on the device) and location while in use (show nearby trees and record where a tree stands).
+
+External services: OpenFreeMap map tiles, the OpenStreetMap Overpass API (trees already mapped nearby) and Nominatim (a street name for each registered tree). No accounts, analytics, ads, payments, AI services or third-party SDKs. Everything the player creates stays on the device.
+
+Leaves and Tree Cards: Leaves are play credits with no money value; they cannot be bought, sold, withdrawn or exchanged for anything outside the app. A Tree Card's ID is a plain identifier stored on the device; there is no blockchain, cryptocurrency or NFT. No in-app purchases.
+
+Regions: the app works the same in every region (the map needs an internet connection).

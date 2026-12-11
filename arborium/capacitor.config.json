@@ -1,0 +1,12 @@
+{
+  "appId": "com.arborium.app",
+  "appName": "Arborium",
+  "webDir": "www",
+  "backgroundColor": "#05100c",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#05100c" },
+  "android": { "backgroundColor": "#05100c", "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 900, "launchAutoHide": true, "backgroundColor": "#05100c", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "StatusBar": { "overlaysWebView": true, "style": "DARK", "backgroundColor": "#00000000" }
+  }
+}

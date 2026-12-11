@@ -1,0 +1,6 @@
+Arborium 2.0 is a brand-new app, rebuilt from the ground up:
+- Photograph real trees and lock where they stand
+- Collect Tree Cards with a rarity and a spirit tree on the back
+- Gather Leaves as your trees capture carbon
+- A world map of your grove and the mapped trees around you
+- No account needed: everything stays on your device

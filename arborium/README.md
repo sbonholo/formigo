@@ -1,0 +1,29 @@
+# Arborium (app build)
+
+Photograph real trees, register them on the map, collect Tree Cards and gather Leaves.
+Shipped as **version 2.0 of the existing App Store app "Arborium App"** (bundle `com.arborium.app`,
+App Store ID 6474360529) and as a new Google Play app with the same ID. Publisher Arborium App LLC.
+
+- **Source of truth for the app:** the private repo `sbonholo/ArboriumApp` (`www/`, also published at
+  https://sbonholo.github.io/ArboriumApp/). `www/` here is a copy of that repo's `main`. Re-copy it before each
+  release and then set the store-build switches in `www/js/config.js`:
+  `exchange: false` (the Canopy Exchange is not open yet), `app: true` (hides Export, which needs a browser
+  download) and `privacyUrl: 'https://sbonholo.github.io/ArboriumApp/privacy.html'`.
+- iOS: `.github/workflows/arborium-ios.yml` (TestFlight, cloud signing, manual; build numbers start at run + 10,
+  above the old app's builds). iPhone and iPad: the old app supported iPad, so updates must too.
+- Android: `.github/workflows/arborium-android.yml` (signed AAB, optional Play internal upload, manual)
+- Listing: `fastlane/` + `.github/workflows/arborium-listing.yml` (English)
+- Screenshots and Play graphics: `.github/workflows/arborium-shots.yml` runs `tools/store/shots.mjs` on a runner
+  (real app, demo grove in Rio's Jardim Botanico, public-domain tree photos from Wikimedia Commons, listed in
+  `fastlane/screenshot-photos.txt`) and commits them.
+- Privacy policy and support pages live in the ArboriumApp repo (`www/privacy.html`, `www/support.html`).
+- Store answers: `STORE.md`
+
+## App shell notes
+
+- Permissions: camera (photograph the tree) and location while in use (map, tree position). iOS strings in
+  `Info.plist`; Android `CAMERA` and location in the manifest.
+- **Android Back:** `MainActivity` asks `window.arboriumBack()`, which closes the capture screen or an open card,
+  then returns to the map; on the map the app goes to the background.
+- Phones are locked to portrait; tablets rotate.
+- Data stays on the device (IndexedDB). Network: OpenFreeMap tiles, Overpass and Nominatim (OpenStreetMap).
