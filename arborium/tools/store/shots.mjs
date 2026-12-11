@@ -23,11 +23,11 @@ const HOME = { lat: -22.9668, lng: -43.2242 }; // Jardim Botanico, Rio de Janeir
 
 // Demo grove: species id, Commons searches (first public-domain match wins), trunk cm, height m, offset m, place.
 const GROVE = [
-  { id: 'ipe', q: ['Handroanthus', 'Handroanthus chrysotrichus', 'Tabebuia', 'Handroanthus impetiginosus'], dbh: 48, h: 14, dx: 40, dy: 30, place: 'Rua Jardim Botânico, Rio de Janeiro, BR' },
-  { id: 'jacaranda', q: ['Jacaranda mimosifolia', 'Jacaranda tree', 'Jacaranda'], dbh: 56, h: 13, dx: -120, dy: 90, place: 'Rua Pacheco Leão, Rio de Janeiro, BR' },
-  { id: 'flamboyant', q: ['Delonix regia', 'Flamboyant tree', 'Delonix'], dbh: 72, h: 11, dx: 160, dy: -60, place: 'Rua Jardim Botânico, Rio de Janeiro, BR' },
-  { id: 'fig', q: ['Ficus macrophylla', 'Ficus benghalensis', 'Ficus tree', 'Banyan tree'], dbh: 150, h: 22, dx: -60, dy: -150, place: 'Parque Lage, Rio de Janeiro, BR' },
-  { id: 'royal-palm', q: ['Roystonea oleracea', 'Roystonea regia', 'Royal palm', 'Roystonea'], dbh: 52, h: 26, dx: 220, dy: 140, place: 'Aleia Barbosa Rodrigues, Rio de Janeiro, BR' },
+  { id: 'ipe', q: ['Handroanthus', 'Handroanthus chrysotrichus', 'Handroanthus impetiginosus', 'Handroanthus albus', 'ipê amarelo', 'ipê roxo', 'Tabebuia rosea', 'flowering tree'], dbh: 48, h: 14, dx: 40, dy: 30, place: 'Rua Jardim Botânico, Rio de Janeiro, BR' },
+  { id: 'jacaranda', q: ['Jacaranda mimosifolia', 'Jacaranda tree', 'Jacaranda', 'jacarandá', 'purple flowering tree'], dbh: 56, h: 13, dx: -120, dy: 90, place: 'Rua Pacheco Leão, Rio de Janeiro, BR' },
+  { id: 'flamboyant', q: ['Delonix regia', 'Flamboyant tree', 'Delonix', 'flamboyant', 'royal poinciana', 'red flowering tree'], dbh: 72, h: 11, dx: 160, dy: -60, place: 'Rua Jardim Botânico, Rio de Janeiro, BR' },
+  { id: 'fig', q: ['Ficus macrophylla', 'Ficus benghalensis', 'Ficus tree', 'Banyan tree', 'fig tree', 'big tree park'], dbh: 150, h: 22, dx: -60, dy: -150, place: 'Parque Lage, Rio de Janeiro, BR' },
+  { id: 'royal-palm', q: ['Roystonea oleracea', 'Roystonea regia', 'Royal palm', 'Roystonea', 'palm tree', 'palms garden'], dbh: 52, h: 26, dx: 220, dy: 140, place: 'Aleia Barbosa Rodrigues, Rio de Janeiro, BR' },
 ];
 
 const DEVICES = [
@@ -64,7 +64,12 @@ async function commonsPhoto(queries) {
       const ii = p.imageinfo?.[0];
       const lic = ii?.extmetadata?.LicenseShortName?.value ?? '';
       if (!ii || !/^(public domain|cc0|pd\b|pd-)/i.test(lic)) continue;
-      if (ii.width < 1000 || ii.height < 750 || !/\.jpe?g$/i.test(ii.url)) continue;
+      const why = !/\.jpe?g$/i.test(ii.url) ? 'not jpeg'
+        : Math.min(ii.width, ii.height) < 700 ? `small ${ii.width}x${ii.height}`
+        : /illustrat|plate|drawing|herbar|engrav|flora |botanical|specimen|seed|fruit|flower close|leaf|leaves|bark|map|stamp|book|page/i.test(p.title) ? 'not a whole-tree photo'
+        : '';
+      console.log(`  candidate ${p.title} (${lic}, ${ii.width}x${ii.height})${why ? ' skipped: ' + why : ' TAKEN'}`);
+      if (why) continue;
       const img = Buffer.from(await (await fetch(ii.thumburl || ii.url, { headers: { 'User-Agent': UA } })).arrayBuffer());
       return { img, title: p.title, license: lic, url: ii.descriptionurl };
     }
