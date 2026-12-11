@@ -23,11 +23,11 @@ const HOME = { lat: -22.9668, lng: -43.2242 }; // Jardim Botanico, Rio de Janeir
 
 // Demo grove: species id, Commons searches (first public-domain match wins), trunk cm, height m, offset m, place.
 const GROVE = [
-  { id: 'ipe', q: ['Handroanthus chrysotrichus tree', 'Handroanthus albus tree', 'Tabebuia tree flowering'], dbh: 48, h: 14, dx: 40, dy: 30, place: 'Rua Jardim Botânico, Rio de Janeiro, BR' },
-  { id: 'jacaranda', q: ['Jacaranda mimosifolia tree', 'Jacaranda tree flowering'], dbh: 56, h: 13, dx: -120, dy: 90, place: 'Rua Pacheco Leão, Rio de Janeiro, BR' },
-  { id: 'flamboyant', q: ['Delonix regia tree', 'Flamboyant tree'], dbh: 72, h: 11, dx: 160, dy: -60, place: 'Rua Jardim Botânico, Rio de Janeiro, BR' },
-  { id: 'fig', q: ['Ficus benghalensis tree', 'Ficus macrophylla tree', 'Ficus tree park'], dbh: 150, h: 22, dx: -60, dy: -150, place: 'Parque Lage, Rio de Janeiro, BR' },
-  { id: 'royal-palm', q: ['Roystonea oleracea', 'Roystonea regia tree'], dbh: 52, h: 26, dx: 220, dy: 140, place: 'Aleia Barbosa Rodrigues, Rio de Janeiro, BR' },
+  { id: 'ipe', q: ['Handroanthus', 'Handroanthus chrysotrichus', 'Tabebuia', 'Handroanthus impetiginosus'], dbh: 48, h: 14, dx: 40, dy: 30, place: 'Rua Jardim Botânico, Rio de Janeiro, BR' },
+  { id: 'jacaranda', q: ['Jacaranda mimosifolia', 'Jacaranda tree', 'Jacaranda'], dbh: 56, h: 13, dx: -120, dy: 90, place: 'Rua Pacheco Leão, Rio de Janeiro, BR' },
+  { id: 'flamboyant', q: ['Delonix regia', 'Flamboyant tree', 'Delonix'], dbh: 72, h: 11, dx: 160, dy: -60, place: 'Rua Jardim Botânico, Rio de Janeiro, BR' },
+  { id: 'fig', q: ['Ficus macrophylla', 'Ficus benghalensis', 'Ficus tree', 'Banyan tree'], dbh: 150, h: 22, dx: -60, dy: -150, place: 'Parque Lage, Rio de Janeiro, BR' },
+  { id: 'royal-palm', q: ['Roystonea oleracea', 'Roystonea regia', 'Royal palm', 'Roystonea'], dbh: 52, h: 26, dx: 220, dy: 140, place: 'Aleia Barbosa Rodrigues, Rio de Janeiro, BR' },
 ];
 
 const DEVICES = [
@@ -50,16 +50,21 @@ const metersToDeg = (dx, dy) => ({ lat: HOME.lat + dy / 111320, lng: HOME.lng + 
 async function commonsPhoto(queries) {
   for (const q of queries) {
     const url = 'https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({
-      action: 'query', format: 'json', generator: 'search', gsrsearch: `${q} filetype:bitmap`, gsrnamespace: '6', gsrlimit: '30',
+      action: 'query', format: 'json', generator: 'search', gsrsearch: q, gsrnamespace: '6', gsrlimit: '50',
       prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiurlwidth: '1440',
     });
-    const j = await (await fetch(url, { headers: { 'User-Agent': UA } })).json();
+    const rsp = await fetch(url, { headers: { 'User-Agent': UA, 'Api-User-Agent': UA } });
+    const text = await rsp.text();
+    let j = {};
+    try { j = JSON.parse(text); } catch { console.log(`commons ${q}: HTTP ${rsp.status} ${text.slice(0, 200)}`); continue; }
     const pages = Object.values(j.query?.pages ?? {}).sort((a, b) => a.index - b.index);
+    const lics = pages.map((p) => p.imageinfo?.[0]?.extmetadata?.LicenseShortName?.value ?? '?');
+    console.log(`commons ${q}: HTTP ${rsp.status}, ${pages.length} files, licenses: ${[...new Set(lics)].join(', ')}${j.error ? ' error ' + JSON.stringify(j.error) : ''}`);
     for (const p of pages) {
       const ii = p.imageinfo?.[0];
       const lic = ii?.extmetadata?.LicenseShortName?.value ?? '';
-      if (!ii || !/^(public domain|cc0)/i.test(lic)) continue;
-      if (ii.width < 1200 || ii.height < 900 || !/\.jpe?g$/i.test(ii.url)) continue;
+      if (!ii || !/^(public domain|cc0|pd\b|pd-)/i.test(lic)) continue;
+      if (ii.width < 1000 || ii.height < 750 || !/\.jpe?g$/i.test(ii.url)) continue;
       const img = Buffer.from(await (await fetch(ii.thumburl || ii.url, { headers: { 'User-Agent': UA } })).arrayBuffer());
       return { img, title: p.title, license: lic, url: ii.descriptionurl };
     }
