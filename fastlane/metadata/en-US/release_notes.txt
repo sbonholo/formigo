@@ -1,0 +1,5 @@
+Polish update. Same game, same saves.
+- Small phones: the Seal the entrance button no longer covers the power button
+- Rain shows one message instead of two
+- Going back to the start screen closes any menu left open
+- Fixed a missing translation
