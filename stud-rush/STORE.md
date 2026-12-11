@@ -35,10 +35,9 @@ subtitle, keywords, description or screenshots.
 - **Google target audience:** 13-15, 16-17 and 18+ (general audience; keeps the app out of the Families program).
 - **Google declarations:** sign-in details: nothing restricted. Ads: none. Advertising ID: not used. Government
   app: no. Financial features: none. Health features: none. Category: Game > Arcade. All countries and regions.
-- **Google store listing is entered by hand** in Play Console (Grow users > Store listings): the pipeline's
-  service account can upload builds but not store listings ("The caller does not have permission"). The listing
-  workflow still uploads the images, which then appear in the console's asset library ready to attach. Granting the
-  service account "Manage store presence" in Users and permissions would make the listing fully automatic.
+- **Google store listing:** the listing workflow uploads text and graphics. Its 5 Dec runs failed with "The caller
+  does not have permission" while the first release was in review; the service account has "Manage store presence"
+  at account level (checked 11 Dec 2026).
 - **Apple App Privacy:** Data Not Collected.
 - **Google Data safety:** No data collected, no data shared.
 - **Ads:** No. **In-app purchases:** No.
