@@ -215,9 +215,9 @@ for (const t of GROVE) {
 }
 writeFileSync(join(ROOT, 'fastlane/screenshot-photos.txt'), `Tree photos used in the store screenshots (Wikimedia Commons, public domain or CC0):\n${credits.join('\n')}\n`);
 
-// Camera feed for the capture screen: the first demo photo as a fake video.
+// Camera feed for the capture screen: the royal palm photo, portrait, as a fake video (whole tree in frame).
 const y4m = join(TMP, 'camera.y4m');
-execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-loop', '1', '-i', join(SITE, 'demo', `${GROVE[0].id}.jpg`), '-vf', 'scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080', '-t', '2', '-r', '15', '-pix_fmt', 'yuv420p', y4m]);
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-loop', '1', '-i', join(SITE, 'demo', 'royal-palm.jpg'), '-vf', 'scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920', '-t', '2', '-r', '15', '-pix_fmt', 'yuv420p', y4m]);
 
 const server = await serve(SITE, 8787);
 const base = 'http://127.0.0.1:8787/';
