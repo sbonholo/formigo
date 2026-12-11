@@ -64,7 +64,7 @@ async function commonsPhoto(queries) {
       const ii = p.imageinfo?.[0];
       const lic = ii?.extmetadata?.LicenseShortName?.value ?? '';
       if (!ii || !/^(public domain|cc0|pd\b|pd-)/i.test(lic)) continue;
-      const why = !/\.jpe?g$/i.test(ii.url) ? 'not jpeg'
+      const why = !/\.jpe?g$/i.test(p.title) ? 'not jpeg'
         : Math.min(ii.width, ii.height) < 700 ? `small ${ii.width}x${ii.height}`
         : /illustrat|plate|drawing|herbar|engrav|flora |botanical|specimen|seed|fruit|flower close|leaf|leaves|bark|map|stamp|book|page/i.test(p.title) ? 'not a whole-tree photo'
         : '';
