@@ -2,7 +2,8 @@
 
 Publisher: **Arborium App LLC** (Apple Team ID `WR3V9FHY3A`, Google Play account "Arborium App").
 App ID / bundle ID: **`com.arborium.app`** (existing App Store record "Arborium App", ID 6474360529; version 2.0.0
-replaces the old 1.49). Support e-mail: info@arborium.app. Free, no ads, no in-app purchases.
+replaces the old 1.49). Google Play package: **`com.arborium.trees`** (`com.arborium.app` is taken on Play).
+Support e-mail: info@arborium.app. Free, no ads, no in-app purchases.
 
 | Link | URL |
 |---|---|

@@ -2,7 +2,9 @@
 
 Photograph real trees, register them on the map, collect Tree Cards and gather Leaves.
 Shipped as **version 2.0 of the existing App Store app "Arborium App"** (bundle `com.arborium.app`,
-App Store ID 6474360529) and as a new Google Play app with the same ID. Publisher Arborium App LLC.
+App Store ID 6474360529) and as a new Google Play app, package **`com.arborium.trees`** (`com.arborium.app` is
+already taken on Google Play). The Android `namespace` and Java package stay `com.arborium.app`; only the
+`applicationId` differs. Publisher Arborium App LLC.
 
 - **Source of truth for the app:** the private repo `sbonholo/ArboriumApp` (`www/`, also published at
   https://sbonholo.github.io/ArboriumApp/). `www/` here is a copy of that repo's `main`. Re-copy it before each

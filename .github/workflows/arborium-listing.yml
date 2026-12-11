@@ -56,7 +56,7 @@ jobs:
         run: printf '%s' "$JSON" > "$RUNNER_TEMP/play.json"
       - name: Upload Google Play listing and graphics
         run: |
-          fastlane supply --json_key "$RUNNER_TEMP/play.json" --package_name com.arborium.app \
+          fastlane supply --json_key "$RUNNER_TEMP/play.json" --package_name com.arborium.trees \
             --metadata_path fastlane/play --skip_upload_apk true --skip_upload_aab true \
             --skip_upload_changelogs true --sync_image_upload true --changes_not_sent_for_review true \
             --track internal --release_status draft --version_code "${{ inputs.version_code }}" \
