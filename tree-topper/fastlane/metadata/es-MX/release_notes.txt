@@ -1,4 +1,5 @@
-- Villancicos: Jingle Bells, Deck the Halls y We Wish You a Merry Christmas
-- Juega con el iPhone en vertical u horizontal
-- Los regalos bajo el árbol ahora son sólidos: súbete a ellos
-- Iluminación más clara y acogedora
+- 24 árboles: 12 árboles nuevos, hasta el Castillo del Rey de las Nieves
+- Sube de nivel de Fácil a Medio y a Difícil: supera todos los árboles para subir
+- Sin viento: cada escalada es justa y firme
+- Nueva insignia por terminar el Árbol 24
+- Tu progreso guardado se conserva

@@ -18,7 +18,7 @@ on:
         default: ""
       app_version:
         description: "Apple: App Store version to fill (created if it does not exist yet)"
-        default: "1.0.1"
+        default: "1.1.0"
       google_images:
         description: "Google: also upload icon, feature graphic and screenshots"
         type: boolean

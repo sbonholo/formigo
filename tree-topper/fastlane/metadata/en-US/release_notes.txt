@@ -1,4 +1,5 @@
-- Christmas carols: Jingle Bells, Deck the Halls and We Wish You a Merry Christmas
-- Play in portrait or landscape on iPhone
-- Presents under the tree are solid now: hop on top of them
-- Brighter, cozier lighting
+- 24 trees: 12 new trees, ending at the Snow King's Castle
+- Level up from Easy to Medium to Hard: beat every tree to move up
+- No more wind: every climb is fair and steady
+- New badge for finishing Tree 24
+- Your saved progress carries over
