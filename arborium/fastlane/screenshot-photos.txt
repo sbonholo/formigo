@@ -1,0 +1,6 @@
+Tree photos used in the store screenshots (Wikimedia Commons, public domain or CC0):
+ipe: File:Golden Trumpet Tree.jpg (CC0) https://commons.wikimedia.org/wiki/File:Golden_Trumpet_Tree.jpg
+jacaranda: File:Jacaranda1212.jpg (Public domain) https://commons.wikimedia.org/wiki/File:Jacaranda1212.jpg
+flamboyant: File:Delonix regia Sunbury Street Geebung P1130397.jpg (CC0) https://commons.wikimedia.org/wiki/File:Delonix_regia_Sunbury_Street_Geebung_P1130397.jpg
+fig: File:Ficus Macrophylla - The domain - Sydney 2022 a.jpg (CC0) https://commons.wikimedia.org/wiki/File:Ficus_Macrophylla_-_The_domain_-_Sydney_2022_a.jpg
+royal-palm: File:079 Roystonea oleracea in Bermuda.jpg (Public domain) https://commons.wikimedia.org/wiki/File:079_Roystonea_oleracea_in_Bermuda.jpg
