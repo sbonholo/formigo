@@ -1,4 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024"><defs>
-    <radialGradient id="g" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#14553c"/><stop offset=".6" stop-color="#082219"/><stop offset="1" stop-color="#030b08"/></radialGradient>
-    <radialGradient id="l" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#d8ffe8"/><stop offset=".45" stop-color="#7dffb9"/><stop offset="1" stop-color="#7dffb9" stop-opacity="0"/></radialGradient>
-  </defs><rect width="512" height="512" fill="url(#g)"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Arborium adaptive icon: background layer -->
+  <defs>
+    <radialGradient id="bg" gradientUnits="userSpaceOnUse" cx="512" cy="430" r="720">
+      <stop offset="0" stop-color="#113b2a"/><stop offset=".45" stop-color="#0b2018"/><stop offset="1" stop-color="#05100c"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+</svg>
