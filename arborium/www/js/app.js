@@ -243,6 +243,7 @@ function renderMe() {
       ${IN_APP ? '' : '<div class="setting"><span>Save a copy of my data</span><button class="btn small" data-export>Export</button></div>'}
       <div class="setting"><span>Data lives on <b>this device</b></span><span class="fine">shared registry: not yet on</span></div>
     </div>
+    <div class="brandmark"><img src="img/logo-192.webp" alt=""><div><b>Arborium</b><span>Every tree is a treasure</span></div></div>
     <p class="fine">Map data © OpenStreetMap contributors, tiles by OpenFreeMap. Place names by Nominatim. Arborium sends a tree's position to these services to draw the map and name the street. <a href="${esc(PRIVACY_URL)}" target="_blank" rel="noopener">Privacy policy</a></p>`;
   $('[data-sound]', el).onclick = async (e) => {
     const on = e.currentTarget.getAttribute('aria-checked') !== 'true';
@@ -301,7 +302,6 @@ function hint(html, ms = 6000) {
 // ---------- boot ----------
 async function boot() {
   const splash = $('#splash');
-  const stopSplashTree = growTree($('#splash-tree'), (Date.now() / 864e5) | 0, { duration: 2800 });
   const shown = Date.now();
 
   if (!EXCHANGE) {
@@ -337,7 +337,6 @@ async function boot() {
     setInterval(tick, 1000);
     await new Promise((r) => setTimeout(r, Math.max(0, (fresh ? 0 : 2300) - (Date.now() - shown))));
     splash.classList.add('gone');
-    setTimeout(stopSplashTree, 900);
     if (fresh) {
       locate({ silent: true });
       hint('Tap the glowing button to <b>capture your first tree</b>.', 9000);

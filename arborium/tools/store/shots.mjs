@@ -185,14 +185,14 @@ async function compose(browser, base) {
   }
   // Play icon 512 and feature graphic 1024x500
   await page.setViewportSize({ width: 512, height: 512 });
-  await page.setContent(`<html><body style="margin:0"><img src="${base}img/icon.svg" width="512" height="512"></body></html>`, { waitUntil: 'load' });
+  await page.setContent(`<html><body style="margin:0"><img src="${base}img/icon-512.png" width="512" height="512"></body></html>`, { waitUntil: 'load' });
   await page.screenshot({ path: join(PLAY, 'icon.png') });
   await page.setViewportSize({ width: 1024, height: 500 });
   await page.setContent(`<!doctype html><html><head><style>@font-face{font-family:Fraunces;src:url(${base}fonts/fraunces.woff2)}@font-face{font-family:Manrope;src:url(${base}fonts/manrope.woff2)}
     body{margin:0;width:1024px;height:500px;overflow:hidden;background:radial-gradient(90% 120% at 25% 40%,#14553c 0%,#082219 50%,#030b08 100%);display:flex;align-items:center;gap:44px;padding:0 70px;box-sizing:border-box;font-family:Manrope,sans-serif}
-    img{width:300px;height:300px;border-radius:64px;box-shadow:0 0 0 3px rgba(125,255,185,.3),0 30px 80px rgba(0,0,0,.6)}
+    img{width:340px;height:340px;margin-left:-20px;filter:drop-shadow(0 0 40px rgba(255,211,110,.18))}
     h1{font:500 104px/1 Fraunces,serif;color:#d8ffe8;margin:0;letter-spacing:-.01em}p{font-size:30px;line-height:1.3;color:#93b9a7;margin:18px 0 0}</style></head>
-    <body><img src="${base}img/icon.svg"><div><h1>Arborium</h1><p>Every tree is a treasure.<br>Go and find yours.</p></div></body></html>`, { waitUntil: 'load' });
+    <body><img src="${base}img/logo.webp"><div><h1>Arborium</h1><p>Every tree is a treasure.<br>Go and find yours.</p></div></body></html>`, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: join(PLAY, 'featureGraphic.png') });
   await page.close();

@@ -351,7 +351,11 @@ input[type='range']::-moz-range-thumb { width: 22px; height: 22px; border-radius
 #splash { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 26px calc(var(--sab) + 44px); text-align: center;
   background: radial-gradient(90% 55% at 50% 36%, #0f4230 0%, #06170f 55%, #020806 100%); transition: opacity .8s, visibility 0s .8s; }
 #splash.gone { opacity: 0; visibility: hidden; pointer-events: none; }
-#splash-tree { position: absolute; left: 50%; top: 5%; width: min(92vw, 56vh); height: min(92vw, 56vh); transform: translateX(-50%); }
+#splash-logo { position: absolute; left: 50%; top: calc(var(--sat) + 7%); width: min(80vw, 48vh); height: min(80vw, 48vh); margin-left: calc(min(80vw, 48vh) / -2);
+  animation: logo-in 1.6s var(--ease) both, logo-glow 5s 1.6s ease-in-out infinite; }
+@keyframes logo-in { from { opacity: 0; transform: scale(.86); filter: brightness(.6) drop-shadow(0 0 0 rgba(125, 255, 185, 0)); } to { opacity: 1; transform: none; filter: brightness(1) drop-shadow(0 0 28px rgba(125, 255, 185, .18)); } }
+@keyframes logo-glow { 50% { filter: brightness(1.06) drop-shadow(0 0 44px rgba(255, 211, 110, .22)); } 0%, 100% { filter: brightness(1) drop-shadow(0 0 28px rgba(125, 255, 185, .18)); } }
+@media (prefers-reduced-motion: reduce) { #splash-logo { animation: none; } }
 .splash-copy { position: relative; width: min(100%, 380px); }
 #splash h1 { font-size: clamp(54px, 17vw, 84px); font-weight: 400; line-height: .95; letter-spacing: -.03em; background: linear-gradient(180deg, #f2fff8 20%, #7dffb9 100%); -webkit-background-clip: text; background-clip: text; color: transparent; animation: rise 1.2s .3s var(--ease) both; padding-bottom: 6px; }
 #splash .tag { font-family: var(--display); font-style: italic; font-size: 18px; color: var(--dim); margin: 6px 0 26px; animation: rise 1.2s .6s var(--ease) both; }
@@ -371,3 +375,8 @@ input[type='range']::-moz-range-thumb { width: 22px; height: 22px; border-radius
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 .fine a { color: var(--leaf); }
+/* ---------- brand mark (profile footer) ---------- */
+.brandmark { display: flex; align-items: center; gap: 14px; margin: 22px 0 6px; }
+.brandmark img { width: 64px; height: 64px; flex: none; filter: drop-shadow(0 0 14px rgba(255, 211, 110, .18)); }
+.brandmark b { display: block; font-family: var(--display); font-weight: 400; font-size: 22px; line-height: 1.1; color: var(--ink); }
+.brandmark span { font-family: var(--display); font-style: italic; font-size: 14px; color: var(--dim); }
