@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Loyal &amp; Loaded</string>
+    <string name="title_activity_main">Loyal &amp; Loaded</string>
+    <string name="package_name">app.arborium.loyalandloaded</string>
+    <string name="custom_url_scheme">app.arborium.loyalandloaded</string>
+</resources>

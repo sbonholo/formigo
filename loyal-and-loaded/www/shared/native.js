@@ -1,0 +1,1 @@
+(function(){var n=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;!n||!n.addListener||n.addListener("backButton",function(i){if(window.llRunning&&window.llRunning()){window.llPause();return}i&&i.canGoBack?history.back():n.exitApp()})})();

@@ -1,0 +1,23 @@
+{
+  "name": "loyal-and-loaded",
+  "private": true,
+  "description": "Loyal & Loaded (code in sbonholo/pedro-shooter), packaged for iOS and Android by Arborium App LLC",
+  "scripts": {
+    "sync": "cap sync"
+  },
+  "devDependencies": {
+    "@capacitor/android": "9.1.0",
+    "@capacitor/cli": "9.1.0",
+    "@capacitor/core": "9.1.0",
+    "@capacitor/ios": "9.1.0",
+    "esbuild": "0.25.12",
+    "three": "0.170.0"
+  },
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@capacitor/app": "9.0.2"
+  }
+}

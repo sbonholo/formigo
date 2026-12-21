@@ -1,0 +1,8 @@
+{
+  "appId": "app.arborium.loyalandloaded",
+  "appName": "Loyal & Loaded",
+  "webDir": "www",
+  "backgroundColor": "#05070a",
+  "android": { "backgroundColor": "#05070a" },
+  "ios": { "backgroundColor": "#05070a", "contentInset": "never", "scrollEnabled": false }
+}

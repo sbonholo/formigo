@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070a" />
+  <title>Loyal &amp; Loaded 3D — Tactical FPS</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="../shared/error-toast.js"></script>
+  <script src="../shared/native.js" defer></script>
+  <!-- Three.js r170 is vendored locally in /vendor (no CDN needed at runtime) -->
+  <link rel="modulepreload" href="main.bundle.js" />
+  <!-- boot diagnostics: classic script runs even if the 3D module fails to load -->
+  <script>
+    window.__llReady = false;
+    function llBoot(msg) { var d = document.getElementById("bootmsg"); if (d) { d.innerHTML = msg; d.style.display = "block"; } }
+    window.addEventListener("error", function (e) { if (!window.__llReady) llBoot("⚠ Error loading game:<br>" + (e.message || e) + "<br><br>Try reloading the page, or play the 2D version."); });
+    window.addEventListener("unhandledrejection", function (e) { if (!window.__llReady) llBoot("⚠ Load error: " + ((e.reason && e.reason.message) || e.reason)); });
+    setTimeout(function () { if (!window.__llReady) llBoot("⚠ The 3D engine is taking a long time to load.<br>Your browser may not support WebGL, or the connection is slow.<br>Try reloading, or play the <b>2D version</b>."); }, 15000);
+  </script>
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="screen"></canvas>
+
+    <div id="hud" class="hidden">
+      <div id="crosshair">
+        <span class="ch ch-t"></span><span class="ch ch-b"></span>
+        <span class="ch ch-l"></span><span class="ch ch-r"></span>
+        <span class="ch ch-dot"></span>
+      </div>
+      <div id="reddot"></div>
+
+      <div id="hud-bottom-left">
+        <div class="bars">
+          <div class="bar-row"><span class="stat-icon armor-icon">🛡</span>
+            <div class="bar shield-bar"><i id="shield-fill"></i></div><span id="armor-val" class="bar-num">100</span></div>
+          <div class="bar-row"><span class="stat-icon health-icon">✚</span>
+            <div class="bar health-bar"><i id="health-fill"></i></div><span id="health-val" class="bar-num">100</span></div>
+        </div>
+        <div class="stat plate-stat"><span class="stat-icon armor-icon">🛡</span><span id="plate-val">0</span></div>
+        <div class="stat nade-stat"><span class="stat-icon nade-icon">💣</span><span id="nade-val">3</span></div>
+        <div class="stat money-stat" id="money-stat"><span id="money">$0</span></div>
+      </div>
+
+      <div id="hud-bottom-right">
+        <div id="weapon-name">MK4 CARBINE</div>
+        <div id="weapon-class">ASSAULT RIFLE</div>
+        <div id="ammo"><span id="ammo-mag">30</span><span id="ammo-sep">/</span><span id="ammo-reserve">120</span></div>
+      </div>
+
+      <div id="hud-top-right">
+        <div class="kpi"><span class="kpi-label" id="kpi1-label">ALIVE</span><span id="wave-val">30</span></div>
+        <div class="kpi"><span class="kpi-label" id="kpi2-label">TEAMS</span><span id="teams-val">10</span></div>
+        <div class="kpi"><span class="kpi-label">KILLS</span><span id="kills-val">0</span></div>
+        <div class="kpi"><span class="kpi-label">LVL</span><span id="level-val">1</span></div>
+        <div class="kpi"><span class="kpi-label">SCORE</span><span id="score-val">0</span></div>
+      </div>
+      <div id="xp-bar"><i id="xp-fill"></i></div>
+
+      <canvas id="minimap" width="160" height="160"></canvas>
+      <div id="fps-counter">-- FPS</div>
+
+      <div id="thermal-overlay"></div>
+      <div id="prompt"></div>
+      <div id="acid-flash"></div>
+      <div id="acid-warning">⚠ ACID RAIN — REACH THE SAFE ZONE</div>
+      <div id="blood-overlay"></div>
+      <div id="lowhealth-overlay"></div>
+      <div id="hitmarker"></div>
+      <div id="damage-flash"></div>
+      <div id="reloading-tag">RELOADING…</div>
+      <div id="banner"></div>
+
+      <div id="upgrade-overlay">
+        <div class="up-inner">
+          <h2>WEAPON UPGRADE</h2>
+          <p class="up-sub">Rank up reward — modify your loadout</p>
+          <div id="upgrade-options"></div>
+        </div>
+      </div>
+
+      <div id="shop-overlay">
+        <div class="up-inner">
+          <h2>ARMORY</h2>
+          <p class="up-sub">Bot Lab store — <span id="shop-money">$0</span> available</p>
+          <div id="shop-options"></div>
+          <button id="shop-close">CLOSE (M)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- on-screen touch controls (mobile) -->
+    <div id="touch-controls">
+      <div id="tc-look"></div>
+      <div id="tc-move"><div id="tc-stick"></div></div>
+      <div id="tc-right">
+        <button id="tc-fire" class="tcb tcb-fire">FIRE</button>
+        <div class="tc-grid">
+          <button id="tc-aim" class="tcb">AIM</button>
+          <button id="tc-jump" class="tcb">JUMP</button>
+          <button id="tc-reload" class="tcb">RELOAD</button>
+          <button id="tc-switch" class="tcb">SWITCH</button>
+          <button id="tc-bomb" class="tcb">BOMB</button>
+          <button id="tc-crouch" class="tcb">CROUCH</button>
+          <button id="tc-interact" class="tcb">USE</button>
+          <button id="tc-armor" class="tcb">ARMOR</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="overlay">
+      <div id="overlay-inner">
+        <h1 class="title-main">LOYAL <span>&amp; LOADED</span> <em>3D</em></h1>
+        <p class="title-sub">Real 3D · desert town · stairs &amp; rooftops · 20+ weapons · last team standing.</p>
+        <div id="overlay-body"></div>
+
+        <div class="menu-modes">
+          <button class="big-mode selected" data-game="br">
+            <div class="bm-title">BATTLE ROYALE</div>
+            <div class="bm-sub">30 players · solos/duos/trios/squads · last team standing</div>
+          </button>
+          <button class="big-mode" data-game="training">
+            <div class="bm-title">AIM TRAINING</div>
+            <div class="bm-sub">Pop-up target range · track accuracy &amp; reaction</div>
+          </button>
+          <button class="big-mode" data-game="botlab">
+            <div class="bm-title">BOT LAB</div>
+            <div class="bm-sub">Spawn bots at a chosen difficulty &amp; practice</div>
+          </button>
+        </div>
+
+        <div id="botlab-options" style="display:none">
+          <div class="section-label">BOT DIFFICULTY</div>
+          <div id="diff-select">
+            <button class="mode-btn" data-diff="easy">EASY</button>
+            <button class="mode-btn selected" data-diff="medium">MEDIUM</button>
+            <button class="mode-btn" data-diff="hard">HARD</button>
+            <button class="mode-btn" data-diff="insane">REALLY HARD</button>
+          </div>
+          <div class="section-label" style="margin-top:14px">BOTS PER TEAM</div>
+          <div id="botteam-select">
+            <button class="mode-btn selected" data-size="1">1</button>
+            <button class="mode-btn" data-size="2">2</button>
+            <button class="mode-btn" data-size="3">3</button>
+            <button class="mode-btn" data-size="4">4</button>
+          </div>
+          <p class="cdn-note">22 bots · earn $200/kill, $2000/round · press <kbd>M</kbd> for the armory, <kbd>N</kbd> to add a bot.</p>
+        </div>
+
+        <div id="br-options">
+          <div class="section-label">PLAYLIST</div>
+          <div id="mode-select">
+            <button class="mode-btn selected" data-size="1">SOLO</button>
+            <button class="mode-btn" data-size="2">DUOS</button>
+            <button class="mode-btn" data-size="3">TRIOS</button>
+            <button class="mode-btn" data-size="4">SQUADS</button>
+          </div>
+        </div>
+
+        <div class="section-label">WEAPON CAMO</div>
+        <div id="skin-select"></div>
+
+        <div class="section-label">CHARACTER SKIN</div>
+        <div id="char-select"></div>
+
+        <div class="section-label">GRAPHICS · higher = prettier, lower = faster</div>
+        <div id="gfx-select">
+          <button class="mode-btn" data-gfx="low">LOW (best FPS)</button>
+          <button class="mode-btn selected" data-gfx="medium">MEDIUM</button>
+          <button class="mode-btn" data-gfx="high">HIGH</button>
+        </div>
+
+        <div class="menu-btn-row">
+          <button id="start-btn">DEPLOY</button>
+          <button id="settings-btn">⚙ SETTINGS</button>
+        </div>
+        <div class="controls">
+          <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</div>
+          <div><kbd>Mouse</kbd> Look</div>
+          <div><kbd>L-Click</kbd> Fire</div>
+          <div><kbd>R-Click</kbd> Aim</div>
+          <div><kbd>Space</kbd> Jump · <kbd>Space</kbd>(air) Mantle</div>
+          <div><kbd>Shift</kbd> Sprint / Run</div>
+          <div><kbd>C</kbd>/<kbd>Ctrl</kbd> Crouch · Slide (sprinting)</div>
+          <div><kbd>F</kbd> Tame dog / Pick up weapon</div>
+          <div><kbd>R</kbd> Reload</div>
+          <div><kbd>G</kbd> Bomb · <kbd>B</kbd> Armor</div>
+          <div><kbd>1</kbd>–<kbd>5</kbd> Weapon</div>
+          <div><kbd>Q</kbd>/<kbd>E</kbd> Cycle</div>
+          <div><kbd>Esc</kbd> Pause</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="settings-overlay">
+      <div class="set-inner">
+        <h2>⚙ SETTINGS</h2>
+        <div class="set-row"><label>Mouse / look sensitivity</label><input id="set-sens" type="range" min="0.3" max="2.5" step="0.05" /><span id="set-sens-val">1.0</span></div>
+        <div class="set-row"><label>Aim (ADS) sensitivity</label><input id="set-adssens" type="range" min="0.2" max="1.5" step="0.05" /><span id="set-adssens-val">0.65</span></div>
+        <div class="set-row"><label>Recoil</label><input id="set-recoil" type="range" min="0" max="1.5" step="0.05" /><span id="set-recoil-val">100%</span></div>
+        <div class="set-row"><label>Field of view (FOV)</label><input id="set-fov" type="range" min="60" max="110" step="1" /><span id="set-fov-val">75</span></div>
+        <div class="set-row"><label>Master volume</label><input id="set-vol" type="range" min="0" max="1" step="0.05" /><span id="set-vol-val">80%</span></div>
+        <div class="set-row"><label>Brightness</label><input id="set-bright" type="range" min="0.6" max="1.6" step="0.05" /><span id="set-bright-val">105%</span></div>
+        <div class="set-row"><label>Max FPS</label>
+          <div id="set-fps">
+            <button class="mode-btn" data-fps="30">30</button>
+            <button class="mode-btn" data-fps="60">60</button>
+            <button class="mode-btn" data-fps="120">120</button>
+            <button class="mode-btn selected" data-fps="0">AUTO (display)</button>
+          </div>
+        </div>
+        <div class="set-row"><label>Show FPS counter</label>
+          <div id="set-showfps">
+            <button class="mode-btn" data-v="1">ON</button>
+            <button class="mode-btn selected" data-v="0">OFF</button>
+          </div>
+        </div>
+        <div class="set-row"><label>Graphics</label>
+          <div id="set-gfx">
+            <button class="mode-btn" data-gfx="low">LOW</button>
+            <button class="mode-btn" data-gfx="medium">MED</button>
+            <button class="mode-btn" data-gfx="high">HIGH</button>
+          </div>
+        </div>
+        <div class="set-binds">
+          <div class="section-label">KEY BINDS</div>
+          <div class="binds-grid">
+            <div><kbd>W A S D</kbd> Move</div><div><kbd>Mouse</kbd> Look</div>
+            <div><kbd>L-Click</kbd> Fire</div><div><kbd>R-Click</kbd> Aim</div>
+            <div><kbd>Space</kbd> Jump / Mantle</div><div><kbd>Shift</kbd> Sprint</div>
+            <div><kbd>Ctrl/C</kbd> Slide / Crouch</div><div><kbd>R</kbd> Reload</div>
+            <div><kbd>G</kbd> Bomb</div><div><kbd>B</kbd> Armor</div>
+            <div><kbd>F</kbd> Use / Loot</div><div><kbd>1-6 / Q E</kbd> Weapons</div>
+          </div>
+        </div>
+        <button id="settings-close">SAVE &amp; CLOSE</button>
+      </div>
+    </div>
+
+    <div id="loadout"></div>
+    <div id="bootmsg"></div>
+  </div>
+
+  <!-- weapon definitions (sets window.WEAPONS) — local copy so game3d/ is standalone -->
+  <script src="weapons.js"></script>
+  <script type="module" src="main.bundle.js"></script>
+</body>
+</html>

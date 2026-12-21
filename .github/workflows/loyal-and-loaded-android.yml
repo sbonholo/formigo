@@ -1,0 +1,46 @@
+# Loyal & Loaded (code in the private repo sbonholo/pedro-shooter; built www/ and native shell in loyal-and-loaded/):
+# signed Android App Bundle, optionally sent to Google Play internal testing as a draft.
+name: Loyal & Loaded Android
+on:
+  workflow_dispatch:
+    inputs:
+      upload: { description: "Upload to Google Play internal testing (draft)", type: boolean, default: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: "1.0.0"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npx cap sync android
+        working-directory: loyal-and-loaded
+      - name: Restore upload key
+        env: { KS: "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" }
+        run: |
+          if [ -z "$KS" ]; then echo "::error::ANDROID_KEYSTORE_BASE64 secret missing"; exit 1; fi
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+      - name: Build signed app bundle
+        working-directory: loyal-and-loaded/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: chmod +x gradlew && ./gradlew bundleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with: { name: loyal-and-loaded-aab, path: loyal-and-loaded/android/app/build/outputs/bundle/release/app-release.aab, retention-days: 3 }
+      - name: Upload to Google Play (internal testing, draft)
+        if: ${{ inputs.upload }}
+        uses: r0adkll/upload-google-play@935ef9c68bb393a8e6116b1575626a7f5be3a7fb  # v1.1.3
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: app.arborium.loyalandloaded
+          releaseFiles: loyal-and-loaded/android/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+          status: draft

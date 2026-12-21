@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070a" />
+  <title>Loyal &amp; Loaded — Tactical FPS</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="../shared/error-toast.js"></script>
+  <script src="../shared/native.js" defer></script>
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="screen" width="960" height="540"></canvas>
+
+    <!-- Heads-up display -->
+    <div id="hud">
+      <div id="crosshair">
+        <span class="ch ch-t"></span>
+        <span class="ch ch-b"></span>
+        <span class="ch ch-l"></span>
+        <span class="ch ch-r"></span>
+        <span class="ch ch-dot"></span>
+      </div>
+
+      <div id="hud-bottom-left">
+        <div class="bars">
+          <div class="bar-row">
+            <span class="stat-icon armor-icon">🛡</span>
+            <div class="bar shield-bar"><i id="shield-fill"></i></div>
+            <span id="armor-val" class="bar-num">100</span>
+          </div>
+          <div class="bar-row">
+            <span class="stat-icon health-icon">✚</span>
+            <div class="bar health-bar"><i id="health-fill"></i></div>
+            <span id="health-val" class="bar-num">100</span>
+          </div>
+        </div>
+        <div class="stat nade-stat">
+          <span class="stat-icon nade-icon">💣</span>
+          <span id="nade-val">3</span>
+        </div>
+      </div>
+
+      <div id="hud-bottom-right">
+        <div id="weapon-name">MK4 CARBINE</div>
+        <div id="weapon-class">ASSAULT RIFLE</div>
+        <div id="ammo">
+          <span id="ammo-mag">30</span><span id="ammo-sep">/</span><span id="ammo-reserve">120</span>
+        </div>
+      </div>
+
+      <div id="hud-top-right">
+        <div class="kpi"><span class="kpi-label">ALIVE</span><span id="wave-val">30</span></div>
+        <div class="kpi"><span class="kpi-label">TEAMS</span><span id="teams-val">10</span></div>
+        <div class="kpi"><span class="kpi-label">KILLS</span><span id="kills-val">0</span></div>
+        <div class="kpi"><span class="kpi-label">LVL</span><span id="level-val">1</span></div>
+        <div class="kpi"><span class="kpi-label">SCORE</span><span id="score-val">0</span></div>
+      </div>
+      <div id="xp-bar"><i id="xp-fill"></i></div>
+
+      <div id="upgrade-overlay">
+        <div class="up-inner">
+          <h2>WEAPON UPGRADE</h2>
+          <p class="up-sub">Rank up reward — modify your loadout</p>
+          <div id="upgrade-options"></div>
+        </div>
+      </div>
+
+      <canvas id="minimap" width="160" height="160"></canvas>
+      <div id="fps-counter">-- FPS</div>
+
+      <div id="hitmarker"></div>
+      <div id="damage-flash"></div>
+      <div id="reloading-tag">RELOADING…</div>
+      <div id="banner"></div>
+    </div>
+
+    <!-- on-screen touch controls (phones/tablets; shown only during a match) -->
+    <div id="touch-controls">
+      <div id="tc-look"></div>
+      <div id="tc-move"><div id="tc-stick"></div></div>
+      <button id="tc-pause" class="tcb" aria-label="Pause">II</button>
+      <div id="tc-right">
+        <button id="tc-fire" class="tcb tcb-fire">FIRE</button>
+        <div class="tc-grid">
+          <button id="tc-aim" class="tcb">AIM</button>
+          <button id="tc-reload" class="tcb">RELOAD</button>
+          <button id="tc-switch" class="tcb">SWITCH</button>
+          <button id="tc-bomb" class="tcb">BOMB</button>
+          <button id="tc-slide" class="tcb">SLIDE</button>
+          <button id="tc-knife" class="tcb">KNIFE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Start / pause / death screen -->
+    <div id="overlay">
+      <div id="overlay-inner">
+        <h1 class="title-main">LOYAL <span>&amp; LOADED</span></h1>
+        <p class="title-sub">Battle royale · 30 in the lobby · solos, duos, trios &amp; squads · last team standing wins.</p>
+        <div id="overlay-body"></div>
+        <div id="mode-select">
+          <button class="mode-btn selected" data-size="1">SOLO<span>30 solos</span></button>
+          <button class="mode-btn" data-size="2">DUOS<span>15 duos</span></button>
+          <button class="mode-btn" data-size="3">TRIOS<span>10 trios</span></button>
+          <button class="mode-btn" data-size="4">SQUADS<span>~8 squads</span></button>
+        </div>
+        <div class="section-label">WEAPON CAMO</div>
+        <div id="skin-select"></div>
+        <button id="start-btn">DEPLOY</button>
+        <div class="controls">
+          <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</div>
+          <div><kbd>Mouse</kbd> Look</div>
+          <div><kbd>L-Click</kbd> Fire</div>
+          <div><kbd>R-Click</kbd> Aim / Scope</div>
+          <div><kbd>R</kbd> Reload</div>
+          <div><kbd>Shift</kbd> Sprint</div>
+          <div><kbd>C</kbd>/<kbd>Ctrl</kbd> Slide</div>
+          <div><kbd>G</kbd> Throw bomb</div>
+          <div><kbd>1</kbd>–<kbd>4</kbd> Weapon class</div>
+          <div><kbd>5</kbd>/<kbd>V</kbd> Knife</div>
+          <div><kbd>Q</kbd>/<kbd>E</kbd> or <kbd>Wheel</kbd> Cycle</div>
+          <div><kbd>Esc</kbd> Pause</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weapon loadout panel (shown briefly on switch) -->
+  <div id="loadout"></div>
+
+  <script src="weapons.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
