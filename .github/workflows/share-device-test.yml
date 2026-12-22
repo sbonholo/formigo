@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
-        with: { node-version: 22 }
+        with: { node-version: 24 }
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
       - run: if [ -x "$APP/tools/web-build.sh" ]; then "$APP/tools/web-build.sh"; fi
@@ -45,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
-        with: { node-version: 22 }
+        with: { node-version: 24 }
       - run: if [ -x "$APP/tools/web-build.sh" ]; then "$APP/tools/web-build.sh"; fi
       - run: cd "$APP" && npm ci && node "$GITHUB_WORKSPACE/scripts/share-test/inject.mjs" www/index.html "$SEL" "$PRE" && npx cap sync ios
       - run: cd "$APP" && xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build
