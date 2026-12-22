@@ -15,7 +15,7 @@ jobs:
   android:
     if: ${{ inputs.platforms != 'ios' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 25
     env: { APP: "${{ inputs.app }}", PKG: "${{ inputs.package }}", SEL: "${{ inputs.selector }}", PRE: "${{ inputs.pre }}" }
     steps:
       - uses: actions/checkout@v5
@@ -29,14 +29,14 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-          yes | sdkmanager --install "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" >/dev/null
-          echo no | avdmanager create avd -n t -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          (yes || true) | sdkmanager --install "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" >/dev/null || true
+          echo no | avdmanager create avd -n t -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force; emulator -list-avds
           nohup emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 >/tmp/emu.log 2>&1 &
-          adb wait-for-device; for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 10; adb shell input keyevent 82
+          for i in $(seq 1 120); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
+          [ "$(timeout 5 adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { tail -30 /tmp/emu.log; exit 1; }
+          sleep 10; adb shell input keyevent 82; which convert >/dev/null || sudo apt-get install -y -q imagemagick >/dev/null
           bash scripts/share-test/android.sh "$APP/android/app/build/outputs/apk/debug/app-debug.apk" "$PKG" "$RUNNER_TEMP/shots"
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: android-shots, path: "${{ runner.temp }}/shots", retention-days: 3 }
   ios:
     if: ${{ inputs.platforms != 'android' }}
     runs-on: macos-latest
@@ -50,6 +50,3 @@ jobs:
       - run: cd "$APP" && npm ci && node "$GITHUB_WORKSPACE/scripts/share-test/inject.mjs" www/index.html "$SEL" "$PRE" && npx cap sync ios
       - run: cd "$APP" && xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build
       - run: bash scripts/share-test/ios.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app" "$PKG" "$RUNNER_TEMP/shots"
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: ios-shots, path: "${{ runner.temp }}/shots", retention-days: 3 }

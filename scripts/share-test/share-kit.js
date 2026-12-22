@@ -80,11 +80,11 @@
   function show(text, button, onTap, ms) {
     hide();
     pill = document.createElement('div'); pill.className = 'sharekit-pill'; pill.setAttribute('role', 'status');
-    pill.style.cssText = 'position:fixed;z-index:2147483000;left:50%;top:calc(10px + max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)));transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:6px 6px 6px 16px;border-radius:999px;background:' + (cfg.pillBg || 'rgba(12,16,32,.94)') + ';color:' + (cfg.pillInk || '#fff') + ';font:700 15px/1.25 ' + (cfg.family || 'system-ui,-apple-system,Roboto,sans-serif') + ';box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:auto';
+    pill.style.cssText = 'position:fixed;z-index:2147483000;left:50%;top:calc(10px + max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)));transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:6px 6px 6px 16px;border-radius:999px;background:' + (cfg.pillBg || 'rgba(12,16,32,.94)') + ';color:' + (cfg.pillInk || '#fff') + ';font:700 15px/1.25 ' + (cfg.family || 'system-ui,-apple-system,Roboto,sans-serif') + ';box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:auto';
     var s = document.createElement('span'); s.textContent = text; s.style.cssText = 'padding:8px 0;min-width:0'; pill.appendChild(s);
     if (button) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'sharekit-go'; b.textContent = button;
-      b.style.cssText = 'flex:none;min-height:44px;min-width:44px;padding:0 16px;border:0;border-radius:999px;background:' + (cfg.accent || '#ffc94a') + ';color:' + (cfg.accentInk || '#1a1200') + ';font:800 15px/1 inherit;font-family:inherit;cursor:pointer';
+      b.style.cssText = 'flex:none;min-height:44px;min-width:44px;padding:0 16px;border:0;border-radius:999px;background:' + (cfg.accent || '#ffc94a') + ';color:' + (cfg.accentInk || '#1a1200') + ';font-weight:800;font-size:15px;line-height:1;font-family:inherit;cursor:pointer';
       b.addEventListener('click', function (e) { e.stopPropagation(); hide(); onTap(); }); pill.appendChild(b);
       var x = document.createElement('button'); x.type = 'button'; x.className = 'sharekit-x'; x.setAttribute('aria-label', tr('close')); x.textContent = '\u00d7';
       x.style.cssText = 'flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;font:700 24px/1 system-ui,sans-serif;cursor:pointer';

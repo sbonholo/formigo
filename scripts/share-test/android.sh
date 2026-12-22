@@ -4,7 +4,7 @@
 set -u; APK=$1; PKG=$2; OUT=$3; mkdir -p "$OUT"; FAIL=0
 shot(){ adb exec-out screencap -p > "$OUT/$1.png"; }
 sheet(){ adb shell dumpsys activity activities | grep -E "ResumedActivity|topResumedActivity" | grep -qiE "chooser|resolver|intentresolver"; }
-adb install -r "$APK"
+adb install -r "$APK" || exit 1
 for n in 1-link 2-picture; do
   adb logcat -c; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
   ok=0; for i in $(seq 1 45); do sleep 2; [ "$i" = 4 ] && shot "$n-a-first-screen"; if sheet; then ok=1; break; fi; done
@@ -18,4 +18,5 @@ for n in 1-link 2-picture; do
   adb logcat -d | grep -E "FATAL EXCEPTION|ANR in $PKG" && FAIL=1
   adb shell am force-stop "$PKG"; sleep 2
 done
+for f in "$OUT"/*.png; do convert "$f" -resize 900x900 -quality 45 "${f%.png}.jpg" && echo "IMG $(basename "${f%.png}") $(base64 -w0 "${f%.png}.jpg")"; done
 exit $FAIL
