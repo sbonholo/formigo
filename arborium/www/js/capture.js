@@ -1,11 +1,14 @@
 // Capture flow: camera → position lock → registry and world-map checks → field notes → mint.
 import { speciesById, matchSpecies, searchSpecies, TYPE_LABEL } from './species.js';
 import { estimate, HUG, RARITY } from './carbon.js';
-import { state, RULES, nearbyTrees, mint, sha256Hex } from './game.js';
+import { state, RULES, nearbyTrees, treesAround, mint, sha256Hex, MintRefused } from './game.js';
 import { wildNear, placeName } from './map.js';
 import { cardHTML, bindCard } from './card.js';
 import { growTree, hashSeed, burst, chime, buzz } from './fx.js';
-import { $, $$, esc, fmtKg, fmtInt, sleep, toast } from './ui.js';
+import { $, $$, esc, fmtKg, fmtInt, fmtRate, sleep, toast } from './ui.js';
+import { icon } from './icons.js';
+import { silhouette } from './silhouette.js';
+import { shareTree, SHARE_ICON } from './share.js';
 
 let root, s, opts;
 
@@ -88,7 +91,7 @@ function stopCamera() {
 
 async function cameraStep() {
   root.innerHTML = `
-    <div class="cap-top"><button class="cap-x" data-x aria-label="Close">✕</button>${gpsChip()}</div>
+    <div class="cap-top"><button class="cap-x" data-x aria-label="Close">${icon('close')}</button>${gpsChip()}</div>
     <div class="cam">
       <video playsinline muted autoplay></video>
       <div class="frame"><i></i><i></i><i></i><i></i></div>
@@ -143,6 +146,8 @@ async function takeFrom(src) {
   const full = drawScaled(src, 1440);
   s.photo = await new Promise((res) => full.toBlob(res, 'image/jpeg', 0.86));
   s.thumb = drawScaled(full, 420).toDataURL('image/jpeg', 0.72);
+  s.cardThumb = drawScaled(full, 256).toDataURL('image/jpeg', 0.7); // shared with the registry
+  s.confirmedDistinct = false;
   s.aiImage = drawScaled(full, 1024).toDataURL('image/jpeg', 0.8);
   s.photoHash = await sha256Hex(s.photo);
   if (s.stillUrl) URL.revokeObjectURL(s.stillUrl);
@@ -186,7 +191,7 @@ function readWild(w) {
 
 async function scanStep() {
   root.innerHTML = `
-    <div class="cap-top"><button class="cap-x" data-x aria-label="Close">✕</button>${gpsChip()}</div>
+    <div class="cap-top"><button class="cap-x" data-x aria-label="Close">${icon('close')}</button>${gpsChip()}</div>
     <div class="cam">
       <img class="still" src="${s.stillUrl}" alt="">
       <div class="scan-veil"></div><div class="scan-line"></div>
@@ -226,8 +231,7 @@ async function scanStep() {
   } else l2.ok('Uncharted: you are the first to map it');
 
   const l3 = log('Checking the registry…');
-  await sleep(450);
-  const near = nearbyTrees(s.lat, s.lng, RULES.dupAskM);
+  const [near] = await Promise.all([treesAround(s.lat, s.lng, RULES.dupAskM), sleep(450)]);
   if (!alive()) return;
   if (near.length) l3.warn(near.length === 1 ? 'A registered tree is very close' : `${near.length} registered trees are very close`);
   else l3.ok('No tree is registered on this spot');
@@ -252,7 +256,7 @@ async function scanStep() {
 function noLocation() {
   const denied = s.geoErr?.code === 1;
   root.innerHTML = `
-    <div class="cap-top"><button class="cap-x" data-x aria-label="Close">✕</button>${gpsChip()}</div>
+    <div class="cap-top"><button class="cap-x" data-x aria-label="Close">${icon('close')}</button>${gpsChip()}</div>
     <div class="cam"><img class="still" src="${s.stillUrl}" alt=""><div class="scan-veil"></div>
       <div class="cam-msg"><h3>We couldn't find where you are</h3>
       <p>${denied ? 'Location access is switched off for Arborium. Turn it on in your browser or phone settings: every tree needs a position so it can only be registered once.' : 'Your phone has no position yet. Step out from under cover, wait a moment and try again.'}</p>
@@ -270,7 +274,7 @@ function noLocation() {
 // ---------- duplicates ----------
 function dupeStep(list, blocked) {
   root.innerHTML = `
-    <div class="cap-top"><button class="cap-x" data-x aria-label="Close">✕</button>${gpsChip()}</div>
+    <div class="cap-top"><button class="cap-x" data-x aria-label="Close">${icon('close')}</button>${gpsChip()}</div>
     <div class="cap-scroll">
       <div class="eyebrow">${blocked ? 'Already registered' : 'One moment'}</div>
       <h2>${blocked ? 'This tree already has a steward' : 'Is it one of these?'}</h2>
@@ -280,7 +284,7 @@ function dupeStep(list, blocked) {
       <div class="dupe-list">
         ${list.map(({ tree, dist }) => `
           <button class="dupe" data-tree="${esc(tree.id)}">
-            <img src="${esc(tree.thumb)}" alt="">
+            <img src="${esc(tree.thumb || silhouette(tree))}" alt="">
             <span><b>${esc(tree.common)}</b><span>${esc(tree.token)} · ${fmtInt(Math.max(1, dist))} m away · steward ${esc(tree.ownerName)}</span></span>
           </button>`).join('')}
       </div>
@@ -291,9 +295,13 @@ function dupeStep(list, blocked) {
     </div></div>`;
   $('[data-x]', root).onclick = close;
   $('[data-x2]', root).onclick = close;
-  $$('[data-tree]', root).forEach((b) => (b.onclick = () => { const id = b.dataset.tree; close(); opts.onOpenTree?.(id); }));
+  $$('[data-tree]', root).forEach((b) => (b.onclick = () => {
+    const id = b.dataset.tree;
+    close();
+    if (id.startsWith('cloud:')) opts.onOpenWorldTree?.(id.slice(6)); else opts.onOpenTree?.(id);
+  }));
   const diff = $('[data-diff]', root);
-  if (diff) diff.onclick = () => { prefill(); notesStep(); };
+  if (diff) diff.onclick = () => { s.confirmedDistinct = true; if (s.speciesId) notesStep(); else { prefill(); notesStep(); } };
 }
 
 // ---------- field notes ----------
@@ -336,14 +344,14 @@ function notesStep() {
   const notTree = s.ai && s.ai.isTree === false;
   const maxD = Math.max(300, Math.ceil(s.dbh / 50) * 50), maxH = Math.max(60, Math.ceil(s.height / 10) * 10);
   root.innerHTML = `
-    <div class="cap-top"><button class="cap-x" data-x aria-label="Close">✕</button>${gpsChip()}</div>
+    <div class="cap-top"><button class="cap-x" data-x aria-label="Close">${icon('close')}</button>${gpsChip()}</div>
     <div class="cap-scroll">
       <div class="notes-head">
         <img src="${s.stillUrl}" alt="Your photo">
         <div><div class="eyebrow">Field notes</div><h3>Tell us about your tree</h3><p>${esc(s.place || 'Position locked')}</p></div>
       </div>
-      ${notTree ? '<div class="note-warn">⚠ Arborium could not see a tree in this photo. <button class="btn small" data-retake>Retake</button></div>' : ''}
-      ${weak ? `<div class="note-warn">⚠ Your position is only accurate to about ${s.accuracy < 1000 ? fmtInt(s.accuracy) + ' m' : fmtInt(s.accuracy / 1000) + ' km'}. The tree may land in the wrong place on the map.</div>` : ''}
+      ${notTree ? `<div class="note-warn">${icon('warn')} Arborium could not see a tree in this photo. <button class="btn small" data-retake>Retake</button></div>` : ''}
+      ${weak ? `<div class="note-warn">${icon('warn')} Your position is only accurate to about ${s.accuracy < 1000 ? fmtInt(s.accuracy) + ' m' : fmtInt(s.accuracy / 1000) + ' km'}. The tree may land in the wrong place on the map.</div>` : ''}
       <div class="field">
         <div class="lbl">Species</div>
         <button class="pick" data-species><span><b>${esc(s.speciesChosen ? name : 'Choose the species')}</b><i>${esc(s.speciesChosen ? sci : 'or leave it as an unidentified tree')}</i></span><span class="chev">›</span></button>
@@ -432,11 +440,26 @@ async function doMint() {
       lat: s.lat, lng: s.lng, accuracy: s.osmId ? Math.min(s.accuracy, 3) : s.accuracy, place: s.place,
       speciesId: s.speciesId, common: s.customName?.common, sci: s.customName?.sci,
       idSource: s.idSource, confidence: s.confidence, dbh: Math.round(s.dbh * 10) / 10, height: s.height, health: s.health,
-      osmId: s.osmId, photo: s.photo, photoHash: s.photoHash, thumb: s.thumb,
+      osmId: s.osmId, photo: s.photo, photoHash: s.photoHash, thumb: s.thumb, cardThumb: s.cardThumb,
+      confirmedDistinct: s.confirmedDistinct,
     });
   } catch (err) {
-    console.error(err);
-    toast('Could not save the tree. Is your storage full?');
+    if (err instanceof MintRefused) {
+      const near = (err.nearby || []).map((n) => ({
+        tree: state.trees.find((t) => t.token === n.token) || { id: `cloud:${n.token}`, token: n.token, common: n.common, ownerName: n.ownerName, thumb: '' },
+        dist: Number(n.dist),
+      }));
+      if (err.reason === 'too_close') return dupeStep(near, true);
+      if (err.reason === 'confirm') return dupeStep(near, false);
+      toast({
+        same_photo: 'This photo is already on another Tree Card. Take a fresh photo of this tree.',
+        weak_fix: 'Your position is too rough to register (over 100 m). Step into the open and try again.',
+        daily_limit: 'You have registered 100 trees today. The registry opens again tomorrow.',
+      }[err.reason] || 'The registry refused this tree.');
+    } else {
+      console.error(err);
+      toast(err.code ? `Could not register the tree: ${err.message}` : 'Could not save the tree. Is your storage full?');
+    }
     btn.disabled = false;
     btn.textContent = 'Register this tree';
     return;
@@ -454,15 +477,17 @@ function ceremony({ tree, bonus, xp, firstOfSpecies, levelUp }) {
       <div class="growing-text">Growing ${esc(tree.token)}…</div>
       <div class="eyebrow">A new tree joins your grove</div>
       ${cardHTML(tree)}
-      <div class="rewards">
-        <span class="reward">+${bonus} Leaves discovery bonus</span>
-        <span class="reward g">+${xp} XP</span>
-        ${firstOfSpecies ? '<span class="reward g">New species for your grove</span>' : ''}
-        ${levelUp ? `<span class="reward">You are now a ${esc(levelUp.name)}</span>` : ''}
+      ${levelUp ? `<div class="levelup">${icon('up')}<span>You are now a <b>${esc(levelUp.name)}</b></span></div>` : ''}
+      <div class="reward-row">
+        <span class="rw gold">${icon('leaf')}+${bonus} Leaves</span>
+        <span class="rw">${icon('spark')}+${xp} XP</span>
+        ${firstOfSpecies ? `<span class="rw">${icon('tree')}New species</span>` : ''}
       </div>
-      <div class="actions">
-        <button class="btn primary wide" data-map>See it on the world map</button>
-        <button class="btn wide" data-again>Capture another tree</button>
+      <p class="next-step">New Leaves grow on it ${fmtRate(tree.co2Year / 365.25)}. Come back to gather them.</p>
+      <div class="actions two">
+        <button class="btn primary" data-map>See it on the map</button>
+        <button class="btn" data-share>${SHARE_ICON} Share card</button>
+        <button class="linkish" data-again>Capture another tree</button>
       </div>
     </div>`;
   const el = $('.mint', root);
@@ -479,5 +504,6 @@ function ceremony({ tree, bonus, xp, firstOfSpecies, levelUp }) {
   }, reduce ? 50 : 1650);
   opts.onMinted?.(tree);
   $('[data-map]', el).onclick = () => { close(); opts.onShowOnMap?.(tree); };
+  $('[data-share]', el).onclick = () => shareTree(tree, { firstOfSpecies, levelUp });
   $('[data-again]', el).onclick = () => { if (s.stopGrow) s.stopGrow(); s.fix = null; startGeo(); cameraStep(); };
 }

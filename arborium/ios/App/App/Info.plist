@@ -5,7 +5,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>Arborium uses the camera to photograph the tree you are registering. The photo stays on your device.</string>
+	<string>Arborium uses the camera to photograph the tree you are registering. The photo stays on your device unless you share its card.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Arborium uses your location to show trees around you and to record where the tree you capture stands.</string>
   <key>CAPACITOR_DEBUG</key>
@@ -70,5 +70,7 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Arborium saves the Tree Card you share only when you choose Save Image.</string>
 </dict>
 </plist>

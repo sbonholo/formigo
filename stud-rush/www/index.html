@@ -484,6 +484,47 @@
         justify-content: center;
         gap: 10px;
       }
+      .btn.white {
+        background: #fff;
+        color: var(--ink);
+        text-shadow: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+      }
+      .shic {
+        flex: none;
+        display: inline-flex;
+        font-size: 18px;
+      }
+      /* the title screen's two smaller buttons: one under the other, side by side when the screen is short */
+      .duo {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(10px, 1.8vh, 16px);
+      }
+      @media (max-height: 520px) and (min-width: 560px) {
+        .duo {
+          flex-direction: row;
+          gap: 14px;
+        }
+      }
+      @media (min-height: 521px) and (max-height: 600px) {
+        #title {
+          gap: 8px;
+        }
+        #title .btn:not(.big),
+        #summary .btn:not(.big) {
+          min-height: 46px;
+        }
+      }
+      #bShare2,
+      .reb .btn.white {
+        padding: 0 10px;
+        font-size: min(16px, 4.2vw);
+      }
       .btn.gold.big {
         padding: 0 18px;
       }
@@ -1183,7 +1224,12 @@
         <h1 class="logo"><span class="l1">STUD</span> <span class="l2">RUSH</span></h1>
         <div class="ribbon">TOWER MELTDOWN</div>
         <button id="bPlay" class="btn go big" type="button" data-i18n="play">PLAY</button>
-        <button id="bShop1" class="btn blue" type="button" data-i18n="shop">Upgrades &amp; Skins</button>
+        <div class="duo">
+          <button id="bShop1" class="btn blue" type="button" data-i18n="shop">Upgrades &amp; Skins</button>
+          <button id="bShare" class="btn white" type="button" hidden>
+            <i class="shic"></i><span data-i18n="shareGame">Share this game</span>
+          </button>
+        </div>
         <p class="statline" id="tStats"></p>
         <p class="hint" id="tHint"></p>
       </div>
@@ -1218,6 +1264,9 @@
             </button>
             <button id="bAgain" class="btn go big" type="button">
               <span data-i18n="again">Play again</span><kbd class="key" aria-hidden="true">Space</kbd>
+            </button>
+            <button id="bShare2" class="btn white" type="button" hidden>
+              <i class="shic"></i><span id="sShare"></span>
             </button>
             <button id="bShop2" class="btn blue" type="button" data-i18n="shop">Upgrades &amp; Skins</button>
           </div>
@@ -1316,7 +1365,7 @@
                 >Support</a
               >
             </div>
-            <p class="ver" id="setVer">Stud Rush 1.0.0</p>
+            <p class="ver" id="setVer">Stud Rush 1.1.0</p>
           </div>
         </div>
       </div>
@@ -1327,6 +1376,7 @@
       <div class="toast" id="toast" hidden></div>
     </div>
 
+    <script src="share-kit.js"></script>
     <script>
       (function () {
         "use strict";
@@ -1422,6 +1472,35 @@
           revive: { en: "Revive", pt: "Reviver", es: "Revivir" },
           free: { en: "FREE", pt: "GRÁTIS", es: "GRATIS" },
           again: { en: "Play again", pt: "Jogar de novo", es: "Jugar otra vez" },
+          /* sharing: what the buttons say, the words that are sent, and the lines on the picture */
+          shareGame: { en: "Share this game", pt: "Compartilhar o jogo", es: "Compartir el juego" },
+          shareBest: { en: "Share my record", pt: "Compartilhar recorde", es: "Compartir récord" },
+          shareWin: { en: "Share my win", pt: "Compartilhar vitória", es: "Compartir victoria" },
+          shareStar: { en: "Share my star", pt: "Compartilhar estrela", es: "Compartir estrella" },
+          msgGame: {
+            en: "Climb a steel tower before the magma gets you! Race me to the top in Stud Rush.",
+            pt: "Suba uma torre de aço antes que o magma te pegue! Vem disputar comigo no Stud Rush.",
+            es: "¡Sube una torre de acero antes de que te alcance el magma! Compite conmigo en Stud Rush.",
+          },
+          msgBest: {
+            en: "I climbed {a}m in Stud Rush, my new best! Can you get higher?",
+            pt: "Subi {a}m no Stud Rush, meu novo recorde! Você consegue subir mais?",
+            es: "¡Subí {a}m en Stud Rush, mi nuevo récord! ¿Puedes subir más?",
+          },
+          msgWin: {
+            en: "I climbed {a}m in Stud Rush and beat all 6 rivals! Can you do it too?",
+            pt: "Subi {a}m no Stud Rush e superei os 6 rivais! Você também consegue?",
+            es: "¡Subí {a}m en Stud Rush y superé a los 6 rivales! ¿Tú también puedes?",
+          },
+          msgStar: {
+            en: "I earned Rebirth Star {n} in Stud Rush! How high can you climb?",
+            pt: "Ganhei a Estrela de Renascimento {n} no Stud Rush! Até onde você sobe?",
+            es: "¡Gané la Estrella de Renacimiento {n} en Stud Rush! ¿Hasta dónde subes tú?",
+          },
+          picBest: { en: "My new best!", pt: "Novo recorde!", es: "¡Nuevo récord!" },
+          picBeat: { en: "I beat {a} of 6 rivals", pt: "Superei {a} de 6 rivais", es: "Superé a {a} de 6 rivales" },
+          picAll: { en: "I beat all 6 rivals!", pt: "Superei os 6 rivais!", es: "¡Superé a los 6 rivales!" },
+          picTop: { en: "Best climb: {a}m", pt: "Melhor subida: {a}m", es: "Mejor subida: {a}m" },
           newBest: { en: "NEW BEST!", pt: "NOVO RECORDE!", es: "¡NUEVO RÉCORD!" },
           sAlt: { en: "Altitude reached", pt: "Altura alcançada", es: "Altura alcanzada" },
           sBank: { en: "Studs banked", pt: "Studs guardados", es: "Studs guardados" },
@@ -5120,7 +5199,181 @@
               ? tr("noteMelted", { n: fmt(run.melted) }) + " " + tr(offer ? "noteRevive" : "noteBank") + "  "
               : "") +
             tr("noteTotal", { n: fmt(S.total) });
+          /* a record or a first place is worth showing; an ordinary run gets no share button */
+          var win = shareKind();
+          $("bShare2").hidden = !win || !window.ShareKit;
+          if (win) $("sShare").textContent = tr(win);
         }
+        /* ---------- sharing: the phone's own share sheet, with a picture of the result ---------- */
+        function shareKind() {
+          if (!run || run.maxAlt < 10) return "";
+          return run.newBest ? "shareBest" : run.rank === 1 ? "shareWin" : "";
+        }
+        /* The picture's art: this climber leaping up the tower, in the sky of the height that was reached. It borrows
+           the game's own drawing functions, which read the view from shared variables, so those are put back after. */
+        function shareArt(c, w, h, alt, crown) {
+          var k = [cw, ch, scale, viewH, camY, lavaY, wave, T, Z.top, Z.bot, Z.tw, Z.cloud, Z.stars],
+            sc = w / W,
+            i,
+            p;
+          try {
+            cw = w;
+            ch = h;
+            scale = sc;
+            viewH = h / sc;
+            wave = null;
+            T = 2.05;
+            camY = -Math.max(24, alt) * 10 - viewH * 0.56;
+            calcZone();
+            drawSky(c);
+            drawTowers(c, 0);
+            drawClouds(c);
+            drawTowers(c, 1);
+            c.save();
+            c.scale(sc, sc);
+            /* the scene itself is staged in its own small world, 480 wide with y from 0 down */
+            camY = 0;
+            c.fillStyle = "rgba(14,18,60,0.30)";
+            c.fillRect(WALL, 0, W - WALL * 2, viewH);
+            c.fillStyle = "#3a46ad";
+            c.fillRect(0, 0, WALL, viewH);
+            c.fillRect(W - WALL, 0, WALL, viewH);
+            c.fillStyle = "#7c8bf0";
+            for (i = 10; i < viewH; i += 20) {
+              c.beginPath();
+              c.arc(WALL / 2, i, 2, 0, TAU);
+              c.arc(W - WALL / 2, i, 2, 0, TAU);
+              c.fill();
+            }
+            p = [
+              ["norm", 38, 236, 128, "#35d64b"],
+              ["norm", 322, 190, 120, "#ff9f1a"],
+              ["norm", 26, 118, 96, "#a55eea"],
+              ["norm", 372, 78, 86, "#2f7bff"],
+            ];
+            for (i = 0; i < p.length; i++) {
+              var q = mkPlat(p[i][0], p[i][1], p[i][2], p[i][3]);
+              q.color = p[i][4];
+              drawPlat(c, q);
+            }
+            for (i = 0; i < 7; i++) {
+              var a = -2.38 + i * 0.27;
+              drawItem(c, { type: "stud", x: 244 + Math.cos(a) * 150, y: 184 + Math.sin(a) * 146, ph: 1.4 + i * 0.5 });
+            }
+            lavaY = viewH - 46;
+            drawLava(c, 0, W, viewH);
+            /* the climber, twice the usual size */
+            c.translate(236, 262);
+            c.scale(2.5, 2.5);
+            var g = c.createRadialGradient(0, -30, 6, 0, -30, 62),
+              cp = colorPair(S.eq.color);
+            g.addColorStop(0, "rgba(255,225,80,0.6)");
+            g.addColorStop(1, "rgba(255,225,80,0)");
+            c.fillStyle = g;
+            c.beginPath();
+            c.arc(0, -30, 62, 0, TAU);
+            c.fill();
+            if (crown) {
+              c.strokeStyle = INK;
+              c.lineWidth = 1.5;
+              for (i = 0; i < 5; i++) {
+                c.fillStyle = "#fff3a0";
+                drawStar(c, Math.cos(-0.5 - i * 0.535) * 42, -34 + Math.sin(-0.5 - i * 0.535) * 46, 6.5, -1.57);
+                c.fill();
+                c.stroke();
+              }
+            }
+            drawGuy(c, 0, 0, {
+              color: cp[0],
+              legs: cp[1],
+              skin: PLAYER_SKIN,
+              hat: S.eq.hat,
+              face: 1,
+              air: 1,
+              mouth: "grin",
+              rot: 0.08,
+            });
+            c.restore();
+          } finally {
+            cw = k[0];
+            ch = k[1];
+            scale = k[2];
+            viewH = k[3];
+            camY = k[4];
+            lavaY = k[5];
+            wave = k[6];
+            T = k[7];
+            Z.top = k[8];
+            Z.bot = k[9];
+            Z.tw = k[10];
+            Z.cloud = k[11];
+            Z.stars = k[12];
+          }
+        }
+        function shareCard(alt, big, line, crown) {
+          return window.ShareKit.card({
+            bg: ["#1b2253", "#141a3d"],
+            accent: "#ffd32a",
+            muted: "#c9d0ff",
+            family: FONT,
+            artH: 760,
+            title: "STUD RUSH",
+            big: big,
+            line: line,
+            draw: function (c, w, h) {
+              c.save();
+              c.beginPath();
+              c.rect(0, 0, w, h);
+              c.clip();
+              shareArt(c, w, h, alt, crown);
+              c.restore();
+              c.fillStyle = INK;
+              c.fillRect(0, h - 5, w, 10);
+            },
+          });
+        }
+        function shareGame() {
+          if (window.ShareKit) window.ShareKit.share({ text: tr("msgGame") });
+        }
+        function shareRun() {
+          var kind = shareKind();
+          if (!kind || !window.ShareKit || window.ShareKit.busy) return;
+          var m = Math.floor(run.maxAlt),
+            beat = run.rank === 1 ? tr("picAll") : run.passed > 0 ? tr("picBeat", { a: run.passed }) : "";
+          window.ShareKit.share({
+            text: tr(kind === "shareBest" ? "msgBest" : "msgWin", { a: m }),
+            image: shareCard(m, m + "m", (kind === "shareBest" ? tr("picBest") + " " : "") + beat),
+            name: "stud-rush",
+          });
+        }
+        function shareStar() {
+          if (!window.ShareKit || window.ShareKit.busy) return;
+          window.ShareKit.share({
+            text: tr("msgStar", { n: S.stars }),
+            image: shareCard(
+              S.best,
+              tr(S.stars > 1 ? "titleStarsN" : "titleStars", { n: S.stars }),
+              tr("picTop", { a: Math.floor(S.best) }),
+              true,
+            ),
+            name: "stud-rush",
+          });
+        }
+        if (window.ShareKit) {
+          window.ShareKit.init({
+            title: "Stud Rush: Tower Meltdown",
+            url: "https://sbonholo.github.io/ArboriumApp/get/stud-rush/",
+            lang: function () {
+              return LANG;
+            },
+            toast: toast,
+            family: FONT,
+          });
+          var shic = document.querySelectorAll(".shic");
+          for (var si = 0; si < shic.length; si++) shic[si].innerHTML = window.ShareKit.ICON;
+          $("bShare").hidden = false;
+        }
+
         function revivePlat() {
           /* the platform right at (or just below) the highest point of this run; a crumbling or bouncy one is turned solid so it is safe to stand on */
           var best = null,
@@ -5236,10 +5489,12 @@
 
         /* ============================== shop ============================== */
         var shopTab = "up",
-          rebAsk = false;
+          rebAsk = false,
+          rebNew = false; /* a star was just earned: offer to share it until the sheet closes */
         function openShop() {
           shopOpen = true;
           rebAsk = false;
+          rebNew = false;
           if (mode === "play" && !paused) setPaused(true);
           $("pause").hidden = true;
           $("shop").hidden = false;
@@ -5522,6 +5777,13 @@
               tr("rebHead") +
               (S.stars ? " " + tr(S.stars > 1 ? "rebStarsN" : "rebStars1", { n: S.stars }) : "") +
               "</h3>" +
+              (rebNew && window.ShareKit
+                ? '<button class="btn white" type="button" data-act="rebShare"><i class="shic">' +
+                  window.ShareKit.ICON +
+                  "</i><span>" +
+                  tr("shareStar") +
+                  "</span></button>"
+                : "") +
               "<p>" +
               tr("rebText") +
               "</p>" +
@@ -5662,6 +5924,11 @@
             renderShop();
             return;
           }
+          if (act === "rebShare") {
+            SFX.click();
+            shareStar();
+            return;
+          }
           if (act === "rebNo") {
             rebAsk = false;
             SFX.click();
@@ -5685,6 +5952,7 @@
             S.eq.aura = true;
             save();
             rebAsk = false;
+            rebNew = true;
             SFX.rebirth();
             buzz("success");
             flash = 1;
@@ -5927,6 +6195,8 @@
         onClick("bPlay", startRun);
         onClick("bAgain", startRun);
         onClick("bRevive", tryRevive);
+        onClick("bShare", shareGame);
+        onClick("bShare2", shareRun);
         onClick("bShop1", openShop);
         onClick("bShop2", openShop);
         onClick("bShop3", openShop);

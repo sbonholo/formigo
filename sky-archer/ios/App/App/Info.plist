@@ -67,5 +67,7 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Sky Archer saves the picture of your win to your photos when you choose Save Image in the share menu.</string>
 </dict>
 </plist>

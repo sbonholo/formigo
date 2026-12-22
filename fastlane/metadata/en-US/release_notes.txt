@@ -1,5 +1,1 @@
-Polish update. Same game, same saves.
-- Small phones: the Seal the entrance button no longer covers the power button
-- Rain shows one message instead of two
-- Going back to the start screen closes any menu left open
-- Fixed a missing translation
+You can now share Formigo with your friends right from the first screen, and show off your wins, golden leaves, new ants and achievements with a picture of your own nest.

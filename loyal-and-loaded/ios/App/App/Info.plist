@@ -54,5 +54,7 @@
 	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.action-games</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Loyal &amp; Loaded saves the picture of your match result to your photos when you choose Save Image in the share menu.</string>
 </dict>
 </plist>

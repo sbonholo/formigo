@@ -4,6 +4,7 @@ import { DESIGNS, PAINTS, ENGINES } from '../ships/ship.js';
 import { TRACKS } from '../track/tracks.js';
 import { DIFFICULTY, DIFF_ORDER } from '../game/sim.js';
 import { boardKey } from '../core/board.js';
+import { initShare, shareKind } from './share.js';
 
 export const LAP_CHOICES = [1, 3, 5, 10];
 const lapsLabel = (n) => n + (n === 1 ? ' LAP' : ' LAPS');
@@ -34,6 +35,11 @@ export class Hud {
     click('pSettingsBtn', () => { this.returnTo = 'pause'; this.open('settings'); });
     click('rAgain', () => h.restart());
     click('rMenu', () => h.quit());
+    if (initShare((t) => this.toast(t))) {
+      $('mShare').innerHTML = window.ShareKit.ICON + 'Share this game'; $('mShare').hidden = false;
+      click('mShare', () => h.shareGame());
+      click('rShare', () => h.shareResult(this.lastResults));
+    }
     click('mBoard', () => this.openBoard());
     click('mFriends', () => this.open('friends'));
     click('fCreate', () => h.friendsCreate());
@@ -267,6 +273,9 @@ export class Hud {
       ? `${fmtTime(o.time)}<small>TIME TRIAL, ${lapsLabel(o.laps)}</small>`
       : `${ordinal(o.place)}<small>${o.place === 1 ? 'YOU WON' : o.place <= 3 ? 'ON THE PODIUM' : sub} &middot; ${o.mode === 'online' ? 'FRIENDS RACE' : o.levelLabel.toUpperCase()}</small>`;
     this.lastResults = o;
+    const kind = shareKind(o);
+    $('rShare').hidden = !kind || !window.ShareKit;
+    if (kind && window.ShareKit) $('rShare').innerHTML = window.ShareKit.ICON + (kind === 'win' ? 'Share my win' : kind === 'podium' ? 'Share my podium' : 'Share my time');
     this.drawStats();
     // Names can come from other players, so the table is built with textContent, never as HTML.
     const row = (cells, you) => {

@@ -13,3 +13,7 @@ bundled in), packaged for iOS and Android with Capacitor.
 App-only changes to the web build: fonts bundled locally (no network), keyboard
 help and the keyboard 2-player mode hidden on touch screens, audio resumed
 after the first touch and paused in the background.
+
+Sharing (`www/share-kit.js`): a Share button next to Play on the first screen, and
+"Share my climb" on the win card, which sends a picture of the elf at the star
+with the time and medal.

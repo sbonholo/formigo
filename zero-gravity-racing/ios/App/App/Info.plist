@@ -67,5 +67,7 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Zero Gravity Racing saves a picture of your race to your photos when you choose Save Image while sharing.</string>
 </dict>
 </plist>

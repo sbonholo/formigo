@@ -79,5 +79,7 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Tree Topper saves the picture of your climb to your photos when you choose Save Image in the share menu.</string>
 </dict>
 </plist>

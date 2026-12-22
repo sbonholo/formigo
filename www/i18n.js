@@ -546,6 +546,19 @@ const I18N_ROWS=[
 ['Bigger text: On','Texto maior: Ligado','Texto más grande: Activado'],['Bigger text: Off','Texto maior: Desligado','Texto más grande: Desactivado'],
 ["Your babies are hungry and the food store is empty! Send an Expedition or tap the grass to drop a sugar cube.","Seus bebês estão com fome e o depósito de comida está vazio! Mande uma Expedição ou toque na grama para jogar um cubo de açúcar.","¡Tus bebés tienen hambre y el almacén de comida está vacío! Envía una Expedición o toca el pasto para dejar un cubo de azúcar."],
 ['The rain washed some food away.','A chuva levou um pouco de comida.','La lluvia se llevó un poco de comida.'],
+/* ---- Sharing ---- */
+['Share','Compartilhar','Compartir'],['Come grow an ant colony in the jungle with me! Play Formigo.','Venha criar uma colônia de formigas na selva comigo! Jogue Formigo.','¡Ven a criar una colonia de hormigas en la selva conmigo! Juega Formigo.'],
+['Share my star','Compartilhar minha estrela','Compartir mi estrella'],['Share my {0} stars','Compartilhar minhas {0} estrelas','Compartir mis {0} estrellas'],['All 6 jungles won!','Venci as 6 selvas!','¡Gané las 6 selvas!'],
+['New ant: {0}','Formiga nova: {0}','Hormiga nueva: {0}'],
+['I won {0} in Formigo with {1} of 3 stars! Can you beat me?','Venci a selva {0} no Formigo com {1} de 3 estrelas! Você consegue me superar?','¡Gané la selva {0} en Formigo con {1} de 3 estrellas! ¿Puedes superarme?'],
+['I won all 6 jungles in Formigo with {0} of {1} stars! Can you?','Venci as 6 selvas do Formigo com {0} de {1} estrelas! Você consegue?','¡Gané las 6 selvas de Formigo con {0} de {1} estrellas! ¿Tú puedes?'],
+['Share my record','Compartilhar meu recorde','Compartir mi récord'],['My best Survival run','Meu recorde em Sobrevivência','Mi mejor Supervivencia'],['{0} days','{0} dias','{0} días'],['Up to {0} ants in the colony','Até {0} formigas na colônia','Hasta {0} hormigas en la colonia'],
+['My colony survived {0} days in Formigo! Can you last longer?','Minha colônia sobreviveu {0} dias no Formigo! Você aguenta mais?','¡Mi colonia sobrevivió {0} días en Formigo! ¿Aguantas más?'],
+['Share my badge','Compartilhar minha medalha','Compartir mi medalla'],['I beat {0} in Formigo and won the badge! Can you?','Venci {0} no Formigo e ganhei a medalha! Você consegue?','¡Vencí {0} en Formigo y gané la medalla! ¿Tú puedes?'],
+['Share my new ant','Compartilhar minha formiga nova','Compartir mi hormiga nueva'],['New ant unlocked!','Formiga nova liberada!','¡Hormiga nueva desbloqueada!'],['I unlocked the {0} in Formigo! Which ant would you pick?','Liberei a {0} no Formigo! Qual formiga você escolheria?','¡Desbloqueé la {0} en Formigo! ¿Qué hormiga elegirías?'],
+['Share my golden leaf','Compartilhar minha folha dourada','Compartir mi hoja dorada'],['Golden leaf!','Folha dourada!','¡Hoja dorada!'],['I earned a golden leaf in Formigo! A new goal comes every day. Play with me?','Ganhei uma folha dourada no Formigo! Tem uma meta nova todo dia. Joga comigo?','¡Gané una hoja dorada en Formigo! Hay una meta nueva cada día. ¿Juegas conmigo?'],
+['New achievement!','Nova conquista!','¡Nuevo logro!'],['New achievement in Formigo: {0}! {1}. Can you do it too?','Nova conquista no Formigo: {0}! {1}. Você também consegue?','¡Nuevo logro en Formigo: {0}! {1}. ¿Tú también puedes?'],
+
 /* ---- Static page text (start screen, buttons, labels) ---- */
 ['Formigo: Ant Colony','Formigo: Colônia de Formigas','Formigo: Colonia de Hormigas'],
 ['Formigo: raise a queen, dig a nest and grow your ant colony across six jungles.','Formigo: crie uma rainha, cave um ninho e faça sua colônia de formigas crescer em seis selvas.','Formigo: cría una reina, cava un nido y haz crecer tu colonia de hormigas en seis selvas.'],

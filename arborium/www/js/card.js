@@ -1,15 +1,16 @@
 // The Tree Card: the collectible face of a registered tree.
 import { RARITY } from './carbon.js';
 import { store } from './store.js';
-import { ripe } from './game.js';
+import { ripe, cloudOn } from './game.js';
 import { buildTree, drawTree, hashSeed, sigilSVG } from './fx.js';
+import { silhouette } from './silhouette.js';
 import { esc, fmtKg, fmtCoords, fmtDate, fmtLeaves, fmtInt } from './ui.js';
 
 const photoUrls = new Map();
 export async function photoUrl(tree) {
   if (photoUrls.has(tree.id)) return photoUrls.get(tree.id);
   const blob = await store.getPhoto(tree.id);
-  const url = blob ? URL.createObjectURL(blob) : tree.thumb;
+  const url = blob ? URL.createObjectURL(blob) : (tree.thumb || silhouette(tree));
   photoUrls.set(tree.id, url);
   return url;
 }
@@ -23,7 +24,7 @@ export function cardHTML(t) {
     <div class="tcard r-${r.key}" data-card="${esc(t.id)}" style="--rc:${r.color}" role="button" tabindex="0" aria-label="${esc(t.common)} card. Tap to turn over.">
       <div class="tcard-inner">
         <div class="tcard-face tcard-front">
-          <img class="tcard-photo" src="${esc(t.thumb)}" alt="Photo of the ${esc(t.common)}">
+          <img class="tcard-photo" src="${esc(t.thumb || silhouette(t))}" alt="${t.thumb ? 'Photo' : 'Drawing'} of the ${esc(t.common)}">
           <div class="tcard-foil"></div><div class="tcard-glare"></div>
           <div class="tcard-shade"></div>
           <div class="tcard-top"><span class="badge">${r.name}</span><span class="token">${esc(t.token)}</span></div>
@@ -49,7 +50,8 @@ export function cardHTML(t) {
             <dt>Identified by</dt><dd>${SOURCE[t.idSource] || SOURCE.steward}</dd>
             <dt>Registered</dt><dd>${fmtDate(t.mintedAt)}</dd>
             <dt>Steward</dt><dd>${esc(t.ownerName)}</dd>
-            <dt>Photo fingerprint</dt><dd>${esc(t.photoHash.slice(0, 10))}…${esc(t.photoHash.slice(-6))}</dd>
+            ${t.photoHash ? `<dt>Photo fingerprint</dt><dd>${esc(t.photoHash.slice(0, 10))}…${esc(t.photoHash.slice(-6))}</dd>` : ''}
+            ${cloudOn() || t.cloud ? `<dt>Registry</dt><dd>${t.conflict ? 'Not registered: another tree holds this spot' : t.cloud ? 'Shared world registry' : 'Waiting to sync'}</dd>` : ''}
           </dl>
         </div>
       </div>
@@ -109,9 +111,10 @@ export function miniHTML(t, i = 0) {
   const rp = ripe(t);
   return `
   <button class="mini" data-tree="${esc(t.id)}" style="--rc:${r.color};animation-delay:${Math.min(i, 10) * 45}ms">
-    <img src="${esc(t.thumb)}" alt="" loading="lazy">
+    <img src="${esc(t.thumb || silhouette(t))}" alt="" loading="lazy">
     <span class="m-rar">${r.name}</span>
-    <span class="m-ripe" data-ripe="${esc(t.id)}"${rp < 0.001 ? ' hidden' : ''}>+${fmtLeaves(rp)}</span>
+    ${t.price ? `<span class="m-flag">For trade · ${fmtLeaves(t.price)}</span>` : t.conflict ? '<span class="m-flag bad">Not registered</span>' : t.cloud === false && cloudOn() ? '<span class="m-flag">Syncing…</span>' : ''}
+    <span class="m-ripe" data-ripe="${esc(t.id)}"${rp < 1 ? ' hidden' : ''}>+${fmtLeaves(rp)}</span>
     <span class="m-info"><span class="m-name">${esc(t.common)}</span><br><span class="m-co2">${fmtKg(t.co2Year)} CO₂ a year</span></span>
   </button>`;
 }

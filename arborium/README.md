@@ -11,6 +11,7 @@ already taken on Google Play). The Android `namespace` and Java package stay `co
   release and then set the store-build switches in `www/js/config.js`:
   `exchange: false` (the Canopy Exchange is not open yet), `app: true` (hides Export, which needs a browser
   download) and `privacyUrl: 'https://sbonholo.github.io/ArboriumApp/privacy.html'`.
+  Keep `registry: false` until the privacy policy covers the shared registry.
 - iOS: `.github/workflows/arborium-ios.yml` (TestFlight, cloud signing, manual; build numbers start at run + 10,
   above the old app's builds). iPhone and iPad: the old app supported iPad, so updates must too.
 - Android: `.github/workflows/arborium-android.yml` (signed AAB, optional Play internal upload, manual)
@@ -27,5 +28,7 @@ already taken on Google Play). The Android `namespace` and Java package stay `co
   `Info.plist`; Android `CAMERA` and location in the manifest.
 - **Android Back:** `MainActivity` asks `window.arboriumBack()`, which closes the capture screen or an open card,
   then returns to the map; on the map the app goes to the background.
+- Sharing: `www/js/share.js` opens the system share sheet (Share and Filesystem plugins) from the welcome screen, the map,
+  a new catch and an open Tree Card. The picture never carries the place, position, date, steward name or token.
 - Phones are locked to portrait; tablets rotate.
 - Data stays on the device (IndexedDB). Network: OpenFreeMap tiles, Overpass and Nominatim (OpenStreetMap).

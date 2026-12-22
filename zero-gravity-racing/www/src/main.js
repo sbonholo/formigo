@@ -17,6 +17,7 @@ import { load, store, addTime } from './core/save.js';
 import { Hud, LAP_CHOICES } from './ui/hud.js';
 import { Board, boardKey } from './core/board.js';
 import { Friends, cleanCode } from './net/friends.js';
+import { shareGame, shareResult } from './ui/share.js';
 import { clamp, damp, fmtTime } from './core/util.js';
 
 const VERSION = '0.4.0';
@@ -110,6 +111,7 @@ async function boot() {
     startRace, pause, resume, restart: () => (G.mode === 'online' ? backToLobby() : startRace(G.mode)), quit: toMenu,
     friendsCreate, friendsJoin, friendsLeave, friendsStart,
     setSetting, setLook, sheetChanged,
+    shareGame, shareResult: (o) => shareResult(o, td.name, shipPhoto),
   }, input, td, board, save);
   input.onMenuKey = (k) => {
     if (k === 'pause') { if (G.state === 'paused' || G.onlinePaused) resume(); else if (G.state === 'race' || G.state === 'countdown') pause(); else if (hud.sheet && hud.sheet !== 'results') hud.close(); }
@@ -789,6 +791,35 @@ function onlineResults() {
 
 function render() {
   if (composer) composer.render(); else renderer.render(scene, camera);
+}
+
+// A clean picture of the player's ship on the track, for sharing. Drawn at the size that is asked for,
+// then the screen gets its own size and view back before the browser shows anything.
+function shipPhoto(ctx, w, h) {
+  const at = camera.position.clone(), q = camera.quaternion.clone(), fov = camera.fov, hidden = ships.slice(1).filter((s) => s.group.visible);
+  const blur = blurPass && blurPass.enabled;
+  try {
+    for (const s of hidden) s.group.visible = false;
+    trails.mesh.visible = streaks.lines.visible = false;
+    if (blurPass) blurPass.enabled = false;
+    renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+    if (composer) composer.setSize(w, h);
+    const p = sim.player;
+    td.frame(p.s, P, T, R, N);
+    camera.position.copy(shipPos).addScaledVector(T, -6.4).addScaledVector(R, 5.2).addScaledVector(N, 2.7);
+    camera.up.copy(N);
+    camera.lookAt(look.copy(shipPos).addScaledVector(N, 0.9).addScaledVector(T, -0.4));
+    camera.aspect = w / h; camera.fov = 50; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    render();
+    ctx.drawImage(canvas, 0, 0, w, h);
+  } finally {
+    for (const s of hidden) s.group.visible = true;
+    trails.mesh.visible = streaks.lines.visible = true;
+    if (blurPass) blurPass.enabled = blur;
+    camera.position.copy(at); camera.quaternion.copy(q); camera.fov = fov;
+    resize(); camera.updateMatrixWorld();
+    render();
+  }
 }
 
 let last = 0, pausedFrames = 0;

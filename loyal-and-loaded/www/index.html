@@ -19,7 +19,11 @@
     .wrap { max-width: 720px; }
     h1 { font-size: 56px; font-weight: 800; letter-spacing: 0.06em; color: #fff; text-shadow: 0 0 30px rgba(255,123,28,0.4); }
     h1 span { color: var(--accent); }
-    .sub { color: #9aa4ab; margin: 12px 0 36px; font-size: 17px; }
+    .sub { color: #9aa4ab; margin: 12px 0 0; font-size: 17px; }
+    .head { margin-bottom: 32px; }
+    #share-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; margin-top: 18px;
+      background: rgba(255,123,28,0.12); color: #ffa45f; border: 1px solid var(--accent); border-radius: 5px; font-family: inherit; font-size: 16px; font-weight: 800; letter-spacing: 0.08em; cursor: pointer; touch-action: manipulation; }
+    #share-btn:hover { background: rgba(255,123,28,0.22); color: #fff; }
     .cards { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
     a.card {
       display: block; width: 300px; text-decoration: none; color: inherit;
@@ -38,14 +42,24 @@
     .card.alt .play { background: #5ac8fa; }
     .note { margin-top: 34px; color: #6c757d; font-size: 13px; line-height: 1.6; }
     @media (pointer: coarse), (max-width: 640px) { .tag { font-size: 12px; } h1 { font-size: 40px; } body { padding: 24px 16px; } }
+    /* phones held sideways: title on the left, share on the right, so the game cards stay high */
+    @media (max-height: 480px) and (min-width: 540px) {
+      .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; margin-bottom: 18px; }
+      .sub { margin-top: 4px; font-size: 15px; } #share-btn { margin-top: 0; flex: none; }
+    }
     .note a { color: #9aa4ab; display: inline-block; min-height: 44px; line-height: 44px; padding: 0 6px; }
     .note kbd { background: #1c232a; border: 1px solid #2c353d; border-radius: 4px; padding: 1px 6px; color: #e8edf0; font-size: 12px; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>LOYAL <span>&amp; LOADED</span></h1>
-    <p class="sub">A tactical battle-royale FPS. Pick a version and play.</p>
+    <div class="head">
+      <div>
+        <h1>LOYAL <span>&amp; LOADED</span></h1>
+        <p class="sub">A tactical battle-royale FPS. Pick a version and play.</p>
+      </div>
+      <button id="share-btn">SHARE</button>
+    </div>
 
     <div class="cards">
       <a class="card" href="game3d/index.html">
@@ -69,5 +83,7 @@
     </p>
     <p class="note"><a href="privacy.html">Privacy</a> · <a href="support.html">Support</a> · © Arborium App LLC</p>
   </div>
+  <script src="shared/share-kit.js"></script>
+  <script src="shared/share.js"></script>
 </body>
 </html>

@@ -46,7 +46,7 @@ subtitle, keywords, description or screenshots.
 
 ## Releasing
 
-1. Copy `index.html` from `sbonholo/stud-rush` `main` to `www/index.html`.
+1. Copy `index.html` and `share-kit.js` from `sbonholo/stud-rush` `main` to `www/`.
 2. Run **Stud Rush iOS** (first run registers the bundle ID; the App Store Connect app record is created once by
    hand: Apps > + > New App, bundle `com.arborium.studrush`, SKU `studrush`).
 3. Run **Stud Rush Android** with *Upload* ticked: the build goes to internal testing as a draft (this worked for

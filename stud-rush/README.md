@@ -5,7 +5,7 @@ checkpoints, outclimb six rivals, buy upgrades and skins, rebirth for a permanen
 One web page (`www/index.html`, canvas, no libraries), packaged for iOS and Android with Capacitor.
 
 - **Source of truth for the game:** the private repo `sbonholo/stud-rush` (`index.html`, playtests, audit).
-  `www/index.html` here is a copy of that repo's `main`. Re-copy it before each release; do not edit it here.
+  `www/index.html` and `www/share-kit.js` here are copies from that repo's `main`. Re-copy them before each release; do not edit them here.
 - App ID / bundle ID: `com.arborium.studrush` (publisher Arborium App LLC)
 - iOS: `.github/workflows/stud-rush-ios.yml` (TestFlight, cloud signing, manual)
 - Android: `.github/workflows/stud-rush-android.yml` (signed AAB, optional Play internal upload, manual)
@@ -23,5 +23,6 @@ One web page (`www/index.html`, canvas, no libraries), packaged for iOS and Andr
 - **Saves:** key `sr.save` (plus `.bak`). In the app the save is mirrored to native storage
   (`@capacitor/preferences`) so it survives the system clearing web storage.
 - **Haptics:** `@capacitor/haptics`, behind the Vibration setting.
+- **Sharing:** `@capacitor/share` and `@capacitor/filesystem`, from the title screen, a record or first place, and a rebirth.
 - **Text zoom** is fixed at 100% on Android; the page handles its own sizes and safe areas.
 - No ads, no purchases, no analytics, no network requests.

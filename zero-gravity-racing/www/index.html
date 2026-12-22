@@ -51,6 +51,8 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .btn.primary { min-height: 58px; font-size: 19px; letter-spacing: .22em; color: #03101f; }
 .btn.primary::before { background: linear-gradient(100deg, #8fe4ff, var(--blue) 45%, #2f8dff); border-color: #c5f1ff; border-left-color: #fff; box-shadow: 0 0 26px rgba(62, 195, 255, .45); }
 .btn.primary:hover::before { background: linear-gradient(100deg, #c9f4ff, #6fd6ff 45%, #4aa0ff); }
+.btn.share { gap: 10px; min-height: 44px; padding: 0 18px; pointer-events: auto; }
+.btn.share .sharekit-ic { color: var(--blue); font-size: 16px; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
 .seg button { min-height: 44px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); background: var(--panel); }
 .seg button[aria-pressed="true"] { color: #03101f; background: var(--blue); border-color: #c5f1ff; }
@@ -65,6 +67,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .kicker { color: var(--blue); letter-spacing: .42em; font-size: 12px; font-weight: 700; }
 .brand h1 { margin: 6px 0 0; font-weight: 800; font-size: clamp(34px, 7.2vw, 78px); line-height: .92; letter-spacing: .02em; text-wrap: balance; text-shadow: 0 0 34px rgba(62, 195, 255, .35); }
 .brand h1 span { display: block; color: transparent; -webkit-text-stroke: 1.5px var(--blue); letter-spacing: .3em; font-size: .62em; margin-top: .14em; }
+.brand .btn.share { margin-top: 14px; }
 .menu-col { display: grid; gap: 9px; width: min(100%, 400px); }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .race-row { display: grid; grid-template-columns: 1fr; gap: 9px; }
@@ -188,6 +191,9 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; font: 500 14px var(--body); color: #cfdcf0; }
 .keys kbd { font: 700 12px var(--display); letter-spacing: .08em; border: 1px solid var(--line); padding: 3px 8px; background: rgba(20, 36, 66, .7); white-space: nowrap; }
 .big-place { font-size: clamp(40px, 9vw, 64px); font-weight: 800; line-height: 1; text-shadow: 0 0 30px rgba(62, 195, 255, .55); }
+.r-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.r-head .big-place { flex: 1; min-width: 0; }
+.r-head .btn.share { flex: none; }
 .big-place small { font-size: .32em; letter-spacing: .24em; color: var(--muted); display: block; margin-top: 6px; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
 .stat { border: 1px solid var(--line); padding: 8px 10px; }
@@ -262,6 +268,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
     <div class="kicker" id="trackKicker">ASTEROID HIGHWAY</div>
     <h1>ZERO GRAVITY<span>RACING</span></h1>
     <p class="blurb note" id="trackBlurb"></p>
+    <button class="btn share" id="mShare" hidden>Share this game</button>
   </div>
   <div class="menu-col">
     <div class="race-row"><button class="btn primary" id="mRace">Race</button><button class="btn friends" id="mFriends">Race friends</button></div>
@@ -363,7 +370,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
     <div class="actions"><button class="btn" data-close>Done</button></div>
   </div>
   <div class="card" id="pResults" hidden>
-    <div class="big-place num" id="rPlace"></div>
+    <div class="r-head"><div class="big-place num" id="rPlace"></div><button class="btn share" id="rShare" hidden></button></div>
     <div class="stats" id="rStats"></div>
     <div class="table num" id="rTable"></div>
     <div class="actions"><button class="btn primary" id="rAgain">Race again</button><button class="btn" id="rBoard">Leaderboard</button><button class="btn" id="rMenu">Menu</button></div>
@@ -373,6 +380,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 <div id="toast" role="alert" hidden></div>
 <div id="loading"><b>ZERO GRAVITY</b><div class="bar"><i></i></div><span id="loadTxt">Building the track</span></div>
 
+<script src="share-kit.js"></script>
 <script type="module" src="src/main.js"></script>
 <script>
 // If the game script cannot start at all, say so instead of showing a blank screen.

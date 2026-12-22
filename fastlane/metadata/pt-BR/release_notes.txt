@@ -1,5 +1,1 @@
-Atualização de acabamento. Mesmo jogo, mesmos saves.
-- Celulares pequenos: o botão Fechar a entrada não cobre mais o botão de energia
-- A chuva mostra uma mensagem em vez de duas
-- Voltar à tela inicial fecha qualquer menu aberto
-- Corrigida uma tradução que faltava
+Agora dá para compartilhar o Formigo com os amigos já na primeira tela e mostrar suas vitórias, folhas douradas, formigas novas e conquistas com uma foto do seu próprio ninho.

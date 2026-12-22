@@ -66,5 +66,7 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Stud Rush saves a picture of your climb to your photos when you choose Save Image while sharing.</string>
 </dict>
 </plist>
