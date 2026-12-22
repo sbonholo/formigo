@@ -13,6 +13,7 @@ window.__G={get S(){return S},set S(v){S=v},get N(){return N},get P(){return P},
 function serve(){
   return new Promise(res=>{
     const srv=http.createServer((req,rs)=>{
+      if(req.url==='/share-kit.js'){rs.writeHead(200,{'content-type':'text/javascript; charset=utf-8'});rs.end(fs.readFileSync(path.join(path.dirname(SRC),'share-kit.js')));return;}
       let html=fs.readFileSync(SRC,'utf8');
       if(req.url.startsWith('/hook')){
         const i=html.lastIndexOf('}\n</script>');
@@ -29,7 +30,7 @@ function serve(){
   });
 }
 const SIZES={p390:{width:390,height:844,dsf:2},p360:{width:360,height:740,dsf:2},t768:{width:768,height:1024,dsf:2},t1024:{width:1024,height:1366,dsf:1},store:{width:430,height:932,dsf:3},p320:{width:320,height:568,dsf:2}};
-async function launch(extra){return chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'].concat(extra||[])});}
+async function launch(extra){return chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:(process.env.CHROMIUM?['--no-sandbox','--disable-gpu','--headless=shell']:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']).concat(extra||[])});}
 async function open(browser,size,url,opts){
   opts=opts||{};const z=SIZES[size];
   const ctx=await browser.newContext({viewport:{width:z.width,height:z.height},deviceScaleFactor:z.dsf,isMobile:true,hasTouch:true});

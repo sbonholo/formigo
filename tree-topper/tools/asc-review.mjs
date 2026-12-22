@@ -182,6 +182,21 @@ if (build.attributes.usesNonExemptEncryption == null) {
   console.log(`build ${build.attributes.version} attached to ${wantVersion}`);
 }
 
+// 2b. "What's New" for an update, from <app>/fastlane/metadata/<locale>/release_notes.txt (NOTES_DIR). Apple refuses an update without it.
+if (env.NOTES_DIR) {
+  const { existsSync, readFileSync } = await import('node:fs');
+  const locs = await get(`/appStoreVersions/${ver.id}/appStoreVersionLocalizations?limit=50`);
+  const fallback = `${env.NOTES_DIR}/en-US/release_notes.txt`;
+  for (const l of locs.data) {
+    const own = `${env.NOTES_DIR}/${l.attributes.locale}/release_notes.txt`;
+    const f = existsSync(own) ? own : existsSync(fallback) ? fallback : null;
+    if (!f) fail(`no release notes for ${l.attributes.locale} in ${env.NOTES_DIR}`);
+    const r = await call('PATCH', `/appStoreVersionLocalizations/${l.id}`, { type: 'appStoreVersionLocalizations', id: l.id, attributes: { whatsNew: readFileSync(f, 'utf8').trim() } });
+    console.log(`what's new [${l.attributes.locale}] from ${f}: HTTP ${r.status} ${r.err}`);
+    if (!r.ok) fail('could not set the release notes');
+  }
+}
+
 // 3. Send. A rejected submission is resubmitted in place; a draft one is reused; otherwise a new one.
 const state = (id) => get(`/reviewSubmissions/${id}?include=items`).then((x) => x);
 const open = subs.data.filter((s) => s.attributes.platform === 'IOS' && ['UNRESOLVED_ISSUES', 'READY_FOR_REVIEW'].includes(s.attributes.state));

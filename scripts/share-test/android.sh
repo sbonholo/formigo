@@ -1,0 +1,21 @@
+#!/bin/bash
+# Boots an Android emulator, runs the test build twice and checks that the system share sheet opens and closes.
+#   android.sh <apk> <package> <out folder>
+set -u; APK=$1; PKG=$2; OUT=$3; mkdir -p "$OUT"; FAIL=0
+shot(){ adb exec-out screencap -p > "$OUT/$1.png"; }
+sheet(){ adb shell dumpsys activity activities | grep -E "ResumedActivity|topResumedActivity" | grep -qiE "chooser|resolver|intentresolver"; }
+adb install -r "$APK"
+for n in 1-link 2-picture; do
+  adb logcat -c; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  ok=0; for i in $(seq 1 45); do sleep 2; [ "$i" = 4 ] && shot "$n-a-first-screen"; if sheet; then ok=1; break; fi; done
+  sleep 3; shot "$n-b-sheet"
+  [ $ok = 1 ] && echo "PASS $n: share sheet opened" || { echo "FAIL $n: share sheet did not open"; FAIL=1; adb shell dumpsys activity activities | grep -E "ResumedActivity" ; }
+  adb shell input keyevent 4; sleep 4
+  if sheet; then adb shell input keyevent 4; sleep 3; fi
+  shot "$n-c-closed"
+  adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q "$PKG" && echo "PASS $n: back in the game" || { echo "FAIL $n: game not in front after closing"; FAIL=1; }
+  adb logcat -d | grep -oE "SHARETEST .*" | sed "s/^/  $n /" | head -20
+  adb logcat -d | grep -E "FATAL EXCEPTION|ANR in $PKG" && FAIL=1
+  adb shell am force-stop "$PKG"; sleep 2
+done
+exit $FAIL

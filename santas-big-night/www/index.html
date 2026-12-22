@@ -90,6 +90,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .mbtns button{background:rgba(26,39,88,.94)}
 .mbtns .big{background:var(--red)}
 .mbtns .soft{background:none}
+.share{display:flex;align-items:center;justify-content:center;gap:.5rem;border-color:var(--gold);color:var(--gold);font-weight:800}
 .steps{text-align:left;margin:.6rem 0 0;padding:0;list-style:none}
 .steps li{display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:.6rem;align-items:center;margin:.55rem 0;color:var(--mut);line-height:1.25}
 .steps img,.steps .st{width:2.6rem;height:2.6rem}
@@ -162,6 +163,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div id="ov" hidden></div>
 <div id="sa"></div>
 
+<script src="share-kit.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -424,6 +426,7 @@ function showMenu(){
   <div class="mbtns"><button class="big" data-a="play">${has?`Play Christmas ${cur()}`:'Play'}</button>
   <div class="two"><button data-a="map">Map ${STAR(1)} ${starsMain()}</button><button data-a="tree">My tree</button></div>
   <div class="two"><button data-a="mute">${soundLabel()}</button><button data-a="how">How to play</button></div>
+  <button class="share" data-a="share">${ShareKit.ICON} Share this game</button>
   ${has?'<button class="soft" data-a="new">Start over</button>':''}</div>`,'menu');
 }
 function showHow(first){
@@ -458,11 +461,11 @@ function showEnding(k){
   if(k===2){
     showTree(true);bar.hidden=true;
     showOv(`<h2>You did it!</h2><p>You won <b>every star</b>. The big star on your tree is shining!</p><p>Santa and the elves say <b>thank you</b>. Merry Christmas!</p>
-    <div class="btns"><button class="big" data-a="tree2">See my tree</button><button data-a="next2">Keep playing</button></div>`,'low');
+    <div class="btns"><button class="big" data-a="tree2">See my tree</button><button class="share" data-a="sharetree">${ShareKit.ICON} Share my tree</button><button data-a="next2">Keep playing</button></div>`,'low');
   }else{
     N=null;setView('menu');party(60);
     showOv(`<h2>12 Christmases!</h2><p>You brought presents to <b>every town</b> on the map.</p><p>Now get <b>3 stars</b> on each Christmas to light the big star on your tree.</p>
-    <div class="btns"><button class="big" data-a="next2">Keep playing</button><div class="two"><button data-a="map">Map</button><button data-a="tree">My tree</button></div></div>`);
+    <div class="btns"><button class="big" data-a="next2">Keep playing</button><button class="share" data-a="share12">${ShareKit.ICON} Share</button><div class="two"><button data-a="map">Map</button><button data-a="tree">My tree</button></div></div>`);
   }
 }
 
@@ -913,7 +916,8 @@ function endNight(win,why){
     <div class="facts"><div><span>Right toy</span><b>${n.matched}/${gifts}</b></div><div><span>Time left</span><b>${Math.max(0,Math.round(n.limit-n.t))} s</b></div><div><span>Cookies</span><b data-to="${n.ck+bonus}">+0</b></div></div>
     ${got?`<p class="got">${orn}<span><b>${got} new ${got>1?'ornaments':'ornament'}</b> for your tree!</span></p>`:''}
     <p>${st<3?(n.matched<gifts?'For 3 stars, bring every kid the right toy.':'For 3 stars, be a bit faster.'):'A perfect night! The elves cheer.'}</p>
-    <div class="btns"><button class="big" data-a="next">${n.end?'Next':`Play Christmas ${S.night}`}</button>${n.end?'':'<div class="two"><button data-a="tree">My tree</button><button data-a="map">Map</button></div>'}</div>`,'win');
+    <div class="btns"><button class="big" data-a="next">${n.end?'Next':`Play Christmas ${S.night}`}</button><button class="share" data-a="sharewin">${ShareKit.ICON} Share my ${st>1?st+' stars':'star'}</button>${n.end?'':'<div class="two"><button data-a="tree">My tree</button><button data-a="map">Map</button></div>'}</div>`,'win');
+    WON={c,st,cnt};
   }else{
     S.stock=JSON.parse(JSON.stringify(n.snap));S.phase='eve';save();sfx('lose');
     showOv(`<h2>${why==='empty'?'No more presents!':'The sun is up!'}</h2>
@@ -922,6 +926,22 @@ function endNight(win,why){
     <div class="btns"><button class="big" data-a="retry">Try again</button><button data-a="more">Build more toys (8 more days)</button><button data-a="menu">Menu</button></div>`);
   }
 }
+
+/* ---------- sharing: the phone's own share sheet, with a picture of the result ---------- */
+let WON=null; /* the last win: which Christmas, stars, houses */
+ShareKit.init({title:"Santa's Big Night",url:'https://sbonholo.github.io/ArboriumApp/get/santas-big-night/',lang:'en',toast:t=>toast(t),family:FONT});
+function shareCard(big,st,line){
+  return ShareKit.card({bg:['#08102b','#23397c'],accent:'#ffc94a',muted:'#c9d6f7',family:FONT,artH:800,title:"Santa's Big Night",big,line,draw(c,w,h){
+    const r=rng(77);c.fillStyle='#fff';for(let i=0;i<90;i++){c.globalAlpha=.35+.6*r();const q=2+4*r();c.fillRect(r()*w,r()*h*.8,q,q);}c.globalAlpha=1;
+    glow(c,WGLOW,820,230,330);c.fillStyle='#fff6d8';c.beginPath();c.arc(820,230,110,0,7);c.fill();
+    c.save();c.translate(650,360);c.scale(1.75,1.75);drawSleigh(c,0,0,-.08,1.3,false,true);c.restore();
+    c.fillStyle='#e9f0fb';c.beginPath();c.moveTo(0,h);c.quadraticCurveTo(w*.3,h-90,w*.6,h-30);c.quadraticCurveTo(w*.85,h,w,h-50);c.lineTo(w,h+20);c.lineTo(0,h+20);c.fill();
+    drawSnowman(c,150,h-20,150,1.2,true);
+    for(let i=0;i<3;i++){const x=w/2+(i-1)*190,y=600-(i===1?26:0);c.fillStyle=i<st?'#ffc94a':'#3a4778';starPath(c,x,y,i===1?98:82,i===1?42:35);c.fill();}
+  }});
+}
+function shareWin(){const w=WON;if(!w)return;
+  ShareKit.share({text:`I won ${w.st} of 3 stars on Christmas ${w.c} in Santa's Big Night! Can you beat me?`,image:shareCard(`Christmas ${w.c}`,w.st,`${w.st} of 3 stars. All ${w.cnt} houses got a present!`),name:'santas-big-night'});}
 
 /* ---------- my tree: every star is an ornament ---------- */
 const ORN_N=MAIN*3,GOALS=[6,12,24,36]; /* lights, presents, toy train, the big star */
@@ -1095,6 +1115,10 @@ function act(a,b){
   else if(a==='next2')startWorkshop();
   else if(a==='resume')resume();
   else if(a==='menu')showMenu();
+  else if(a==='share')ShareKit.share({text:"Fly Santa's sleigh and bring a present to every house! Play Santa's Big Night with me."});
+  else if(a==='sharewin')shareWin();
+  else if(a==='share12')ShareKit.share({text:"I brought presents to all 12 towns in Santa's Big Night! Can you?",image:shareCard('12 Christmases!',3,'Presents for every town on the map'),name:'santas-big-night'});
+  else if(a==='sharetree')ShareKit.share({text:"I won every star in Santa's Big Night! Can you light the big star too?",image:shareCard('Every star won!',3,`${starsMain()} of ${ORN_N} stars. My tree is full!`),name:'santas-big-night'});
   else if(a==='shop')showShop();
   else if(a==='up')buy(b.dataset.u);
   else if(a==='close'){hideOv();updatePanel();last=performance.now();}

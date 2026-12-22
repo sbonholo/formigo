@@ -22,6 +22,9 @@ on:
         description: "submit only: pull a version that is still Waiting for Review and send this build instead"
         type: boolean
         default: false
+      notes_dir:
+        description: "submit only: folder with <locale>/release_notes.txt for What's New, e.g. santas-big-night/fastlane/metadata"
+        default: ""
 concurrency:
   group: asc-review-${{ inputs.bundle_id }}
   cancel-in-progress: false
@@ -39,5 +42,6 @@ jobs:
           MODE: ${{ inputs.mode }}
           VERSION: ${{ inputs.version }}
           BUILD: ${{ inputs.build }}
+          NOTES_DIR: ${{ inputs.notes_dir }}
           REPLACE: ${{ inputs.replace && 'replace' || '' }}
         run: node tree-topper/tools/asc-review.mjs "$BUNDLE" "$MODE" "$VERSION" "$BUILD" "$REPLACE"
