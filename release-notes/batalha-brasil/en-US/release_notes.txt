@@ -1,0 +1,5 @@
+Version 1.2.0 — bring your friends:
+• A SHARE button (COMPARTILHAR) right on the first screen
+• Won a fight? One tap sends your K.O. poster with your points
+• Win streaks and a finished campaign turn into a challenge for your friends
+• The link opens the right store on your friend's phone

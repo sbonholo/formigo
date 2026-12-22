@@ -1,0 +1,5 @@
+Versão 1.2.0 — chame os amigos:
+• Botão COMPARTILHAR já na tela inicial: mande o jogo para quem quiser
+• Ganhou a luta? Um toque manda o cartaz do seu K.O. com os pontos
+• Sequência de vitórias e campanha zerada também viram desafio para os amigos
+• O link abre direto na loja do celular de quem recebe
