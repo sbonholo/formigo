@@ -1,0 +1,15 @@
+About the app (answers to the Guideline 2.1 questions)
+
+Purpose and audience: Not Fair! Sibling Split (Meio a Meio in Portuguese) is a single-player casual game for a general audience. The player swipes to cut a food item exactly in half for two cartoon siblings, who react to how fair the split is. It has a daily challenge of five cuts and an endless mode.
+
+What makes it different: the two siblings are the game. Each cut is judged by their reactions, with flat 2D food art, irregular shapes, a spinning round, a round cut from memory with the lights out, and seasonal menus.
+
+Setup and access: No account, sign-in or setup. Launch the app, tap Daily challenge, drag across the food from edge to edge and let go. Sound and language (English, Portuguese) are the two buttons at the top right.
+
+Challenge a friend: opens the system share sheet with a text and a web link. The link holds only the challenge number and the split percentages. It has no personal data, and it opens the same game on our website.
+
+External services: None. The app runs fully offline. No servers, analytics, ads, payment processors, AI services or third-party SDKs. No data collected.
+
+Third-party material: Fonts Titan One and Fredoka (SIL Open Font License). All other art, sound and code are original and owned by Arborium App LLC.
+
+In-App Purchase: None. No user-generated content and no accounts, so account deletion and content reporting do not apply.

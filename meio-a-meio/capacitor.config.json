@@ -1,0 +1,29 @@
+{
+  "appId": "com.arborium.meioameio",
+  "appName": "Not Fair!",
+  "webDir": "www",
+  "backgroundColor": "#ffc22e",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#ffc22e"
+  },
+  "android": {
+    "backgroundColor": "#ffc22e",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "launchAutoHide": true,
+      "backgroundColor": "#ffc22e",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "LIGHT",
+      "backgroundColor": "#00000000"
+    }
+  }
+}
