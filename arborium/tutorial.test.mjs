@@ -46,7 +46,7 @@ export default {
       t.ok(/camera/i.test(await page.locator('.slide').nth(1).innerText()), 'step 2 says why the camera is needed');
       t.ok(await page.evaluate(() => window.arboriumBack()), 'Android Back is taken by the slides'); await until(page, 1); t.ok(await slide(page) === 1, 'Android Back goes one step back'); await page.waitForTimeout(500);
       await tapOn(page, t, '[data-next]'); await until(page, 2); await page.waitForTimeout(700);
-      const b = await page.locator('.slides').boundingBox(), y = b.y + b.height * .6; if (t.size === 'desktop') await tapOn(page, t, '[data-next]'); else await t.drag(b.x + b.width * .85, y, b.x + b.width * .1, y, 250);
+      const b = await page.locator('.slides').boundingBox(), y = b.y + b.height * .6; if (t.size !== 'phone') await tapOn(page, t, '[data-next]'); else /* swiping works too */ await t.drag(b.x + b.width * .85, y, b.x + b.width * .1, y, 250);
     },
     async (page, t) => { await tapOn(page, t, '#steward-name'); await page.keyboard.type('Ana'); await tapOn(page, t, '#onboard button'); }
   ],

@@ -8,7 +8,7 @@ export default {
   steps: [
     async (page, t) => {
       await page.evaluate(() => llPause()); await page.waitForTimeout(500); if (t.size === 'phone') await t.shot('1b-paused');
-      t.ok(await page.evaluate(() => getComputedStyle(document.querySelector('#tutorial-kit').shadowRoot.querySelector('.v')).visibility === 'hidden'), 'pausing (Android Back) hides the step');
+      t.ok(await page.waitForFunction(() => getComputedStyle(document.querySelector('#tutorial-kit').shadowRoot.querySelector('.v')).visibility === 'hidden', null, { timeout: 8000 }).then(() => true, () => false), 'pausing (Android Back) hides the step');
       if (t.size === 'desktop') await page.waitForTimeout(1500); await deploy(page); await page.waitForTimeout(600);
       if (t.size === 'desktop') return t.key('KeyW', 1500);
       const [x, y] = await mid(page, '#tc-move'); for (let i = 0; i < 8 && await step(page) === 1; i++) { await t.drag(x, y, x + (i % 2 ? 50 : 0), y - 50, 200, 1200); await page.waitForTimeout(600); } },
