@@ -1,0 +1,28 @@
+# Plays one game's first-play tutorial in a real browser and keeps a picture of every step.
+# Test only: no secrets, no uploads to any store, nothing is published.
+name: Tutorial test
+on:
+  workflow_dispatch:
+    inputs:
+      test: { description: "Test file, for example santas-big-night/tutorial.test.mjs", required: true }
+      repo: { description: "Public repository that holds the game (empty = this one)", default: "" }
+      branch: { description: "Branch of that repository", default: "tutorial-3-steps" }
+permissions: { contents: read }
+run-name: "Tutorial test: ${{ inputs.repo }} ${{ inputs.test }}"
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: tutorial-3-steps, path: kit }
+      - uses: actions/checkout@v5
+        with: { repository: "${{ inputs.repo || github.repository }}", ref: "${{ inputs.branch }}", path: game }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: cd kit/scripts/tutorial-test && npm init -y >/dev/null && npm i --no-audit --no-fund playwright@1.60.0 && npx playwright install --with-deps chromium >/dev/null
+      - env: { TEST: "${{ inputs.test }}" }
+        run: node kit/scripts/tutorial-test/run.mjs game "$TEST" shots
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with: { name: shots, path: shots, retention-days: 7 }

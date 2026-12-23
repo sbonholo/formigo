@@ -164,6 +164,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div id="sa"></div>
 
 <script src="share-kit.js"></script>
+<script src="tutorial-kit.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -429,13 +430,13 @@ function showMenu(){
   <button class="share" data-a="share">${ShareKit.ICON} Share this game</button>
   ${has?'<button class="soft" data-a="new">Start over</button>':''}</div>`,'menu');
 }
-function showHow(first){
+function showHow(){
   showOv(`<h2>How to play</h2><ul class="steps">
   <li><img src="${URLS.teddy}" alt=""><span><b>Build toys</b>Tap + to give an elf a job. Tap a bench to help.</span></li>
   <li><img src="${URLS.chimney}" alt=""><span><b>Drop presents</b>Drag to fly. Fly over a chimney.</span></li>
   <li><img src="${URLS.window}" alt=""><span><b>Shh!</b>Light on? A kid is awake. Wait!</span></li>
-  <li>${STAR(1)}<span><b>Win stars</b>Stars give you ornaments for your tree.</span></li></ul>
-  <div class="btns"><button class="big" data-a="${first?'howgo':'menu'}">${first?"Let's go!":'OK'}</button></div>`);
+  </ul>
+  <div class="btns"><button class="big" data-a="menu">OK</button></div>`);
 }
 function showMap(){
   N=null;setView('menu');
@@ -449,12 +450,24 @@ function showMap(){
 }
 function goTo(n){
   n=clamp(Math.floor(n)||1,1,S.night);
-  if(n===cur()){S.tipWs?resumeGame():showHow(true);return;}
+  if(n===cur()){playNow();return;}
   S.play=n;S.wsT=0;S.phase='workshop';startWorkshop();
 }
 function askNew(){
   showOv(`<h2>Start over?</h2><p>You will lose <b>all</b> your stars, cookies and ornaments.</p>
   <div class="btns"><button class="big" data-a="menu">No, keep my game</button><button class="danger" data-a="new2">Yes, start over</button></div>`);
+}
+/* ---------- first-play tutorial: three things to do, while playing ---------- */
+let helps=0;
+TutorialKit.init({key:'pedro-santas-big-night-tutorial',lang:'en',sfx:k=>sfx(k==='done'?'cheer':'star'),
+  theme:{font:FONT,bg:'#1a2758',ink:'#fff7ea',accent:'#ffc94a',on:'#2a1a00',line:'2px solid #2c3c78',radius:'20px'}});
+function playNow(){
+  const isNew=TutorialKit.isNew(S.tipWs);
+  if(isNew&&!TutorialKit.active())TutorialKit.run([
+    {text:'Tap + to give an elf a job.',at:'#panel button[data-a="plus"]',ready:()=>view==='workshop'&&ov.hidden,done:()=>idleElves()<S.elves},
+    {text:'Tap the bench to help them build.',at:()=>{const g=stationGeom()[0],c=cv.getBoundingClientRect();return{x:c.left+g.x,y:c.top+g.y-g.bh*.4,w:0,h:0};},ready:()=>view==='workshop'&&ov.hidden,done:()=>helps>=3},
+    {text:'Drag to fly. Stop over a chimney to drop a present!',at:()=>({x:W/2,y:H*.74,w:0,h:0}),gesture:'drag',wait:25,ready:()=>view==='night'&&ov.hidden,done:()=>!!N&&N.delivered>0}]);
+  resumeGame();
 }
 function resumeGame(){if(S.phase==='eve'||S.wsT>=DAYS*DAYLEN)showEve(0);else startWorkshop();}
 function showEnding(k){
@@ -480,7 +493,7 @@ function startWorkshop(){
   for(const k in S.assign)if(!P.types.find(t=>t.id===k))S.assign[k]=0;
   let over=-idleElves();for(const t of P.types.slice().reverse()){while(over>0&&S.assign[t.id]>0){S.assign[t.id]--;over--;}}
   hideOv();renderPanel();setView('workshop');save();
-  wsTip=S.tipWs?0:8;S.tipWs=true;ckShown=S.cookies;last=performance.now();
+  wsTip=S.tipWs||TutorialKit.active()?0:8;S.tipWs=true;ckShown=S.cookies;last=performance.now();
 }
 function renderPanel(){
   const rows=P.types.map(t=>`<div class="row"><img src="${URLS[t.id]}" alt=""><div class="nm">${t.name}<small id="n-${t.id}"></small></div><button data-a="minus" data-t="${t.id}" aria-label="Take an elf off the ${t.name}">&minus;</button><b id="e-${t.id}"></b><button data-a="plus" data-t="${t.id}" aria-label="Put an elf on the ${t.name}">+</button></div>`).join('');
@@ -550,7 +563,7 @@ function stationGeom(){const n=P.types.length,wallH=wallHt(),bw=Math.min((H>600*
 function helpStation(x,y){
   const g=stationGeom().find(g=>Math.abs(x-g.x)<g.bw/2+12*U&&y>g.y-g.bh*2.2&&y<g.y+g.bh*1.6);
   if(!g)return;
-  prog[g.t.id]=(prog[g.t.id]||0)+.14;stFlash[g.t.id]=1;sfx('tap');
+  helps++;prog[g.t.id]=(prog[g.t.id]||0)+.14;stFlash[g.t.id]=1;sfx('tap');
   for(let i=0;i<5;i++)wp.push({x,y,vx:(Math.random()-.5)*90*U,vy:(-40-Math.random()*60)*U,life:.7,col:'#ffc94a',s:2.5*U});
   const si=P.types.indexOf(g.t);while(prog[g.t.id]>=1){prog[g.t.id]-=1;made(g.t.id,si);}
 }
@@ -682,7 +695,7 @@ function buildNight(){
   const limit=22+p.gifts*2.4+S.up.lantern*6+Math.max(0,5-n0)*4; /* the first four nights are a little longer, for new pilots */
   N={p,cell,cols,rows,M,ww,wh,houses,trees,dots,lamps,pond,clouds,snowmen,aur,limit,t:0,over:false,win:false,winT:0,end:0,
      s:{x:M*.55,y:M*.55,vx:0,vy:0,ang:Math.atan2(wh/2-M*.55,ww/2-M*.55),boost:0,cd:0},
-     cam:{x:M*.55,y:M*.55},np:[],drops:[],puffs:[],rings:[],pops:[],delivered:0,matched:0,ck:0,snap:JSON.parse(JSON.stringify(S.stock)),emptyT:0,tip:S.tipNight?0:7,sunWarn:false,zoom:1,target:null,storm:false,inAur:false};
+     cam:{x:M*.55,y:M*.55},np:[],drops:[],puffs:[],rings:[],pops:[],delivered:0,matched:0,ck:0,snap:JSON.parse(JSON.stringify(S.stock)),emptyT:0,tip:S.tipNight||TutorialKit.active()?0:7,sunWarn:false,zoom:1,target:null,storm:false,inAur:false};
   S.tipNight=true;if(f.snowmen)S.seen.snowman=1;if(f.aurora)S.seen.aurora=1;if(f.twins)S.seen.twins=1;
 }
 function startNight(){
@@ -1099,15 +1112,14 @@ function pause(){
 function resume(){if(!paused)return;paused=false;hideOv();loop();}
 function act(a,b){
   const t=b.dataset.t;
-  if(a==='play'){S.tipWs?resumeGame():showHow(true);}
-  else if(a==='howgo')resumeGame();
-  else if(a==='how')showHow(false);
+  if(a==='play')playNow();
+  else if(a==='how')showHow();
   else if(a==='map')showMap();
   else if(a==='tree')showTree(false);
   else if(a==='tree2'){hideOv();bar.hidden=false;resize();}
   else if(a==='go')goTo(+b.dataset.n);
   else if(a==='new')askNew();
-  else if(a==='new2'){const m=S.mute;S=fresh();S.mute=m;save();showMenu();}
+  else if(a==='new2'){const m=S.mute;S=fresh();S.mute=m;S.tipWs=true;save();showMenu();}
   else if(a==='mute'){S.mute=!S.mute;save();b.textContent=soundLabel();}
   else if(a==='fly2'||a==='retry')startNight();
   else if(a==='more'){S.wsT=DAYS*DAYLEN-8*DAYLEN;startWorkshop();}
