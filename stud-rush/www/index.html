@@ -1732,6 +1732,8 @@
             pt: "Aperte Espaço para subir. Aperte de novo no ar para ir mais alto!",
             es: "Pulsa Espacio para subir. ¡Pulsa otra vez en el aire para llegar más alto!",
           },
+          /* the kit's own Skip says "Pular" / "Saltar", the very words on this game's JUMP button */
+          tutSkip: { en: "Skip", pt: "Fechar", es: "Cerrar" },
           tutBank: {
             en: "Climb to the checkpoint before the magma! It saves your studs.",
             pt: "Suba até o checkpoint antes do magma! Ele guarda seus studs.",
@@ -3065,6 +3067,8 @@
                 return ($("tJump").offsetHeight || 88) + 34;
               },
               ready: function () {
+                var skip = document.getElementById("tutorial-kit").shadowRoot.querySelector("button.s");
+                if (skip && skip.textContent !== tr("tutSkip")) skip.textContent = tr("tutSkip");
                 return mode === "play" && !paused && !shopOpen && !setOpen && !!P && !P.dead;
               },
               done: done,
@@ -4055,7 +4059,8 @@
             updPlayer(dt);
             if (mode === "play") updTips(dt);
           }
-          for (var i = 0; i < rivals.length; i++) updRival(rivals[i], dt);
+          /* the rivals wait on the ground until a new player has tried to run */
+          if (mode !== "play" || tutStep() !== 1) for (var i = 0; i < rivals.length; i++) updRival(rivals[i], dt);
           updItems(dt);
           updEmbers(dt);
           updWaves(dt);
