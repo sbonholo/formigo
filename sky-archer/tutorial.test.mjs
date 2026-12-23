@@ -40,5 +40,5 @@ export default {
     if (await page.evaluate(() => __S().shop)) { await t.shot('5-shop'); await page.locator('#nextB').click(); await page.waitForTimeout(500); t.ok(await page.evaluate(() => __S().story), 'the story comes after the first win'); await t.shot('5b-story'); await page.locator('#stSkip').click(); await page.waitForTimeout(500); t.ok(await page.evaluate(() => __S().state === 'fight' && __S().level === 2 && !TutorialKit.active()), 'then the second fight starts'); }
     else t.log('lost the first fight, story not checked');
   },
-  replay: async page => { await page.locator('#helpB').click(); await page.locator('#learnB').click(); },
+  replay: async (page, t) => { await page.locator('#helpB').click(); await t.shot('6a-help'); await page.locator('#learnB').click(); },
 };

@@ -30,5 +30,5 @@ export default {
   },
   walkAll: true,
   startReturning: async page => { const c = page.locator('#continue'); if (await c.isVisible()) await c.click(); else await start(page); },
-  replay: async page => { await start(page); await page.waitForTimeout(500); await page.locator('#pauseBtn').click(); await page.waitForTimeout(400); await page.locator('#learnBtn').click(); },
+  replay: async (page, t) => { await start(page); await page.waitForTimeout(500); await page.locator('#pauseBtn').click(); await page.waitForTimeout(400); await t.shot('6a-pause'); await page.locator('#learnBtn').click(); },
 };
