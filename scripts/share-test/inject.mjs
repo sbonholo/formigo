@@ -25,7 +25,7 @@ const more = file.replace(/index\.html$/, 'game3d/index.html'); /* Loyal & Loade
 for (const f of tut && more !== file && fs.existsSync(more) ? [file, more] : [file]) {
   s = fs.readFileSync(f, 'utf8'); const i = s.toLowerCase().lastIndexOf('</body>');
   s = i < 0 ? s + code : s.slice(0, i) + code + s.slice(i);
-  /* this test branch only: no WebGL, the simulator has no graphics chip and the map stalls the whole machine */
-  s = s.replace(/<head[^>]*>/i, m => m + `<script>(function(){var g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k){return /webgl/.test(k)?null:g.apply(this,arguments)}})()</script>`);
+  /* this test branch only: no map library, the simulator has no graphics chip and the map stalls the whole machine */
+  s = s.replace(/<head[^>]*>/i, m => m + `<script>Object.defineProperty(window,'maplibregl',{get:function(){},set:function(){},configurable:false})</script>`);
   fs.writeFileSync(f, s); console.log('test script added to', f);
 }
