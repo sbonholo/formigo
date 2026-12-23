@@ -4339,11 +4339,11 @@ function learn(again){
   let ready=()=>De==="play"&&!ts&&!Ee,from=null,ran=0,
     landed=ok=>{let on;return()=>{if(on===undefined)on=ie?xe:null;return ready()&&ie&&!!xe&&xe!==on&&ok(xe)}};
   TutorialKit.run([
-    {text:Ps?"Drag this side to run to the presents.":"Press W A S D or the arrow keys to run.",side:"top",gap:76,gesture:"swipeup",ready,
+    {text:Ps?"Drag this side to run to the presents.":"Press W A S D or the arrow keys to run.",side:"top",gap:94,gesture:"swipeup",ready,
       at:()=>Ps&&en.id===null?{x:innerWidth*.24,y:innerHeight*.7,w:0,h:0}:null,
       done:()=>{if(from&&ready())ran+=Math.hypot(U.x-from.x,U.z-from.z);from={x:U.x,z:U.z};return ran>1.1}},
-    {text:Ps?"Run and tap Jump to hop on the present.":"Run and press Space to hop on the present.",at:Ps?"#jumpBtn":null,side:"top",gap:76,wait:25,ready,done:landed(()=>!0)},
-    {text:"Keep hopping up, all the way to the star!",side:"top",gap:76,wait:25,ready,done:landed(p=>p.type!=="box")}],{replay:again});
+    {text:Ps?"Run and tap Jump to hop on the present.":"Run and press Space to hop on the present.",at:Ps?"#jumpBtn":null,side:"top",gap:94,wait:25,ready,done:landed(()=>!0)},
+    {text:"Keep hopping up, all the way to the star!",side:"top",gap:94,wait:25,ready,done:landed(p=>p.type!=="box")}],{replay:again});
   point();
 }
 function point(){

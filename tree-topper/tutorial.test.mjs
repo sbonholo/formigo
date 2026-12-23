@@ -23,10 +23,12 @@ export default {
   name: 'Tree Topper', root: 'tree-topper/www', orient: 'portrait', wait: 60000, settle: 4000, start,
   steps: [1, 2, 3].map(n => (page, t) => climb(page, t, async () => (await step(page)) !== n)),
   saves: { 'pedro-tree-topper-v1': { cp: 12, got: [0, 1, 2, 4], time: 96.4, best: 0, wins: 1, diff: 'normal', bests: { normal: 171.2 }, bank: 34, owned: ['classic'], outfit: 'classic', runDiff: 'normal', stats: { jumps: 140, wins: 1 }, badges: ['star1', 'win1'], maxWon: 1, won1: true, fast: true } },
-  patch: { 'index.html': s => s.replace('Yi=i?1:', 'Yi=i?.45:' /* fewer pixels for the software drawing */).replace('location.hash==="#debug"&&', 'window.__T=()=>{let p=xe===Ue[0]?Ue[1]:xe===Ue[1]?Ue[2]:xe?xe:(U.y<1.3||ie?Ue[0]:__T.p||Ue[0]);__T.p=p;return{x:U.x,y:U.y,z:U.z,yaw:Oe,ground:ie,state:De,paused:ts,two:Ee,to:{x:p.c.x,z:p.c.z,top:p.c.y+(p.hh||p.r)}}};location.hash==="#debug"&&') },
+  patch: { 'index.html': s => s.replace('Yi=i?1:', 'Yi=i?.6:').replace('else Fr.render()', 'else (window.__f=(window.__f||0)+1)%20||Fr.render()') /* software drawing takes a second per picture: draw every 20th, so the game itself runs at normal speed */
+    .replace('location.hash==="#debug"&&', 'window.__T=()=>{let p=xe===Ue[0]?Ue[1]:xe===Ue[1]?Ue[2]:xe?xe:(U.y<1.3||ie?Ue[0]:__T.p||Ue[0]);__T.p=p;return{x:U.x,y:U.y,z:U.z,yaw:Oe,ground:ie,state:De,paused:ts,two:Ee,to:{x:p.c.x,z:p.c.z,top:p.c.y+(p.hh||p.r)}}};location.hash==="#debug"&&') },
   after: async (page, t) => {
     t.ok(await page.evaluate(() => __T().state === 'play' && !__T().paused), 'the climb goes on'); await t.shot('5-climb');
   },
+  walkAll: true,
   startReturning: async page => { const c = page.locator('#continue'); if (await c.isVisible()) await c.click(); else await start(page); },
   replay: async page => { await start(page); await page.waitForTimeout(500); await page.locator('#pauseBtn').click(); await page.waitForTimeout(400); await page.locator('#learnBtn').click(); },
 };
