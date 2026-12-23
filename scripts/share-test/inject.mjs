@@ -9,7 +9,7 @@ const tut = /^TUTORIAL(?::(.+))?$/.exec(sel);
 const code = tut ? `<script>(function(){
 var log=function(m){console.log('SHARETEST '+m)};window.addEventListener('error',function(e){log('PAGEERROR '+(e.message||''))});
 var a=Date.now(),on=0,step=-1;setInterval(function(){try{
- if(!on&&Date.now()-a>4000){on=1;log('LAUNCH native '+!!(window.Capacitor&&Capacitor.isNativePlatform()));${pre}}
+ if(!on&&Date.now()-a>4000){log('LAUNCH native '+!!(window.Capacitor&&Capacitor.isNativePlatform()));${pre};on=1}
  var css=${JSON.stringify(tut[1] || '')},n=0;if(css){var e=document.querySelector(css);n=e&&e.getBoundingClientRect().width>0?1:0}else if(window.TutorialKit){var v=document.querySelector('#tutorial-kit');v=v&&v.shadowRoot.querySelector('.v');n=v&&getComputedStyle(v).visibility==='visible'?TutorialKit.step():0}
  if(n&&n!==step){step=n;log('TUTORIAL step '+n+' on screen')}}catch(e){log('PRE '+e.message)}},700)})()</script>` : `<script>(function(){
 var log=function(m){console.log('SHARETEST '+m)},n=0;try{n=+(localStorage.getItem('__st')||0);localStorage.setItem('__st',n+1)}catch(e){}
