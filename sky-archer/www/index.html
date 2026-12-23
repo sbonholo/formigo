@@ -1484,10 +1484,10 @@ function played(){for(let i=1;i<=SLOTS_N;i++){const d=i===slot?save:lsGet(SK(i))
 function tutStart(replay){
  if(!replay&&!TutorialKit.isNew(played()))return;
  const ready=()=>state==='fight'&&!paused&&!player.dead&&world!=='duel'&&OVS.every(o=>$(o).hidden),more=k=>{let n=-1;return()=>{if(n<0)n=did[k];return did[k]>n}};
- TutorialKit.run([
-  {text:'Drag back anywhere, like pulling a bow.',side:'top',gap:58,ready,done:()=>!!drag&&drag.pw>.35},
-  {text:'Point the dots at the archer, then let go!',side:'top',gap:58,wait:25,ready,done:more('hits')},
-  {text:TOUCH?'Now they shoot back! Tap Jump to dodge.':'Now they shoot back! Press Space to jump.',at:'#jumpB',side:'top',gap:58,ready,done:more('jumps')}],{replay});
+ const gap=chh>700?86:58;TutorialKit.run([
+  {text:'Drag back anywhere, like pulling a bow.',side:'top',gap,ready,done:()=>!!drag&&drag.pw>.35},
+  {text:'Point the dots at the archer, then let go!',side:'top',gap,wait:25,ready,done:more('hits')},
+  {text:TOUCH?'Now they shoot back! Tap Jump to dodge.':'Now they shoot back! Press Space to jump.',at:'#jumpB',side:'top',gap,ready,done:more('jumps')}],{replay});
 }
 const tutHold=()=>TutorialKit.active()&&TutorialKit.step()<3;
 function tutUpd(dt){if(!tutHold()){tut=null;return}if(!tut)tut={t:0,pw:0,ang:0};

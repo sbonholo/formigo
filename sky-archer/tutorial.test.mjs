@@ -29,7 +29,7 @@ export default {
   ],
   saves: { 'pedro-sky-archer-v1-active': 1, 'pedro-sky-archer-v1-slot1': { level: 6, best: 6, coins: 420, up: { dmg: 2, rate: 1 }, bows: [0, 1], bow: 1, seen: { start: 1, tut: 1 }, stats: { heads: 9, kills: 11, dailies: 0 } } },
   patch: { 'index.html': s => s.replace('/* ---------- special arrows ---------- */', "window.__S=()=>({state,paused,level:save.level,story:!$('ovStory').hidden,shop:!$('ovShop').hidden,ready:player.rl<=0,foeShots:window.__foe||0,aim:()=>{const e=enemies.find(q=>!q.dead);return e?aimAt(player,e.x,e.y-40*e.big,PS.speed):-.3}});\n/* */")
-    .replace("e.aiming=true;e.draw=0;gapT=ES.gap+.7", "window.__foe=(window.__foe||0)+1;e.aiming=true;e.draw=0;gapT=ES.gap+.7") },
+    .replace("e.aiming=true;e.draw=0;gapT=ES.gap+.7", "window.__foe=(window.__foe||0)+(TutorialKit.active()&&TutorialKit.step()<3?1:0);e.aiming=true;e.draw=0;gapT=ES.gap+.7") },
   after: async (page, t) => {
     t.ok(await page.evaluate(() => __S().state === 'fight' && !__S().paused), 'the fight goes on');
     if (t.size !== 'phone') return;
