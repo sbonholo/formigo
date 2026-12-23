@@ -7,7 +7,7 @@ shot(){ adb exec-out screencap -p > "$OUT/$1.png"; }
 sheet(){ adb shell dumpsys activity activities | grep -E "ResumedActivity|topResumedActivity" | grep -qiE "chooser|resolver|intentresolver"; }
 for t in 1 2 3; do timeout 150 "$(type -P adb)" install -r "$APK" && break; [ $t = 3 ] && exit 1; timeout 20 "$(type -P adb)" kill-server; sleep 5; done
 adb shell settings put secure immersive_mode_confirmations confirmed # no system tip over full-screen games
-for n in 1-link 2-picture; do
+for n in ${LAUNCHES:-1-link 2-picture}; do
   adb logcat -c; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
   ok=0; for i in $(seq 1 45); do sleep 2; [ "$i" = 4 ] && shot "$n-a-first-screen"; if sheet; then ok=1; break; fi; done
   sleep 3; shot "$n-b-sheet"
