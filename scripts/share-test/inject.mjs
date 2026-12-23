@@ -21,6 +21,9 @@ wait(function(){return window.ShareKit&&window.Capacitor},40000,function(){log('
  if(n%2===0)wait(function(){var b=document.querySelector(${JSON.stringify(sel)});if(!b)return null;var r=b.getBoundingClientRect(),el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.width>0&&el&&(b===el||b.contains(el))?b:null},40000,function(b){setTimeout(function(){log('TAP '+b.textContent.trim().slice(0,40));b.click()},1500)});
  else setTimeout(function(){ShareKit.share({text:'Picture test',image:ShareKit.card({title:document.title.slice(0,24),big:'1,234',line:'Picture sharing test'}),name:'share-test'})},6000);
 })})()</script>`;
-const i = s.toLowerCase().lastIndexOf('</body>');
-s = i < 0 ? s + code : s.slice(0, i) + code + s.slice(i);
-fs.writeFileSync(file, s); console.log('test script added to', file);
+const more = file.replace(/index\.html$/, 'game3d/index.html'); /* Loyal & Loaded: the menu opens a second page */
+for (const f of tut && more !== file && fs.existsSync(more) ? [file, more] : [file]) {
+  s = fs.readFileSync(f, 'utf8'); const i = s.toLowerCase().lastIndexOf('</body>');
+  s = i < 0 ? s + code : s.slice(0, i) + code + s.slice(i);
+  fs.writeFileSync(f, s); console.log('test script added to', f);
+}
