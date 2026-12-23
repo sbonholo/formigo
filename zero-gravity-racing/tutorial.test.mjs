@@ -5,7 +5,7 @@ const booted = page => page.waitForFunction(() => window.__zg && document.getEle
 export default {
   name: 'Zero Gravity Racing', root: 'zero-gravity-racing/www', url: 'index.html?q=low', orient: 'landscape', wait: 90000, settle: 3000,
   /* The pictures are drawn in software here: a small canvas and, on the extra sizes, a countdown that is stepped through keep it quick enough. */
-  start: async (page, t) => { await booted(page); await see(page, () => { __zg.perf.scale = innerWidth > 900 ? .2 : .4; dispatchEvent(new Event('resize')); }); await page.locator('#mRace').click(); if (t.size !== 'phone') await see(page, () => __zg.step(4.6, 1 / 30)); },
+  start: async (page, t) => { await booted(page); await see(page, () => { __zg.perf.scale = innerWidth > 900 ? .2 : .4; dispatchEvent(new Event('resize')); }); await page.locator('#mRace').click(); if (t.size !== 'phone') { await see(page, () => __zg.step(4.6, 1 / 30)); await page.waitForFunction(bubble, null, { timeout: 60000 }).catch(() => {}); await page.waitForTimeout(3000); } },
   steps: [
     async (page, t) => { for (let i = 0; i < 12 && await see(page, () => TutorialKit.step() === 1); i++) { await press(page, t, i % 2 ? '#tL' : '#tR', 500); await page.waitForTimeout(500); } },
     async (page, t) => { await see(page, () => zgBack()); await page.waitForTimeout(600); t.ok(await see(page, () => __zg.G.state === 'paused') && !await see(page, bubble), 'Back pauses the race and the bubble hides'); await t.shot('2b-paused'); await see(page, () => zgBack()); await page.waitForTimeout(600); t.ok(await see(page, () => __zg.G.state === 'race'), 'Back again goes on racing');

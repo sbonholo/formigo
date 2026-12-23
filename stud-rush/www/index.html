@@ -2895,6 +2895,7 @@
               minY: 0,
               t: 0,
               moveT: 0 /* seconds of running during the tutorial */,
+              taught: false /* this run had the tutorial: no other prompts */,
               zone: 0,
               cause: "",
               newBest: false,
@@ -3117,12 +3118,12 @@
 
         /* ============================== one-off prompts ============================== */
         /* A tip shows above the controls while a run is being played. Each key shows once ever (S.seen), and never
-           during the tutorial. */
+           in a run that had the tutorial. */
         var tipKey = null,
           tipVars = null,
           tipT = 0;
         function tip(key, vars, sec) {
-          if (S.seen[key] || tutStep()) return false;
+          if (S.seen[key] || tutStep() || (run && run.taught)) return false;
           S.seen[key] = 1;
           save();
           tipKey = key;
@@ -3138,6 +3139,7 @@
           }
           var st = tutStep();
           if (!st) return;
+          run.taught = true;
           if (inL() || inR()) run.moveT += dt;
           if (st < 3) run.lavaWait = Math.max(run.lavaWait, run.t + TUNE.lavaWaitTut);
           waveT = WAVE_GAP;

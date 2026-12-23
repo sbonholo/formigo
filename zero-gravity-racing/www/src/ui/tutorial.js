@@ -32,7 +32,7 @@ export function initTutorial(ctx) {
   // The next boost pad on the screen, for the ring around it.
   const a = new Vector3(), b = new Vector3(), R = new Vector3();
   function nextPad() {
-    const td = ctx.td(), p = me(), cam = ctx.camera(); let pad = null, near = 260;
+    const td = ctx.td(), p = me(), cam = ctx.camera(); let pad = null, near = 170;
     for (const q of td.feat.pads) { const d = td.delta(q.s0, p.s); if (d > 14 && d < near) { near = d; pad = q; } }
     if (!pad) return null;
     td.frame(pad.s0 + 9, a, null, R); b.copy(a).addScaledVector(R, pad.d1); a.addScaledVector(R, pad.d0);
