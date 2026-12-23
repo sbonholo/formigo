@@ -8,8 +8,9 @@ sheet(){ adb shell dumpsys activity activities | grep -E "ResumedActivity|topRes
 for t in 1 2 3; do timeout 150 "$(type -P adb)" install -r "$APK" && break; [ $t = 3 ] && exit 1; timeout 20 "$(type -P adb)" kill-server; sleep 5; done
 adb shell settings put secure immersive_mode_confirmations confirmed # no system tip over full-screen games
 for n in ${LAUNCHES:-1-link 2-picture}; do
+  timeout 15 "$(type -P adb)" get-state >/dev/null 2>&1 || { echo "EMULATOR LOST before $n"; tail -5 /tmp/emu.log; exit 3; }
   adb logcat -c; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-  ok=0; for i in $(seq 1 45); do sleep 2; [ "$i" = 4 ] && shot "$n-a-first-screen"; if sheet; then ok=1; break; fi; done
+  ok=0; for i in $(seq 1 45); do sleep 2; timeout 20 "$(type -P adb)" get-state >/dev/null 2>&1 || { echo "EMULATOR LOST during $n"; tail -5 /tmp/emu.log; exit 3; }; [ "$i" = 4 ] && shot "$n-a-first-screen"; if sheet; then ok=1; break; fi; done
   sleep 3; shot "$n-b-sheet"
   [ $ok = 1 ] && echo "PASS $n: share sheet opened" || { echo "FAIL $n: share sheet did not open"; FAIL=1; adb shell dumpsys activity activities | grep -E "ResumedActivity" ; }
   adb shell input keyevent 4; sleep 4
