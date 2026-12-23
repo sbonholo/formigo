@@ -33,7 +33,7 @@ export function initTutorial(ctx) {
   const a = new Vector3(), b = new Vector3(), R = new Vector3();
   function nextPad() {
     const td = ctx.td(), p = me(), cam = ctx.camera(); let pad = null, near = 260;
-    for (const q of td.feat.pads) { const d = td.delta(p.s, q.s0); if (d > 14 && d < near) { near = d; pad = q; } }
+    for (const q of td.feat.pads) { const d = td.delta(q.s0, p.s); if (d > 14 && d < near) { near = d; pad = q; } }
     if (!pad) return null;
     td.frame(pad.s0 + 9, a, null, R); b.copy(a).addScaledVector(R, pad.d1); a.addScaledVector(R, pad.d0);
     a.project(cam); b.project(cam);
@@ -47,7 +47,7 @@ export function initTutorial(ctx) {
     return [
       step({ text: touch ? 'Hold an arrow to steer.' : gas ? 'Steer with A and D.' : 'Hold W to go. Steer with A and D.', at: touch ? '#tR' : null, gesture: 'hold', done: held(0.5, () => Math.abs(me().ctl.steer) > 0 && me().v > 12) }),
       step({ text: touch ? 'Hold BOOST to go faster.' : 'Hold Space to boost.', at: touch ? '#tBoost' : null, gesture: 'hold', done: held(0.6, () => me().ctl.boost) }),
-      step({ text: 'Drive over the orange arrows for free speed!', at: nextPad, gesture: null, wait: 16, done: held(0, () => me().padT > 1.2) }),
+      step({ text: 'Drive over the orange arrows for free speed!', at: nextPad, gesture: null, wait: 16, done: held(0.01, () => me().padT > 1.2) }),
     ];
   };
   $('hTut').addEventListener('click', () => { ctx.click(); hud.close(); replay = true; ctx.startRace('race'); });
