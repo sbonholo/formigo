@@ -19,6 +19,7 @@ for n in ${LAUNCHES:-1-link 2-picture}; do
   adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q "$PKG" && echo "PASS $n: back in the game" || { echo "FAIL $n: game not in front after closing"; FAIL=1; }
   adb logcat -d | grep -oE "SHARETEST .*" | sed "s/^/  $n /" | head -20
   adb logcat -d | grep -E -A6 "FATAL EXCEPTION|ANR in $PKG" && FAIL=1
+  adb logcat -d | grep -iE "Process $PKG|Start proc .*$PKG|Killing .*$PKG|lowmemorykiller.*$PKG|render(er)? process.*(gone|crash)|Fatal signal|tombstone" | tail -8 | cut -c1-240
   adb logcat -d | grep -E "Displayed $PKG|Skipped [0-9]+ frames" | tail -4 | cut -c1-200
   adb shell am force-stop "$PKG"; sleep 2
 done
