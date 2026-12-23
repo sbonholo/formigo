@@ -562,7 +562,8 @@ async function boot() {
 // Returns false when there is nothing to close, so the app can go to the background.
 window.arboriumBack = () => {
   const cap = $('#capture');
-  if (cap && !cap.hidden) { $('[data-x]', cap)?.click(); return true; }
+  // the new card has no close button: Back shows the tree on the map
+  if (cap && !cap.hidden) { ($('[data-x]', cap) || $('[data-map]', cap))?.click(); return true; }
   const sheet = $('#sheet');
   if (sheet && !sheet.hidden) { $('.sheet-close', sheet)?.click(); return true; }
   const splash = $('#splash');

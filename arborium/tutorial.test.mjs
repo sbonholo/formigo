@@ -46,7 +46,7 @@ export default {
       t.ok(/camera/i.test(await page.locator('.slide').nth(1).innerText()), 'step 2 says why the camera is needed');
       t.ok(await page.evaluate(() => window.arboriumBack()), 'Android Back is taken by the slides'); await until(page, 1); t.ok(await slide(page) === 1, 'Android Back goes one step back'); await page.waitForTimeout(500);
       await tapOn(page, t, '[data-next]'); await until(page, 2); await page.waitForTimeout(700);
-      const v = page.viewportSize(); if (t.size === 'desktop') await tapOn(page, t, '[data-next]'); else await t.drag(v.width * .85, v.height * .72, v.width * .1, v.height * .72, 250);
+      const b = await page.locator('.slides').boundingBox(), y = b.y + b.height * .6; if (t.size === 'desktop') await tapOn(page, t, '[data-next]'); else await t.drag(b.x + b.width * .85, y, b.x + b.width * .1, y, 250);
     },
     async (page, t) => { await tapOn(page, t, '#steward-name'); await page.keyboard.type('Ana'); await tapOn(page, t, '#onboard button'); }
   ],
@@ -59,12 +59,12 @@ export default {
   after: async (page, t) => {
     await gone(page); t.ok(await page.evaluate(() => document.body.dataset.view === 'map'), 'the player lands on the map');
     if (t.size !== 'phone') return;
-    t.ok(await shows(page, '.near-ping'), 'the map points to the nearest tree, as step 1 says'); await page.waitForTimeout(1500); await t.shot('5-map');
+    t.ok(await shows(page, '.near-ping b'), 'the map points to the nearest tree, as step 1 says'); await page.waitForTimeout(1500); await t.shot('5-map');
     await tapOn(page, t, '#capture-btn'); await page.waitForFunction(() => { const b = document.querySelector('.shutter'); return b && !b.disabled; }, null, { timeout: 30000 });
     await page.waitForTimeout(600); await t.shot('5b-camera'); await tapOn(page, t, '.shutter');
     t.ok(await shows(page, '[data-mint]'), 'the photo is taken with the glowing button, as step 2 says'); await tapOn(page, t, '[data-mint]');
     t.ok(await page.waitForFunction(() => document.querySelector('.mint.revealed'), null, { timeout: 30000 }).then(() => true, () => false), 'the player gets the Tree Card'); await page.waitForTimeout(1200); await t.shot('5c-card');
-    await page.evaluate(() => window.arboriumBack()); await tapOn(page, t, '#nav [data-go="grove"]'); t.ok(await shows(page, '#view-grove [data-gather]'), 'Gather is there, as step 3 says'); await page.waitForTimeout(500); await t.shot('5d-grove');
+    await page.evaluate(() => window.arboriumBack()); await page.waitForTimeout(500); t.ok(await page.evaluate(() => document.querySelector('#capture').hidden), 'Android Back leaves the new card'); await tapOn(page, t, '#nav [data-go="grove"]'); t.ok(await shows(page, '#view-grove [data-gather]'), 'Gather is there, as step 3 says'); await page.waitForTimeout(500); await t.shot('5d-grove');
   },
   replay: async (page, t) => {
     await gone(page); await page.waitForTimeout(1000); const open = async () => { await tapOn(page, t, '[data-howto]'); await page.waitForTimeout(700); };

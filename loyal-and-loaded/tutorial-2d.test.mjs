@@ -24,5 +24,5 @@ export default {
     await page.locator('#gfx-select [data-gfx="low"]').click(); await page.locator('#start-btn').click(); await page.waitForTimeout(3000);
     t.ok(await page.evaluate(() => !TutorialKit.active() && llRunning()), 'the 3D version does not show a second tutorial'); await t.shot('5-3d-no-tutorial'); await page.goto(back);
   },
-  replay: page => page.locator('#tutorial-btn').click()
+  replay: async (page, t) => { await page.locator('#tutorial-btn').click(); if (t.size !== 'desktop') return; await page.waitForTimeout(1500); await t.key('Enter'); await page.waitForTimeout(300); t.ok(!(await page.evaluate(() => TutorialKit.active())) && await page.evaluate(() => llRunning()), 'on a computer Enter skips it'); await page.evaluate(() => llPause()); await page.waitForTimeout(1500); await page.locator('#tutorial-btn').click(); }
 };
