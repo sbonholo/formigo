@@ -10,6 +10,7 @@ on:
       selector: { description: "CSS selector of the first-screen share button", required: true }
       pre: { description: "JS to run before (skip an intro, for example)", default: "" }
       platforms: { type: choice, options: [both, android, ios], default: both }
+      small: { description: "Use a small iPhone (heavy games)", type: boolean, default: false }
       gpu: { description: "Emulator graphics mode", default: swiftshader_indirect }
 permissions: { contents: read }
 jobs:
@@ -54,4 +55,6 @@ jobs:
       - run: if [ -x "$APP/tools/web-build.sh" ]; then "$APP/tools/web-build.sh"; fi
       - run: cd "$APP" && npm ci && node "$GITHUB_WORKSPACE/scripts/share-test/inject.mjs" www/index.html "$SEL" "$PRE" && npx cap sync ios
       - run: cd "$APP" && xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build
-      - run: bash scripts/share-test/ios.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app" "$PKG" "$RUNNER_TEMP/shots"
+      - timeout-minutes: 45
+        env: { SMALL: "${{ inputs.small && 1 || '' }}" }
+        run: bash scripts/share-test/ios.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app" "$PKG" "$RUNNER_TEMP/shots"
