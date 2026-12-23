@@ -37,9 +37,10 @@ start of the latest attack), `diff` (`easy` | `normal`) and `fallen` (set while 
 choice is pending). v1 saves load as Easy with no checkpoint. The art pass added optional
 fields inside the same v2 save (old saves load without them): `works` (royal works built),
 `feasts`, `mercs` (sellsword companies hired), `beaten` (attacks beaten), `rank`, `nextFrom`
-and `nextA` (who attacks next), `waveGap`, and `tutI` (the first-run guide step, only while
-the guide is running). The settings key also holds `tut: 1` once the guide has been finished
-or skipped.
+and `nextA` (who attacks next) and `waveGap`. Older saves may carry `tutI`, and older settings
+`tut: 1`, from the first guide; both now only mean "not a new player".
+`localStorage['moatwarden-tutorial']` holds the first-play tutorial: `1` once finished or skipped,
+`p0` to `p2` for the step to go on from.
 
 ## Build
 
@@ -78,7 +79,7 @@ Testing: open `www/index.html?debug=1` from a local http server to get `window._
 
 Balance: `node tools/balance.cjs <easy|normal> <idle|active|active2|savvy> [runs] [capSeconds]`
 plays a new kingdom through the real page (it taps New kingdom, picks the difficulty, skips
-the guide and then presses the sheet buttons a player would, or nothing) and prints how long
+the tutorial and then presses the sheet buttons a player would, or nothing) and prints how long
 the kingdom survives. Needs Playwright with Chromium. Results of the last run are in
 "Art, first-run and late-game pass" below.
 
@@ -129,12 +130,13 @@ and Android tablets rotate freely; the layout is checked at 768x1024, 1024x768 a
 What was added on top of the store-readiness pass, and why. The loop, the castle and the
 three forts are Pedro's; this pass is about how the game looks, sounds, teaches and ends.
 
-1. First five minutes. A new player's first kingdom opens with a short hands-on guide: look
-   around, hire a spearman, plant a farm, win a small fight against four bandit scouts, send a
-   wagon, plan a raid. One line of text at a time, a pointer on the exact control, a small
-   cheer (and 10 gold) for each step, Skip always visible. Enemy attacks wait while the guide
-   runs (for at most four minutes of game time). It is offered once: finishing or skipping
-   sets `tut` in the settings, and a device that already has a kingdom never sees it.
+1. First minutes. A new player's first kingdom opens with a three-step tutorial played for
+   real (`www/tutorial-kit.js`, a copy of `scripts/tutorial-kit/`, the same file in every game):
+   drag to look around, hire a spearman, plant a farm. A hand points at the exact control, a
+   small cheer follows each step, Skip is always visible and a Next button comes up after a
+   few seconds so nobody gets stuck. The first attack waits while it runs (for at most four
+   minutes of game time). It is offered once, a device that already has a kingdom never sees
+   it, and Menu, How to play can open it again. Test: `tutorial.test.mjs`.
 2. Time of day. A day lasts eight minutes of game time: morning, noon, Pedro's golden hour,
    sunset, a blue night with a moon and stars, dawn. The Sky add-on is now only used once, to
    bake the environment map; what the player sees is a painted sky dome (one draw call) whose

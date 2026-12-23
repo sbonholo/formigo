@@ -1,6 +1,6 @@
 // Scripted balance check: how long a kingdom survives on each difficulty.
 // It plays through the real page: taps New kingdom, picks the difficulty, Start, skips the
-// first-run guide, then either presses nothing (idle) or presses the same sheet buttons an
+// first-play tutorial, then either presses nothing (idle) or presses the same sheet buttons an
 // attentive player would. Game time is advanced with the debug hook (__sk.step), so an hour of
 // play takes a few minutes. Needs Playwright with Chromium.
 //
@@ -33,7 +33,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.waitForFunction(() => document.getElementById('loading').textContent === '', null, { timeout: 180000 });
     const tap = async sel => { const b = await page.evaluate(s => { const e = document.querySelector(s); const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, sel); await page.touchscreen.tap(b[0], b[1]); };
     await tap('#bNew'); await sleep(300); await tap(`#diffPick [data-d=${diff}]`); await sleep(200); await tap('#cYes'); await sleep(900);
-    if (await page.evaluate(() => !document.getElementById('coach').hidden)) { await tap('#coach .skip'); await sleep(300); }
+    if (await page.evaluate(() => TutorialKit.active())) { await page.locator('#tutorial-kit button.s').click(); await sleep(300); }
     const res = await page.evaluate(({ mode, cap }) => {
       const k = window.__sk, $ = s => document.querySelector(s);
       const click = sel => { const e = $(sel); if (e && !e.disabled) { e.click(); return true; } return false; };
