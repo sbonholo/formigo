@@ -1337,6 +1337,9 @@
             <button class="srow" type="button" data-set="lang">
               <span data-i18n="setLang">Language</span><b id="vLang"></b>
             </button>
+            <button class="srow" type="button" data-set="howto" id="rowHow">
+              <span data-i18n="howTo">How to play</span><b data-i18n="howToGo">Show me</b>
+            </button>
             <button class="srow danger" type="button" data-set="reset" id="rowReset">
               <span data-i18n="setReset">Reset progress</span>
             </button>
@@ -1365,7 +1368,7 @@
                 >Support</a
               >
             </div>
-            <p class="ver" id="setVer">Stud Rush 1.1.0</p>
+            <p class="ver" id="setVer">Stud Rush 1.2.0</p>
           </div>
         </div>
       </div>
@@ -1377,6 +1380,7 @@
     </div>
 
     <script src="share-kit.js"></script>
+    <script src="tutorial-kit.js"></script>
     <script>
       (function () {
         "use strict";
@@ -1705,27 +1709,35 @@
           privacy: { en: "Privacy policy", pt: "Política de privacidade", es: "Política de privacidad" },
           support: { en: "Support", pt: "Suporte", es: "Soporte" },
           close: { en: "Close", pt: "Fechar", es: "Cerrar" },
-          /* first-run prompts */
-          tipMoveTouch: {
-            en: "Hold the arrows to run",
-            pt: "Segure as setas para correr",
-            es: "Mantén las flechas para correr",
+          /* the first-play tutorial: three steps, done while playing */
+          howTo: { en: "How to play", pt: "Como jogar", es: "Cómo jugar" },
+          howToGo: { en: "Show me", pt: "Mostrar", es: "Ver" },
+          tutRunTouch: {
+            en: "Hold an arrow to run.",
+            pt: "Segure uma seta para correr.",
+            es: "Mantén una flecha para correr.",
           },
-          tipMoveKeys: {
-            en: "Press A/D or the arrow keys to run",
-            pt: "Aperte A/D ou as setas para correr",
-            es: "Pulsa A/D o las flechas para correr",
+          tutRunKeys: {
+            en: "Hold the left or right arrow key to run.",
+            pt: "Segure a seta esquerda ou direita do teclado para correr.",
+            es: "Mantén la flecha izquierda o derecha del teclado para correr.",
           },
-          tipJump: {
-            en: "Tap JUMP. Tap again in the air to double jump!",
-            pt: "Toque em PULAR. Toque de novo no ar para o pulo duplo!",
-            es: "Toca SALTAR. ¡Toca otra vez en el aire para el doble salto!",
+          tutJumpTouch: {
+            en: "Tap JUMP to climb. Tap again in the air to go higher!",
+            pt: "Toque em PULAR para subir. Toque de novo no ar para ir mais alto!",
+            es: "Toca SALTAR para subir. ¡Toca otra vez en el aire para llegar más alto!",
           },
-          tipBank: {
-            en: "Checkpoints bank your studs. Unbanked studs melt with you!",
-            pt: "Checkpoints guardam seus studs. Os não guardados derretem com você!",
-            es: "Los puntos de control guardan tus studs. ¡Los que no guardes se derriten contigo!",
+          tutJumpKeys: {
+            en: "Press Space to climb. Press again in the air to go higher!",
+            pt: "Aperte Espaço para subir. Aperte de novo no ar para ir mais alto!",
+            es: "Pulsa Espacio para subir. ¡Pulsa otra vez en el aire para llegar más alto!",
           },
+          tutBank: {
+            en: "Climb to the checkpoint before the magma! It saves your studs.",
+            pt: "Suba até o checkpoint antes do magma! Ele guarda seus studs.",
+            es: "¡Sube al punto de control antes que el magma! Guarda tus studs.",
+          },
+          /* one-off prompts, each the first time its danger or move comes up */
           tipEmber: {
             en: "Step out of the red beam, or DASH through the ember for +{n}!",
             pt: "Saia do feixe vermelho, ou use o DASH para atravessar a brasa e ganhar +{n}!",
@@ -1820,6 +1832,7 @@
           /* magma: seconds it waits at the start of a run (the very first run waits longer) */
           lavaWait: 1.6,
           lavaWaitFirst: 6,
+          lavaWaitTut: 2.5 /* and this long after the tutorial's second step */,
           /* checkpoints: at cpFirst m, then every cpEvery m (150, 300, 450...) */
           cpFirst: 50,
           cpEvery: 150,
@@ -1984,7 +1997,7 @@
             haptics: true,
             calm: SYS_RM /* reduce flashes and shake; defaults to the system "reduce motion" setting */,
             lefty: false,
-            seen: {} /* first-run prompts already shown: { tipJump: 1, ... } */,
+            seen: {} /* one-off prompts already shown: { tipFall: 1, ... } */,
           };
         }
         var S = defSave();
@@ -2879,6 +2892,7 @@
               maxAlt: 0,
               minY: 0,
               t: 0,
+              moveT: 0 /* seconds of running during the tutorial */,
               zone: 0,
               cause: "",
               newBest: false,
@@ -3013,13 +3027,98 @@
           if (window.console && console.error) console.error(e);
         }
 
-        /* ============================== first-run prompts ============================== */
-        /* A tip shows above the controls while a run is being played. Each key shows once ever (S.seen). */
+        /* ============================== tutorial ============================== */
+        /* The first run teaches itself in three steps (tutorial-kit.js): run, climb, reach the checkpoint. The magma
+           waits until the player can climb, and no wave comes until the tutorial is over. The kit keeps "seen" under
+           TUT_KEY; anyone with progress in the save never sees it. Settings > How to play shows it again. */
+        var TUT_KEY = "sr.tut";
+        function tutStep() {
+          return window.TutorialKit ? window.TutorialKit.step() : 0;
+        }
+        function hasProgress() {
+          return S.runs > 0 || S.best > 0 || S.life > 0 || S.total > 0 || S.stars > 0 || Object.keys(S.seen).length > 0;
+        }
+        /* where the next checkpoint is on the screen, or null while it is out of view */
+        function tutCheckpoint() {
+          for (var i = 0; i < plats.length; i++) {
+            var p = plats[i];
+            if (p.type !== "cp" || p.done) continue;
+            var y = (p.y - camY) * scale;
+            return y > 96 + SA.t && y < ch * 0.7
+              ? { x: offX + p.x * scale, y: y, w: p.w * scale, h: 16 * scale, box: 1 }
+              : null;
+          }
+          return null;
+        }
+        function tutSteps() {
+          function step(key, at, gesture, wait, done) {
+            return {
+              text: function () {
+                return tr(key);
+              },
+              at: at,
+              gesture: gesture,
+              wait: wait,
+              side: "bottom",
+              /* just above the touch buttons, whatever their size on this screen */
+              get gap() {
+                return ($("tJump").offsetHeight || 88) + 34;
+              },
+              ready: function () {
+                return mode === "play" && !paused && !shopOpen && !setOpen && !!P && !P.dead;
+              },
+              done: done,
+            };
+          }
+          return [
+            step(COARSE ? "tutRunTouch" : "tutRunKeys", COARSE ? "#padR" : null, "hold", 12, function () {
+              return !!run && run.moveT >= 0.35;
+            }),
+            step(COARSE ? "tutJumpTouch" : "tutJumpKeys", COARSE ? "#tJump" : null, "tap", 12, function () {
+              return !!P && !!P.ground && P.ground.type !== "ground";
+            }),
+            step("tutBank", tutCheckpoint, null, 20, function () {
+              return !!run && run.cp > 0;
+            }),
+          ];
+        }
+        function tutStart(replay) {
+          var K = window.TutorialKit;
+          if (!K || K.active() || !(replay || K.isNew(hasProgress()))) return;
+          K.run(tutSteps(), { replay: replay });
+        }
+        function tutReset() {
+          while (tutStep()) window.TutorialKit.next();
+          store.remove(TUT_KEY);
+        }
+        if (window.TutorialKit)
+          window.TutorialKit.init({
+            key: TUT_KEY,
+            lang: function () {
+              return LANG;
+            },
+            sfx: function (k) {
+              if (k === "step") SFX.click();
+            },
+            theme: {
+              font: '"SR Display","Arial Black",system-ui,sans-serif',
+              bg: "#fff",
+              ink: INK,
+              accent: "#35d64b",
+              on: INK,
+              line: "3px solid " + INK,
+              radius: "14px",
+            },
+          });
+
+        /* ============================== one-off prompts ============================== */
+        /* A tip shows above the controls while a run is being played. Each key shows once ever (S.seen), and never
+           during the tutorial. */
         var tipKey = null,
           tipVars = null,
           tipT = 0;
         function tip(key, vars, sec) {
-          if (S.seen[key]) return false;
+          if (S.seen[key] || tutStep()) return false;
           S.seen[key] = 1;
           save();
           tipKey = key;
@@ -3028,32 +3127,16 @@
           $("tip").textContent = tr(key, vars);
           return true;
         }
-        function tipHide(key) {
-          if (tipKey === key) tipKey = null;
-        }
         function updTips(dt) {
           if (tipT > 0) {
             tipT -= dt;
             if (tipT <= 0) tipKey = null;
           }
-          if (!run.first) return;
-          /* move -> jump, then the checkpoint tip */
-          if (!run.tipMv && run.t >= 0.6) {
-            run.tipMv = 1;
-            run.moveT = 0;
-            tip(COARSE ? "tipMoveTouch" : "tipMoveKeys");
-          }
-          if (run.tipMv === 1) {
-            if (inL() || inR()) run.moveT += dt;
-            if (run.moveT >= 0.3) {
-              run.tipMv = 2;
-              tipHide("tipMoveTouch");
-              tipHide("tipMoveKeys");
-              if (!run.jumped) tip("tipJump");
-            }
-          }
-          if (run.jumped) tipHide("tipJump");
-          if (run.maxAlt > 20 && run.cp === 0 && !S.seen.tipBank) tip("tipBank", null, 5);
+          var st = tutStep();
+          if (!st) return;
+          if (inL() || inR()) run.moveT += dt;
+          if (st < 3) run.lavaWait = Math.max(run.lavaWait, run.t + TUNE.lavaWaitTut);
+          waveT = WAVE_GAP;
         }
 
         /* ============================== player ============================== */
@@ -3120,7 +3203,6 @@
           P.coy = 0;
           P.buf = 0;
           P.jumping = true;
-          run.jumped = true;
           P.dashT = 0;
         }
         function land(pl, vy) {
@@ -5061,7 +5143,7 @@
           var inPlay = mode === "play";
           setHidden("hStats", !inPlay);
           syncChrome();
-          setHidden("hWave", !inPlay);
+          setHidden("hWave", !inPlay || (tutStep() > 0 && !wave));
           setHidden("touch", !inPlay || paused);
           setHidden("tip", !(tipKey && inPlay && !paused && !shopOpen));
           if (!inPlay || !P || !run) return;
@@ -5156,8 +5238,8 @@
           rankNow = calcRank();
           hudCache = {};
           tipKey = null;
-          run.first = S.runs === 0;
-          run.lavaWait = run.first ? TUNE.lavaWaitFirst : TUNE.lavaWait;
+          run.lavaWait = S.runs === 0 ? TUNE.lavaWaitFirst : TUNE.lavaWait;
+          tutStart(false);
           if (COARSE && S.runs === 2) tip("tipDrop", null, 4.5);
           pop(P.x, P.y - 90, tr("go"), "#ffffff", 30);
           SFX.bank();
@@ -5575,6 +5657,7 @@
           setVal("vLefty", "lefty", S.lefty);
           setVal("vGfx", "gfx", 0, tr(S.gfx === "high" ? "gfxHigh" : S.gfx === "low" ? "gfxLow" : "gfxAuto"));
           setVal("vLang", "lang", 0, LANG_NAMES[LANG]);
+          $("rowHow").hidden = mode !== "title" || !window.TutorialKit;
           $("rowReset").hidden = resetAsking;
           $("resetAsk").hidden = !resetAsking;
         }
@@ -5606,6 +5689,7 @@
           store.remove(SAVE_KEY);
           store.remove(BAK_KEY);
           store.remove(LEGACY_KEY);
+          tutReset();
           nativeRemove();
           S = defSave();
           S.lang = lang;
@@ -5637,7 +5721,12 @@
             save();
           } else if (act === "gfx") setGfx(S.gfx === "auto" ? "high" : S.gfx === "high" ? "low" : "auto");
           else if (act === "lang") setLang(LANG === "en" ? "pt" : LANG === "pt" ? "es" : "en");
-          else if (act === "reset") resetAsking = true;
+          else if (act === "howto") {
+            closeSettings();
+            startRun();
+            tutStart(true);
+            return;
+          } else if (act === "reset") resetAsking = true;
           else if (act === "resetNo") resetAsking = false;
           else if (act === "resetYes") {
             resetProgress();
@@ -6270,6 +6359,7 @@
         /* Android Back (called by the app shell): true when the game handled it, false to let the shell leave the app.
            settings -> close, shop -> close, playing -> pause, paused -> resume; title and summary -> false. */
         window.studRushBack = function () {
+          if (window.TutorialKit && window.TutorialKit.back()) return true;
           if (setOpen) {
             closeSettings();
             return true;
