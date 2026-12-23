@@ -18,7 +18,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/jav
 const srv = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!f.startsWith(root)) { r.writeHead(403); return r.end(); } if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
 await new Promise(r => srv.once('listening', r)); const base = `http://127.0.0.1:${srv.address().port}/${test.url || 'index.html'}`;
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', ...(test.args || [])] });
+const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', ...(test.args || [])] });
 const P = test.orient !== 'landscape', SIZES = { phone: P ? [390, 844] : [844, 390], small: P ? [360, 640] : [640, 360], tablet: P ? [820, 1180] : [1180, 820], desktop: [1280, 800] };
 if (test.orient === 'both') { SIZES.sideways = [844, 390]; }
 async function open(size, name, saves) {
