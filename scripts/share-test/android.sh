@@ -2,12 +2,13 @@
 # Boots an Android emulator, runs the test build twice and checks that the system share sheet opens and closes.
 #   android.sh <apk> <package> <out folder>
 set -u; APK=$1; PKG=$2; OUT=$3; mkdir -p "$OUT"; FAIL=0
+adb(){ timeout 60 "$(type -P adb)" "$@"; } # a stuck emulator must not hold the job
 shot(){ adb exec-out screencap -p > "$OUT/$1.png"; }
 sheet(){ adb shell dumpsys activity activities | grep -E "ResumedActivity|topResumedActivity" | grep -qiE "chooser|resolver|intentresolver"; }
-adb install -r "$APK" || exit 1
-for n in 1-link 2-picture; do
+for t in 1 2 3; do timeout 150 "$(type -P adb)" install -r "$APK" && break; [ $t = 3 ] && exit 1; timeout 20 "$(type -P adb)" kill-server; sleep 5; done
+for n in 1-link 2-picture 3 4 5; do
   adb logcat -c; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-  ok=0; for i in $(seq 1 45); do sleep 2; [ "$i" = 4 ] && shot "$n-a-first-screen"; if sheet; then ok=1; break; fi; done
+  ok=0; for i in $(seq 1 14); do sleep 2; [ "$i" = 4 ] && shot "$n-a-first-screen"; if sheet; then ok=1; break; fi; done
   sleep 3; shot "$n-b-sheet"
   [ $ok = 1 ] && echo "PASS $n: share sheet opened" || { echo "FAIL $n: share sheet did not open"; FAIL=1; adb shell dumpsys activity activities | grep -E "ResumedActivity" ; }
   adb shell input keyevent 4; sleep 4

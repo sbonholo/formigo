@@ -35,7 +35,7 @@ jobs:
           nohup emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 >/tmp/emu.log 2>&1 &
           for i in $(seq 1 120); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
           [ "$(timeout 5 adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { tail -30 /tmp/emu.log; exit 1; }
-          sleep 10; adb shell input keyevent 82; which convert >/dev/null || sudo apt-get install -y -q imagemagick >/dev/null
+          sleep 10; timeout 20 adb shell input keyevent 82 || true; which convert >/dev/null || sudo apt-get install -y -q imagemagick >/dev/null
           bash scripts/share-test/android.sh "$APP/android/app/build/outputs/apk/debug/app-debug.apk" "$PKG" "$RUNNER_TEMP/shots"
   ios:
     if: ${{ inputs.platforms != 'android' }}
