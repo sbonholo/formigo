@@ -6,6 +6,7 @@ adb(){ timeout 60 "$(type -P adb)" "$@"; } # a stuck emulator must not hold the 
 shot(){ adb exec-out screencap -p > "$OUT/$1.png"; }
 sheet(){ adb shell dumpsys activity activities | grep -E "ResumedActivity|topResumedActivity" | grep -qiE "chooser|resolver|intentresolver"; }
 for t in 1 2 3; do timeout 150 "$(type -P adb)" install -r "$APK" && break; [ $t = 3 ] && exit 1; timeout 20 "$(type -P adb)" kill-server; sleep 5; done
+adb shell settings put secure immersive_mode_confirmations confirmed # no system tip over full-screen games
 for n in 1-link 2-picture; do
   adb logcat -c; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
   ok=0; for i in $(seq 1 45); do sleep 2; [ "$i" = 4 ] && shot "$n-a-first-screen"; if sheet; then ok=1; break; fi; done
@@ -13,7 +14,7 @@ for n in 1-link 2-picture; do
   [ $ok = 1 ] && echo "PASS $n: share sheet opened" || { echo "FAIL $n: share sheet did not open"; FAIL=1; adb shell dumpsys activity activities | grep -E "ResumedActivity" ; }
   adb shell input keyevent 4; sleep 4
   if sheet; then adb shell input keyevent 4; sleep 3; fi
-  shot "$n-c-closed"
+  shot "$n-c-closed"; sleep 8; shot "$n-d-later"
   adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q "$PKG" && echo "PASS $n: back in the game" || { echo "FAIL $n: game not in front after closing"; FAIL=1; }
   adb logcat -d | grep -oE "SHARETEST .*" | sed "s/^/  $n /" | head -20
   adb logcat -d | grep -E -A6 "FATAL EXCEPTION|ANR in $PKG" && FAIL=1
