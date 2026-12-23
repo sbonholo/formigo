@@ -1854,7 +1854,9 @@
           '"SR Display","Arial Black","Arial Rounded MT Bold","Segoe UI Black","Trebuchet MS",system-ui,sans-serif';
         var SYS_RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
         var RM = SYS_RM ? 0.25 : 1; /* motion scale for shake and wobble: 0.25 in calm mode (S.calm) */
-        var COARSE = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+        var COARSE =
+          !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+          !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); /* the phone apps always talk about touch */
 
         var UP = {
           speed: {
