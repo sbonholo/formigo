@@ -30,7 +30,7 @@ async function open(size, name, saves) {
   const cdp = await ctx.newCDPSession(page), T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
   const t = {
     size, log: m => console.log(`  ${name}: ${m}`), ok: (c, m) => { console.log(`${c ? 'PASS' : 'FAIL'} ${name}: ${m}`); if (!c) fails++; return c; },
-    shot: async n => { try { await page.screenshot({ path: path.join(out, `${name}-${n}.jpg`), type: 'jpeg', quality: 70, timeout: 40000 }); } catch (e) { console.log(`  no picture ${name}-${n}: ${e.message.split('\n')[0]}`); } },
+    shot: async n => { try { await page.screenshot({ path: path.join(out, `${name}-${n}.jpg`), type: 'jpeg', quality: 50, timeout: 40000 }); } catch (e) { console.log(`  no picture ${name}-${n}: ${e.message.split('\n')[0]}`); } },
     tap: async (x, y) => { if (!touch) return page.mouse.click(x, y); await T('touchStart', [{ x, y }]); await page.waitForTimeout(60); await T('touchEnd', []); },
     drag: async (x1, y1, x2, y2, ms = 600, hold = 0) => { if (!touch) { await page.mouse.move(x1, y1); await page.mouse.down(); await page.mouse.move(x2, y2, { steps: 12 }); await page.waitForTimeout(hold); return page.mouse.up(); }
       await T('touchStart', [{ x: x1, y: y1 }]); for (let i = 1; i <= 12; i++) { await T('touchMove', [{ x: x1 + (x2 - x1) * i / 12, y: y1 + (y2 - y1) * i / 12 }]); await page.waitForTimeout(ms / 12); } await page.waitForTimeout(hold); await T('touchEnd', []); },
