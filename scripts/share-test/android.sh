@@ -15,7 +15,8 @@ for n in 1-link 2-picture; do
   shot "$n-c-closed"
   adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q "$PKG" && echo "PASS $n: back in the game" || { echo "FAIL $n: game not in front after closing"; FAIL=1; }
   adb logcat -d | grep -oE "SHARETEST .*" | sed "s/^/  $n /" | head -20
-  adb logcat -d | grep -E "FATAL EXCEPTION|ANR in $PKG" && FAIL=1
+  adb logcat -d | grep -E -A6 "FATAL EXCEPTION|ANR in $PKG" && FAIL=1
+  adb logcat -d | grep -E "Displayed $PKG|Skipped [0-9]+ frames" | tail -4 | cut -c1-200
   adb shell am force-stop "$PKG"; sleep 2
 done
 for f in "$OUT"/*.png; do convert "$f" -resize 900x900 -quality 45 "${f%.png}.jpg" && echo "IMG $(basename "${f%.png}") $(base64 -w0 "${f%.png}.jpg")"; done
