@@ -466,7 +466,7 @@ function playNow(){
   if(isNew&&!TutorialKit.active())TutorialKit.run([
     {text:'Tap a bench to help the elves build toys.',at:()=>{const g=stationGeom()[0],c=cv.getBoundingClientRect();return{x:c.left+g.x,y:c.top+g.y-g.bh*.4,w:0,h:0};},ready:()=>view==='workshop'&&ov.hidden,done:()=>helps>=4},
     {text:'All the toys are made! Load the sleigh.',at:'#panel button[data-a="fly"]',ready:()=>view==='workshop'&&ov.hidden&&totalStock()>=P.gifts,done:()=>view!=='workshop'&&ovKind!=='menu'},
-    {text:'Drag to fly. Stop over a chimney to drop a present!',at:()=>({x:W/2,y:H*.74,w:0,h:0}),gesture:'drag',wait:25,ready:()=>view==='night'&&ov.hidden,done:()=>!!N&&N.delivered>0}]);
+    {text:'Drag to fly. Stop over a chimney to drop a present!',at:()=>joy?null:{x:W/2,y:H*.74,w:0,h:0},gesture:'drag',side:'top',gap:104,wait:25,ready:()=>view==='night'&&ov.hidden,done:()=>!!N&&N.delivered>0}]);
   resumeGame();
 }
 function resumeGame(){if(S.phase==='eve'||S.wsT>=DAYS*DAYLEN)showEve(0);else startWorkshop();}

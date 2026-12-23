@@ -8,6 +8,7 @@
 //     startReturning(page, t)   same as start, for the returning player (default: start)
 //     after(page, t)            checks right after the tutorial (the game runs, for example)
 //     replay(page, t)           opens it again from the help button (optional)
+//     patch: {'index.html': s => s}   changes only the copy served to the test (to let it read the game's state)
 //     wait: ms to wait for things (default 20000), settle: ms after load (default 1500), args: extra browser flags }
 // t: { shot(name), log(msg), ok(cond, msg), tap(x, y), drag(x1, y1, x2, y2, ms), key(k, ms) }
 import { chromium } from 'playwright'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
@@ -16,7 +17,7 @@ const test = (await import(pathToFileURL(path.resolve(repo, file)))).default;
 const root = path.resolve(repo, test.root || '.'), W = test.wait || 20000; let fails = 0;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json', '.glb': 'model/gltf-binary' };
 const srv = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!f.startsWith(root)) { r.writeHead(403); return r.end(); } if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
-  if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
+  if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); const pt = test.patch && test.patch[path.relative(root, f)]; if (pt) return r.end(pt(fs.readFileSync(f, 'utf8'))); fs.createReadStream(f).pipe(r); }).listen(0);
 await new Promise(r => srv.once('listening', r)); const base = `http://127.0.0.1:${srv.address().port}/${test.url || 'index.html'}`;
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', ...(test.args || [])] });
 const P = test.orient !== 'landscape', SIZES = { phone: P ? [390, 844] : [844, 390], small: P ? [360, 640] : [640, 360], tablet: P ? [820, 1180] : [1180, 820], desktop: [1280, 800] };
