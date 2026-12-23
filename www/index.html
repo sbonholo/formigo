@@ -1272,7 +1272,7 @@ const tutFree=()=>FOLLOW==null&&!placing&&$('#sheet').hidden&&$('#ask').hidden&&
 const tutGap=()=>innerHeight<=520?72:$('#mini').hidden?82:146;/* just above the buttons, or above the little map */
 function tutQueen(){const q=S.ants.find(a=>a.founder);return q?{x:clamp((q.x-cam.x)*cam.z+74,30,VW-30),y:clamp((q.y-cam.y)*cam.z+24,120,VH-190)}:null}
 function tutGrass(){const x=clamp(EX()+64,cam.x+44/cam.z,cam.x+(VW-44)/cam.z),y=(groundAt(x)-17-cam.y)*cam.z;return y>110&&y<VH-160?{x:(x-cam.x)*cam.z,y}:null}
-function tutRun(replay){const n0={...TUTN},late=n=>!replay&&tutColony()&&K.w>=n;/* a colony that grew this much without them needs no more steps */
+function tutRun(replay){if(replay&&S)S.treatCd=0;/* the sugar is ready to show again */const n0={...TUTN},late=n=>!replay&&tutColony()&&K.w>=n;/* a colony that grew this much without them needs no more steps */
  const steps=[
   {text:tr('Tap anywhere to help your queen dig!'),side:'bottom',get gap(){return tutGap()},at:tutQueen,wait:14,ready:()=>tutLive()&&tutFree()&&S.phase==='flight'&&S.ants.some(a=>a.founder&&a.state==='fdig'),done:()=>tutLive()&&((S.cheers|0)>=4||S.phase!=='flight')},
   {text:tr('Your workers are hungry. Tap the grass to drop sugar.'),side:'bottom',get gap(){return tutGap()},at:tutGrass,wait:14,ready:()=>tutColony()&&tutFree()&&!(S.treatCd>0),done:()=>TUTN.sugar>n0.sugar||late(10)},
@@ -1777,13 +1777,13 @@ function cheer(sx,sy){const q=S.ants.find(a=>a.founder);if(!q||q.state==='fly')r
  S._boost=Math.min(3,(S._boost||0)+.8);S.cheers=(S.cheers|0)+1;if(q.state==='fdig'){burst(q.x,q.y,DIRTC,6,64);q.ph+=1.6}else sparkleAt(q.x,q.y-3,3,10);fx(q.x+rr(-9,9),q.y+rr(-7,3),'heart');
  if(CMB.n>=3&&CMB.n%3===0&&sx!=null)floatText(sx+rr(-12,12),sy-30,'x'+CMB.n,CMB.n>=12?'#ffe07a':'#fff3dc',CMB.n>=12?26:20,1);
  sfx('dig');sfxNote(CMB.n);buzz(8)}
-function tap(sx,sy){if(!S||!started)return;tapFx(sx,sy);if(S.phase!=='colony'&&!S.visit){cheer(sx,sy);return}if(FOLLOW!=null){FOLLOW=null;followTick()}const wx=cam.x+sx/cam.z,wy=cam.y+sy/cam.z;if(!S.visit&&!placing&&cutWeb(wx,wy))return;{const af=!placing&&aphidAt(wx,wy);if(af&&!S.preds.some(p=>Math.abs(wx-p.x)<p.r+16)){aphidSheet(af);return}}if(placing){if(planRoomAt(placing,wx,wy))endPlace();return}
+function tap(sx,sy){if(!S||!started)return;tapFx(sx,sy);if(S.phase!=='colony'&&!S.visit){cheer(sx,sy);return}{const n=performance.now();if(TutorialKit.active()&&n-CMB.t<700){CMB.t=n;return}}/* still drumming for the queen when the first worker hatched: not a tap on something else */if(FOLLOW!=null){FOLLOW=null;followTick()}const wx=cam.x+sx/cam.z,wy=cam.y+sy/cam.z;if(!S.visit&&!placing&&cutWeb(wx,wy))return;{const af=!placing&&aphidAt(wx,wy);if(af&&!S.preds.some(p=>Math.abs(wx-p.x)<p.r+16)){aphidSheet(af);return}}if(placing){if(planRoomAt(placing,wx,wy))endPlace();return}
  if(S.rival&&S.rival.alive&&S.rival.nest&&wy>GY+10&&S.rival.nest.nodes.some(n=>{const ex=(wx-n.x)/Math.max(n.rx,10),ey=(wy-n.y)/Math.max(n.ry,10);return ex*ex+ey*ey<1.5})){rivalSheet();return}
  if(S.rival&&S.rival.alive&&Math.abs(wx-S.rival.x)<34&&wy<groundAt(wx)+8&&wy>GY-70){rivalSheet();return}
  for(const p of S.preds){if(Math.abs(wx-p.x)<p.r+16&&Math.abs(wy-(groundAt(p.x)-12))<p.r+18){rally(p);return}}
  const v=S.ants.find(a=>a.visitor&&a.state==='visit');if(v&&dist(wx,wy,v.x,v.y)<26){showVisitor(v);return}
  if(skyTap(wx,wy))return;
- {const fa=pickAnt(wx,wy);if(fa){followAnt(fa);return}}
+ {const fa=!TutorialKit.active()&&pickAnt(wx,wy);if(fa){followAnt(fa);return}}
  if(S.visit)return;
  if(wy<groundAt(wx)+3&&wy>GY-170){dropTreat(wx);return}
  for(const n of S.nodes){if(n.type==='entrance'||n.gone)continue;const ex=(wx-n.x)/n.rx,ey=(wy-n.y)/n.ry;if(ex*ex+ey*ey<1.4){roomInfo(n);return}}}
@@ -1889,7 +1889,7 @@ let last=performance.now(),hudT=0,rafOn=false,dimT=0,dimF=0;const SHEET_EL=$('#s
 /* The loop stops itself while the app is in the background (no drawing, no music, no timers doing work) and restarts when it comes back */
 function wake(){if(rafOn||document.hidden)return;rafOn=true;last=performance.now();requestAnimationFrame(loop)}
 function loop(now){if(document.hidden&&!REC){rafOn=false;return}requestAnimationFrame(loop);const raw=(now-last)/1000,rdt=Math.min(.05,Math.max(0,raw));last=now;if(!REC&&!document.hidden)quality(raw);
- try{if(REC){if(REC.t0&&!document.hidden)recFrame(now);return}if(S&&started&&!paused&&!document.hidden){{const bm=S._boost>0&&S.phase!=='colony'?3:1,st=Math.min(S.speed,2),sd=rdt*S.speed/st;if(S._boost>0)S._boost-=rdt;for(let i=0;i<st*bm;i++)update(sd)}}if(!document.hidden){dimT+=rdt;/* a menu covers the paused game: draw the scenery behind it at half rate */if(!(paused&&started&&!SHEET_EL.hidden&&(dimF^=1))){updDecor(dimT);updCam(dimT);render(now/1000);if(PTN){ctx.setTransform(DPR,0,0,DPR,0,0);drawPt(ctx,1)}audioTick(dimT);dimT=0}}hudT-=rdt;musicTick();if(S&&started)achTick(rdt);else paradeTick(rdt);if(hudT<=0&&S&&started){hudT=.25;hud();followTick();dailyTick();pwrHud();sealHud();tipsTick(.25);offerTick()}}catch(err){reportErr(err)}}
+ try{if(REC){if(REC.t0&&!document.hidden)recFrame(now);return}if(S&&started&&!paused&&!document.hidden){{const bm=S._boost>0&&S.phase!=='colony'?3:1,st=Math.min(S.speed,2),sd=rdt*S.speed/st;if(S._boost>0)S._boost-=rdt;for(let i=0;i<st*bm;i++)update(sd)}}if(!document.hidden){dimT+=rdt;/* a menu covers the paused game: draw the scenery behind it at half rate */if(!(paused&&started&&!SHEET_EL.hidden&&(dimF^=1))){updDecor(dimT);updCam(dimT);render(now/1000);if(PTN){ctx.setTransform(DPR,0,0,DPR,0,0);drawPt(ctx,1)}audioTick(dimT);dimT=0}}hudT-=rdt;musicTick();if(S&&started)achTick(rdt);else paradeTick(rdt);if(hudT<=0&&S&&started){hudT=.25;hud();followTick();dailyTick();pwrHud();sealHud();liftOverCard();tipsTick(.25);offerTick()}}catch(err){reportErr(err)}}
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(REC){REC.cancel=1;try{REC.rec.stop()}catch(e){recEnd(false)}}save(true);hidAt=Date.now()}else{last=performance.now();/* a short trip out to share a win keeps the result menu open */if(hidAt&&S&&started&&!(sheetTag==='win'&&Date.now()-hidAt<6e5))catchUp((Date.now()-hidAt)/1000);hidAt=0;wake()}});
 addEventListener('pagehide',()=>save(true));addEventListener('pageshow',wake);setInterval(()=>{if(!document.hidden)save()},8000);
 addEventListener('resize',()=>{if(REC){REC.vw=innerWidth;REC.vh=innerHeight;return}resize()});

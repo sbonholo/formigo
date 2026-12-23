@@ -17,7 +17,9 @@ export default {
       const wait = async w => { for (let i = 0; i < 400 && (await state(page)).speed !== w; i++) { await page.locator('#bSpeed').click(); await page.waitForTimeout(100); } };
       await wait(4); /* the first babies: the player keeps tapping, nothing of the tutorial is on the screen */
       for (let i = 0; i < 400 && (await state(page)).phase !== 'colony'; i++) { await t.tap(x, y); await page.waitForTimeout(150); if (i === 12) await t.shot('1c-between'); }
-      await wait(1);
+      for (let i = 0; i < 4; i++) await t.tap(x, y); /* the player is still tapping when the first worker hatches */
+      await wait(1); await page.waitForTimeout(800);
+      t.ok(await page.evaluate(() => document.querySelector('#follow').hidden), 'fast taps do not open something else over step 2');
     },
     async (page, t) => { const h = await hand(page); t.ok(!!h && h.y < await bubbleY(page), 'step 2 points at the grass, above the bubble'); await t.tap(h.x, h.y); },
     async (page, t) => {
