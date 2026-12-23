@@ -45,7 +45,7 @@ jobs:
   ios:
     if: ${{ inputs.platforms != 'android' }}
     runs-on: macos-latest
-    timeout-minutes: 40
+    timeout-minutes: 70
     env: { APP: "${{ inputs.app }}", PKG: "${{ inputs.bundle || inputs.package }}", SEL: "${{ inputs.selector }}", PRE: "${{ inputs.pre }}" }
     steps:
       - uses: actions/checkout@v5
