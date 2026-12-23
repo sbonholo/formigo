@@ -464,8 +464,8 @@ TutorialKit.init({key:'pedro-santas-big-night-tutorial',lang:'en',sfx:k=>sfx(k==
 function playNow(){
   const isNew=TutorialKit.isNew(S.tipWs);
   if(isNew&&!TutorialKit.active())TutorialKit.run([
-    {text:'Tap + to give an elf a job.',at:'#panel button[data-a="plus"]',ready:()=>view==='workshop'&&ov.hidden,done:()=>idleElves()<S.elves},
-    {text:'Tap the bench to help them build.',at:()=>{const g=stationGeom()[0],c=cv.getBoundingClientRect();return{x:c.left+g.x,y:c.top+g.y-g.bh*.4,w:0,h:0};},ready:()=>view==='workshop'&&ov.hidden,done:()=>helps>=3},
+    {text:'Tap a bench to help the elves build toys.',at:()=>{const g=stationGeom()[0],c=cv.getBoundingClientRect();return{x:c.left+g.x,y:c.top+g.y-g.bh*.4,w:0,h:0};},ready:()=>view==='workshop'&&ov.hidden,done:()=>helps>=4},
+    {text:'All the toys are made! Load the sleigh.',at:'#panel button[data-a="fly"]',ready:()=>view==='workshop'&&ov.hidden&&totalStock()>=P.gifts,done:()=>view!=='workshop'&&ovKind!=='menu'},
     {text:'Drag to fly. Stop over a chimney to drop a present!',at:()=>({x:W/2,y:H*.74,w:0,h:0}),gesture:'drag',wait:25,ready:()=>view==='night'&&ov.hidden,done:()=>!!N&&N.delivered>0}]);
   resumeGame();
 }
