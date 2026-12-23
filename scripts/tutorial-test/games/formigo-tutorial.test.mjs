@@ -35,6 +35,7 @@ export default {
   patch: { 'index.html': s => s.replace('let placing=null;', 'window.__S=()=>S;let placing=null;') },
   after: async (page, t) => {
     if (await page.evaluate(() => __S() && __S().phase === 'colony')) {
+      t.ok(await page.evaluate(() => { const b = document.querySelector('#bPower').getBoundingClientRect(); return b.bottom <= innerHeight && b.top > 0; }), 'the power button is on the screen');
       t.ok((await state(page)).dig > 0, 'the ants have the new room to dig');
       await page.waitForTimeout(4000); await t.shot('5-later'); t.ok(await page.evaluate(() => !document.querySelector('.toast.tip')), 'no other tip right after it');
       /* the same colony as version 1.2.0 saved it, halfway through the old tips: it opens as a finished one */

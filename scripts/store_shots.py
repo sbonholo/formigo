@@ -190,16 +190,18 @@ def s_hero(b, dev, lang, out, scale=None):
 
 
 def s_first(b, dev, lang, out, scale=None):
-    """A brand new colony, played from the start screen: the first workers have just hatched and the coach tip is on screen."""
+    """A brand new colony, played from the start screen: the first workers have just hatched and step 2 of the tutorial is on screen."""
     for seed in (7, 8, 9, 10, 12):
         cx, pg = page(b, dev, lang, {'pedro-ant-kingdom-meta': json.dumps({'news': NEWS})}, scale=scale, seed=seed)
         pg.wait_for_timeout(600)
         pg.evaluate("""()=>{document.querySelector('.mode[data-m="free"]').click();document.querySelector('#bStart').click()}""")
         pg.add_style_tag(content=CLEAN)
-        i = pg.evaluate("""()=>{let n=0;while(S.phase!=='colony'&&n<4000){update(.05);n++}for(let k=0;k<150;k++)update(.05);hud();tutTick();tutTick();
-          return {n,w:K.w,tod:+(S.t%DAY).toFixed(1),rain:S.rain|0,preds:S.preds.length,tip:TutorialKit.active()}}""")
+        i = pg.evaluate("""()=>{let n=0;while(S.phase!=='colony'&&n<4000){update(.05);n++}for(let k=0;k<150;k++)update(.05);hud();
+          return {n,w:K.w,tod:+(S.t%DAY).toFixed(1),rain:S.rain|0,preds:S.preds.length}}""")
+        pg.wait_for_timeout(900)
+        i['step'] = pg.evaluate('TutorialKit.step()')
         print('  first', seed, i, flush=True)
-        if i['tip'] and i['tut'] == 1 and not i['rain'] and not i['preds']:
+        if i['step'] == 2 and not i['rain'] and not i['preds']:
             break
         cx.close()
     else:

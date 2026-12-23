@@ -81,6 +81,14 @@ Support e-mail: info@arborium.app
 
 `store/screenshots/` holds generated captures (iPhone 6.9", iPad 13", Android phone). Retake after art changes with `python3 scripts/screenshots.py` (needs Chrome and Python Playwright).
 
+## Version 1.3.0: "What's New" text
+
+Same text for the App Store and Google Play (under 500 characters); the App Store copy is in `fastlane/metadata/<language>/release_notes.txt`.
+
+**English**: New to Formigo? A quick three-step tutorial now shows you how to start your colony: help your queen dig, drop sugar for your workers and choose your first new room. You can play it again any time from Menu, How to play. We also removed the long list of early tips, so your first minutes are all about your ants.
+
+**Português (Brasil)**: Primeira vez no Formigo? Agora um tutorial rápido, de três passos, mostra como começar sua colônia: ajude sua rainha a cavar, solte açúcar para as operárias e escolha a primeira sala nova. Dá para ver de novo quando quiser em Menu, Como jogar. Também tiramos a longa lista de dicas do começo, para você curtir suas formigas desde o primeiro minuto.
+
 ## Version 1.1.0: "What's New" text
 
 The art and sound update. Same rules, same saves: old colonies open as before. No new permissions, no network use, nothing collected.
