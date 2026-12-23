@@ -1,5 +1,4 @@
-Versão 1.2.0 — chame os amigos:
-• Botão COMPARTILHAR já na tela inicial: mande o jogo para quem quiser
-• Ganhou a luta? Um toque manda o cartaz do seu K.O. com os pontos
-• Sequência de vitórias e campanha zerada também viram desafio para os amigos
-• O link abre direto na loja do celular de quem recebe
+Versão 1.3.0 — aprenda lutando:
+• Tutorial novo e rápido: 3 passos na sua primeira luta (andar, bater e defender)
+• O rival espera você aprender: o relógio só anda quando você estiver pronto
+• Quer rever? Pause a luta, abra CONTROLES e toque em VER TUTORIAL

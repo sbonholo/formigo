@@ -1,6 +1,6 @@
 {
   "name": "marombinha",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Marombinha (code in sbonholo/Gymgosh), packaged for iOS and Android by Arborium App LLC",
   "private": true,
   "scripts": {
