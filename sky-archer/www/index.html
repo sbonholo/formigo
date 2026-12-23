@@ -284,6 +284,7 @@ body.hasov #note{top:calc(4px + var(--st))}
       <div><b>Shop</b><span>Upgrades, 12 bows, pets and gear between fights.</span></div>
       <div><b>Pause</b><span class="tc">Tap the pause button in the top corner.</span><span class="kb">Tap the pause button, or press P or Escape.</span></div>
     </div></div>
+    <div class="ft"><button class="btn" id="learnB">Play the tutorial</button></div>
   </div>
 </div>
 
@@ -413,6 +414,7 @@ body.hasov #note{top:calc(4px + var(--st))}
 <div id="note" hidden></div>
 
 <script src="share-kit.js"></script>
+<script src="tutorial-kit.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -901,7 +903,7 @@ function hit(a,ar,head){
  let d=Math.max(1,Math.round(ar.dmg*(head?(ar.owner===player?2*(1+.25*save.up.headdmg):2):1)*(.9+Math.random()*.2)*(a===player?1-PS.block:1)*cb));
  const crit=ar.owner===player&&a!==player&&Math.random()<.05*save.up.crit;if(crit)d=Math.round(d*2.5);
  if(a===player&&world==='ice')player.dx=Math.max(-30,player.dx-12);
- a.hp=Math.max(0,a.hp-d);
+ a.hp=Math.max(0,a.hp-d);if(ar.owner===player&&a!==player)did.hits++;
  if(ar.sp&&a!==player&&a!==mate)spHit(a,ar,d);
  if(a!==player&&ar.fx==='fire'){a.burn=2.1;a.burnD=Math.max(1,Math.round(ar.dmg*.12))}else if(a!==player&&ar.fx==='ice')a.frozen=3;
  if(!ar.pierce||ar.owner!==player){part(5,ar.x,ar.y,-Math.cos(ang)*90+(Math.random()-.5)*60,-180-Math.random()*80,700,.7,9,'#b98d5c',(Math.random()<.5?-1:1)*(8+Math.random()*8));part(5,ar.x,ar.y,-Math.cos(ang)*40+(Math.random()-.5)*80,-120-Math.random()*90,700,.7,6,ar.fl,(Math.random()<.5?-1:1)*(8+Math.random()*8))}
@@ -919,7 +921,7 @@ function petHome(pt){if(ride&&RIDE&&pt.d.k==='skydragon'){const z=1.5,x=islX(RID
  return pt.d.fly?{x:player.x+FLY[fi][0],y:player.y-player.jy+FLY[fi][1]+Math.sin(T*3+i)*5}:{x:player.x+GND[gi],y:islTop(player.isl)+4}}
 function petHit(a,d,x,y,lbl){if(a.dead)return;a.hp=Math.max(0,a.hp-d);a.flinch=.2;spark(x,y,Math.sign(a.x-player.x)||1,0,8);pop(a.x,a.y-92*a.big,(lbl||'Pet')+' -'+d,lbl?'#9fd8ff':'#9fe07a');sfx('hit');if(a.hp<=0)die(a,1)}
 function swap(){if(state!=='fight'||paused||player.dead)return;player.weapon=player.weapon==='sword'?'bow':'sword';player.swing=0;drag=null;sfx('jump');ctl()}
-function jump(){if((state==='fight'||state==='portal')&&!paused&&!player.dead&&player.jy===0&&!player.jv){player.jv=-360;sfx('jump')}}
+function jump(){if((state==='fight'||state==='portal')&&!paused&&!player.dead&&player.jy===0&&!player.jv){player.jv=-360;did.jumps++;sfx('jump')}}
 function die(a,dir){
  a.dead=true;a.deadT=0;a.vx=dir*150;a.vy=-300;a.vr=dir*7;a.draw=0;a.nock=false;
  poof(a.x,a.y-40*a.big,Math.min(2.2,a.big));
@@ -975,7 +977,7 @@ function update(dt){
    e.rl-=fdt;e.nock=e.aiming||e.rl<ES.reload*.6;
    if(e.aiming){e.draw=Math.min(1,e.draw+fdt/.7);e.ang+=(e.tAng-e.ang)*Math.min(1,dt*8);
     if(e.draw>=1){{const dm=Math.round(ES.dmg*(e.giant?1.1:e.boss?1.4:1)),sp=ES.speed*(1+(Math.random()-.5)*.03);if(e.giant){for(let v=-1;v<=1;v++)shoot(e,e.tAng+v*.06,sp,dm,v!==0);shake=Math.max(shake,4)}else shoot(e,e.tAng,sp,dm)}e.aiming=false;e.draw=0;e.nock=false;e.rl=ES.reload*(e.giant?2.5:1)*(.85+Math.random()*.3)}}
-   else if(e.rl<=0&&gapT<=0&&!(tut&&tut.hold)){const HT=heroT();e.tAng=aimAt(e,HT.x,HT.y-HT.jy-40,ES.speed)+gauss()*ES.err*Math.PI/180;e.aiming=true;e.draw=0;gapT=ES.gap+.7}
+   else if(e.rl<=0&&gapT<=0&&!tutHold()){const HT=heroT();e.tAng=aimAt(e,HT.x,HT.y-HT.jy-40,ES.speed)+gauss()*ES.err*Math.PI/180;e.aiming=true;e.draw=0;gapT=ES.gap+.7}
   }
  }
  if(state==='menu')menuDemo(dt);
@@ -1473,24 +1475,33 @@ function coinsDraw(dt){if(shownC!==save.coins){shownC=shownC<0||shownC>save.coin
  for(let i=coinFx.length-1;i>=0;i--){const q=coinFx[i];q.t+=dt;if(q.t<0)continue;
   if(q.t<.28){q.vy+=700*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}else{const k=Math.min(1,dt*(6+(q.t-.28)*30));q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k;if(Math.abs(q.x-q.tx)+Math.abs(q.y-q.ty)<12){coinFx.splice(i,1);const e=$('hCoin');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');continue}}
   c.fillStyle='#a5660a';c.beginPath();c.arc(q.x,q.y,7.5,0,7);c.fill();c.fillStyle='#ffc233';c.beginPath();c.arc(q.x,q.y,6,0,7);c.fill();c.fillStyle='#fff3b8';c.beginPath();c.arc(q.x-1.8,q.y-1.8,2.2,0,7);c.fill()}}
-/* first fight: a ghost hand shows "pull back and let go" until the player has shot once (the enemy waits up to 10 seconds) */
-let tut=null;
-function tutStart(){tut=!save.seen.tut&&save.level===1&&curMode===''&&world==='sky'?{t:0,shots:0,done:0,pw:0,ang:0,hold:true}:null}
-function tutUpd(dt){if(!tut)return;tut.t+=dt;tut.hold=!tut.shots&&tut.t<10;
- if(tut.shots){tut.done+=dt;tut.pw=0;if(tut.done>4||state!=='fight'){save.seen.tut=1;store();tut=null}return}
- const k=tut.t%2.8,e=k<.5?0:k<1.6?(k-.5)/1.1:k<2.1?1:0,q=e*e*(3-2*e);tut.k=k;tut.q=q;
- if(drag||state!=='fight'||player.dead){tut.pw=0;return}
+/* first-play tutorial: aim, shoot, dodge, done for real in the first fight. A ghost hand and the hero show the pull;
+   archers hold their fire until the player has hit one (or skips). */
+const did={hits:0,jumps:0};let tut=null;
+TutorialKit.init({key:KEY+'-tutorial',lang:'en',sfx:()=>sfx('coin'),
+ theme:{font:FONT,bg:'linear-gradient(#22327e,#151f58)',ink:'#fff8e8',accent:'#ffcf4a',on:'#3d2203',line:'2px solid #4459c0',radius:'18px'}});
+function played(){for(let i=1;i<=SLOTS_N;i++){const d=i===slot?save:lsGet(SK(i));if(d&&(d.best>1||d.level>1||d.reb||(d.seen&&(d.seen.tut||d.seen.start))))return true}return false}
+function tutStart(replay){
+ if(!replay&&!TutorialKit.isNew(played()))return;
+ const ready=()=>state==='fight'&&!paused&&!player.dead&&world!=='duel'&&OVS.every(o=>$(o).hidden),more=k=>{let n=-1;return()=>{if(n<0)n=did[k];return did[k]>n}};
+ TutorialKit.run([
+  {text:'Drag back anywhere, like pulling a bow.',side:'top',gap:58,ready,done:()=>!!drag&&drag.pw>.35},
+  {text:'Point the dots at the archer, then let go!',side:'top',gap:58,wait:25,ready,done:more('hits')},
+  {text:TOUCH?'Now they shoot back! Tap Jump to dodge.':'Now they shoot back! Press Space to jump.',at:'#jumpB',side:'top',gap:58,ready,done:more('jumps')}],{replay});
+}
+const tutHold=()=>TutorialKit.active()&&TutorialKit.step()<3;
+function tutUpd(dt){if(!tutHold()){tut=null;return}if(!tut)tut={t:0,pw:0,ang:0};
+ if(drag||state!=='fight'||player.dead||player.rl>0){tut.t=0;tut.pw=0;tut.q=null;return}
+ tut.t+=dt;const k=tut.t%2.8,e=k<.5?0:k<1.6?(k-.5)/1.1:k<2.1?1:0,q=e*e*(3-2*e);tut.k=k;tut.q=q;
  tut.pw=q;tut.ang=-Math.atan2(38,110)*.95;if(q>0){player.ang=tut.ang;player.draw=q*.92}}
-function tutDraw(){if(!tut||state!=='fight'||paused)return;const mob=chh<480,fs=mob?15:18;c.textAlign='center';c.font='800 '+fs+'px '+FONT;
- if(tut.shots){c.globalAlpha=Math.min(1,(4-tut.done)*2);otext('Nice! Pull farther for a faster arrow.',cw/2,chh*.46-52,'#fff7d6',5);otext('Hit the head for double damage.',cw/2,chh*.46-52+fs*1.35,'#fff7d6',5);c.globalAlpha=1;return}
- if(drag)return;
- const x0=cw*.47,y0=chh*.46,q=tut.q||0,k=tut.k||0,x=x0-110*q,y=y0+38*q,rel=k>=2.1&&k<2.5;
+function tutDraw(){if(!tut||tut.q==null||state!=='fight'||paused||drag)return;
+ const x0=cw*.47,y0=chh*.5,q=tut.q,k=tut.k,x=x0-110*q,y=y0+38*q,rel=k>=2.1&&k<2.5;
  c.globalAlpha=k<.3?k/.3:k>2.5?Math.max(0,(2.8-k)/.3):1;
  if(k>=.5&&!rel){c.lineCap='round';c.setLineDash([2,9]);c.strokeStyle='#fff';c.lineWidth=3.5;c.beginPath();c.moveTo(x0,y0);c.lineTo(x,y);c.stroke();c.setLineDash([])}
  c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.arc(x0,y0,13,0,7);c.stroke();
- if(rel){const e=(k-2.1)/.4;c.lineWidth=3;c.beginPath();c.arc(x,y,10+26*e,0,7);c.globalAlpha*=1-e;c.stroke();c.globalAlpha=1}
+ if(rel){const e=(k-2.1)/.4;c.lineWidth=3;c.beginPath();c.arc(x,y,10+26*e,0,7);c.globalAlpha*=1-e;c.stroke()}
  else{const hy=y+(k>=.5?0:-8);c.fillStyle='#fff';c.strokeStyle='#141a4e';c.lineWidth=2.4;c.lineJoin='round';rr(x-6,hy-3,12,27,6);c.fill();c.stroke();rr(x-11,hy+13,25,23,8);c.fill();c.stroke();rr(x-19,hy+15,10,16,5);c.fill();c.stroke();c.fillRect(x-4.6,hy+12,9.4,6)}
- c.globalAlpha=1;otext(rel?'Let go!':TOUCH?'Touch and pull back':'Click and pull back',x0,y0-30,'#fff7d6',5)}
+ c.globalAlpha=1}
 /* title screen: the hero keeps practising on the rock across the gap */
 let demoT=0,demoShot=0,demoAng=-.5;
 function menuDemo(dt){if(!player||!enemies.length||ride||world==='wall'||world==='portal')return;demoT+=dt;const k=demoT%3.6,E=enemies[0];
@@ -1691,7 +1702,7 @@ function setAim(dd){dd=dd||drag;const dx=dd.cx-dd.sx,dy=dd.cy-dd.sy,len=Math.hyp
  const cl=v=>{if(v>1.1)v=v<2.2?1.1:-1.5;if(v<-1.5)v=-1.5;return v};let a=Math.atan2(-dy,-dx);if(shooter().face===-1){let m=Math.PI-a;while(m>Math.PI)m-=2*Math.PI;while(m<=-Math.PI)m+=2*Math.PI;a=Math.PI-cl(m)}else a=cl(a);dd.ang=a;dd.pw=Math.min(1,len/130)}
 cv.addEventListener('pointerdown',e=>{if(state==='portal'&&!paused){walkDir=1;return}if(state!=='fight'||paused)return;if(world==='duel'&&duel.wait)return;if(player.shielding&&world!=='duel')return;if(player.weapon==='sword'&&world!=='duel'){A();if(!player.swing&&!player.dead){player.swing=.001;sfx('slash')}return}A();try{cv.setPointerCapture(e.pointerId)}catch(_){}const D={sx:e.clientX,sy:e.clientY,cx:e.clientX,cy:e.clientY,pw:0,ang:0,id:e.pointerId};if(mate&&!mate.dead&&(e.clientX>cw/2||player.dead)){drag2=D;return}if(player.dead)return;drag=D});
 cv.addEventListener('pointermove',e=>{if(drag2&&e.pointerId===drag2.id){drag2.cx=e.clientX;drag2.cy=e.clientY;setAim(drag2);return}if(!drag||(drag.id!=null&&e.pointerId!==drag.id))return;drag.cx=e.clientX;drag.cy=e.clientY;setAim()});
-const release=()=>{if(!drag)return;if(world==='duel'){if(state==='fight'&&!paused&&drag.pw>.12&&!duel.wait){const SH=shooter();shoot(SH,drag.ang,PS.speed*(.35+.65*drag.pw),25);duel.wait=true;duel.wt=0;SH.draw=0}drag=null;return}if(player.shielding){drag=null;return}if(state==='fight'&&!paused&&!player.dead&&drag.pw>.12){if(player.rl<=0){const n=curMode==='challenge'&&chRule==='one'?1:1+save.up.multi+(buff.triple>0?2:0),mid=(n-1)/2;for(let i=0;i<n;i++)shoot(player,drag.ang+(i-mid)*.075,PS.speed*(.35+.65*drag.pw)*(1-Math.abs(i-mid)*.02),PS.dmg,i>0);if(spArm){const ar=arrows[arrows.length-n];if(ar){ar.sp=spArm;ar.tr=SPC[spArm];ar.fl=SPC[spArm]}const S=SP.find(q=>q.k===spArm);spCd[spArm]=S.cd;spArm=null;qAdd('sp');spUI(true)}player.rl=PS.reload*(buff.speed>0?.45:1);player.draw=0;if(tut)tut.shots++}else if(!reloadShown(player))pop(player.x,player.y-100,'Reloading','#dfe5ff')}drag=null};
+const release=()=>{if(!drag)return;if(world==='duel'){if(state==='fight'&&!paused&&drag.pw>.12&&!duel.wait){const SH=shooter();shoot(SH,drag.ang,PS.speed*(.35+.65*drag.pw),25);duel.wait=true;duel.wt=0;SH.draw=0}drag=null;return}if(player.shielding){drag=null;return}if(state==='fight'&&!paused&&!player.dead&&drag.pw>.12){if(player.rl<=0){const n=curMode==='challenge'&&chRule==='one'?1:1+save.up.multi+(buff.triple>0?2:0),mid=(n-1)/2;for(let i=0;i<n;i++)shoot(player,drag.ang+(i-mid)*.075,PS.speed*(.35+.65*drag.pw)*(1-Math.abs(i-mid)*.02),PS.dmg,i>0);if(spArm){const ar=arrows[arrows.length-n];if(ar){ar.sp=spArm;ar.tr=SPC[spArm];ar.fl=SPC[spArm]}const S=SP.find(q=>q.k===spArm);spCd[spArm]=S.cd;spArm=null;qAdd('sp');spUI(true)}player.rl=PS.reload*(buff.speed>0?.45:1);player.draw=0}else if(!reloadShown(player))pop(player.x,player.y-100,'Reloading','#dfe5ff')}drag=null};
 const release2=()=>{const d=drag2;drag2=null;if(!d||!mate||mate.dead||state!=='fight'||paused||d.pw<=.12)return;if(mate.rl<=0){const n=1+save.up.multi,mid=(n-1)/2;for(let i=0;i<n;i++)shoot(mate,d.ang+(i-mid)*.075,PS.speed*(.35+.65*d.pw)*(1-Math.abs(i-mid)*.02),PS.dmg,i>0);mate.rl=PS.reload;mate.draw=0}else if(!reloadShown(mate))pop(mate.x,mate.y-100,'Reloading','#9a938a')};
 function reloadShown(a){for(const t of texts)if(t.txt==='Reloading'&&t.t<.9&&Math.abs(t.x-a.x)<1)return true;return false}
 cv.addEventListener('pointerup',e=>{if(drag2&&e.pointerId===drag2.id){release2();return}if(state==='portal')walkDir=0;if(drag&&drag.id!=null&&e.pointerId!==drag.id)return;release()});cv.addEventListener('pointercancel',e=>{if(drag2&&e.pointerId===drag2.id)drag2=null;else drag=null});
@@ -1765,11 +1776,13 @@ const startDuel=()=>{A();show(null);newDuel();state='fight';paused=false;ctl();h
 $('duelB').onclick=startDuel;$('rematchB').onclick=startDuel;
 $('menuB').onclick=()=>{state='menu';scene();refreshStart();show('ovStart')};
 function go(){show(null);scene();state=world==='portal'?'portal':'fight';paused=false;tutStart();ctl();hud()}
-$('playB').onclick=()=>{A();if(!save.seen.start&&save.level===1&&!save.reb){openStory('start',go)}else go()};
+/* play first, story after the first win: a new player goes straight into the tutorial fight */
+function begin(){A();if(!save.seen.start&&save.level===2&&!save.reb)openStory('start',go);else go()}
+$('playB').onclick=begin;
 const startRush=()=>{rushI=0;A();show(null);newFight({rush:0});state='fight';paused=false;ctl();hud()};
 const startChallenge=()=>{A();show(null);newFight({ch:todayCh().k});state='fight';paused=false;ctl();hud()};
 const startCoop=()=>{A();if(!save.coop)save.coop=save.level;show(null);newFight({coop:1});state='fight';paused=false;ctl();hud()};
-const again=()=>{if(curMode==='coop')startCoop();else if(curMode==='rush')startRush();else if(curMode==='challenge')startChallenge();else go()};
+const again=()=>{if(curMode==='coop')startCoop();else if(curMode==='rush')startRush();else if(curMode==='challenge')startChallenge();else begin()};
 $('nextB').onclick=again;$('retryB').onclick=again;
 $('rushB').onclick=startRush;$('chalB').onclick=()=>{if(save.dailyCh!==new Date().toDateString())startChallenge()};
 function renderSlots(){let o='';for(let i=1;i<=SLOTS_N;i++){const d=i===slot?save:lsGet(SK(i)),has=!!(d&&d.level),desc=has?'Level '+(d.level|0)+', '+((d.coins|0).toLocaleString())+' coins, '+((d.pets||[]).length)+' pets':'Empty';
@@ -1793,6 +1806,7 @@ const toMenu=()=>{paused=false;walkDir=0;drag=null;drag2=null;state='menu';scene
 $('pMenuB').onclick=$('shMenuB').onclick=$('lostMenuB').onclick=toMenu;
 let helpBack='ovStart';
 $('helpB').onclick=()=>{helpBack='ovStart';show('ovHelp')};$('pHelpB').onclick=()=>{helpBack='ovPause';show('ovHelp')};
+$('learnB').onclick=()=>{A();if(helpBack==='ovPause'&&world!=='duel')setPause(false);else go();tutStart(true)};
 $('helpClose').onclick=()=>{if(helpBack==='ovStart')refreshStart();show(helpBack)};
 $('setB').onclick=()=>{reset2=false;$('resetB').textContent='Reset progress';refreshExtra();show('ovSet')};$('setClose').onclick=()=>{refreshStart();show('ovStart')};
 function soundLbl(){const on=v=>v?'on':'off';for(const id of ['soundB','sndB'])$(id).textContent='Sound: '+on(save.sound);for(const id of ['musP','musB'])$(id).textContent='Music: '+on(save.music!==false);$('rmB').textContent='Reduce motion: '+on(save.rm);$('hardB').textContent='Hard mode: '+(save.hard?'on (2x coins)':'off')}
@@ -1835,7 +1849,8 @@ document.addEventListener('visibilitychange',()=>document.hidden?sleep():wake())
 addEventListener('pagehide',sleep);addEventListener('pageshow',wake);
 document.addEventListener('pause',sleep);document.addEventListener('resume',wake);
 /* Android back: close the top card or pause the fight; only on the bare title does the app go to the background */
-window.skyBack=()=>{const open=OVS.find(o=>!$(o).hidden);
+window.skyBack=()=>{if(TutorialKit.back())return true;
+ const open=OVS.find(o=>!$(o).hidden);
  if(open&&open!=='ovStart'){const b={ovHelp:'helpClose',ovSet:'setClose',ovBadges:'bdClose',ovRec:'recClose',ovSlots:'slotClose',ovQuest:'qClose',ovSpin:'spClose',ovOff:'offB',ovStory:'stSkip',ovMsg:'msgB',ovDuel:'menuB',ovLost:'lostMenuB',ovShop:'shMenuB'}[open];if(b&&!$(b).disabled)$(b).click();return true}
  if((state==='fight'||state==='portal')&&!paused){setPause(true);return true}
  return state!=='menu'};
