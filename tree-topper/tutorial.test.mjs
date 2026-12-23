@@ -9,9 +9,9 @@ async function climb(page, t, over) {
   for (let i = 0; Date.now() - t0 < 150000 && !(await over()); i++) {
     const m = await page.evaluate(() => { const s = __T(), dx = s.to.x - s.x, dz = s.to.z - s.z, d = Math.hypot(dx, dz), k = d < .15 ? 0 : Math.min(1, d * 1.5); /* world direction, seen from the camera */
       const X = dx / (d || 1) * k, Z = dz / (d || 1) * k; return { s: Math.cos(s.yaw) * X - Math.sin(s.yaw) * Z, r: -Math.sin(s.yaw) * X - Math.cos(s.yaw) * Z, at: [s.x, s.y, s.z, d].map(q => +q.toFixed(1)).join(' '), jump: s.ground && d < 3 && s.to.top > s.y + .3 }; });
-    if (touch) { const p = { ...o, x: o.x + m.s * 55, y: o.y - m.r * 55 }; await send('touchMove', [p]); if (m.jump) { await send('touchStart', [p, J]); await page.waitForTimeout(40); await send('touchEnd', [p]); } }
+    if (touch) { const p = { ...o, x: o.x + m.s * 55, y: o.y - m.r * 55 }; await send('touchMove', [p]); if (m.jump) { await send('touchStart', [p, J]); await page.waitForTimeout(40); await send('touchEnd', []); await send('touchStart', [o]); await send('touchMove', [p]); } }
     else { for (const [k, on] of [['w', m.r > .2], ['s', m.r < -.2], ['d', m.s > .2], ['a', m.s < -.2]]) { if (on && !keys.has(k)) { keys.add(k); await page.keyboard.down(k); } if (!on && keys.has(k)) { keys.delete(k); await page.keyboard.up(k); } } if (m.jump) await t.key(' ', 40); }
-    if (m.jump && logs++ < 25) t.log(`jump from ${m.at}`);
+    if (m.jump && logs++ < 6) t.log(`jump from ${m.at}`);
     if (i === 3) await t.shot(`${await step(page)}b-doing`);
     await page.waitForTimeout(30);
   }
