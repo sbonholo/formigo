@@ -7,6 +7,16 @@ shot(){ adb exec-out screencap -p > "$OUT/$1.png"; }
 sheet(){ adb shell dumpsys activity activities | grep -E "ResumedActivity|topResumedActivity" | grep -qiE "chooser|resolver|intentresolver"; }
 for t in 1 2 3; do timeout 150 "$(type -P adb)" install -r "$APK" && break; [ $t = 3 ] && exit 1; timeout 20 "$(type -P adb)" kill-server; sleep 5; done
 adb shell settings put secure immersive_mode_confirmations confirmed # no system tip over full-screen games
+tutorial(){ # first launch shows the tutorial in the real app, Back does not break it, and a second launch works
+  for n in 1-new 2-again; do
+    adb logcat -c; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; ok=0
+    for i in $(seq 1 60); do sleep 2; timeout 15 "$(type -P adb)" get-state >/dev/null 2>&1 || { echo "EMULATOR LOST $n"; exit 3; }; adb logcat -d | grep -q "SHARETEST TUTORIAL" && { ok=1; break; }; done
+    sleep 3; shot "$n-a-tutorial"; [ $ok = 1 ] && echo "PASS $n: the tutorial shows" || { echo "FAIL $n: no tutorial"; FAIL=1; }
+    [ $n = 1-new ] && { adb shell input keyevent 4; sleep 5; shot "$n-b-after-back"; adb shell pidof "$PKG" >/dev/null && echo "PASS $n: the app is alive after Back" || { echo "FAIL $n: app gone after Back"; FAIL=1; }; }
+    adb logcat -d | grep -oE "SHARETEST .*" | sed "s/^/  $n /" | head -12; adb logcat -d | grep -E -A6 "FATAL EXCEPTION|ANR in $PKG" && FAIL=1; adb logcat -d | grep -q "SHARETEST PAGEERROR" && FAIL=1
+    adb shell am force-stop "$PKG"; sleep 2
+  done; }
+case "${SEL:-}" in TUTORIAL*) tutorial; LAUNCHES=" ";; esac
 for n in ${LAUNCHES:-1-link 2-picture}; do
   timeout 15 "$(type -P adb)" get-state >/dev/null 2>&1 || { echo "EMULATOR LOST before $n"; tail -5 /tmp/emu.log; exit 3; }
   adb logcat -c; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1

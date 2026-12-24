@@ -26,7 +26,10 @@ already taken on Google Play). The Android `namespace` and Java package stay `co
 
 - Permissions: camera (photograph the tree) and location while in use (map, tree position). iOS strings in
   `Info.plist`; Android `CAMERA` and location in the manifest.
-- **Android Back:** `MainActivity` asks `window.arboriumBack()`, which closes the capture screen or an open card,
+- **Tutorial:** three welcome slides on the first visit (`openIntro` in `www/js/app.js`): find a tree, take its photo, come back
+  for Leaves and give a name. The reasons for location and camera are on the first two, before the system asks. Again: You > How Arborium works.
+  Browser test: `tutorial.test.mjs`.
+- **Android Back:** `MainActivity` asks `window.arboriumBack()`, which goes one slide back in the tutorial, closes the capture screen or an open card,
   then returns to the map; on the map the app goes to the background.
 - Sharing: `www/js/share.js` opens the system share sheet (Share and Filesystem plugins) from the welcome screen, the map,
   a new catch and an open Tree Card. The picture never carries the place, position, date, steward name or token.

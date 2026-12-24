@@ -17,3 +17,7 @@ after the first touch and paused in the background.
 Sharing (`www/share-kit.js`): a Share button next to Play on the first screen, and
 "Share my climb" on the win card, which sends a picture of the elf at the star
 with the time and medal.
+
+First-play tutorial (`www/tutorial-kit.js`, copied from `scripts/tutorial-kit`): three steps on the
+first climb (run, jump on a present, hop up), with a gold arrow over the next hop. New players only;
+Pause, How to play shows it again. Test: `tutorial.test.mjs`.

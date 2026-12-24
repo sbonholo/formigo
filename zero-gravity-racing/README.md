@@ -17,4 +17,6 @@ Landscape only. Source of truth while Pedro iterates: his claude.ai artifact
 - Keyboard help hidden on touch screens.
 - "Race friends" hidden: it and the shared leaderboard need the claude.ai artifact runtime (`window.claude`). Without it the leaderboard shows this device's times.
 - Sharing (`www/share-kit.js`, `www/src/ui/share.js`, `shipPhoto()` in `main.js`, buttons `#mShare` and `#rShare`): the menu, and a podium, best time or best lap, open the phone's share sheet. Carry these over when re-syncing `www/`.
+- Tutorial (`www/tutorial-kit.js`, `www/src/ui/tutorial.js`, three hooks in `main.js`: `initTutorial`, `tutorial.start(mode)` and `window.zgBack`; button `#hTut` and the `.tut #msg` rule in `index.html`): a new player's first race teaches itself in three steps. Players with a lap or race saved never see it; Help > Show me plays it again. Carry these over when re-syncing `www/`.
+- Android Back: `MainActivity` asks `window.zgBack()`: closes a panel, pauses or resumes; only on the menu does the app go to the background.
 - Fully offline: fonts are inline, no network requests. Saves in `localStorage` (`pedro.zero-gravity-racing.v1`).

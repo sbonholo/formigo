@@ -1,6 +1,6 @@
 {
   "name": "zero-gravity-racing",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Zero Gravity Racing - archery duels on floating rocks, by Pedro (web, iOS, Android)",
   "private": true,
   "scripts": {

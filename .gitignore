@@ -13,3 +13,5 @@ android/.gradle/
 android/local.properties
 ios/App/build/
 ios/DerivedData/
+scripts/tutorial-test/package.json
+scripts/tutorial-test/package-lock.json

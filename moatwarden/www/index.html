@@ -177,30 +177,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #loading{font-size:14px;color:var(--mute);margin-top:6px;min-height:19px}
 #err{position:fixed;z-index:30;left:50%;pointer-events:none;bottom:calc(var(--sb) + 90px);transform:translateX(-50%);background:#3a1512;border:1px solid var(--red);border-radius:12px;padding:10px 14px;max-width:90vw;display:none;font-weight:700}
 #confirm{z-index:22}#help{z-index:23}
-/* ---- first-run guide ---- */
-#coach{position:fixed;z-index:9;left:50%;transform:translateX(-50%);top:calc(var(--st) + 92px);width:min(92vw,400px);border-radius:16px;padding:10px 12px 8px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,193,78,.28),0 10px 26px rgba(0,0,0,.5)}
-#coach p{margin:0;font-size:16px;line-height:1.25;font-weight:800}
-#coach .dots{display:flex;gap:5px;align-items:center}
-#coach .dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2)}
-#coach .dots i.d{background:var(--green)}#coach .dots i.c{background:var(--gold);box-shadow:0 0 0 2px rgba(242,193,78,.3)}
-#coach .skip{grid-column:2;grid-row:1/3;min-width:54px;min-height:44px;border-radius:11px;color:var(--mute);font-size:13px;font-weight:800;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
-#coach .go{grid-column:2;grid-row:1/3;min-width:76px}
-#coach.yay{animation:yay .5s}#coach.yay p{color:var(--green)}
-@keyframes yay{30%{transform:translateX(-50%) scale(1.07)}}
-#ptr{position:fixed;z-index:8;pointer-events:none;border-radius:16px;box-shadow:0 0 0 3px var(--gold),0 0 0 9999px rgba(10,7,4,.0);animation:ptr 1s infinite}
-#ptr::after{content:"";position:absolute;left:50%;top:-30px;width:22px;height:22px;margin-left:-11px;background:var(--gold);clip-path:polygon(50% 100%,0 35%,30% 35%,30% 0,70% 0,70% 35%,100% 35%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));animation:bob .7s infinite}
-#ptr.below::after{top:auto;bottom:-30px;transform:rotate(180deg)}
-@keyframes ptr{50%{box-shadow:0 0 0 3px var(--gold),0 0 0 10px rgba(242,193,78,.28)}}
-@keyframes bob{50%{margin-top:-7px}}
-#hand{position:fixed;z-index:8;left:50%;top:46%;width:54px;height:54px;margin:-27px 0 0 -27px;pointer-events:none;animation:drag 2.2s ease-in-out infinite;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
-@keyframes drag{0%,100%{transform:translateX(-64px)}50%{transform:translateX(64px)}}
+/* ---- first-play tutorial (its bubble lives in tutorial-kit.js): messages sit below it ---- */
 body.coach #toasts{top:calc(var(--st) + 178px)}
 body:not(.play) #hud,body:not(.play) #nav,body:not(.play) #menuBtn{visibility:hidden}
 [hidden]{display:none!important}
 @media(orientation:landscape) and (max-height:520px){.ov h1{font-size:44px}.ov p{margin:6px auto 10px}}
 @media(max-width:400px){.cell{padding:0 6px;font-size:13px;gap:3px}.cell svg{width:15px;height:15px}#stat > *{padding:0 7px;font-size:12.5px}.bar{width:30px}}
 @media(max-width:340px){.cell small{display:none}#day{display:none}}
-@media(prefers-reduced-motion:reduce){#threat.now,.flabel.warn,#vig.on,#ptr,#ptr::after,#hand{animation:none}}
+@media(prefers-reduced-motion:reduce){#threat.now,.flabel.warn,#vig.on{animation:none}}
 </style>
 </head>
 <body>
@@ -220,9 +204,6 @@ body:not(.play) #hud,body:not(.play) #nav,body:not(.play) #menuBtn{visibility:hi
 <button id="menuBtn" class="pn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <div id="toasts"></div>
 <div id="sheet" class="pn" hidden></div>
-<div id="coach" class="pn" hidden></div>
-<div id="ptr" hidden></div>
-<svg id="hand" hidden viewBox="0 0 48 48"><path d="M19 22V9a3.5 3.5 0 017 0v10l9.5 2.2A4.5 4.5 0 0139 25.6V31c0 7-4.5 12-11.5 12h-2c-4 0-6.5-1.6-8.6-4.6l-6.5-9.2a3.3 3.3 0 015-4.3z" fill="#f8f0e0" stroke="#2a1a08" stroke-width="2.2" stroke-linejoin="round"/></svg>
 
 <nav id="nav">
   <button data-p="army"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.3-7 10-3.8-1.7-7-5-7-10V6z"/><path d="M12 7v10M8.5 11h7"/></svg>Army</button>
@@ -254,6 +235,7 @@ body:not(.play) #hud,body:not(.play) #nav,body:not(.play) #menuBtn{visibility:hi
       <li><b>Trade:</b> send wagons to River Port to swap food, stone and treasure for gold.</li>
       <li><b>Build:</b> dig the mine, build houses, plant farms, fix the gate, and raise royal works for glory.</li>
     </ul>
+    <button class="btn alt wide" id="bTut" hidden>Play the tutorial again</button>
     <button class="btn wide" id="bHelpOk">Got it</button>
   </div>
 </div>
@@ -295,6 +277,7 @@ body:not(.play) #hud,body:not(.play) #nav,body:not(.play) #menuBtn{visibility:hi
 </div>
 <div id="err"></div>
 
+<script src="tutorial-kit.js"></script>
 <script type="importmap">
 {"imports":{"three":"./three.module.min.js","three/addons/":"./addons/"}}
 </script>
@@ -1499,7 +1482,7 @@ function think(u, threats, foes) {
   for (const v of mine0) { const d = dist(u.x, u.z, v.x, v.z); if (d < bd) { bd = d; best = v; } }
   if (best) { u.tgt = { kind: 'unit', u: best }; return; }
   let hb = null, hd = 26;
-  if (!u.scout) for (const h of houses) if (h.built && !h.burned) { const d = dist(u.x, u.z, h.x, h.z); if (d < hd) { hd = d; hb = h; } }
+  for (const h of houses) if (h.built && !h.burned) { const d = dist(u.x, u.z, h.x, h.z); if (d < hd) { hd = d; hb = h; } }
   if (hb) { u.tgt = { kind: 'house', h: hb }; return; }
   u.tgt = S.gateHP > 0 ? { kind: 'gate' } : { kind: 'keep' };
 }
@@ -1600,7 +1583,7 @@ function startWave() {
   const mix = S.waveN < D().knightsFrom ? ['spear', 'spear', 'archer'] : ['spear', 'spear', 'archer', 'knight'];
   for (let i = 0; i < n; i++) spawn(mix[i % mix.length], 1, ox + (Math.random() - .5) * 14, oz + (Math.random() - .5) * 14, 'attack', { spd: 6 });
   S.waveGap = S.waveT = D().gap(S.waveN); S.nextFrom = null;
-  if (battle && !battle.scout) { battle.n = S.waveN; battle.size += n; } else battle = { n: S.waveN, size: n, beaten: 0, lost: 0 };
+  if (battle) { battle.n = S.waveN; battle.size += n; } else battle = { n: S.waveN, size: n, beaten: 0, lost: 0 };
   sfx.horn();
   banner(fi >= 0 ? `${name} attacks!` : 'Bandits attack!', `${n} soldiers march on your castle. Your army will fight.`, 'bad', 'Watch', () => goView('battle'), 7);
   save();
@@ -1609,7 +1592,6 @@ function startWave() {
 function battleWon() {
   const b = battle; battle = null; if (ended || !b) return;
   cheerT = 4.5; confetti(0, 17, 44, 30, 7);
-  if (b.scout) { banner('Victory!', 'The scouts are beaten.', 'win'); sfx.fanfare(); tutEvent('won'); goView('castle'); return; }
   S.beaten = (S.beaten || 0) + 1; const bounty = 10 + 2 * b.n; gain({ gold: bounty });
   banner(`Attack ${b.n} beaten!`, `${b.beaten} enemies down, ${b.lost ? b.lost + ' of yours lost' : 'no one lost'}. +${bounty} gold`, 'win');
   sfx.fanfare(); save();
@@ -1902,7 +1884,9 @@ function keepCamOut() {
 }
 canvas.addEventListener('pointerdown', () => { camAnim = null; if (playing) controls.autoRotate = false; });
 controls.addEventListener('start', () => { if (playing) { follow = null; camAnim = null; } });
-controls.addEventListener('end', () => tutEvent('look'));
+const lookFrom = new V3(); // a real drag or pinch counts as looking around, a tap does not
+controls.addEventListener('start', () => lookFrom.copy(camera.position));
+controls.addEventListener('end', () => { if (lookFrom.distanceTo(camera.position) > 3) tut.look++; });
 
 /* ================= picking ================= */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let downAt = null;
@@ -2113,7 +2097,7 @@ function hud() {
   const needFix = S.gateHP < gateMax() * .4 || S.keepHP < keepMax() * .5 || S.burned.length > 0, bb = $('#nav [data-p=build]'); if (!!bb._dot !== needFix) { bb._dot = needFix; if (needFix) bb.insertAdjacentHTML('beforeend', '<i class="dot"></i>'); else bb.querySelector('.dot')?.remove(); }
   checkRank();
 }
-thEl.addEventListener('click', () => { if (!playing) return; sfx.tick(); if (units.some(u => !u.dead && u.team === 1 && u.role === 'attack')) { goView('battle'); tutEvent('watch'); } else if (S.nextFrom != null && S.nextFrom >= 0 && S.waveT <= 60) goView('fort' + S.nextFrom); else toast(tut.freeze ? 'No attack yet. Follow the guide, or skip it.' : 'The next attack is on its way. Get your army ready.'); });
+thEl.addEventListener('click', () => { if (!playing) return; sfx.tick(); if (units.some(u => !u.dead && u.team === 1 && u.role === 'attack')) goView('battle'); else if (S.nextFrom != null && S.nextFrom >= 0 && S.waveT <= 60) goView('fort' + S.nextFrom); else toast(tut.freeze ? 'No attack yet. Finish the tutorial first, or skip it.' : 'The next attack is on its way. Get your army ready.'); });
 function afford(c) { for (const k in c) if ((S[k] || 0) < c[k]) return false; return true; }
 function pay(c) { for (const k in c) { S[k] -= c[k]; pop(k, -c[k]); } }
 function gain(c) { for (const k in c) { S[k] += c[k]; pop(k, c[k]); } }
@@ -2249,69 +2233,39 @@ sheet.addEventListener('click', e => {
   }
   else if (a === 'feast') { if (!buy(b, FEAST)) return; S.feasts = (S.feasts || 0) + 1; for (const u of armyUnits()) u.hp = u.max; cheerT = 6; sfx.fanfare(); fireworks(0, 50, 0, 12, 5, 26); banner('A royal feast!', 'Every soldier is rested and ready.', 'win'); }
   else if (a === 'view') { sfx.tick(); goView(x); if (innerWidth < 820) closePanel(); }
-  tutEvent(a, x);
+  if (a === 'rec') tut.hire++; else if (a === 'farm' || a === 'house' || a === 'mine') tut.build++;
   renderPanel(true); hud(); save();
 });
-document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => { if (playing) { openPanel(b.dataset.p); tutEvent('nav', b.dataset.p); } }));
+document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => { if (playing) openPanel(b.dataset.p); }));
 
-/* ================= first-run guide ================= */
-// A new player's first kingdom starts with six short hands-on steps: look around, hire, build,
-// win a small fight, send a wagon, plan a raid. One line of text, a pointer on the exact control,
-// a little cheer when each is done, and Skip always there. Attacks wait while the guide runs.
-// It is offered once: after it ends (or is skipped) SETTINGS.tut is set and it never returns.
-const coach = $('#coach'), ptr = $('#ptr'), hand = $('#hand');
-const tut = { on: false, i: 0, freeze: false, frozen: 0, pause: 0, sub: '', text: '' };
-const TUT = [
-  { say: 'Drag to look around your castle.', hand: true, done: e => e === 'look', yay: 'Good! Pinch to zoom in and out.' },
-  { nav: 'army', sayNav: 'Soldiers keep the castle safe. Tap Army.', say: 'Hire a spearman.', sel: '[data-act="rec:spear"]', done: e => e === 'rec', can: () => afford(UTYPES.spear.cost), yay: 'A new soldier joins you!' },
-  { nav: 'build', sayNav: 'Soldiers need food. Tap Build.', say: 'Plant a farm.', sel: '[data-act=farm]', done: e => e === 'farm' || e === 'house' || e === 'mine', can: () => S.farms < 8 && afford({ gold: 60, food: 20 }), yay: 'The wheat is growing!' },
-  { enter: spawnScouts, say: 'Bandit scouts! Tap the red badge to watch.', say2: 'Your soldiers fight on their own. Watch them win!', sel: '#threat', done: e => e === 'won', yay: 'Victory! The castle is safe.' },
-  { nav: 'trade', sayNav: 'Wagons bring gold. Tap Trade.', say: 'Sell some stone: send a wagon.', sel: '[data-act="trade:ss"]', done: e => e === 'trade', can: () => S.stone >= 40 && caravans.length < 3, yay: 'The wagon rolls out!' },
-  { nav: 'raid', sayNav: 'Enemy forts hold gold and treasure. Tap Raid.', say: 'Plan a raid: tap + to pick soldiers.', sel: '[data-act="rs:spear:1"]', done: e => e === 'rs', yay: 'That is a raid plan!' },
-  { say: 'Send them when you are ready. The first real attack is on its way!', btn: 'Start ruling', sel: '#threat', done: e => e === 'ok' }
-];
-function spawnScouts() {
-  closePanel();
-  // four scouts come up the village road; they go for the gate and leave the houses alone
-  for (let i = 0; i < 4; i++) { const u = spawn('spear', 1, rnd(3), 150 + rnd(4), 'attack', { spd: 6, scout: true }); u.hp = u.max = 50; u.dmg = 6; }
-  battle = { scout: true, n: 0, beaten: 0, lost: 0 }; sfx.horn(.7);
+/* ================= first-play tutorial ================= */
+// Three hands-on steps in a new player's first kingdom (tutorial-kit.js): look around, hire a soldier,
+// plant a farm. The first attack waits while it runs, for at most four minutes of game time.
+// A player who has a kingdom, or finished or skipped it, never sees it again. Help can open it again.
+const tut = { isNew: false, freeze: false, frozen: 0, look: 0, hire: 0, build: 0 };
+TutorialKit.init({ key: 'moatwarden-tutorial', lang: 'en', sfx: k => { if (k === 'done') sfx.fanfare(); else sfx.good(); confetti(0, KEEP_TOP + 6, 0, 26, 7); },
+  theme: { font: '"MW Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', bg: 'linear-gradient(180deg,#38291b,#1b140e)', ink: '#f8f0e0', accent: '#f2c14e', on: '#2a1a08', line: '1.5px solid #f2c14e', radius: '16px' } });
+const tutReady = () => playing && !paused && !ended && ['confirm', 'help', 'menu', 'endOv'].every(id => $('#' + id).hidden);
+// point at the tab button first, then at the control inside the open sheet
+function tutAt(p, sel) {
+  if (panel !== p || sheet.hidden) return $(`#nav [data-p=${p}]`);
+  if (p === 'build' && buildTab !== 'works') { buildTab = 'works'; renderPanel(true); }
+  const el = $(sel); if (!el) return null;
+  const sr = sheet.getBoundingClientRect(), er = el.getBoundingClientRect();
+  if (er.bottom > sr.bottom - 4 || er.top < sr.top + 44) el.scrollIntoView({ block: 'center' });
+  return el;
 }
-function tutStart(i = 0) { tut.on = true; tut.i = i; tut.freeze = true; tut.frozen = 0; tut.pause = 0; document.body.classList.add('coach'); tutEnter(); }
-function tutEnter() {
-  const s = TUT[tut.i]; if (!s) return tutEnd();
-  if (s.can && !s.can()) { tut.i++; return tutEnter(); }
-  S.tutI = tut.i; tut.sub = ''; tut.text = ''; if (s.enter) s.enter();
-}
-function tutEvent(e, x) {
-  if (!tut.on || tut.pause > 0) return; const s = TUT[tut.i]; if (!s) return;
-  if (e === 'watch' && s.say2) { tut.sub = 'watch'; return; }
-  if (!s.done(e, x)) return;
-  // a little celebration, then the next step
-  if (s.yay) { tut.text = ''; coach.innerHTML = `<p>${s.yay}</p>${tutDots(tut.i + 1)}`; coach.classList.remove('yay'); void coach.offsetWidth; coach.classList.add('yay'); sfx.good(); confetti(0, KEEP_TOP + 6, 0, 26, 7); gain({ gold: 10 }); tut.pause = 1.7; }
-  else tut.pause = .01;
-  ptr.hidden = hand.hidden = true;
-}
-const tutDots = n => `<span class="dots">${TUT.slice(0, -1).map((_, i) => `<i class="${i < n ? 'd' : i === n ? 'c' : ''}"></i>`).join('')}</span>`;
-function tutEnd() {
-  tut.on = false; tut.freeze = false; coach.hidden = ptr.hidden = hand.hidden = true; document.body.classList.remove('coach');
-  if (S) delete S.tutI; SETTINGS.tut = 1; store.set(SET_KEY, JSON.stringify(SETTINGS)); save();
-}
-coach.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx.tick(); if (b.dataset.t === 'skip') { tutEnd(); toast('Guide skipped. Tap the menu for How to play.'); } else { tutEnd(); sfx.fanfare(); toast('Long live the king and queen!', 'good'); } });
-function tutFrame(dt, gdt) {
-  if (tut.freeze) { tut.frozen += gdt; if (tut.frozen > 240) tut.freeze = false; }
-  if (tut.pause > 0) { tut.pause -= dt; if (tut.pause <= 0) { tut.i++; tutEnter(); } return; }
-  const s = TUT[tut.i]; if (!s || !playing) return;
-  const needNav = s.nav && (panel !== s.nav || sheet.hidden);
-  if (s.nav === 'build' && !needNav && buildTab !== 'works') { buildTab = 'works'; renderPanel(true); }
-  if (s.nav === 'raid' && !needNav && S.forts[RS.fort].won) { RS.fort = S.forts.findIndex(f => !f.won); renderPanel(true); }
-  const text = needNav ? s.sayNav : tut.sub === 'watch' ? s.say2 : s.say;
-  if (text !== tut.text) { tut.text = text; coach.classList.remove('yay'); coach.innerHTML = `<p>${text}</p>${tutDots(tut.i)}` + (s.btn ? `<button class="btn go" data-t="ok">${s.btn}</button>` : '<button class="skip" data-t="skip">Skip</button>'); }
-  coach.hidden = false; hand.hidden = !s.hand;
-  const el = tut.sub === 'watch' ? null : needNav ? $(`#nav [data-p=${s.nav}]`) : s.sel ? $(s.sel) : null;
-  if (!el) { ptr.hidden = true; return; }
-  if (!needNav && s.nav && el.closest('#sheet')) { const sr = sheet.getBoundingClientRect(), er = el.getBoundingClientRect(); if (er.bottom > sr.bottom - 4 || er.top < sr.top + 44) el.scrollIntoView({ block: 'center' }); }
-  const r = el.getBoundingClientRect(); ptr.hidden = false; ptr.classList.toggle('below', r.top < 120);
-  ptr.style.left = (r.left - 3) + 'px'; ptr.style.top = (r.top - 3) + 'px'; ptr.style.width = (r.width + 6) + 'px'; ptr.style.height = (r.height + 6) + 'px';
+function tutRun(replay) {
+  const n0 = { ...tut }, top = { side: 'top', gap: 92, ready: tutReady };
+  tut.freeze = !replay; tut.frozen = 0; document.body.classList.add('coach');
+  TutorialKit.run([
+    { ...top, text: 'Drag to look around your castle.', at: () => ({ x: innerWidth / 2, y: innerHeight * .5 }), gesture: 'dragx', done: () => tut.look > n0.look },
+    { ...top, text: 'Soldiers keep you safe. Tap Army, then hire a spearman.', at: () => tutAt('army', '[data-act="rec:spear"]'), wait: 15, done: () => tut.hire > n0.hire },
+    { ...top, text: 'Soldiers need food. Tap Build, then plant a farm.', at: () => tutAt('build', '[data-act=farm]'), wait: 15, done: () => tut.build > n0.build }
+  ], { replay, onDone(skipped) {
+    tut.isNew = tut.freeze = false; document.body.classList.remove('coach');
+    toast(skipped ? 'You can play the tutorial again: Menu, How to play.' : 'Well done! Hire more soldiers before the first attack.', skipped ? '' : 'good');
+  } });
 }
 
 /* ================= labels ================= */
@@ -2341,13 +2295,13 @@ function saveData(bare) {
   if (!bare && checkpoint) d.cp = checkpoint;
   return d;
 }
-function save() { if (!S || ended) return; store.set(SAVE_KEY, JSON.stringify(saveData())); }
+function save() { if (!S || ended || !playing) return; /* the title screen saves nothing: a kingdom exists only once a player starts one */ store.set(SAVE_KEY, JSON.stringify(saveData())); }
 function load(data) {
   units = []; arrows = []; raids = []; caravans = []; wagons.forEach(w => w.visible = false); ended = false; damage.gateMsg = false; battle = null; fwQueue.length = 0;
   data = data ? JSON.parse(JSON.stringify(data)) : null;
   checkpoint = data && data.cp || null;
   const wagonsIn = data && Array.isArray(data.wagons) ? data.wagons : [];
-  if (data) { delete data.cp; delete data.wagons; }
+  if (data) { delete data.cp; delete data.wagons; delete data.tutI; }
   S = Object.assign(freshState(data ? (data.diff || 'easy') : SETTINGS.diff), data || {});
   if (!DIFF[S.diff]) S.diff = 'easy';
   S.works = Object.assign({}, S.works || {}); if (S.beaten == null) S.beaten = Math.max(0, S.waveN - (S.fallen ? 1 : 0)); if (!S.waveGap) S.waveGap = Math.max(S.waveT, D().gap(S.waveN));
@@ -2420,7 +2374,7 @@ $('#menu').addEventListener('click', e => {
   if (m === 'sound') { SETTINGS.sound = !SETTINGS.sound; sfx.set(SETTINGS.sound); }
   if (m === 'quality') { SETTINGS.quality = { low: 'medium', medium: 'high', high: 'low' }[SETTINGS.quality]; applyQuality(); }
   if (m === 'diff' && S) { S.diff = S.diff === 'normal' ? 'easy' : 'normal'; SETTINGS.diff = S.diff; save(); toast(`Difficulty: ${D().label}. It changes the next attacks.`); }
-  if (m === 'help') { $('#help').hidden = false; }
+  if (m === 'help') openHelp();
   if (m === 'new') { openNew(); }
   store.set(SET_KEY, JSON.stringify(SETTINGS)); refreshMenu();
 });
@@ -2434,19 +2388,21 @@ function openNew() {
 $('#diffPick').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; pickDiff = b.dataset.d; paintDiff(); });
 $('#cNo').onclick = () => $('#confirm').hidden = true;
 $('#cYes').onclick = () => { $('#confirm').hidden = true; $('#menu').hidden = true; $('#endOv').hidden = true; SETTINGS.diff = pickDiff; store.set(SET_KEY, JSON.stringify(SETTINGS)); newGame(); };
-$('#bHelp').onclick = () => $('#help').hidden = false;
+function openHelp() { $('#bTut').hidden = !playing || ended || TutorialKit.active(); $('#help').hidden = false; }
+$('#bHelp').onclick = openHelp;
+$('#bTut').onclick = () => { $('#help').hidden = $('#menu').hidden = true; paused = false; tutRun(true); };
 $('#bHelpOk').onclick = () => $('#help').hidden = true;
-function newGame() { store.del(SAVE_KEY); if (tut.on) { tut.on = false; coach.hidden = ptr.hidden = hand.hidden = true; document.body.classList.remove('coach'); tut.freeze = false; } load(null); begin(); if (!SETTINGS.tut) tutStart(); else toast('Long live the king and queen!', 'good'); }
+function newGame() { store.del(SAVE_KEY); load(null); begin(); if (!TutorialKit.active()) toast('Long live the king and queen!', 'good'); }
 function begin(quiet) {
   playing = true; paused = false; $('#start').hidden = true; document.body.classList.add('play'); controls.autoRotate = false; sfx.init(); sfx.set(SETTINGS.sound);
   if (!quiet) goView('castle');
   hud();
   if (S.fallen) { ended = true; showEnd(false); return; }
-  if (S.tutI != null && !SETTINGS.tut && !tut.on) tutStart(S.tutI);
+  if (tut.isNew && !TutorialKit.active()) tutRun();
   save();
 }
 $('#bNew').onclick = () => openNew();
-$('#bContinue').onclick = () => { begin(); if (!ended && !tut.on) toast(`Welcome back, ${RANKS[rankAt(glory())][1]}!`, 'good'); };
+$('#bContinue').onclick = () => { begin(); if (!ended && !TutorialKit.active()) toast(`Welcome back, ${RANKS[rankAt(glory())][1]}!`, 'good'); };
 
 /* ================= lifecycle: background stops rendering and sound ================= */
 let rafId = 0, frames = 0;
@@ -2463,6 +2419,7 @@ addEventListener('resume', toForeground);
 addEventListener('pointerdown', () => sfx.unlock(), { capture: true, passive: true });
 // Android back button (MainActivity calls this): close the top sheet or dialog first
 window.__mwBack = () => {
+  if (TutorialKit.back()) return true;
   for (const id of ['confirm', 'help', 'menu']) { const e = $('#' + id); if (!e.hidden) { e.hidden = true; return true; } }
   if (!sheet.hidden) { closePanel(); return true; }
   if (!$('#endOv').hidden) return true;
@@ -2485,7 +2442,7 @@ function frame(now) {
   if (run) { let g = dt * speed; while (g > 0) { const s = Math.min(g, .034); update(s); g -= s; } }
   const t = now / 1000;
   animate(dt, run ? dt : 0, t);
-  if (tut.on) tutFrame(dt, run ? dt * speed : 0);
+  if (tut.freeze && run && (tut.frozen += dt * speed) > 240) tut.freeze = false;
   sfx.amb(dt, NIGHT, TOD, !!(S && S.threat), !!run);
   if (S) drawUnits(t);
   updateCam(dt); controls.update(dt); keepCamOut(); skyDome.position.copy(camera.position);
@@ -2503,7 +2460,8 @@ function boot() {
   let saved = null; try { saved = JSON.parse(store.get(SAVE_KEY) || 'null'); } catch (e) { saved = null; }
   if (saved && typeof saved !== 'object') saved = null;
   load(saved);
-  if (saved) { $('#bContinue').hidden = false; if (saved.tutI == null && !SETTINGS.tut) { SETTINGS.tut = 1; store.set(SET_KEY, JSON.stringify(SETTINGS)); } }
+  tut.isNew = TutorialKit.isNew(!!saved || !!SETTINGS.tut);
+  if (saved) $('#bContinue').hidden = false;
   $('#loading').textContent = '';
   camera.position.set(95, 60, 150); controls.target.set(0, 8, 10);
   startLoop();

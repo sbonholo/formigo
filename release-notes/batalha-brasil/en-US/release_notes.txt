@@ -1,5 +1,4 @@
-Version 1.2.0 — bring your friends:
-• A SHARE button (COMPARTILHAR) right on the first screen
-• Won a fight? One tap sends your K.O. poster with your points
-• Win streaks and a finished campaign turn into a challenge for your friends
-• The link opens the right store on your friend's phone
+Version 1.3.0 — learn by fighting:
+• New quick tutorial: 3 steps in your first fight (walk, hit and block)
+• Your rival waits while you learn, and the clock stands still
+• Want it again? Pause the fight, open CONTROLES and tap VER TUTORIAL

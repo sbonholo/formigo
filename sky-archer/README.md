@@ -22,6 +22,9 @@ packaged for iOS and Android with Capacitor. Landscape only.
   The Wall and at portals. Keyboard still works on desktop (Space, Q, S/Shift, 1-4, A/D, P).
 - **Lifecycle.** Sound unlocks on the first touch; in the background the fight pauses, the
   frame loop stops and audio is suspended.
+- **First-play tutorial** (`www/tutorial-kit.js`, copied from `scripts/tutorial-kit`). Three steps in the
+  first fight: aim, shoot, dodge. Archers hold their fire until the first hit. New players only; How to
+  play has a button to see it again. The opening story now comes after the first win. Test: `tutorial.test.mjs`.
 - **Sharing** (`www/share-kit.js`). Share on the title screen, Share my win on the win cards and a
   small Share pill at the portals. Opens the phone's own share sheet with a picture of the hero;
   the game itself sends nothing and gives no reward for it.
