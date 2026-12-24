@@ -12,6 +12,8 @@ on:
       platforms: { type: choice, options: [both, android, ios], default: both }
       small: { description: "Use a small iPhone (heavy games)", type: boolean, default: false }
       gpu: { description: "Emulator graphics mode", default: swiftshader_indirect }
+      site: { description: "Test the files of this public web address in the app's shell instead", default: "" }
+      list: { description: "File list in scripts/share-test/lists (empty = index.html only)", default: "" }
 permissions: { contents: read }
 jobs:
   android:
@@ -52,7 +54,12 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 24 }
-      - run: if [ -x "$APP/tools/web-build.sh" ]; then "$APP/tools/web-build.sh"; fi
+      - run: if [ -z "${{ inputs.site }}" ] && [ -x "$APP/tools/web-build.sh" ]; then "$APP/tools/web-build.sh"; fi
+      - if: ${{ inputs.site != '' }}
+        run: |
+          rm -rf "$APP/www"; mkdir -p "$APP/www"; cd "$APP/www"; L="$GITHUB_WORKSPACE/scripts/share-test/lists/${{ inputs.list }}.txt"
+          if [ -n "${{ inputs.list }}" ]; then tr '\n' '\0' < "$L" | xargs -0 -P 12 -I{} curl -fsSL --create-dirs -o "{}" "${{ inputs.site }}{}"; else curl -fsSL -o index.html "${{ inputs.site }}"; fi
+          find . -type f | wc -l; du -sh .; grep -c "TutorialKit\|id=\"tut\"\|tutorial-kit" index.html
       - run: cd "$APP" && npm ci && node "$GITHUB_WORKSPACE/scripts/share-test/inject.mjs" www/index.html "$SEL" "$PRE" && npx cap sync ios
       - run: cd "$APP" && xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build
       - timeout-minutes: 45

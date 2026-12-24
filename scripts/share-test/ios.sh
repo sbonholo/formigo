@@ -8,7 +8,7 @@ lim 120 xcrun simctl boot "$DEV"; lim 600 xcrun simctl bootstatus "$DEV" -b >/de
 N="1-link 2-picture"; case "${SEL:-}" in TUTORIAL*) N=""
   for n in 1-new 2-again; do
     xcrun simctl launch --terminate-running-process --console-pty "$DEV" "$ID" > "$PWD/out-$n.txt" 2>&1 &
-    for i in $(seq 1 120); do grep -aq "SHARETEST TUTORIAL" "$PWD/out-$n.txt" && break; sleep 2; done; sleep 4; lim 90 xcrun simctl io "$DEV" screenshot "$OUT/$n-a-tutorial.png" >/dev/null 2>&1
+    for i in $(seq 1 90); do grep -aq "SHARETEST TUTORIAL" "$PWD/out-$n.txt" && break; sleep 2; done; sleep 4; lim 90 xcrun simctl io "$DEV" screenshot "$OUT/$n-a-tutorial.png" >/dev/null 2>&1
     grep -aoE "SHARETEST .*" "$PWD/out-$n.txt" | sed "s/^/  $n /" | head -12
     grep -aq "SHARETEST TUTORIAL" "$PWD/out-$n.txt" && ! grep -aq "SHARETEST PAGEERROR" "$PWD/out-$n.txt" && lim 120 xcrun simctl spawn "$DEV" launchctl list | grep -q "$ID" && echo "PASS $n: the tutorial shows and the app is running" || { echo "FAIL $n"; tail -c 600 "$PWD/out-$n.txt"; FAIL=1; }
   done;; esac
