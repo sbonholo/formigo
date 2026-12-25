@@ -1,0 +1,11 @@
+About the app (answers to the usual Guideline 2.1 questions)
+
+Purpose and audience: Catch the Charm is a casual 3D hide-and-seek collecting game for players of all ages. The player wades through a giant bowl of breakfast, finds hidden charms before the timer ends and spends in-game coins on outfits.
+
+Setup and access: No account, sign-in or setup. Launch the app, tap Play, then drag anywhere to move and tap Stomp to uncover charms. Progress saves on the device. Works in portrait and landscape.
+
+External services: None. The game runs fully offline. No servers, authentication, analytics, ads, payment processors, AI services or third-party SDKs. No in-app purchases. No data collected.
+
+Regional differences: None. The app works the same in every region.
+
+Other: No user-generated content and no accounts, so account deletion and content reporting do not apply. Coins are earned by playing only; nothing can be bought or cashed out.

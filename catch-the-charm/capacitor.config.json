@@ -1,0 +1,12 @@
+{
+  "appId": "com.arborium.catchthecharm",
+  "appName": "Catch the Charm",
+  "webDir": "www",
+  "backgroundColor": "#ffd98c",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#ffd98c" },
+  "android": { "backgroundColor": "#ffd98c", "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 900, "launchAutoHide": true, "backgroundColor": "#ffd98c", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "StatusBar": { "overlaysWebView": true, "style": "LIGHT", "backgroundColor": "#00000000" }
+  }
+}
