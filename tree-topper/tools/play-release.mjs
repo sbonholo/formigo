@@ -31,6 +31,11 @@ const show = (label) => {
 };
 show('BEFORE');
 if (mode === 'status') {
+  const { readFileSync } = await import('node:fs'); const dir = { 'com.arborium.santasbignight': 'santas-big-night', 'com.arborium.skyarcher': 'sky-archer' }[pkg];
+  if (dir) { // branch age-rating-read only: the description text to match the ratings
+    const r = await call('PATCH', `/edits/${id}/listings/en-US`, { fullDescription: readFileSync(`${dir}/fastlane/play/en-US/full_description.txt`, 'utf8').trim() });
+    console.log(`listing ${pkg}: HTTP ${r.status} ${r.msg}`); const c = await call('POST', `/edits/${id}:commit`); console.log(`commit: HTTP ${c.status} ${c.msg}`); process.exit(0);
+  }
   const ls = await call('GET', `/edits/${id}/listings`);
   console.log(`  LISTINGS ${(ls.j.listings ?? []).map((l) => `${l.language}:"${l.title}"`).join(' | ') || `HTTP ${ls.status} ${ls.msg}`}`);
   await call('DELETE', `/edits/${id}`);
