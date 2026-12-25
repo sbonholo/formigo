@@ -942,7 +942,7 @@ function endNight(win,why){
 
 /* ---------- sharing: the phone's own share sheet, with a picture of the result ---------- */
 let WON=null; /* the last win: which Christmas, stars, houses */
-ShareKit.init({title:"Santa's Big Night",url:'https://sbonholo.github.io/ArboriumApp/get/santas-big-night/',lang:'en',toast:t=>toast(t),family:FONT});
+ShareKit.init({gate:true,title:"Santa's Big Night",url:'https://sbonholo.github.io/ArboriumApp/get/santas-big-night/',lang:'en',toast:t=>toast(t),family:FONT});
 function shareCard(big,st,line){
   return ShareKit.card({bg:['#08102b','#23397c'],accent:'#ffc94a',muted:'#c9d6f7',family:FONT,artH:800,title:"Santa's Big Night",big,line,draw(c,w,h){
     const r=rng(77);c.fillStyle='#fff';for(let i=0;i<90;i++){c.globalAlpha=.35+.6*r();const q=2+4*r();c.fillRect(r()*w,r()*h*.8,q,q);}c.globalAlpha=1;

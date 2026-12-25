@@ -2,7 +2,7 @@ name: Publish web game and legal pages
 on:
   push:
     branches: [main]
-    paths: ["www/**", "tree-topper/legal/**", "sky-archer/legal/**", "santas-big-night/legal/**", "stud-rush/legal/**", "marombinha/legal/**", "zero-gravity-racing/legal/**", "catch-the-charm/legal/**"]
+    paths: ["www/**", "tree-topper/legal/**", "sky-archer/legal/**", "santas-big-night/legal/**", "stud-rush/legal/**", "marombinha/legal/**", "zero-gravity-racing/legal/**", "catch-the-charm/legal/**", "loyal-and-loaded/www/privacy.html"]
   workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
@@ -38,6 +38,10 @@ jobs:
         run: |
           mkdir -p www/catch-the-charm
           cp catch-the-charm/legal/*.html www/catch-the-charm/
+      - name: Add Loyal & Loaded privacy page (/loyal-and-loaded/)
+        run: |
+          mkdir -p www/loyal-and-loaded
+          sed '/class="back"/d' loyal-and-loaded/www/privacy.html > www/loyal-and-loaded/privacy.html
       - name: Add Stud Rush legal pages (/stud-rush/)
         run: |
           mkdir -p www/stud-rush

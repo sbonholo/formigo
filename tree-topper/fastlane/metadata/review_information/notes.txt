@@ -1,6 +1,6 @@
 Tree Topper: Elf Climb is a single-player Christmas platform game. No account, sign-in, purchases, ads, chat or user-generated content.
 
-Purpose and audience: a short, family-friendly arcade game for all ages (kids and parents). The player guides a little elf who hops from ornament to ornament up a Christmas tree to reach the star on top. It gives a few minutes of festive, skill-based fun.
+Purpose and audience: a short, family-friendly arcade game for all ages. In version 1.4.0 the Snow King at the top of two trees is no longer an opponent to beat: the player bounces on candy to ring his crown three times and he whirls away laughing. Sharing opens only after a grown-up answers a sum. The player guides a little elf who hops from ornament to ornament up a Christmas tree to reach the star on top. It gives a few minutes of festive, skill-based fun.
 
 How to play (no setup needed):
 1. Launch the app. The menu shows the tree levels.
