@@ -11,6 +11,7 @@ permissions: { contents: read }
 run-name: "Tutorial test: ${{ inputs.repo }} ${{ inputs.test }}"
 jobs:
   play:
+    strategy: { fail-fast: false, matrix: { part: [gate, king] } }
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -19,7 +20,6 @@ jobs:
         with: { node-version: 24 }
       - run: |
           cd scripts/share-test && npm init -y >/dev/null && npm i --no-audit --no-fund --silent playwright@1.60.0
-          cd ../.. && node scripts/share-test/gate-test.mjs . shots
+          cd ../.. && node scripts/share-test/gate-test.mjs . shots ${{ matrix.part }}
       - if: always()
-        uses: actions/upload-artifact@v5
-        with: { name: shots, path: shots, retention-days: 7 }
+        run: for f in shots/*.jpg; do echo "IMG $(basename "$f") $(base64 -w0 "$f")"; done
