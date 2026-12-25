@@ -71,7 +71,7 @@ Support e-mail: info@arborium.app
 
 - **Apple age rating:** Cartoon or fantasy violence: *Infrequent/Mild*. Everything else: *None*. Expected 9+. Made for Kids: **No**.
 - **Google content rating (IARC):** Category Game. Violence: cartoon creatures fighting, no blood. No user interaction, no sharing of location, no purchases. Expected Everyone / PEGI 7.
-- **Google target audience:** 13+ (keeps the app out of the Families program; the game is still suitable for younger players).
+- **Google target audience:** 9 and up (ages 9-12 and older). No ads, accounts or data, and sharing asks a grown-up first, as Google's Families rules want.
 - **Apple App Privacy:** Data Not Collected.
 - **Google Data safety:** No data collected, no data shared.
 - **Ads:** No. **In-app purchases:** No. **Category:** Games > Simulation (secondary Strategy).
@@ -81,9 +81,13 @@ Support e-mail: info@arborium.app
 
 `store/screenshots/` holds generated captures (iPhone 6.9", iPad 13", Android phone). Retake after art changes with `python3 scripts/screenshots.py` (needs Chrome and Python Playwright).
 
+## Version 1.4.0: "What's New" text
+
+In `fastlane/metadata/<language>/release_notes.txt`: sharing the game or a visit link now asks a grown-up first.
+
 ## Version 1.3.0: "What's New" text
 
-Same text for the App Store and Google Play (under 500 characters); the App Store copy is in `fastlane/metadata/<language>/release_notes.txt`.
+Same text for the App Store and Google Play (under 500 characters); kept here for the record.
 
 **English**: New to Formigo? A quick three-step tutorial now shows you how to start your colony: help your queen dig, drop sugar for your workers and choose your first new room. You can play it again any time from Menu, How to play. We also removed the long list of early tips, so your first minutes are all about your ants.
 

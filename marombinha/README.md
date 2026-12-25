@@ -12,5 +12,5 @@ Arborium App LLC.
 - iOS: `.github/workflows/marombinha-ios.yml` (TestFlight). Android: `marombinha-android.yml` (signed AAB,
   optional Play internal upload). Artifacts are kept 1 day: this repo is public.
 - Legal pages: `legal/` published at `sbonholo.github.io/formigo/marombinha/`.
-- Rating target 12+: the store build has no Clandestino tab, no real-money packs, guest account deletion
+- Rating 13+ (14 in Brazil): the store build has no Clandestino tab, no GLP-1 or diuretic, no real-money packs, guest account deletion
   in Ajustes, Report/Block in the Community.
