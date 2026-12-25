@@ -74,11 +74,11 @@ function human(c,a,o){const L=o.look||'bandit',P=L+'_';if(!has(P+'head')||!has('
   let X,Y,ex,ey;const SX=-5,SY=-49.5;
   if(o.sword){const pr=a.swing>0?Math.min(1,a.swing/.3):0,th=a.swing>0?mix(-2.5,.75,sm(pr)):-1.05+Math.sin(T*3+ph)*.07;const R=17;X=SX+Math.cos(th)*R;Y=SY+Math.sin(th)*R+3;const j=joint(SX,SY,X,Y,13,13,1);ex=j.x;ey=j.y;
    const sw=o.big?'sword2':'sword',sa2=th+(a.swing>0?mix(-.5,.55,sm(pr)):-.25);
-   if(pr>0&&pr<1&&!pass){c.save();c.globalCompositeOperation='lighter';c.translate(SX,SY+3);const t1=th+.1,t0=t1-1.5;for(let i=0;i<4;i++){c.strokeStyle='rgba(255,'+(250-i*18)+','+(235-i*40)+','+(.34-.07*i)+')';c.lineWidth=15-i*3;c.beginPath();c.arc(0,0,36+i*2,t0+i*.32,t1);c.stroke()}c.restore()}
+   if(pr>0&&pr<1&&!pass){c.save();c.globalCompositeOperation='lighter';c.translate(SX,SY+3);c.lineCap='butt';const t1=sa2+.02,L=1.7;for(let i=0;i<12;i++){const k=(i+1)/12;c.strokeStyle='rgba('+(200+55*k|0)+','+(215+35*k|0)+',255,'+(.5*k*k)+')';c.lineWidth=1+13*k;c.beginPath();c.arc(0,0,41-6*k,t1-L*(1-i/12),t1-L*(1-(i+1.03)/12));c.stroke()}c.restore()}
    if(o.big&&!pass)light(c,X+Math.cos(sa2)*20,Y+Math.sin(sa2)*20,30,'#ffcf3a',.6);
    at(c,sw,X,Y,sa2)}
-  else{const q=sm(dr),vib=rec?-6*rec:0;X=hx-ca*(7+17*dr)+vib;Y=hyy-sa*(7+17*dr);if(ko||(!a.nock&&dr<.05)){const w=ko?1:sm((o.reload==null?.5:o.reload)*3.14>1.57?1:1);X=mix(X,ko?-14:-9,w*.8);Y=mix(Y,ko?-62:-46,w*.8)}
-   ex=mix((SX+X)/2-3,X-15*ca,q);ey=mix((SY+Y)/2+8,Y-15*sa+1.5,q)}
+  else{const q=sm(dr),vib=rec?-6*rec:0;X=hx-ca*(7+17*dr)+vib;Y=hyy-sa*(7+17*dr);if(!pass)a.hw=(a.hw||0)+((ko||(!a.nock&&dr<.05)?1:0)-(a.hw||0))*.24;const w=a.hw||0;X=mix(X,ko?-15:-7,w);Y=mix(Y,ko?-63:-27.5,w);
+   ex=mix((SX+X)/2-3,X-15*ca,q);ey=mix((SY+Y)/2+8,Y-15*sa+1.5,q);if(w>.02){const j=joint(SX,SY,X,Y,13,13,ko?-1:1);ex=mix(ex,j.x,w);ey=mix(ey,j.y,w)}}
   c.save();c.translate(SX,SY);c.rotate(Math.atan2(ey-SY,ex-SX));c.scale(Math.max(.55,Math.hypot(ex-SX,ey-SY)/13),1);spr(c,P+'uarm');c.restore();
   c.save();c.translate(ex,ey);c.rotate(Math.atan2(Y-ey,X-ex));c.scale(Math.max(.6,Math.hypot(X-ex,Y-ey)/13),1);spr(c,P+'farm');if(brace!=null)spr(c,'o_farm'+brace);c.restore();
   c.restore()};
