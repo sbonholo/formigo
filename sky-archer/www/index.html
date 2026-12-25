@@ -219,7 +219,7 @@ h2{font-size:27px;letter-spacing:.02em;color:#fff3c4;text-shadow:0 2px 0 #6a3208
 .pill{background:linear-gradient(rgba(38,44,128,.86),rgba(16,14,62,.86));border:2px solid rgba(255,220,140,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 8px rgba(4,2,30,.4);text-shadow:0 1px 2px #0a0628;font-size:15.5px;letter-spacing:.02em}
 .lv{font-size:17.5px;color:#fff3c4}
 .coin{width:21px;height:21px;border-radius:0;background:url(art/coin.webp) center/100% 100% no-repeat;box-shadow:none}
-.pips{gap:3px}.pip{height:7px;background:rgba(6,4,40,.6);box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}.pip.on{background:linear-gradient(#fff1a0,#ffb52a);box-shadow:0 0 5px rgba(255,190,60,.55)}
+.pips{gap:3px;flex-wrap:nowrap}.pip{height:7px;width:auto;flex:0 1 12px;background:rgba(6,4,40,.6);box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}.pip.on{background:linear-gradient(#fff1a0,#ffb52a);box-shadow:0 0 5px rgba(255,190,60,.55)}
 #note{font-size:16px;background:linear-gradient(#fff9d8,#ffdf86);border-color:#a3500a;box-shadow:inset 0 2px 0 #fff,0 6px 18px rgba(4,2,30,.45)}
 .ib{border:2px solid #ffe2a0;background:linear-gradient(#5a76f0,#2a3aa4);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 3px 0 #141a5c,0 6px 12px rgba(4,2,30,.4)}
 .cb{border:2.5px solid #ffe2a0;background:radial-gradient(circle at 50% 22%,rgba(140,165,255,.88),rgba(48,62,176,.84) 55%,rgba(18,18,84,.88));box-shadow:inset 0 2px 1px rgba(255,255,255,.55),0 4px 0 rgba(20,16,78,.9),0 8px 16px rgba(4,2,30,.42);font-size:12px;letter-spacing:.02em;text-shadow:0 1px 2px #0a0628,0 0 3px #0a0628}
@@ -245,6 +245,8 @@ body.rm .btn.big:after,body.rm .logo{animation:none}body.rm .btn.big:after{displ
 @media(max-height:480px){h2{font-size:23px}.btn{font-size:17px}.btn.big{font-size:26px}.pill{font-size:14.5px}.lv{font-size:16.5px}.row{margin:5px 0;padding:6px 9px}.hd{padding:8px 16px 7px}}
 @media(min-width:1000px) and (min-height:700px){h2{font-size:36px}.btn{font-size:23px}.btn.big{font-size:42px}.chip{font-size:20px}.tile{font-size:17px}.pill{font-size:20px}.lv{font-size:23px}.row b{font-size:22px}.buy{font-size:19px}.tab{font-size:21px}.cb{font-size:15px}.sec{font-size:18px}#note{font-size:21px}.shr{font-size:21px}.coin{width:27px;height:27px}.logo{width:clamp(420px,48vw,760px)}
  .chip .pic,.tile .pic,.row .pic,.cb .pic{zoom:1.35}}
+@media(max-width:700px){.tile{flex-basis:74px;min-width:60px;padding:4px 3px}}
+@media(max-width:760px) and (max-height:480px){.mid .cols{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -1574,7 +1576,7 @@ function drawFar(swx,dt){if(!skyIm())return drawFar0(swx,dt);skyT+=dt;const drif
  for(let i=0;i<4;i++){const q=clouds[i+(i>1?3:0)],im=GFX.puff(1+q.v,th.cl[0],th.cl[1]);if(!im)continue;const w=330*q.z*u,h=w*im.height/im.width,x=md(q.x*(cw+w)+drift*q.z*(i>1?1:.6),cw+w)-w-swx*(i>1?.3:.12);c.globalAlpha=dim*(i>1?.62:.4);c.drawImage(im,x,q.y*chh*.8,w,h)}
  c.globalAlpha=1;
  if(TC.st<.5&&!TC.sc){c.strokeStyle=hexA(TC.ink,.6);c.lineWidth=1.5*u;c.lineCap='round';c.beginPath();for(let i=0;i<5;i++){const x=md(skyT*24+i*26*u+(i%2)*9*u,cw+300)-150,y=chh*(.16+.02*(i%3))+Math.sin(skyT*.7+i)*6*u+Math.abs(i-2)*7*u,f=Math.sin(skyT*9+i*1.7)*3.5*u,z=4.5*u;c.moveTo(x-z,y-f);c.quadraticCurveTo(x-z*.4,y-f*.2-z*.3,x,y);c.quadraticCurveTo(x+z*.4,y-f*.2-z*.3,x+z,y-f)}c.stroke()}}
-function drawMist(swx){if(!skyIm())return drawMist0(swx);if(TC.sc==='hills'||TC.sc==='volc')return;const im=GFX.puff(9,TC.cl[0],TC.cl[1]);if(!im)return;const u=Math.min(cw,chh*1.6)/640,w=820*u,h=w*im.height/im.width,y=chh-h*.52+Math.sin(skyT*.6)*3*u;c.globalAlpha=.86;for(let x=-md(skyT*14+swx*1.3,w);x<cw;x+=w-1)c.drawImage(im,x,y,w,h);c.globalAlpha=1}
+function drawMist(swx){if(!skyIm())return drawMist0(swx);if(TC.sc==='hills'||TC.sc==='volc')return;const im=GFX.puff(9,TC.cl[0],TC.cl[1]);if(!im)return;const u=Math.min(cw,chh*1.6)/640,w=900*u,h=w*im.height/im.width*1.25,y=chh-h*.62+Math.sin(skyT*.6)*3*u;c.globalAlpha=.86;for(let x=-md(skyT*14+swx*1.3,w);x<cw;x+=w-1)c.drawImage(im,x,y,w,h);c.globalAlpha=1}
 function drawArrow(x,y,ang,fl,cut){if(!GFX.arrow(c,x,y,ang,fl,cut))drawArrow0(x,y,ang,fl,cut)}
 function drawHuman(a){const me=a===player||a.me,k=me?save.skin||'ranger':lookOf(a.pal),BW=me?curBow():a.boss?BOWS[11]:null;
  if(!GFX.human(c,a,{T,wind,player:me,look:k,ar:me?save.up.armor:0,bow:me?save.bow:a.boss?11:BOWK[k]||0,glow:BW?BW.glow:null,fl:a.pal.fl,sword:a.kind==='warrior'||a.kind==='master'||a.weapon==='sword',big:a.kind==='master',shield:a.kind==='warrior',ready:me&&a.draw>=.98&&(state==='fight'||state==='menu')}))drawHuman0(a)}
@@ -1645,7 +1647,8 @@ function drawMenu(swx,swy){const wide=cw>chh*1.15,U=Math.min(chh/390,cw/(wide?76
  put(1.42*U*(wide?1:.8),dx-26*U,dy-30*U,()=>{MD.x=0;MD.y=0;drawDragon(MD,world==='castle'?GOLDC:DRC)});
  if(MA.on){MA.t-=FDT;MA.vy+=MA.g*FDT;MA.x+=MA.vx*FDT;MA.y+=MA.vy*FDT;put(k*.7,MA.x,MA.y,()=>{const a=Math.atan2(MA.vy,MA.vx);trail({x:0,y:0,vx:Math.cos(a)*700,vy:Math.sin(a)*700,tr:curBow().glow||'#ffe9b0'});drawArrow(0,0,a,MH.pal.fl)});if(MA.t<=0){MA.on=0;MF.flinch=.2;if(!rm)MA.h=.35;}}
  if(MA.h>0){MA.h-=FDT;const q=1-MA.h/.35;put(k*.5,ex,ey-36*k*.42,()=>{GFX.light(c,0,0,60,'#ffd36b',1-q);c.fillStyle='#fff7d0';c.globalAlpha=1-q;for(let i=0;i<6;i++)star4(Math.cos(i*1.05)*44*q,Math.sin(i*1.05)*44*q,6*(1-q)+1,q*4);c.globalAlpha=1})}
- put(k,hx,hy+fl,()=>{GFX.light(c,16,-44,96,TC.sun?'#ffe9b8':'#a8c4ff',.32);GFX.island(c,0,-4,150,ty,4242);MH.x=0;MH.y=1;drawArcher(MH);if(!ty)for(const x of [-24,24])GFX.at(c,'tuft',x,4.5,Math.sin(t*1.6+x)*.04,.95);pets.slice(0,2).forEach((q,i)=>{const b=q.d.fly;drawPet(Object.assign({},q,{x:i?-46:46,y:b?-86+Math.sin(t*2+i)*4:2,mode:'idle',tg:null}))})});
+ const pal=(q,x,y,z)=>{c.save();c.translate(x,y);c.scale(z,z);const p=GFX.px;GFX.px*=z;drawPet(Object.assign({},q,{x:0,y:0,mode:'idle',tg:null}));GFX.px=p;c.restore()};
+ put(k,hx,hy+fl,()=>{for(const q of pets)if(q.d.fly){pal(q,-34,-34+Math.sin(t*2)*3,.62);break}GFX.light(c,16,-44,64,TC.sun?'#ffe9b8':'#a8c4ff',.32);GFX.island(c,0,-4,150,ty,4242);MH.x=0;MH.y=1;drawArcher(MH);if(!ty)for(const x of [-24,24])GFX.at(c,'tuft',x,4.5,Math.sin(t*1.6+x)*.04,.95);for(const q of pets)if(!q.d.fly){pal(q,36,3,.8);break}});
  for(let i=0;i<16;i++){const q=md(skyT*.05*(1+i%3*.4)+i*.137,1);GFX.light(c,md(i*173.3+skyT*9,cw),chh*(1-q),(1.6+i%3)*U*1.4,TC.sc==='volc'?'#ff9a40':'#fff2cc',Math.sin(q*3.14)*.7)}}
 function draw(){
  const ok=artOK();paintSky();GFX.px=s*dpr;

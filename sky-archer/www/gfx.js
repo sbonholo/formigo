@@ -10,7 +10,7 @@ function sheet(n,cb){let q=S[n];if(!q){q=S[n]={n,im:new Image(),ok:false,bad:fal
 function need(list,cb){let n=list.length;if(!n){if(cb)cb();return}for(const k of list)sheet(k,()=>{if(!--n&&cb)cb()})}
 const ready=n=>{const q=S[n];return !!(q&&q.ok)};
 const has=n=>{const f=F[n];if(!f)return false;const q=S[f[0]]||sheet(f[0]);return q.ok};
-function level(q,l,t){if(!l&&t==='#ffffff')return q.im;if(q.t!==t){q.t=t;for(const k in q.lv)if(k.slice(1)!=='#ffffff'){const o=q.lv[k];o.width=o.height=0;delete q.lv[k]}}
+function level(q,l,t){if(!l&&t==='#ffffff')return q.im;if(t!=='#ffffff'&&q.t!==t){q.t=t;/* another world: drop the copies in the old light */for(const k in q.lv)if(k.slice(1)!=='#ffffff'){const o=q.lv[k];o.width=o.height=0;delete q.lv[k]}}
  const k=l+t;if(q.lv[k])return q.lv[k];const src=l?(l>1?level(q,1,'#ffffff'):q.im):q.im,W=Math.ceil(q.im.naturalWidth/(1<<l)),H=Math.ceil(q.im.naturalHeight/(1<<l)),o=q.lv[k]=cvsOf(W,H),g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,W,H);
  if(t!=='#ffffff'){for(let i=0;i<6;i++)g.drawImage(src,0,0,W,H);/* soft edges filled in, so the tint does not turn them pale */g.globalCompositeOperation='multiply';g.fillStyle=t;g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-in';g.drawImage(src,0,0,W,H)}return o}
 /* one sprite with its own origin at 0,0; G.px is how many screen pixels one unit covers right now */
@@ -68,7 +68,7 @@ function human(c,a,o){const L=o.look||'bandit',P=L+'_';if(!has(P+'head')||!has('
   else{const X=15,Y=-34;c.save();c.translate(4.5,-48.5);c.rotate(Math.atan2(Y+48.5,X-4.5));c.scale(Math.hypot(X-4.5,Y+48.5)/24,1);spr(c,P+'barm');c.restore()}
   spr(c,P+'torso');if(plate)spr(c,'o_plate');else if(leather)spr(c,'o_leather');
   /* head looks where the arrow goes */
-  c.save();c.translate(0,-55);c.rotate(cl(o.sword?0:la*.36,-.5,.42)+(fl?-.16*fl:0)+(ko?.25:0)+.02*Math.sin(T*1.3+ph));c.translate(0,55);const bl=!ko&&!fl&&(T*.9+ph*.13)%4<.11;spr(c,(ko||fl>.25||bl)&&has(P+'headx')?P+'headx':P+'head');if(helm){spr(c,'o_helm');if(AR>=10)spr(c,'o_plume')}c.restore();
+  c.save();c.translate(0,-55);c.rotate(cl(o.sword?0:la*.36,-.5,.42)+(fl?-.16*fl:0)+(ko?.25:0)+.02*Math.sin(T*1.3+ph));c.translate(0,55);const bl=!ko&&!fl&&(T*.9+ph*.13+9)%4<.11;spr(c,(ko||fl>.25||bl)&&has(P+'headx')?P+'headx':P+'head');if(helm){spr(c,'o_helm');if(AR>=10)spr(c,'o_plume')}c.restore();
   if(o.sword&&o.shield)at(c,'shield2',14+(a.swing>0?-3:0),-36+br*.4,0,1);
   /* near arm: pulls the string, or swings the sword */
   let X,Y,ex,ey;const SX=-5,SY=-49.5;

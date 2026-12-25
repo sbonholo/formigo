@@ -34,6 +34,9 @@ def pack(sheet, items, W=2048, q=82, pad=4):
     SZ[sheet] = list(S.size); S.save(f'{OUT}/{sheet}.webp', quality=q, method=6, alpha_quality=90, exact=True); print(sheet, S.size, os.path.getsize(f'{OUT}/{sheet}.webp') // 1024, 'KB', len(o))
 def deep(im): a = np.asarray(im).astype(np.float32) / 255; a[..., :3] = a[..., :3] ** [2.1, 1.75, 1.35]; return Image.fromarray((a * 255).astype(np.uint8), 'RGBA')
 def fade(im): a = np.asarray(im).astype(np.float32); h = a.shape[0]; bb = im.getchannel('A').getbbox(); y = np.arange(h)[:, None]; a[..., 3] *= np.clip((bb[3] - y) / (.45 * (bb[3] - bb[1])), 0, 1); return Image.fromarray(a.astype(np.uint8), 'RGBA')
+def haze(w, h, p, seed):
+    """soft noise from -1 to 1 that repeats sideways"""
+    r = np.random.default_rng(seed); fx = np.fft.fftfreq(w)[None] * w; fy = np.fft.fftfreq(h)[:, None] * h; f = np.hypot(fx, fy * w / h * .5); f[0, 0] = 1; v = np.real(np.fft.ifft2((r.normal(size=(h, w)) + 1j * r.normal(size=(h, w))) * f ** -p * (f > 2.5))); return np.clip(v / (2.2 * v.std()), -1, 1)
 def dark(im): a = np.asarray(im).astype(np.float32); a[..., :3] = a[..., :3] * [.42, .38, .52]; return Image.fromarray(a.astype(np.uint8), 'RGBA')
 def far(im): a = np.asarray(deep(im)).astype(np.float32); a[..., :3] = a[..., :3] * [.62, .68, .78]; return Image.fromarray(a.astype(np.uint8), 'RGBA')
 if __name__ == '__main__':
@@ -78,9 +81,11 @@ if __name__ == '__main__':
         for n in ('puff1', 'puff2', 'puff3', 'mist'):
             f = f'{A}/skies/{n}.ppm'
             if not os.path.exists(f): continue
-            a = np.asarray(Image.open(f)).astype(np.float32); al = a[..., 2]; h, w = al.shape; e = np.ones((h, w), np.float32)
-            if n != 'mist': X = np.abs(np.linspace(-1, 1, w))[None]; Y = np.abs(np.linspace(-1, 1, h))[:, None]; e = np.clip((1 - X) * 8, 0, 1) * np.clip((1 - Y) * 6, 0, 1)
-            else: e = np.clip(np.linspace(0, 1, h) * 6, 0, 1)[:, None]
+            a = np.asarray(Image.open(f)).astype(np.float32); al = a[..., 2]; h, w = al.shape; Y = np.linspace(0, 1, h)[:, None]; N = haze(w, h, 2.1, len(n) + ord(n[-1])); M = haze(w, h, 1.5, 7)
+            if n == 'mist': al = 235 * np.clip((Y - .52 + .2 * N) * 1.9, 0, 1) ** 1.25; li = 190 + 65 * N - 40 * (Y - .4)
+            else:
+                X = np.abs(np.linspace(-1, 1, w))[None]; B = lambda r: np.asarray(Image.fromarray(al.astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))).astype(np.float32); al = np.clip((.45 * B(3) + .55 * B(12)) / 255 * 1.7 - .42 + .42 * N + .16 * M, 0, 1) * 245 * np.clip((1 - X) * 8, 0, 1); m = a[..., 2] > 40; lo, hi = np.percentile(a[..., 0][m], [6, 97]); li = np.where(m, np.clip((a[..., 0] - lo) / (hi - lo), 0, 1), .6); li = np.asarray(Image.fromarray((li * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2))).astype(np.float32); ys = np.where(m.any(1))[0]; li = li * .6 + 255 * .5 * np.clip(1 - (np.arange(h)[:, None] - ys[0]) / (ys[-1] - ys[0]), 0, 1)
+            e = 1; a = np.dstack([li, li, li])
             for k, v in (('a', al * e), ('l', al * e * np.clip(a[..., 0] / 255, 0, 1))): im = Image.new('RGBA', (w, h), (255, 255, 255, 0)); im.putalpha(Image.fromarray(v.clip(0, 255).astype(np.uint8))); im = im.resize((w * 3 // 4, h * 3 // 4), Image.LANCZOS); im.save(f'{OUT}/{n}_{k}.webp', quality=70, method=6, alpha_quality=70)
         if ex(['logo'], 'x'): im = Image.open(f'{A}/art_x/logo.png').convert('RGBA'); im = ink(im, 3, .8)[0]; im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()); im = im.resize((1100, round(im.height * 1100 / im.width)), Image.LANCZOS); bleed(im).save(f'{OUT}/logo.webp', quality=88, method=6, exact=True); print('logo', im.size)
         if ex(['coin'], 'x'): im = Image.open(f'{A}/art_x/coin.png').convert('RGBA'); im = im.crop(im.getchannel('A').getbbox()).resize((72, 72), Image.LANCZOS); bleed(im).save(f'{OUT}/coin.webp', quality=88, exact=True)

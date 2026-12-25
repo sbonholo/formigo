@@ -174,7 +174,7 @@ def add(shape, m, step=.3):
 
 def shoot(name, x0, x1, z0, z1, ppu=5, pitch=8, yaw=0, spp=None):
     """orthographic picture of the box [x0,x1] x [z0,z1] at ppu pixels per game unit"""
-    import json; json.dump([x0, x1, z0, z1, ppu], open(os.path.join(OUT, name + '.json'), 'w'))
+    ppu *= float(os.environ.get('K', 1)); import json; json.dump([x0, x1, z0, z1, ppu], open(os.path.join(OUT, name + '.json'), 'w'))
     if DRY: return
     sc = bpy.context.scene; W = int(round((x1 - x0) * ppu)); H = int(round((z1 - z0) * ppu)); cd = bpy.data.cameras.new('c'); cam = bpy.data.objects.new('c', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.type = 'ORTHO'; cd.ortho_scale = max(x1 - x0, z1 - z0); cd.clip_end = 5000
     sc.render.resolution_x = W; sc.render.resolution_y = H; sc.render.resolution_percentage = 100; p = math.radians(pitch); D = 600; cx = (x0 + x1) / 2; cz = (z0 + z1) / 2
