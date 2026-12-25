@@ -16,16 +16,26 @@ async function get(path) {
   if (!r.ok) { console.log(`  (GET ${path.split('?')[0]}: HTTP ${r.status} ${JSON.stringify(j.errors?.[0]?.detail ?? '').slice(0, 160)})`); return { data: [] }; }
   return j;
 }
-const apps = (await get('/apps?limit=50&fields[apps]=name,bundleId')).data;
-for (const a of apps) {
-  console.log(`APP ${a.attributes.name} | ${a.attributes.bundleId} | id ${a.id}`);
-  const vs = (await get(`/apps/${a.id}/appStoreVersions?limit=4&fields[appStoreVersions]=versionString,appStoreState,appVersionState,createdDate,platform`)).data;
-  for (const v of vs) console.log(`  VERSION ${v.attributes.versionString} | ${v.attributes.appStoreState} | ${v.attributes.appVersionState ?? ''} | created ${v.attributes.createdDate}`);
-  const rs = await get(`/reviewSubmissions?filter[app]=${a.id}&limit=4&include=items&fields[reviewSubmissions]=state,submittedDate,platform&fields[reviewSubmissionItems]=state`);
-  for (const s of rs.data) {
-    const items = (s.relationships?.items?.data ?? []).map((i) => (rs.included ?? []).find((x) => x.id === i.id)?.attributes?.state).join(',');
-    console.log(`  SUBMISSION ${s.attributes.state} | submitted ${s.attributes.submittedDate ?? '-'} | items: ${items || '-'}`);
+// Branch age-rating-read only: read-only print of every app's age rating answers, links and countries.
+const apps = (await get('/apps?limit=50')).data;
+await Promise.all(apps.map(async (a) => {
+  const out = [];
+  out.push(`APP ${a.attributes.name} | ${a.attributes.bundleId} | id ${a.id} | contentRights ${a.attributes.contentRightsDeclaration} | isOrEverWasMadeForKids ${a.attributes.isOrEverWasMadeForKids}`);
+  const vs = (await get(`/apps/${a.id}/appStoreVersions?limit=3&fields[appStoreVersions]=versionString,appStoreState`)).data;
+  out.push('  VERSIONS ' + vs.map((v) => `${v.attributes.versionString}:${v.attributes.appStoreState}`).join(', '));
+  const infos = await get(`/apps/${a.id}/appInfos?include=ageRatingDeclaration,primaryCategory,secondaryCategory,appInfoLocalizations&limit=3`);
+  for (const i of infos.data) {
+    out.push(`  INFO ${i.attributes.state ?? i.attributes.appStoreState} | attrs ${JSON.stringify(i.attributes)} | cat ${i.relationships?.primaryCategory?.data?.id} / ${i.relationships?.secondaryCategory?.data?.id}`);
+    const d = (infos.included ?? []).find((x) => x.type === 'ageRatingDeclarations' && x.id === i.relationships?.ageRatingDeclaration?.data?.id);
+    if (d) out.push('    AGE ' + JSON.stringify(d.attributes));
+    const tr = await get(`/appInfos/${i.id}/territoryAgeRatings?limit=200&include=territory`);
+    const by = {};
+    for (const x of tr.data ?? []) (by[x.attributes.appStoreAgeRating] ??= []).push(x.relationships?.territory?.data?.id);
+    out.push('    TERR ' + Object.entries(by).map(([k, v]) => `${k}: ${v.length > 12 ? v.length + ' countries' + (v.includes('USA') ? ' incl USA' : '') + (v.includes('BRA') ? ' incl BRA' : '') : v.join(',')}`).join(' | '));
   }
-  const bs = (await get(`/builds?filter[app]=${a.id}&limit=3&sort=-uploadedDate&fields[builds]=version,processingState,uploadedDate,expired`)).data;
-  for (const b of bs) console.log(`  BUILD ${b.attributes.version} | ${b.attributes.processingState} | uploaded ${b.attributes.uploadedDate}`);
-}
+  for (const x of infos.included ?? []) if (x.type === 'appInfoLocalizations') out.push(`  NAME [${x.attributes.locale}] ${x.attributes.name} | ${x.attributes.subtitle} | privacy ${x.attributes.privacyPolicyUrl} | choices ${x.attributes.privacyChoicesUrl}`);
+  const e = await get(`/apps/${a.id}/endUserLicenseAgreement`);
+  out.push('  EULA ' + (e.data?.attributes ? 'custom ' + String(e.data.attributes.agreementText).slice(0, 200) : 'Apple standard'));
+  if (vs[0]) for (const l of (await get(`/appStoreVersions/${vs[0].id}/appStoreVersionLocalizations?limit=20`)).data) out.push(`  LIST [${l.attributes.locale}] support ${l.attributes.supportUrl} | ${String(l.attributes.description).replace(/\s+/g, ' ').slice(0, 1500)}`);
+  console.log(out.join('\n'));
+}));
