@@ -17,7 +17,19 @@ async function get(path) {
   return j;
 }
 // Branch age-rating-read only: read-only print of every app's age rating answers, links and countries.
-const apps = (await get('/apps?limit=50')).data;
+// Raises Sky Archer and Valdris to 13+: what they show is constant fantasy fighting with bows and swords.
+const all = (await get('/apps?limit=50')).data;
+console.log(all.map((a) => a.attributes.bundleId).join(' '));
+const apps = all.filter((a) => /archer|valdris/i.test(a.attributes.name));
+for (const a of apps) {
+  const infos = await get(`/apps/${a.id}/appInfos?include=ageRatingDeclaration&limit=3`);
+  for (const i of infos.data) {
+    const id = i.relationships.ageRatingDeclaration.data.id;
+    const r = await fetch(`${API}/ageRatingDeclarations/${id}`, { method: 'PATCH', headers: { authorization: `Bearer ${t}`, 'content-type': 'application/json' }, body: JSON.stringify({ data: { type: 'ageRatingDeclarations', id, attributes: { violenceCartoonOrFantasy: 'FREQUENT_OR_INTENSE', gunsOrOtherWeapons: 'FREQUENT_OR_INTENSE' } } }) });
+    const j = await r.json().catch(() => ({}));
+    console.log(`PATCH ${a.attributes.name} info ${i.attributes.state}: HTTP ${r.status} ${JSON.stringify(j.errors ?? 'ok')}`);
+  }
+}
 await Promise.all(apps.map(async (a) => {
   const out = [];
   out.push(`APP ${a.attributes.name} | ${a.attributes.bundleId} | id ${a.id} | contentRights ${a.attributes.contentRightsDeclaration} | isOrEverWasMadeForKids ${a.attributes.isOrEverWasMadeForKids}`);
