@@ -1563,9 +1563,12 @@ function artFor(){const q=new Set(['hero']);for(const i of islands)if(i.t)q.add(
  for(const a of [player,mate,ally].concat(enemies)){if(!a)continue;if(a.kind==='wizard')q.add('wz');else if(a.kind==='dragonB')q.add(a.V?'dr_gold':'dr_red');else if(a.kind==='monster')q.add(a.ice?'mo_frost':'mo_magma');else{const k=lookOf(a.pal);if(!HERO.includes(k))q.add(SHEET[k]||'foes')}}
  if(world==='wall')q.add('foes');if(ride)q.add('dr_sky');for(const p of pets){const f=GFX.F['pet_'+p.d.k+'_0'];if(f)q.add(f[0]);else if(p.d.boss)for(const n of {bossp:['foes'],giantp:['foes'],masterp:['foes'],wizardp:['wz'],kingp:['wz'],monsterp:['mo_magma'],frostp:['mo_frost'],dragonp:['dr_red']}[p.d.k]||[])q.add(n);if(p.d.k==='queen')q.add('pets3')}
  for(const n of ['puff1_a','puff1_l','puff2_a','puff2_l','puff3_a','puff3_l','mist_a','mist_l'])q.add(n);return[...q]}
+let artW=true;
 function artOK(){const k=state+world+curMode+rushI+save.level+islands.length+enemies.length+pets.length+(player&&player.pal.k)+skyName();if(k!==artK){artK=k;artL=state==='menu'?artFor().concat(['isl_g','dr_red','foes']):artFor();artT=performance.now();GFX.need(artL);GFX.sky(skyName())}
- if(performance.now()-artT>2500)return true;return !!skyIm()&&artL.every(GFX.ready)}
-function paintSky(){const im=skyIm();if(!im)return paintSky0();const name=skyName(),key='p'+name+(GFX.has('castle')?'c':'')+cv.width+'x'+cv.height;GFX.tint=TINT[name]||'#ffffff';if(key===bgKey)return;bgKey=key;const th=TC=TH[name];
+ artW=performance.now()-artT<9000&&!artL.some(n=>GFX.S[n]&&GFX.S[n].bad);if(!artW)return true;return !!skyIm()&&artL.every(GFX.ready)}
+/* what shows for the moment the pictures take to open: the colours of the sky, nothing else */
+function softSky(){const name=skyName(),key='s'+name+cv.width+'x'+cv.height;if(key===bgKey)return;bgKey=key;const th=TC=TH[name];if(!bgC)bgC=document.createElement('canvas');const W=bgC.width=320,H=bgC.height=Math.max(2,Math.round(320*cv.height/cv.width)),g=bgC.getContext('2d'),l=g.createLinearGradient(0,0,0,H);th.g.forEach((q,i)=>l.addColorStop(GST[i],q));g.fillStyle=l;g.fillRect(0,0,W,H);const v=g.createRadialGradient(W/2,H*.46,H*.5,W/2,H*.5,Math.max(W,H)*.68);v.addColorStop(0,'rgba(12,8,40,0)');v.addColorStop(1,'rgba(12,8,40,.42)');g.fillStyle=v;g.fillRect(0,0,W,H)}
+function paintSky(){const im=skyIm();if(!im)return artW?softSky():paintSky0();const name=skyName(),key='p'+name+(GFX.has('castle')?'c':'')+cv.width+'x'+cv.height;GFX.tint=TINT[name]||'#ffffff';if(key===bgKey)return;bgKey=key;const th=TC=TH[name];
  if(!bgC)bgC=document.createElement('canvas');const W=bgC.width=Math.round(cv.width*1.04),H=bgC.height=Math.round(cv.height*1.04),g=bgC.getContext('2d'),k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;g.imageSmoothingQuality='high';g.drawImage(im,(W-w)/2,(H-h)*.62,w,h);
  if(name==='castle'&&GFX.has('castle'))farCastle(g,W,H,th);
  const v=g.createRadialGradient(W/2,H*.46,H*.5,W/2,H*.5,Math.max(W,H)*.68);v.addColorStop(0,'rgba(12,8,40,0)');v.addColorStop(1,'rgba(12,8,40,.42)');g.fillStyle=v;g.fillRect(0,0,W,H);
@@ -1660,7 +1663,7 @@ function draw(){
  const ok=artOK();paintSky();GFX.px=s*dpr;
  c.setTransform(dpr,0,0,dpr,0,0);c.globalAlpha=1;const rm=save.rm,sh=rm?0:shake,swx=rm?0:Math.sin(skyT*.13)*8*s,swy=rm?0:Math.cos(skyT*.17)*3*s;
  if(skyIm())c.drawImage(bgC,-cw*.02-swx*.06,-chh*.02-swy*.1,cw*1.04,chh*1.04);else c.drawImage(bgC,0,0,cw,chh);
- drawFar(swx,FDT);
+ if(!skyIm()&&artW)return;drawFar(swx,FDT);
  if(!ok)return;
  if(state==='menu'){drawMenu(swx,swy);drawMist(swx);return}
  c.save();
