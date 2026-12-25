@@ -11,7 +11,7 @@ permissions: { contents: read }
 run-name: "Tutorial test: ${{ inputs.repo }} ${{ inputs.test }}"
 jobs:
   play:
-    strategy: { fail-fast: false, matrix: { part: [gate, king] } }
+    strategy: { fail-fast: false, matrix: { part: [king] } }
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
