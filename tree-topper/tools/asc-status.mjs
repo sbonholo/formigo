@@ -22,15 +22,16 @@ async function get(path) {
 const all = (await get('/apps?limit=50')).data;
 console.log(all.map((a) => a.attributes.bundleId).join(' '));
 const send = async (method, path, data) => { const r = await fetch(API + path, { method, headers: { authorization: `Bearer ${t}`, 'content-type': 'application/json' }, body: JSON.stringify({ data }) }); const j = await r.json().catch(() => ({})); console.log(`${method} ${path}: HTTP ${r.status} ${JSON.stringify(j.errors ?? 'ok').slice(0, 300)}`); return j; };
-const DO = { 'com.arborium.skyarcher': ['sky-archer', '1.3.0', { description: 'description', }], 'com.arborium.treetopper': ['tree-topper', '1.4.0', { keywords: 'keywords' }], 'com.arborium.santasbignight': ['santas-big-night', '1.3.0', { description: 'description' }] };
-for (const a of all) {
-  const d = DO[a.attributes.bundleId]; if (!d) continue; const [dir, ver, fields] = d; console.log(`== ${a.attributes.name}`);
-  let vs = (await get(`/apps/${a.id}/appStoreVersions?limit=3`)).data, v = vs.find((x) => x.attributes.versionString === ver);
-  if (!v) v = (await send('POST', '/appStoreVersions', { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: ver }, relationships: { app: { data: { type: 'apps', id: a.id } } } })).data;
-  for (const l of (await get(`/appStoreVersions/${v.id}/appStoreVersionLocalizations?limit=20`)).data.filter((x) => x.attributes.locale === 'en-US')) {
-    const attributes = {}; for (const k in fields) attributes[k] = readFileSync(`${dir}/fastlane/metadata/en-US/${fields[k]}.txt`, 'utf8').trim();
-    await send('PATCH', `/appStoreVersionLocalizations/${l.id}`, { type: 'appStoreVersionLocalizations', id: l.id, attributes });
-  }
-  if (dir !== 'santas-big-night') { const rd = (await get(`/appStoreVersions/${v.id}/appStoreReviewDetail`)).data; if (rd) await send('PATCH', `/appStoreReviewDetails/${rd.id}`, { type: 'appStoreReviewDetails', id: rd.id, attributes: { notes: readFileSync(`${dir}/fastlane/metadata/review_information/notes.txt`, 'utf8').trim() } }); }
-  for (const i of (await get(`/apps/${a.id}/appInfos?limit=3`)).data) console.log(`  ${i.attributes.state} rating ${i.attributes.appStoreAgeRating}`);
+const a = all.find((x) => x.attributes.bundleId === 'app.arborium.valdris');
+const VER = '1.5.1';
+let vs = (await get(`/apps/${a.id}/appStoreVersions?limit=5`)).data;
+for (const v of vs) console.log(`VERSION ${v.attributes.versionString} ${v.attributes.appStoreState}`);
+if (!vs.some((v) => v.attributes.versionString === VER)) await send('POST', '/appStoreVersions', { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: VER, releaseType: 'AFTER_APPROVAL' }, relationships: { app: { data: { type: 'apps', id: a.id } } } });
+for (const i of (await get(`/apps/${a.id}/appInfos?include=ageRatingDeclaration&limit=3`)).data.filter((x) => x.attributes.state === 'PREPARE_FOR_SUBMISSION')) {
+  const id = i.relationships.ageRatingDeclaration.data.id;
+  await send('PATCH', `/ageRatingDeclarations/${id}`, { type: 'ageRatingDeclarations', id, attributes: { violenceCartoonOrFantasy: 'FREQUENT_OR_INTENSE', gunsOrOtherWeapons: 'FREQUENT_OR_INTENSE' } });
 }
+const f = await get(`/apps/${a.id}/appInfos?include=ageRatingDeclaration&limit=3`);
+for (const i of f.data) console.log(`INFO ${i.attributes.state} rating ${i.attributes.appStoreAgeRating}`);
+for (const x of f.included ?? []) console.log(`AGE ${Object.entries(x.attributes).filter(([, v]) => v !== null && v !== 'NONE' && v !== false).map(([k, v]) => `${k}=${v}`).join(' ')}`);
+for (const v of (await get(`/apps/${a.id}/appStoreVersions?limit=3`)).data) console.log(`VERSION ${v.attributes.versionString} ${v.attributes.appStoreState}`);
