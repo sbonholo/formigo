@@ -12,16 +12,14 @@ run-name: "Tutorial test: ${{ inputs.repo }} ${{ inputs.test }}"
 jobs:
   play:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
-        with: { ref: tutorial-3-steps, path: kit }
-      - uses: actions/checkout@v5
-        with: { repository: "${{ inputs.repo || github.repository }}", ref: "${{ inputs.branch }}", path: game }
       - uses: actions/setup-node@v5
         with: { node-version: 24 }
-      - env: { TEST: "${{ inputs.test }}" }
-        run: bash kit/scripts/tutorial-test/ci.sh game "$TEST" shots
+      - run: |
+          cd scripts/share-test && npm init -y >/dev/null && npm i --no-audit --no-fund --silent playwright@1.60.0
+          cd ../.. && node scripts/share-test/gate-test.mjs . shots
       - if: always()
         uses: actions/upload-artifact@v5
         with: { name: shots, path: shots, retention-days: 7 }
