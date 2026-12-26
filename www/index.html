@@ -1831,7 +1831,7 @@ function restore(d){S=d;for(const k of['t','food'])if(!Number.isFinite(S[k]))S[k
  for(const a of S.ants){a.path=[];a.tgt=null;a.rally=null;if(a.kind==='queen'){if(a.state==='join'||a.state==='joinIn'||a.state==='leave')a.state='queen';continue}a.expo=false;
   if(a.mode==='away'){a.mode='surface';a.x=a.side<0?-12:W+12;a.carry='big'}
   if(a.mode==='surface'){a.state=a.kind==='soldier'?'guard':'home';a.y=groundAt(a.x)-4}else{a.state='idle';if(a.node==null||!NM.has(a.node))a.node=S.entr;const n=NM.get(a.node);if(n){a.x=n.x;a.y=n.y}}}
- S.preds=[];S.expo=null;rebuildNest();recount()}
+ RIV.ants=[];/* the ants of the rival nest last seen: their rooms are not in this one */S.preds=[];S.expo=null;rebuildNest();recount()}
 
 /* ===== Backup file: move a colony to another device ===== */
 async function backupColony(){if(!S||!SLOT)return;save(true);const e=slots().find(x=>x.id===SLOT)||{},t=lsGet(SKEY(SLOT))||JSON.stringify(S,SAVER);
