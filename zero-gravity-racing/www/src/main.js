@@ -184,6 +184,7 @@ function setSetting(key, val) {
 function disposeTree(root) {
   root.traverse((o) => {
     if (o.geometry) o.geometry.dispose();
+    if (o.isInstancedMesh) o.dispose();
     const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
     for (const m of mats) {
       for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose();
@@ -241,7 +242,7 @@ function sheetChanged(name) {
 function pixelRatio() { return Math.max(0.5, Math.min(devicePixelRatio || 1, Q.pr) * perf.scale); }
 
 function buildComposer() {
-  if (composer) { composer.dispose(); composer = null; }
+  if (composer) { for (const p of composer.passes) p.dispose(); composer.dispose(); composer = null; }
   renderer.setPixelRatio(pixelRatio());
   if (space) space.setPixelRatio(renderer.getPixelRatio());
   if (!Q.post) return;

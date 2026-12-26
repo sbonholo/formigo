@@ -223,8 +223,12 @@ export function buildSpace(renderer, td, q, theme) {
   for (const p of td.pos) mid.add(p);
   mid.multiplyScalar(1 / td.n);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const env = pmrem.fromEquirectangular(sky.texture).texture;
+  const env = pmrem.fromEquirectangular(sky.texture);
   pmrem.dispose();
+  // The sky behind everything, as a cube. three.js would make the same cube by itself on the first frame, but with a
+  // depth buffer for each side and with no way to free it, and it would need the flat picture kept as well.
+  const back = new THREE.WebGLCubeRenderTarget(sky.height, { depthBuffer: false }).fromEquirectangularTexture(renderer, sky.texture);
+  sky.dispose();
 
   const stars = makeStars(Math.round(q.stars * (theme.stars || 1)), renderer.getPixelRatio());
   group.add(stars);
@@ -324,5 +328,5 @@ export function buildSpace(renderer, td, q, theme) {
     }
   }
   let flash = 0;
-  return { group, env, background: sky.texture, dispose: () => { sky.dispose(); env.dispose(); }, tick, flash: () => (flash > 0 ? flash * (0.6 + 0.4 * Math.sin(flash * 40)) : 0), setPixelRatio: (pr) => { stars.material.uniforms.uPx.value = pr; } };
+  return { group, env: env.texture, background: back.texture, dispose: () => { back.dispose(); env.dispose(); }, tick, flash: () => (flash > 0 ? flash * (0.6 + 0.4 * Math.sin(flash * 40)) : 0), setPixelRatio: (pr) => { stars.material.uniforms.uPx.value = pr; } };
 }
