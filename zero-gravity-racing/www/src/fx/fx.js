@@ -88,6 +88,7 @@ export class Particles {
   }
   update(dt, viewScale) {
     this.mat.uniforms.uScale.value = viewScale;
+    const drag = Math.exp(-1.6 * dt);
     let i = 0;
     while (i < this.n) {
       this.life[i] -= dt;
@@ -99,12 +100,14 @@ export class Particles {
         }
         continue;
       }
-      const o = i * 3, f = this.life[i] / this.span[i], drag = Math.exp(-1.6 * dt);
+      const o = i * 3, f = this.life[i] / this.span[i];
       this.v[o] *= drag; this.v[o + 1] *= drag; this.v[o + 2] *= drag;
       this.p[o] += this.v[o] * dt; this.p[o + 1] += this.v[o + 1] * dt; this.p[o + 2] += this.v[o + 2] * dt;
       this.c[o] = this.base[o] * f; this.c[o + 1] = this.base[o + 1] * f; this.c[o + 2] = this.base[o + 2] * f;
       i++;
     }
+    this.points.visible = this.n > 0;
+    if (!this.n) return; // nothing to draw: nothing to send to the graphics chip
     const g = this.points.geometry;
     g.setDrawRange(0, this.n);
     g.attributes.position.needsUpdate = true; g.attributes.aColor.needsUpdate = true; g.attributes.aSize.needsUpdate = true;
@@ -138,15 +141,18 @@ export class Streaks {
     this.fwd.negate();
     if (!this.seeded) { for (let i = 0; i < this.count; i++) this.place(i, camera, 0); this.seeded = true; }
     const len = 0.045, b = strength * 0.5;
+    this.lines.visible = b > 0; // black streaks add nothing to the picture
     for (let i = 0; i < this.count; i++) {
       const o = i * 3, q = i * 6;
       this.rel.set(this.pts[o] - camera.position.x, this.pts[o + 1] - camera.position.y, this.pts[o + 2] - camera.position.z);
       if (this.rel.dot(this.fwd) < -4 || this.rel.lengthSq() > 320 * 320) this.place(i, camera, 60);
+      if (b <= 0) continue;
       this.pos[q] = this.pts[o]; this.pos[q + 1] = this.pts[o + 1]; this.pos[q + 2] = this.pts[o + 2];
       this.pos[q + 3] = this.pts[o] + vel.x * len; this.pos[q + 4] = this.pts[o + 1] + vel.y * len; this.pos[q + 5] = this.pts[o + 2] + vel.z * len;
       this.col[q] = b * 0.5; this.col[q + 1] = b * 0.75; this.col[q + 2] = b;
       this.col[q + 3] = 0; this.col[q + 4] = 0; this.col[q + 5] = 0;
     }
+    if (b <= 0) return;
     this.lines.geometry.attributes.position.needsUpdate = true; this.lines.geometry.attributes.color.needsUpdate = true;
   }
 }

@@ -825,7 +825,7 @@ function warmUp() {
 // then the screen gets its own size and view back before the browser shows anything.
 function shipPhoto(ctx, w, h) {
   const at = camera.position.clone(), q = camera.quaternion.clone(), fov = camera.fov, hidden = ships.slice(1).filter((s) => s.group.visible);
-  const blur = blurPass && blurPass.enabled;
+  const blur = blurPass && blurPass.enabled, streaking = streaks.lines.visible;
   try {
     for (const s of hidden) s.group.visible = false;
     trails.mesh.visible = streaks.lines.visible = false;
@@ -842,7 +842,7 @@ function shipPhoto(ctx, w, h) {
     ctx.drawImage(canvas, 0, 0, w, h);
   } finally {
     for (const s of hidden) s.group.visible = true;
-    trails.mesh.visible = streaks.lines.visible = true;
+    trails.mesh.visible = true; streaks.lines.visible = streaking;
     if (blurPass) blurPass.enabled = blur;
     camera.position.copy(at); camera.quaternion.copy(q); camera.fov = fov;
     resize(); camera.updateMatrixWorld();
