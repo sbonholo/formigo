@@ -9,7 +9,7 @@ Landscape only. Source of truth while Pedro iterates: his claude.ai artifact
 - iOS: `.github/workflows/zero-gravity-racing-ios.yml` (TestFlight, cloud signing)
 - Android: `.github/workflows/zero-gravity-racing-android.yml` (signed AAB, optional Play upload)
 - Listing: `fastlane/` + `.github/workflows/zero-gravity-racing-listing.yml`
-- Icon and splash sources: `assets/*.svg` (`npx @capacitor/assets generate`)
+- Icon and splash sources: `assets/*.svg` (`npx @capacitor/assets generate`). It also writes dark-mode copies (`drawable-*night*`, `*-dark.png`): same picture, so delete them.
 
 ## App-only changes to the web build
 

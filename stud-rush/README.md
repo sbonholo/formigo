@@ -11,7 +11,7 @@ One web page (`www/index.html`, canvas, no libraries), packaged for iOS and Andr
 - Android: `.github/workflows/stud-rush-android.yml` (signed AAB, optional Play internal upload, manual)
 - Listing: `fastlane/` + `.github/workflows/stud-rush-listing.yml` (English, Portuguese (Brazil), Spanish)
 - Legal pages: `legal/` published by `web.yml` to https://sbonholo.github.io/formigo/stud-rush/
-- Icon and splash sources: `assets/*.svg` (`npx capacitor-assets generate`)
+- Icon and splash sources: `assets/*.svg` (`npx capacitor-assets generate`). It also writes dark-mode copies (`drawable-*night*`, `*-dark.png`): same picture, so delete them.
 - Store answers and listing notes: `STORE.md`
 
 ## App shell notes
