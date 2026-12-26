@@ -10,7 +10,7 @@ import { buildTrackMesh } from './track/mesh.js';
 import { buildSpace, SUN_DIR } from './world/space.js';
 import { Ship, ENGINES, PAINTS } from './ships/ship.js';
 import { Trails, Particles, Streaks } from './fx/fx.js';
-import { Sim, TUNE, DIFFICULTY, DIFF_ORDER } from './game/sim.js';
+import { Sim, TUNE, DIFFICULTY } from './game/sim.js';
 import { GameAudio } from './core/audio.js';
 import { Input } from './core/input.js';
 import { load, store, addTime } from './core/save.js';
