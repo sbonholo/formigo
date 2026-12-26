@@ -106,10 +106,10 @@ export class Particles {
       this.c[o] = this.base[o] * f; this.c[o + 1] = this.base[o + 1] * f; this.c[o + 2] = this.base[o + 2] * f;
       i++;
     }
-    this.points.visible = this.n > 0;
-    if (!this.n) return; // nothing to draw: nothing to send to the graphics chip
+    // Empty, not hidden: a hidden object's shader would only be finished at its first spark, a stutter in mid-race.
     const g = this.points.geometry;
     g.setDrawRange(0, this.n);
+    if (!this.n) return; // nothing to draw: nothing to send to the graphics chip
     g.attributes.position.needsUpdate = true; g.attributes.aColor.needsUpdate = true; g.attributes.aSize.needsUpdate = true;
   }
 }
@@ -141,7 +141,7 @@ export class Streaks {
     this.fwd.negate();
     if (!this.seeded) { for (let i = 0; i < this.count; i++) this.place(i, camera, 0); this.seeded = true; }
     const len = 0.045, b = strength * 0.5;
-    this.lines.visible = b > 0; // black streaks add nothing to the picture
+    this.lines.geometry.setDrawRange(0, b > 0 ? Infinity : 0); // black streaks add nothing to the picture (empty, not hidden: see Particles)
     for (let i = 0; i < this.count; i++) {
       const o = i * 3, q = i * 6;
       this.rel.set(this.pts[o] - camera.position.x, this.pts[o + 1] - camera.position.y, this.pts[o + 2] - camera.position.z);
