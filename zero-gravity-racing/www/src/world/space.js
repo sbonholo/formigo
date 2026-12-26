@@ -40,6 +40,7 @@ void main(){
   gl_FragColor = vec4(col, 1.0);
 }`;
 
+let skyMat = null; // kept from track to track: its shader is the slowest one to build
 function bakeSky(renderer, size, sky) {
   const half = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
   const rt = new THREE.WebGLRenderTarget(size, size / 2, {
@@ -49,22 +50,21 @@ function bakeSky(renderer, size, sky) {
   rt.texture.mapping = THREE.EquirectangularReflectionMapping;
   rt.texture.colorSpace = THREE.LinearSRGBColorSpace;
   const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const mat = new THREE.ShaderMaterial({
-    uniforms: {
-      uSun: { value: SUN_DIR }, uBandK: { value: sky.bandK || 1 }, uSeed: { value: sky.seed || 0 },
-      ...Object.fromEntries(['base0', 'base1', 'nebA', 'nebB', 'fil', 'vio', 'band', 'sunCol'].map((k) =>
-        ['u' + k[0].toUpperCase() + k.slice(1), { value: new THREE.Vector3(...sky[k]) }])),
-    },
+  const look = { uSun: SUN_DIR, uBandK: sky.bandK || 1, uSeed: sky.seed || 0 };
+  for (const k of ['base0', 'base1', 'nebA', 'nebB', 'fil', 'vio', 'band', 'sunCol']) look['u' + k[0].toUpperCase() + k.slice(1)] = new THREE.Vector3(...sky[k]);
+  if (!skyMat) skyMat = new THREE.ShaderMaterial({
+    uniforms: Object.fromEntries(Object.keys(look).map((k) => [k, { value: null }])),
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: SKY_FRAG, depthTest: false, depthWrite: false,
   });
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+  for (const k in look) skyMat.uniforms[k].value = look[k];
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), skyMat);
   quad.frustumCulled = false;
   scene.add(quad);
   renderer.setRenderTarget(rt);
   renderer.render(scene, cam);
   renderer.setRenderTarget(null);
-  quad.geometry.dispose(); mat.dispose();
+  quad.geometry.dispose();
   return rt;
 }
 
@@ -170,7 +170,7 @@ function makePlanet(o) {
     const geo = new THREE.RingGeometry(o.r * 1.35, o.r * 2.3, 128, 1);
     const p = geo.attributes.position, uv = geo.attributes.uv, v = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); uv.setXY(i, (v.length() - o.r * 1.35) / (o.r * 0.95), 0.5); }
-    const ring = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false, fog: false, opacity: 0.8, color: new THREE.Color().setRGB(0.5, 0.56, 0.68) }));
+    const ring = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false, fog: false, opacity: 0.8, color: new THREE.Color().setRGB(0.5, 0.56, 0.68) }));
     ring.rotation.set(Math.PI / 2 - 0.42, 0.25, 0);
     group.add(ring);
   }
@@ -204,7 +204,7 @@ function makeBlackHole(o) {
   }));
   disk.rotation.x = -0.5; // tilted so the disk shows as a wide oval
   g.add(disk);
-  const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(3.5, 2.4, 1.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide });
+  const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(3.5, 2.4, 1.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, forceSinglePass: true });
   const photon = new THREE.Mesh(new THREE.RingGeometry(o.r * 1.02, o.r * 1.09, 128, 1), ringMat);
   g.add(photon);
   // The far side of the disk, bent up over the top by gravity.
@@ -240,8 +240,9 @@ export function buildSpace(renderer, td, q, theme) {
 
   // ----- asteroids -----
   const rnd = rng(4242);
-  const mat = rockMaterial();
-  mat.color.set(theme.rockTint || 0xffffff);
+  // Two copies: a material used for both single and instanced rocks is prepared again each time it changes hands, every frame.
+  const mat = rockMaterial(), manyMat = rockMaterial();
+  mat.color.set(theme.rockTint || 0xffffff); manyMat.color.copy(mat.color);
   const near = (c, pad) => { // closest distance from a point to the track centre line
     let best = 1e12;
     for (let i = 0; i < td.n; i += 3) { const dq = td.pos[i].distanceToSquared(c); if (dq < best) best = dq; }
@@ -279,7 +280,8 @@ export function buildSpace(renderer, td, q, theme) {
     const geos = [rockGeometry(detail, seed), rockGeometry(detail, seed + 1), rockGeometry(detail, seed + 2)];
     const per = Math.ceil(count / 3);
     geos.forEach((geo) => {
-      const im = new THREE.InstancedMesh(geo, mat, per);
+      const im = new THREE.InstancedMesh(geo, manyMat, per);
+      im.matrixAutoUpdate = false; // never moves
       let k = 0, guard = 0;
       while (k < per && guard++ < per * 30) {
         const r = pick(c);

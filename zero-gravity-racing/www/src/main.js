@@ -143,7 +143,7 @@ async function boot() {
   addEventListener('error', onErr); addEventListener('unhandledrejection', onErr);
 
   update(0);
-  try { renderer.compile(scene, camera); } catch (e) { /* compiles on first draw instead */ }
+  warmUp();
   render();
   window.__zgBooted = true;
   board.start();
@@ -181,6 +181,9 @@ function setSetting(key, val) {
 
 // ---------- tracks ----------
 // Frees everything a track built (shapes, materials, pictures), so switching tracks does not eat memory.
+// The materials go last, after the first picture of the new track (see render()): most of its shaders are the same
+// ones, and they are only reused while something still holds them.
+const oldMats = [];
 function disposeTree(root) {
   root.traverse((o) => {
     if (o.geometry) o.geometry.dispose();
@@ -189,7 +192,7 @@ function disposeTree(root) {
     for (const m of mats) {
       for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose();
       if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k].value; if (v && v.isTexture) v.dispose(); }
-      m.dispose();
+      oldMats.push(m);
     }
   });
 }
@@ -224,7 +227,7 @@ function switchTrack(id, force) {
   switchT = setTimeout(() => {
     try { loadTrack(id, force); } catch (e) { console.error(e); hud.toast('That track could not be built. Try another one.'); }
     if (G.state === 'menu') setCam('orbit');
-    try { renderer.compile(scene, camera); } catch (e) { /* compiles on first draw instead */ }
+    warmUp();
     hud.loaded();
   }, 380);
 }
@@ -802,7 +805,18 @@ function onlineResults() {
 }
 
 function render() {
-  if (composer) composer.render(); else renderer.render(scene, camera);
+  if (composer) {
+    // The scene is always drawn into the same one of the two buffers, so only that one needs depth and smooth edges.
+    composer.readBuffer = composer.renderTarget2; composer.writeBuffer = composer.renderTarget1;
+    composer.render();
+  } else renderer.render(scene, camera);
+  while (oldMats.length) oldMats.pop().dispose();
+}
+// Builds the shaders before the first picture. They depend on where the scene is drawn: straight to the screen, or into
+// the composer's buffer. Building for the wrong one is wasted time, because the first picture then builds them again.
+function warmUp() {
+  try { renderer.setRenderTarget(composer ? composer.renderTarget2 : null); renderer.compile(scene, camera); } catch (e) { /* compiles on first draw instead */ }
+  renderer.setRenderTarget(null);
 }
 
 // A clean picture of the player's ship on the track, for sharing. Drawn at the size that is asked for,

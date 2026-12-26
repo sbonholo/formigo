@@ -153,7 +153,7 @@ export function buildTrackMesh(td, opts) {
   const add = (geo, mat, order) => { const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; if (order) mesh.renderOrder = order; group.add(mesh); return mesh; };
   const additive = (c, map, opacity) => new THREE.MeshBasicMaterial({
     color: new THREE.Color().setRGB(c[0], c[1], c[2]), map, transparent: true, opacity: opacity == null ? 1 : opacity,
-    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
   });
 
   // ---------- deck, walls, edge lights ----------
