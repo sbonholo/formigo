@@ -132,7 +132,7 @@ body.hasov #note{top:calc(4px + var(--st))}
 /* ---- on-screen controls ---- */
 .cb{position:fixed;z-index:6;width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(16,24,76,.62);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 10.5px/1 var(--f);padding:0;touch-action:none;box-shadow:0 3px 0 rgba(8,12,48,.55)}
 .cb .ic{width:24px;height:24px}
-.cb:active,.cb.dn{background:rgba(88,182,255,.8);transform:translateY(2px);box-shadow:none}
+.cb:active{background:rgba(88,182,255,.8);transform:translateY(2px);box-shadow:none}
 #jumpB{right:max(14px,var(--sr));bottom:max(12px,calc(var(--sb) + 4px));width:74px;height:74px;font-size:12px}
 #swapB{right:calc(max(14px,var(--sr)) + 86px);bottom:max(12px,calc(var(--sb) + 4px))}
 #shieldB{right:calc(max(14px,var(--sr)) + 6px);bottom:calc(max(12px,calc(var(--sb) + 4px)) + 86px)}
@@ -467,7 +467,7 @@ document.body.classList.toggle('touch',TOUCH);addEventListener('touchstart',()=>
 const FONT='"Lilita One",ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const cv=$('cv');let c=cv.getContext('2d');
 const PL=60,WS=20,VS=30,IS=30,WH=620,G=650;
-let WW=1000,s=1,ox=0,oy=0,dpr=1,cw=0,chh=0,SL=0,SR=0,ST=0,SB=0,VX0=0,VX1=1000,VY0=0,VY1=620,FDT=0,hitStop=0;
+let WW=1000,s=1,ox=0,oy=0,dpr=1,cw=0,chh=0,SL=0,ST=0,VX0=0,VX1=1000,VY0=0,VY1=620,FDT=0,hitStop=0;
 const VMIN=540;/* wide phones zoom in until 540 world units of height are visible */
 
 /* ---------- save ---------- */
@@ -942,7 +942,7 @@ function fxDraw0(){for(let i=0;i<fxc;i++){const q=fx[i],k=q.t/q.life;
 function pop(x,y,txt,col,big){texts.push({x,y,txt,col,t:0,big:!!big})}
 
 function hit(a,ar,head){
- ar.dead=true;const z=a.big,ang=Math.atan2(ar.vy,ar.vx);
+ ar.dead=true;const ang=Math.atan2(ar.vy,ar.vx);
  if(a===player&&player.shielding&&ar.vx<0){pop(a.x,a.y-90,'Blocked!','#9fd0ff');sfx('clang');return}
  if(a.kind==='master'&&a.mode==='walk'&&Math.random()<.5){pop(a.x,a.y-100,'Blocked!','#e3c46a');sfx('clang');return}
  if(curMode==='challenge'&&chRule==='heads'&&a!==player&&!head&&ar.owner===player){pop(a.x,a.y-90*a.big,'Headshots only!','#9a938a');return}
@@ -1225,7 +1225,6 @@ function drawShieldP0(){const p=player;c.save();c.translate(p.x+16,p.y-36);c.sca
  c.fillStyle=metal(-8,-20,8,12);c.beginPath();c.moveTo(-7,-20);c.lineTo(7,-20);c.lineTo(7,2);c.lineTo(0,13);c.lineTo(-7,2);c.closePath();c.fill();
  c.fillStyle='#2f5fb8';c.beginPath();c.moveTo(-5,-17);c.lineTo(5,-17);c.lineTo(5,1);c.lineTo(0,9);c.lineTo(-5,1);c.closePath();c.fill();
  c.fillStyle='#e3c46a';c.fillRect(-1,-15,2,20);c.fillRect(-4,-9,8,2);c.restore()}
-let fogSp=null;
 function drawWeather(){if(world==='wall'||world==='duel'||world==='portal')return;const w=VX1-VX0+60,h=VY1-VY0+40;
  if(weather==='rain'){c.strokeStyle='rgba(215,232,255,.5)';c.lineWidth=1.3;c.beginPath();for(let i=0;i<120;i++){const x=VX0-30+md(i*73.3+T*(60+wind*.3),w),y=VY0-20+md(i*131.7+T*720,h);c.moveTo(x,y);c.lineTo(x-3-wind*.02,y+14)}c.stroke()}
  else if(weather==='snow'||weather==='ash'){c.fillStyle=weather==='ash'?'rgba(70,56,60,.8)':'rgba(255,255,255,.9)';for(let i=0;i<80;i++){const x=VX0-10+md(i*91.7+T*(15+wind*.2)+Math.sin(T+i)*12,w),y=VY0-10+md(i*57.3+T*45,h);c.fillRect(x,y,2.6,2.6)}}
@@ -1889,7 +1888,6 @@ function hud(){$('hLv').innerHTML='';$('hLv').append(state==='portal'||state==='
  if(save.reb){const t=document.createElement('span');t.className='tag rtag';t.textContent='Rebirth '+save.reb;$('hLv').append(t)}
  {const n=portalLeft();if(world==='sky'&&curMode===''&&state!=='portal'&&state!=='warp'&&n>0){const t=document.createElement('span');t.className='tag ptag';t.textContent='Portal in '+n;$('hLv').append(t)}}}
  const left=enemies.filter(e=>!e.dead).length;$('hE').textContent=state==='menu'||world==='portal'?'':world==='duel'?(duel?'Player '+duel.turn+' turn':''):world==='wall'?'Enemies '+(left+wq):(enemies.some(e=>e.kind&&e.kind!=='p2')?'Enemies ':'Archers ')+left;const w=$('hW'),parts=[];if(Math.abs(wind)>1){const n=Math.min(3,Math.ceil(Math.abs(wind)/50));parts.push('Wind <b class="wa">'+(wind>0?'\u203a':'\u2039').repeat(n)+'</b>')}if(night)parts.push('Night');if(weather!=='clear')parts.push({rain:'Rain',fog:'Fog',snow:'Snow',ash:'Ash'}[weather]);w.hidden=!parts.length||state==='menu';w.innerHTML=parts.join(' \u00b7 ');if(combo>=3&&state==='fight')$('hE').textContent+=' \u00b7 Combo x'+combo}
-let nextLabel='Next fight';
 function openShop(title,sub,btn){$('winShareB').hidden=!WON;if(WON)WON.asked=1;$('shT').textContent=title;$('shS').textContent=sub;$('nextB').textContent=btn;renderShop();show('ovShop')}
 function renderShop(){$('shC').textContent=save.coins.toLocaleString();
  let html='';
@@ -1985,7 +1983,7 @@ addEventListener('error',()=>toast('Something glitched. The game keeps going.'))
 function resize(){cw=Math.max(1,innerWidth||0);chh=Math.max(1,innerHeight||0);
  /* 2x is sharp on every phone; 3x canvases cost 2.25x the fill for no visible gain (store captures may set __skyDpr) */
  dpr=Math.max(1,Math.min(window.__skyDpr||2,window.devicePixelRatio||1,Math.sqrt(6e6/(cw*chh))));
- {const q=getComputedStyle($('safe'));SL=parseFloat(q.paddingLeft)||0;SR=parseFloat(q.paddingRight)||0;ST=parseFloat(q.paddingTop)||0;SB=parseFloat(q.paddingBottom)||0}
+ {const q=getComputedStyle($('safe'));SL=parseFloat(q.paddingLeft)||0;ST=parseFloat(q.paddingTop)||0}
  cv.width=Math.round(cw*dpr);cv.height=Math.round(chh*dpr);
  WW=Math.max(680,Math.min(1000,cw/chh*WH));s=Math.min(cw/WW,chh/VMIN);const vh=chh/s;
  ox=(cw-WW*s)/2;oy=vh>=WH?(chh-WH*s)/2:-(WH-vh)*.36*s;
