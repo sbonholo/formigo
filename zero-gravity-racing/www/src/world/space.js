@@ -116,11 +116,12 @@ function planetTex(w, h, kind, seed, palName) {
     teal: [[10, 70, 80], [40, 160, 170], [200, 250, 245], [20, 110, 120], [120, 220, 215]],
     gold: [[90, 60, 30], [190, 140, 80], [245, 220, 170], [140, 95, 50], [220, 180, 120]],
   }[palName || kind];
+  const cosLon = new Float64Array(w), sinLon = new Float64Array(w);
+  for (let x = 0; x < w; x++) { const lon = (x / w) * TAU; cosLon[x] = Math.cos(lon); sinLon[x] = Math.sin(lon); }
   for (let y = 0; y < h; y++) {
-    const lat = (y / h - 0.5) * Math.PI;
+    const lat = (y / h - 0.5) * Math.PI, cl = Math.cos(lat), ny = Math.sin(lat);
     for (let x = 0; x < w; x++) {
-      const lon = (x / w) * TAU, cx = Math.cos(lon), sx = Math.sin(lon), cl = Math.cos(lat);
-      const nx = cx * cl, nz = sx * cl, ny = Math.sin(lat);
+      const nx = cosLon[x] * cl, nz = sinLon[x] * cl;
       let t;
       if (kind === 'gas') {
         const warp = fbm3(nx * 2 + seed, ny * 6, nz * 2 - seed, 4);

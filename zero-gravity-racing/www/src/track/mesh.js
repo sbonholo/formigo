@@ -10,10 +10,15 @@ import { rng } from '../core/util.js';
 const RED = [3.4, 0.2, 0.26], BLUE = [0.2, 0.8, 3.6], CYAN = [0.45, 1.9, 2.7], AMBER = [3.0, 1.45, 0.14], WHITE = [2.1, 2.4, 2.9];
 const _m = new THREE.Matrix4(), _t = new THREE.Vector3(), _P = new THREE.Vector3(), _R = new THREE.Vector3(), _N = new THREE.Vector3();
 
+const deckArt = new Map(); // the two road pictures take thousands of strokes and are the same on every track: painted once
 function canvasTex(w, h, draw, data) {
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
+  let c = deckArt.get(draw);
+  if (!c) {
+    c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    if (draw === drawDeck || draw === drawDeckBump) deckArt.set(draw, c);
+  }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = data ? THREE.NoColorSpace : THREE.SRGBColorSpace;
