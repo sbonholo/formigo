@@ -795,11 +795,11 @@ function updCam(dt){
  if(!started&&!S){cam.x+=Math.sin(performance.now()/9000)*dt*12;clampCam()}
  if(cam.tx!=null){const k=1-Math.exp(-dt*4);cam.x+=(cam.tx-cam.x)*k;cam.y+=(cam.ty-cam.y)*k;if(Math.abs(cam.tx-cam.x)<.5&&Math.abs(cam.ty-cam.y)<.5)cam.tx=cam.ty=null}}
 
-const SPR=new Map(),SPR_R=3;
+const SPR=new Map(),SPR_R=3;let SPL=null,SPM=null,SPN=0;/* pictures of ants: one map per species, SPM is the one in use */
 function drawAnt(c,a,sp){if(a.wings||a.hurt>0||a.kind==='queen'||c!==ctx){drawAntVec(c,a,sp);return}
- const sb=Math.round(a.size*10)/10,fr=Math.floor((((a.ph%TAU)+TAU)%TAU)/TAU*6)%6,key=(sp.skin||'')+sp.name+a.kind+sb+'_'+fr,B=Math.ceil(30*sb);let s=SPR.get(key);
- if(!s){s=document.createElement('canvas');s.width=s.height=B*SPR_R;const g=s.getContext('2d');g.scale(SPR_R,SPR_R);drawAntVec(g,{x:B/2,y:B/2,ang:0,ph:fr/6*TAU,size:sb,kind:a.kind,state:'idle'},sp);if(SPR.size>3000)SPR.clear();SPR.set(key,s)}
- if(!a.carry&&BASEM){const m=BASEM,co=Math.cos(a.ang),si=Math.sin(a.ang),x=a.x,y=a.y-(a.air||0);c.setTransform(m.a*co+m.c*si,m.b*co+m.d*si,m.c*co-m.a*si,m.d*co-m.b*si,m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f);c.drawImage(s,-B/2,-B/2,B,B);c.setTransform(m);return}
+ const sb=Math.round(a.size*10)/10,fr=Math.floor((((a.ph%TAU)+TAU)%TAU)/TAU*6)%6,key=(Math.round(sb*10)*6+fr)*3+(a.kind==='soldier'?2:a.kind==='worker'?1:0),B=Math.ceil(30*sb);if(SPL!==sp){SPL=sp;const id=(sp.skin||'')+sp.name;SPM=SPR.get(id);if(!SPM)SPR.set(id,SPM=new Map())}let s=SPM.get(key);
+ if(!s){s=document.createElement('canvas');s.width=s.height=B*SPR_R;const g=s.getContext('2d');g.scale(SPR_R,SPR_R);drawAntVec(g,{x:B/2,y:B/2,ang:0,ph:fr/6*TAU,size:sb,kind:a.kind,state:'idle'},sp);if(SPN++>3000){SPR.clear();SPN=1;SPM=new Map();SPR.set((sp.skin||'')+sp.name,SPM)}SPM.set(key,s)}
+ if(!a.carry&&BASEM){const m=BASEM,co=Math.cos(a.ang),si=Math.sin(a.ang),x=a.x,y=a.y-(a.air||0);c.setTransform(m.a*co+m.c*si,m.b*co+m.d*si,m.c*co-m.a*si,m.d*co-m.b*si,m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f);c.drawImage(s,-B/2,-B/2,B,B);c.setTransform(m.a,m.b,m.c,m.d,m.e,m.f);return}
  c.save();c.translate(a.x,a.y-(a.air||0));c.rotate(a.ang);c.drawImage(s,-B/2,-B/2,B,B);{const u=.9*a.size,hs=a.kind==='soldier'?sp.soldierHead:1;c.translate(1.6*u+1.3*u*hs+1.35*u*hs+1.4*u,0);drawCarry(c,a.carry,u)}c.restore()}
 let BASEM=null;const VIS=[];const GLOW=new Map();function glowSpr(cl,r){const k=cl+r;let g=GLOW.get(k);if(!g){g=document.createElement('canvas');g.width=g.height=r*2;const x=g.getContext('2d'),gr=x.createRadialGradient(r,r,0,r,r,r);gr.addColorStop(0,`rgba(${cl},.55)`);gr.addColorStop(1,`rgba(${cl},0)`);x.fillStyle=gr;x.fillRect(0,0,r*2,r*2);GLOW.set(k,g)}return g}
 function drawAntVec(c,a,sp){const len=9*a.size,u=len/10,sol=a.kind==='soldier',qn=a.kind==='queen',hs=sol?sp.soldierHead:qn?1.15:1,gs=qn?1.9:1,ts=qn?1.35:1;
@@ -871,14 +871,16 @@ function drawMound(c){if(S.entr==null)return;const x=EX(),y=groundAt(x)+1;let m=
   const r=mulberry(3);g.fillStyle='#9a6a44';for(let i=0;i<Math.min(90,m*3);i++){const t=r()*2-1;g.beginPath();g.arc(ox+t*w*.9,oy-(1-t*t)*h*r(),.9+r()*.8,0,TAU);g.fill()}g.fillStyle='#1e120a';g.beginPath();g.ellipse(ox,oy-h*.85,4.5,2,0,0,TAU);g.fill();
   Object.assign(MOUND,{k:m,c:cv3,ox,oy,w:cw,h:ch})}
  c.drawImage(MOUND.c,x-MOUND.ox,y-MOUND.oy,MOUND.w,MOUND.h)}
+/* A pile that starts on the floor of a room and grows upwards by h: is any of it in the picture? */
+const pileInView=(n,fy,h)=>n.x+n.rx+20>cam.x&&n.x-n.rx-20<cam.x+viewW()&&fy+10>cam.y&&fy-h-10<cam.y+viewH();
 function drawBrood(c){const by=new Map();for(const b of S.brood){if(!by.has(b.room))by.set(b.room,[]);by.get(b.room).push(b)}
- for(const[id,list]of by){const n=NM.get(id);if(!n)continue;const cols=Math.max(3,Math.floor(n.rx*1.1/5.2)),fy=n.y+n.ry*.42,ox=n.type==='queen'?-n.rx*.25:0;
+ for(const[id,list]of by){const n=NM.get(id);if(!n)continue;const cols=Math.max(3,Math.floor(n.rx*1.1/5.2)),fy=n.y+n.ry*.42,ox=n.type==='queen'?-n.rx*.25:0;if(!pileInView(n,fy,Math.ceil(list.length/cols)*3.6))continue;
   list.forEach((b,i)=>{const row=(i/cols)|0,col=i%cols;c.save();c.translate(n.x+ox-(cols-1)*2.6+col*5.2+(row&1)*2.6,fy-row*3.6);
    if(b.stage==='egg'){c.fillStyle='#fbf7ea';c.beginPath();c.ellipse(0,0,1.5,1.05,.4,0,TAU);c.fill()}
    else if(b.stage==='larva'){const s=b.caste==='soldier'?1.35:1;c.fillStyle='#f3e8cc';c.beginPath();c.ellipse(0,0,2.5*s,1.8*s,0,0,TAU);c.fill();c.strokeStyle='rgba(150,120,80,.5)';c.lineWidth=.3;for(let k=-1;k<=1;k++){c.beginPath();c.moveTo(k*s,-1.6*s);c.lineTo(k*s,1.6*s);c.stroke()}if(b.fed<b.need){c.fillStyle='#f2ac35';c.beginPath();c.arc(2.4*s,-1.7*s,.7,0,TAU);c.fill()}}
    else{const s=b.caste==='soldier'?1.4:1;c.fillStyle='#d9bf8c';c.beginPath();c.ellipse(0,0,3*s,1.7*s,0,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.25)';c.beginPath();c.ellipse(-.6*s,-.6*s,1.6*s,.5*s,0,0,TAU);c.fill()}c.restore()})}}
 function drawStore(c){let rooms=doneRooms('food');const q=!rooms.length;if(q)rooms=doneRooms('queen').slice(0,1);if(!rooms.length||S.food<=0)return;let left=S.food;const per=Math.ceil(S.food/rooms.length),cl=['#d9b56e','#5ea046','#9a2f7a','#c08a4a'];
- for(const n of rooms){const cnt=Math.min(left,per);left-=cnt;const show=Math.min(cnt,q?16:70),cols=q?4:Math.floor(n.rx*1.4/3.6),ox=q?n.rx*.5:0;for(let i=0;i<show;i++){const row=(i/cols)|0,col=i%cols;c.fillStyle=cl[i%4];c.beginPath();c.ellipse(n.x+ox-(cols-1)*1.8+col*3.6+(row&1)*1.8,n.y+n.ry*.45-row*2.6,1.6,1.1,i,0,TAU);c.fill()}}}
+ for(const n of rooms){const cnt=Math.min(left,per);left-=cnt;const show=Math.min(cnt,q?16:70),cols=q?4:Math.floor(n.rx*1.4/3.6),ox=q?n.rx*.5:0;if(!pileInView(n,n.y+n.ry*.45,Math.ceil(show/cols)*2.6))continue;for(let i=0;i<show;i++){const row=(i/cols)|0,col=i%cols;c.fillStyle=cl[i%4];c.beginPath();c.ellipse(n.x+ox-(cols-1)*1.8+col*3.6+(row&1)*1.8,n.y+n.ry*.45-row*2.6,1.6,1.1,i,0,TAU);c.fill()}}}
 /* Glow mushrooms light every finished room in its own colour. One small picture per room size, reused every frame */
 const LAMP=new Map(),LAMP_C={queen:'255,215,106',royal:'255,215,106',nursery:'255,158,196',food:'168,232,106',home:'157,180,255',mega:'157,180,255',barracks:'255,138,102'};
 function roomLamp(n){const col=n.cave?'120,235,225':LAMP_C[n.type];if(!col)return null;const key=col+'|'+n.rx+'|'+n.ry;let g=LAMP.get(key);if(g)return g;if(LAMP.size>48)LAMP.clear();
@@ -904,7 +906,7 @@ function drawRooms(c){
    c.font='700 7px "Baloo 2",system-ui,sans-serif';c.textAlign='center';const t=di===0?tr`DIGGING ${def.label.toUpperCase()} ${pct}%`:di>0?tr`PLANNED ${def.label.toUpperCase()}`:def.label.toUpperCase();c.lineWidth=2.4;c.lineJoin='round';c.strokeStyle='rgba(30,18,10,.8)';c.strokeText(t,n.x,n.y-n.ry-8);c.fillStyle='#ffd27a';c.fillText(t,n.x,n.y-n.ry-8)}
   }}
 function drawSigns(c){if(cam.z<=.5)return;for(const n of S.nodes){if(!n.done||n.type==='entrance'||n.gone||!inView(n.x,n.y))continue;const g=roomSign(n.type);c.drawImage(g,n.x-g.w/2,n.y-n.ry-g.h-2.5,g.w,g.h)}}
-function drawTrails(c){const on=new Set();for(const a of S.ants)if(a.tgt)on.add(a.tgt);c.fillStyle='rgba(242,172,53,.35)';const ex=EX();for(const it of on){const d=Math.sign(it.x-ex);for(let x=ex;d>0?x<it.x:x>it.x;x+=d*7){c.fillRect(x-.6,groundAt(x)-1.6,1.2,1.2)}}}
+function drawTrails(c){const l=cam.x-2,r=cam.x+viewW()+2;const on=new Set();for(const a of S.ants)if(a.tgt)on.add(a.tgt);c.fillStyle='rgba(242,172,53,.35)';const ex=EX();for(const it of on){const d=Math.sign(it.x-ex);for(let x=ex;d>0?x<it.x:x>it.x;x+=d*7)if(x>l&&x<r)c.fillRect(x-.6,groundAt(x)-1.6,1.2,1.2)}}
 function drawRays(c,t,L){if(L<.3)return;c.save();c.globalCompositeOperation='lighter';for(let i=0;i<10;i++){const x=200+i*230+Math.sin(t*.2+i)*20,a=(.05+.03*Math.sin(t*.5+i*2))*L,g=c.createLinearGradient(x,0,x-120,GY);g.addColorStop(0,`rgba(255,250,210,${a.toFixed(3)})`);g.addColorStop(1,'rgba(255,250,210,0)');c.fillStyle=g;c.beginPath();c.moveTo(x-4,-170);c.lineTo(x+48,-170);c.lineTo(x-90,GY);c.lineTo(x-170,GY);c.closePath();c.fill()}c.restore()}
 let SKY=null;function skyPath(){const p=new Path2D();p.moveTo(-500,-500);p.lineTo(W+500,-500);p.lineTo(W+500,GY);for(let x=W;x>=0;x-=8)p.lineTo(x,groundAt(x)+1);p.lineTo(-500,GY);p.closePath();return p}
 /* ===== Living sky: painted behind the jungle every frame, so the sun, moon, stars and clouds sit behind the trees =====
@@ -948,34 +950,37 @@ function drawFx(c){for(const e of DEC.fx){const k=e.t/e.life;c.save();c.globalAl
 function render(time){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);if(!surf)return;
  const z=cam.z*DPR;ctx.setTransform(z,0,0,z,-cam.x*z,-cam.y*z);const L=light();
  ctx.fillStyle='#3e7859';ctx.fillRect(-500,0,500,GY+4);ctx.fillRect(W,0,500,GY+4);ctx.fillStyle='#2a1b10';ctx.fillRect(-500,GY,500,H+200);ctx.fillRect(W,GY,500,H+200);ctx.fillRect(0,H,W,200);
- ctx.drawImage(surf,0,0,W,GY+20);drawRays(ctx,time,L);drawHive(ctx,time);ctx.drawImage(sideL,0,Y0,NX0,H-Y0);ctx.drawImage(sideR,NX0+NWD,Y0,W-NX0-NWD,H-Y0);ctx.drawImage(tun,NX0,Y0,NWD,H-Y0);ctx.drawImage(nest,NX0,Y0,NWD,H-Y0);if(S)drawRivalNest(ctx);
- if(S){drawMound(ctx);drawDaughters(ctx,time)}ctx.drawImage(fgc,0,FG0,W,FGH);
+ /* sky: the ground line is in the picture or below it. soil: some earth is. Whole layers out of the picture are not drawn */
+ const cx1=cam.x+viewW(),sky=cam.y<GY+30,soil=cam.y+viewH()>Y0-2;
+ if(sky){ctx.drawImage(surf,0,0,W,GY+20);drawRays(ctx,time,L);drawHive(ctx,time)}
+ if(soil){if(cam.x<NX0+2)ctx.drawImage(sideL,0,Y0,NX0,H-Y0);if(cx1>NX0+NWD-2)ctx.drawImage(sideR,NX0+NWD,Y0,W-NX0-NWD,H-Y0);if(cam.x<NX0+NWD+2&&cx1>NX0-2){ctx.drawImage(tun,NX0,Y0,NWD,H-Y0);ctx.drawImage(nest,NX0,Y0,NWD,H-Y0)}if(S)drawRivalNest(ctx)}
+ if(sky){if(S){drawMound(ctx);drawDaughters(ctx,time)}ctx.drawImage(fgc,0,FG0,W,FGH)}
  const vx0=cam.x-30,vx1=cam.x+viewW()+30,vy0=cam.y-30,vy1=cam.y+viewH()+30,vis=(x,y)=>x>vx0&&x<vx1&&y>vy0&&y<vy1;
- if(S){drawTrails(ctx);for(const it of S.items)if(vis(it.x,GY))drawItem(ctx,it);drawRooms(ctx);drawLamps(ctx,time);drawStore(ctx);drawBrood(ctx);const sp=SP();
-  drawRival(ctx);drawSeason(ctx);drawFinds(ctx,time);drawAphids(ctx);drawWebs(ctx);drawPet(ctx);drawBossFx(ctx);const rsp=RSP();VIS.length=0;for(const a of S.ants)if(a.mode!=='away'&&a.kind!=='queen'&&vis(a.x,a.y))VIS.push(a);const kst=Math.max(1,Math.ceil(VIS.length/VCAP));if(kst>1){let j=0;for(const a of VIS)if(a.id%kst===0)VIS[j++]=a;VIS.length=j}BASEM=ctx.getTransform();for(const a of VIS)drawAnt(ctx,a,a.team?rsp:a.sp?SPECIES[a.sp]:sp);BASEM=null;for(const a of S.ants)if(a.kind==='queen'&&vis(a.x,a.y))drawAnt(ctx,a,a.team?rsp:a.sp?SPECIES[a.sp]:sp);drawSigns(ctx);
+ if(S){if(sky)drawTrails(ctx);for(const it of S.items)if(vis(it.x,GY))drawItem(ctx,it);drawRooms(ctx);drawLamps(ctx,time);drawStore(ctx);drawBrood(ctx);const sp=SP();
+  if(sky){drawRival(ctx);drawSeason(ctx)}drawFinds(ctx,time);drawAphids(ctx);drawWebs(ctx);drawPet(ctx);drawBossFx(ctx);const rsp=RSP();VIS.length=0;for(const a of S.ants)if(a.mode!=='away'&&a.kind!=='queen'&&vis(a.x,a.y))VIS.push(a);const kst=Math.max(1,Math.ceil(VIS.length/VCAP));if(kst>1){let j=0;for(const a of VIS)if(a.id%kst===0)VIS[j++]=a;VIS.length=j}{const m=ctx.getTransform();BASEM={a:m.a,b:m.b,c:m.c,d:m.d,e:m.e,f:m.f}}for(const a of VIS)drawAnt(ctx,a,a.team?rsp:a.sp?SPECIES[a.sp]:sp);BASEM=null;for(const a of S.ants)if(a.kind==='queen'&&vis(a.x,a.y))drawAnt(ctx,a,a.team?rsp:a.sp?SPECIES[a.sp]:sp);drawSigns(ctx);
   for(const p of S.preds)if(vis(p.x,GY)&&!p.under)({spider:drawSpider,beetle:drawBeetle,frog:drawFrog,mantis:drawMantis,centipede:drawCentipede,scorpion:drawScorpion,tarantula:drawTarantula,anteater:drawAnteater,ladybug:drawLadybug}[p.type]||drawSpider)(ctx,p)}
- for(const l of DEC.leaves){ctx.save();ctx.translate(l.x,l.y);ctx.rotate(Math.sin(l.ph)*.8);ctx.fillStyle=l.item?'#5a9a3e':'#7da84a';ctx.beginPath();ctx.ellipse(0,0,4,1.8,0,0,TAU);ctx.fill();ctx.restore()}
- for(const b of DEC.bfly)drawBfly(ctx,b);for(const b of DEC.birds)drawBird(ctx,b);drawFx(ctx);drawPt(ctx,0);if(S){const sp0=SP(),rs0=RSP();for(const a of ALATES)drawAntVec(ctx,a,a.team?rs0:sp0)}if(S&&S.bees)for(const b of S.bees)drawBee(ctx,b.x,b.y,b.ph,b.vx<0,1.5);if(S)drawRain(ctx,time);drawSnow(ctx,time);
+ if(sky)for(const l of DEC.leaves){ctx.save();ctx.translate(l.x,l.y);ctx.rotate(Math.sin(l.ph)*.8);ctx.fillStyle=l.item?'#5a9a3e':'#7da84a';ctx.beginPath();ctx.ellipse(0,0,4,1.8,0,0,TAU);ctx.fill();ctx.restore()}
+ if(sky){for(const b of DEC.bfly)drawBfly(ctx,b);for(const b of DEC.birds)drawBird(ctx,b)}drawFx(ctx);drawPt(ctx,0);if(S){const sp0=SP(),rs0=RSP();for(const a of ALATES)drawAntVec(ctx,a,a.team?rs0:sp0)}if(S&&S.bees)for(const b of S.bees)drawBee(ctx,b.x,b.y,b.ph,b.vx<0,1.5);if(S)drawRain(ctx,time);drawSnow(ctx,time);
  const nt=clamp((.45-L)/.35,0,1),warm=Math.max(0,1-Math.abs(L-.42)/.2);if(!SKY)SKY=skyPath();
  if(warm>.04||nt>0){ctx.globalCompositeOperation='source-atop';if(warm>.04){ctx.fillStyle=`rgba(255,150,70,${(warm*.2).toFixed(3)})`;ctx.fill(SKY)}if(nt>0){ctx.fillStyle=`rgba(10,18,46,${(nt*.58).toFixed(3)})`;ctx.fill(SKY)}ctx.globalCompositeOperation='source-over'}
  if(nt>0){ctx.fillStyle=`rgba(6,8,20,${(nt*.25).toFixed(3)})`;ctx.fillRect(-500,GY,W+1000,H+200);
   const fs=glowSpr('230,255,140',6);for(const f of DEC.flies){const a=nt*(.5+.5*Math.sin(f.ph*3));if(a<.05||f.x<vx0||f.x>vx1)continue;ctx.globalAlpha=Math.min(1,a*1.8);ctx.drawImage(fs,f.x-6,f.y-6)}ctx.globalAlpha=1}
  drawSky(ctx,time,L)}
 
-function drawRival(c){const rv=S.rival;if(!rv||!rv.alive)return;const x=rv.x,y=groundAt(x)+1,w=(26+Math.min(30,(K.rw+K.rs)*.6))*(rv.superC?1.6:1),h=7+w*.25;
+function drawRival(c){const rv=S.rival;if(!rv||!rv.alive)return;const x=rv.x,y=groundAt(x)+1;if(x+170<cam.x||x-170>cam.x+viewW())return;const w=(26+Math.min(30,(K.rw+K.rs)*.6))*(rv.superC?1.6:1),h=7+w*.25;
  c.fillStyle=rv.hit>0?'#7a4030':'#5e3f2a';c.beginPath();c.moveTo(x-w,y+1);c.quadraticCurveTo(x-w*.4,y-h*1.2,x-5,y-h);c.lineTo(x+5,y-h);c.quadraticCurveTo(x+w*.4,y-h*1.2,x+w,y+1);c.closePath();c.fill();
  const r=mulberry(rv.level*7);c.fillStyle='#7a5638';c.beginPath();for(let i=0;i<50;i++){const t=r()*2-1,px=x+t*w*.9,py=y-(1-t*t)*h*r(),pr=.9+r()*.8;c.moveTo(px+pr,py);c.arc(px,py,pr,0,TAU)}c.fill();c.fillStyle='#1e120a';c.beginPath();c.ellipse(x,y-h*.95,4.5,2,0,0,TAU);c.fill();
  c.font='700 7px system-ui,sans-serif';c.textAlign='center';const label=rv.mega?tr`MEGA COLONY ${RSP().plural.toUpperCase()}`:rv.superC?tr`SUPER COLONY ${RSP().plural.toUpperCase()}`:tr`RIVAL ${RSP().plural.toUpperCase()}`;c.fillStyle='rgba(20,30,22,.75)';c.fillRect(x-(rv.superC?56:38),y-h-24,rv.superC?112:76,15);c.fillStyle='#ffd2c8';c.fillText(label,x,y-h-15);c.fillStyle='rgba(0,0,0,.5)';c.fillRect(x-30,y-h-13,60,3);c.fillStyle='#ec5b41';c.fillRect(x-30,y-h-13,60*clamp(rv.hp/rv.maxHp,0,1),3)}
 
+const RIVAL_LBL={queen:tr('RIVAL QUEEN ROOM'),nursery:tr('RIVAL NURSERY'),food:tr('RIVAL FOOD STORE'),home:tr('RIVAL BEDROOM'),barracks:tr('RIVAL BARRACKS')};
 function drawRivalNest(c){const rv=S.rival;if(!rv||!rv.alive||!rv.nest)return;const N=rv.nest.nodes,sp=RSP();c.font='600 6.5px system-ui,sans-serif';c.textAlign='center';
- const lbl={queen:tr('RIVAL QUEEN ROOM'),nursery:tr('RIVAL NURSERY'),food:tr('RIVAL FOOD STORE'),home:tr('RIVAL BEDROOM'),barracks:tr('RIVAL BARRACKS')};
- for(const n of N){if(n.type==='entrance'||n.gone||n.x<cam.x-n.rx-40||n.x>cam.x+viewW()+n.rx+40||n.y<cam.y-n.ry-40||n.y>cam.y+viewH()+n.ry+40)continue;if(cam.z>.5){c.fillStyle='rgba(255,190,175,.7)';c.fillText(lbl[n.type],n.x,n.y-n.ry-4)}const r=mulberry(n.seed);
+ for(const n of N){if(n.type==='entrance'||n.gone||n.x<cam.x-n.rx-40||n.x>cam.x+viewW()+n.rx+40||n.y<cam.y-n.ry-40||n.y>cam.y+viewH()+n.ry+40)continue;if(cam.z>.5){c.fillStyle='rgba(255,190,175,.7)';c.fillText(RIVAL_LBL[n.type],n.x,n.y-n.ry-4)}const r=mulberry(n.seed);
   if(n.type==='food'){const cnt=Math.min(40,(rv.food/2)|0),cols=Math.floor(n.rx*1.4/3.6);for(let i=0;i<cnt;i++){const row=(i/cols)|0,col=i%cols;c.fillStyle=['#d9b56e','#5ea046','#9a2f7a','#c08a4a'][i%4];c.beginPath();c.ellipse(n.x-(cols-1)*1.8+col*3.6+(row&1)*1.8,n.y+n.ry*.45-row*2.6,1.6,1.1,i,0,TAU);c.fill()}}
   if(n.type==='nursery'||n.type==='queen'){const cnt=n.type==='queen'?6:Math.min(18,4+(K.rw+K.rs)/3|0),cols=Math.max(3,Math.floor(n.rx*1.1/5.2));for(let i=0;i<cnt;i++){const row=(i/cols)|0,col=i%cols,x=n.x+(n.type==='queen'?-n.rx*.25:0)-(cols-1)*2.6+col*5.2+(row&1)*2.6,y=n.y+n.ry*.42-row*3.6,st=r();c.fillStyle=st<.35?'#fbf7ea':st<.7?'#f3e8cc':'#d9bf8c';c.beginPath();c.ellipse(x,y,st<.35?1.5:st<.7?2.4:3,st<.35?1.05:st<.7?1.7:1.7,0,0,TAU);c.fill()}}}
  for(const a of RIV.ants)if(a.kind!=='queen'&&inView(a.x,a.y))drawAnt(c,a,sp);for(const a of RIV.ants)if(a.kind==='queen'&&inView(a.x,a.y))drawAnt(c,a,sp)}
 
 function drawBee(c,x,y,ph,flip,sc=1){c.save();c.translate(x,y);c.scale(flip?-sc:sc,sc);const f=Math.abs(Math.sin(ph))*3;c.fillStyle='rgba(235,245,255,.75)';c.beginPath();c.ellipse(-1,-3-f*.3,2.2,1+f*.4,-.4,0,TAU);c.fill();c.fillStyle='#f2c21a';c.beginPath();c.ellipse(0,0,3.6,2.4,0,0,TAU);c.fill();c.fillStyle='#1a1408';c.fillRect(-1.6,-2.3,1.1,4.6);c.fillRect(.6,-2.3,1.1,4.6);c.beginPath();c.arc(3.4,0,1.4,0,TAU);c.fill();c.beginPath();c.moveTo(-3.6,0);c.lineTo(-5.4,.4);c.lineTo(-3.6,.9);c.fill();c.restore()}
-function drawHive(c,t){const x=HIVE.x,y=HIVE.y,angry=S&&S.bees&&S.bees.length,sh=angry?Math.sin(t*40)*1.2:0;c.strokeStyle='#4a3a2a';c.lineWidth=2.2;c.beginPath();c.moveTo(x-40,y-46);c.quadraticCurveTo(x-6,y-34,x,y-17);c.stroke();
+function drawHive(c,t){const x=HIVE.x,y=HIVE.y;if(!inView(x,y))return;const angry=S&&S.bees&&S.bees.length,sh=angry?Math.sin(t*40)*1.2:0;c.strokeStyle='#4a3a2a';c.lineWidth=2.2;c.beginPath();c.moveTo(x-40,y-46);c.quadraticCurveTo(x-6,y-34,x,y-17);c.stroke();
  c.save();c.translate(x+sh,y);for(let i=0;i<5;i++){const w=17-Math.abs(i-2)*3.4;c.fillStyle=i%2?'#c98a26':'#e3ab3c';c.beginPath();c.ellipse(0,-12+i*6,w,4.4,0,0,TAU);c.fill()}c.fillStyle='rgba(255,240,180,.25)';c.beginPath();c.ellipse(-5,-8,4,8,0,0,TAU);c.fill();c.fillStyle='#3a2410';c.beginPath();c.ellipse(0,5,3.2,2.3,0,0,TAU);c.fill();c.restore();
  for(let i=0;i<5;i++){const a=t*1.4+i*1.3;drawBee(c,x+Math.cos(a)*26,y-4+Math.sin(a*1.3)*16,t*30+i,Math.sin(a)>0,1.2)}
  if(cam.z>.5){c.font='600 6.5px system-ui,sans-serif';c.textAlign='center';c.fillStyle=angry?'#ffb4a4':'rgba(255,240,200,.75)';c.fillText(angry?tr('ANGRY BEEHIVE'):tr('BEEHIVE'),x,y+16)}}
@@ -1343,7 +1348,9 @@ const SEASONS=[
  {k:'xmas',name:'Christmas in the Jungle',blurb:'Lights are up all over the jungle and food is worth more. Grow a big family before the holidays end.',goal:['Grow to 300 ants',()=>K.n,300],food:1.5,range:y=>[new Date(y,11,1),new Date(y,11,31)]},
  {k:'carnaval',name:'Carnaval',blurb:'The jungle is partying! Visitors, rain and bees show up more often.',goal:['Grow to 200 ants',()=>K.n,200],ev:.7,range:y=>{const e=easter(y);return[new Date(y,e.getMonth(),e.getDate()-56),new Date(y,e.getMonth(),e.getDate()-47)]}},
  {k:'junina',name:'Festa Junina',blurb:'Flags, corn and a big party. Collect lots of food for the festa.',goal:['Collect 800 food',()=>Math.floor(S.stats.food),800],food:1.3,range:y=>[new Date(y,5,1),new Date(y,5,30)]}];
-function seasonNow(){const now=new Date(),y=now.getFullYear();for(const s of SEASONS){const[a,b]=s.range(y),end=new Date(b.getFullYear(),b.getMonth(),b.getDate()+1);if(now>=a&&now<end)return{def:s,id:s.k+y,left:Math.max(1,Math.ceil((end-now)/864e5))}}return null}
+let SEAS={d:0,v:null};/* worked out once a day, it was once per picture */
+function seasonNow(){const now=new Date(),y=now.getFullYear(),d=(y*12+now.getMonth())*32+now.getDate();if(SEAS.d!==d)SEAS={d,v:findSeason(now,y)};return SEAS.v}
+function findSeason(now,y){for(const s of SEASONS){const[a,b]=s.range(y),end=new Date(b.getFullYear(),b.getMonth(),b.getDate()+1);if(now>=a&&now<end)return{def:s,id:s.k+y,left:Math.max(1,Math.ceil((end-now)/864e5))}}return null}
 function curEvent(){const s=seasonNow();if(s)return Object.assign({season:1,slot:'ss'+s.id},s);const w=weekNow();return{def:evNow(),id:w,left:daysLeft(),slot:evId(w)}}
 function drawSeason(c){const s=seasonNow();if(!s)return;const x0=Math.max(0,cam.x-20),x1=Math.min(W,cam.x+viewW()+20),t=performance.now()/1000;
  if(s.def.k==='xmas'){c.strokeStyle='rgba(40,30,20,.7)';c.lineWidth=.8;c.beginPath();for(let x=x0-(x0%8);x<=x1;x+=8){const y=groundAt(x)-30+Math.sin(x*.05)*5;x===x0-(x0%8)?c.moveTo(x,y):c.lineTo(x,y)}c.stroke();
