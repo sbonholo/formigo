@@ -255,13 +255,15 @@ function buildComposer() {
   try { const gl = renderer.getContext(), list = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES); samples = list && list.length ? Math.min(Q.msaa, Math.max.apply(null, list)) : 0; } catch (e) { samples = 0; }
   if (params.has('msaa')) samples = +params.get('msaa');
   G.samples = samples;
-  const rt = new THREE.WebGLRenderTarget(Math.max(size.x, 2), Math.max(size.y, 2), { type: THREE.HalfFloatType, samples });
+  const rt = new THREE.WebGLRenderTarget(Math.max(size.x, 2), Math.max(size.y, 2), { type: THREE.HalfFloatType, samples, resolveDepthBuffer: false });
   composer = new EffectComposer(renderer, rt);
+  composer.renderTarget1.depthBuffer = false; composer.renderTarget1.samples = 0; // see render()
   // The sizes passed in are already real pixels. Without this the composer multiplies them by the pixel ratio
   // again, and the post effects were drawn at up to 2.25 times the screen's pixels.
   composer.setPixelRatio(1);
   composer.addPass(new RenderPass(scene, camera));
   bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.5, 0.5, 1.0);
+  for (const b of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) b.depthBuffer = false; // flat pictures
   if (touchDevice) {
     // On phones the glow is worked out at half the usual size: it looks almost the same and costs a quarter.
     const setSize = bloom.setSize.bind(bloom);
