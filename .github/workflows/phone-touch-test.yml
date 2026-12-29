@@ -13,10 +13,9 @@ jobs:
       matrix:
         include:
           - { n: valdris, cases: "'valdris-live|https://sbonholo.github.io/Salsa/|0||1' 'valdris-fixed|https://sbonholo.github.io/Salsa/|1||1'" }
-          - { n: studrush, cases: "'stud-live|live/stud-rush/www|0|document.querySelector(\"#bPlay\").click()|0' 'stud-fixed|stud-rush/www|0|document.querySelector(\"#bPlay\").click()|0'" }
           - { n: zgr, cases: "'zgr-live|live/zero-gravity-racing/www|0||1' 'zgr-fixed|zero-gravity-racing/www|0|document.querySelector(\"#mRace\").click()|1'" }
           - { n: marombinha-batalha, cases: "'marombinha-live|https://sbonholo.github.io/Gymgosh/|0||0' 'marombinha-fixed|https://sbonholo.github.io/Gymgosh/|1||0' 'batalha-live|https://sbonholo.github.io/batalha-brasil/|0||0'" }
-          - { n: rest, cases: "'formigo|www|0||0' 'tree|tree-topper/www|0|document.querySelector(\"#play\").click()|0' 'santa|santas-big-night/www|0|document.querySelector(\"[data-a=play]\").click()|0'" }
+          - { n: locked-already, cases: "'formigo|www|0||0' 'stud|stud-rush/www|0|document.querySelector(\"#bPlay\").click()|0' 'tree|tree-topper/www|0|document.querySelector(\"#play\").click()|0' 'santa|santas-big-night/www|0|document.querySelector(\"[data-a=play]\").click()|0'" }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/checkout@v5

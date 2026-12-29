@@ -2,7 +2,7 @@
 # run.sh "<name>|<folder in this checkout, or web address>|<patch 0/1>|<start js>|<field 0/1>" ...   Prints what the page said after every touch.
 set -u; H=$(cd "$(dirname "$0")" && pwd); OUT=$PWD/shots; mkdir -p "$OUT"; export LOG=/tmp/zt.log; : > $LOG
 which xcodegen >/dev/null || brew install -q xcodegen >/dev/null 2>&1
-cd "$H" && xcodegen -q generate && cd - >/dev/null
+cd "$H" && xcodegen generate --quiet && cd - >/dev/null
 python3 "$H/server.py" & SRV=$!
 DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[(r,x['udid'],x['name']) for r in d if 'iOS' in r for x in d[r] if x['name'] in ('iPhone 16e','iPhone 17e')];c.sort();print(c[-1][1])")
 xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b >/dev/null; echo "booted $(date +%T)"
