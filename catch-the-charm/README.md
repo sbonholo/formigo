@@ -10,3 +10,5 @@ One web page (`www/index.html`, Three.js built in, no network), packaged for iOS
 - Support link: the shared Arborium App page.
 - Android Back: `MainActivity` asks `window.charmBack()`, which closes the open card or pauses the game.
 - Saves in `localStorage` (`catch-the-charm-v1`). The app carries no personal names.
+- Advanced picture: `www/gfx-kit.js` and `www/gfx.js`, a separate commented layer over the bundled game (steps 1 to 3, adapts by itself,
+  falls back to the old look if a shader fails). It is never told where the charms are, so it cannot give them away.
