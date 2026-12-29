@@ -169,11 +169,13 @@
     ' vec3 rf=texture(uPrev,vec2(m.x/ASP,1.-m.y)).rgb;float F=.04+.96*pow(1.-max(dot(-v,n),0.),5.);vec3 c=mix(water_deep,rf,clamp(F*4.,0.,1.)*water_refl);',
     ' vec3 s=normalize(vec3(water_sun.x*ASP-ASP*.5,(water_hor-water_sun.y),.45));c+=water_sunc*pow(max(dot(r,s),0.),water_shine)*water_glit;c+=max(w1.a,w2.a)*water_foam*(1.-exp(-d*30.))*.6;',
     ' c=mix(c,water_haze,water_hazea*exp(-d*14.));return vec4(c,1.)*smoothstep(0.,PX*2.,d);}'] };
-  /* lava: a lake seen at a low angle, its skin moved by the wave spectrum: dark crust plates drift on light, cracks glow */
-  L.lava = { wave: 1, p: { y: 0.9, cam: 0.12, scale: 0.5, speed: 0.012, par: 0.3, crust: 0.55, heat: 1, edge: 0.012, alpha: 1, hot: '#ffe680', mid: '#ff6a10', cold: '#3a0a06' }, g: [
-    'vec4 lava(vec2 q,int b){vec2 wq=vec2(q.x+uCam.x*lava_par,0.);float top=lava_y+(texture(uWave,vec2(wq.x*.35,T*.02)).b-.5)*lava_edge*2.;float d=q.y-top;if(d<=0.)return vec4(0.);float z=lava_cam/(d+.02);vec2 wp=vec2((q.x-ASP*.5)*z+uCam.x*lava_par,z)*lava_scale;',
+  /* lava: a lake seen at a low angle, its skin moved by the wave spectrum: dark crust plates drift on light, cracks glow.
+     side 1: a cut through the lava instead (a side view where it fills the bottom of the screen); deep darkens it downwards. */
+  L.lava = { wave: 1, p: { y: 0.9, cam: 0.12, scale: 0.5, speed: 0.012, par: 0.3, crust: 0.55, heat: 1, edge: 0.012, alpha: 1, side: 0, deep: 0, hot: '#ffe680', mid: '#ff6a10', cold: '#3a0a06' }, g: [
+    'vec4 lava(vec2 q,int b){float top=lava_y+(texture(uWave,vec2((q.x+uCam.x*lava_par)*.35,T*.02)).b-.5)*lava_edge*2.;float d=q.y-top;if(d<=0.)return vec4(0.);vec2 wp;',
+    ' if(lava_side>.5)wp=vec2(q.x+uCam.x*lava_par,d*1.3-T*lava_speed*1.5)*lava_scale*2.5;else{float z=lava_cam/(d+.02);wp=vec2((q.x-ASP*.5)*z+uCam.x*lava_par,z)*lava_scale;}',
     ' vec4 w1=texture(uWave,wp+T*lava_speed),w2=texture(uWave,wp*.37+vec2(.5,.2)-T*lava_speed*.6);float pl=vn(wp*5.+vec2(T*lava_speed*9.,0.))*.6+vn(wp*13.-vec2(0.,T*lava_speed*6.))*.4;',
-    ' float h=(w1.b-.5)*1.6+(w2.b-.5)+pl;float cr=smoothstep(lava_crust-.1,lava_crust+.08,h);float crack=smoothstep(.09,0.,abs(h-lava_crust+.02));float t=clamp((1.-cr)*.5+crack*.5+exp(-d*90.)*.45,0.,1.)*lava_heat;',
+    ' float h=(w1.b-.5)*1.6+(w2.b-.5)+pl;float cr=smoothstep(lava_crust-.1,lava_crust+.08,h);float crack=smoothstep(.09,0.,abs(h-lava_crust+.02));float t=clamp((1.-cr)*.5+crack*.5+exp(-d*90.)*.45-d*lava_deep,0.,1.)*lava_heat;',
     ' vec3 c=mix(lava_cold,lava_mid,smoothstep(0.,.55,t));c=mix(c,lava_hot,smoothstep(.5,1.,t));c*=.8+.4*exp(-d*5.);return vec4(c,1.)*smoothstep(0.,PX*2.,d)*lava_alpha;}'] };
   /* puffs: single clouds at the places in env.puffs ([x, y, strength, radius]), seen from above or from the side: each is a ball of 3D noise,
      marched through in slices, lit from one side, with the shadow it drops. For clouds that are things in the game and must stay where the game puts them. */
@@ -364,11 +366,11 @@
     /* the game's own quality setting can hold the kit down: 2, 1 or 0 */
     fx.setCap = function (c) { fx.cap = c; if (fx.level > c) setLevel(c); else if (forced && fx.ok) setLevel(Math.min(c, forced === 'low' ? 0 : forced === 'medium' ? 1 : 2)); };
     /* call once a frame while the game is playing: watches the time between frames and moves the level down before the game stutters, and back up when there is room.
-       The screen's own rhythm is the fastest tenth of recent frames; much slower than that for 90 frames steps down, as fast as it four times in a row steps up,
+       The screen's own rhythm is the fastest tenth of recent frames; much slower than that for 60 frames steps down, as fast as it four times in a row steps up,
        never back into a level that failed twice. The kit's own drawing time counts too. */
     fx.measure = function (now) {
       var ms = now - M.last; M.last = now; if (!fx.ok || forced || !(ms > 0) || ms > 250 || document.hidden) return;
-      if (M.iv.length < 90) M.iv.push(ms); else M.iv[M.pos] = ms; M.pos = (M.pos + 1) % 90; M.acc += ms; if (++M.n < 90) return;
+      if (M.iv.length < 90) M.iv.push(ms); else M.iv[M.pos] = ms; M.pos = (M.pos + 1) % 90; M.acc += ms; if (++M.n < 60) return;
       var a = M.iv.slice().sort(function (x, y) { return x - y; }), p = Math.max(6.9, Math.min(40, a[Math.floor(a.length * 0.1)] || 16.7)), iv = M.acc / M.n; M.ri = M.ri > 0 ? Math.min(p, M.ri * 1.05) : p; M.acc = 0; M.n = 0;
       if (fx.level > 0 && (iv > M.ri * 1.4 || M.ms > 9)) { M.good = 0; M.fails[fx.level]++; M.downs++; setLevel(fx.level - 1); }
       else if (iv < M.ri * 1.12 && (fx.level === 0 || M.ms < 5)) { if (++M.good >= 4 && fx.level < fx.cap && M.fails[fx.level + 1] < 2) { M.good = 0; M.ups++; setLevel(fx.level + 1); } }
