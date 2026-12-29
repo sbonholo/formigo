@@ -33,7 +33,7 @@ Places are x and y from 0 to 1 of the screen (y down); sizes are in screen heigh
 1. Copy `gfx2d.js` into the game's `www/` and load it before the game's own script: `<script src="gfx2d.js"></script>`. If the game's tests serve or count files (Stud Rush's playtest does), add the file there too.
 2. Make one kit, once:
    ```js
-   const FX = window.GFX2D ? GFX2D.create({ store: 'my-game-gfx2d' }) : null; // store: where the last quality level is remembered (its own key, not the save)
+   const FX = window.GFX2D ? GFX2D.create() : null; // { store: 'key' } would remember the last level in localStorage; the three games do not, their tests allow no extra keys
    ```
 3. Describe the scene as plain objects, once. Keep references to the layers you will move:
    ```js
@@ -73,7 +73,7 @@ Places are x and y from 0 to 1 of the screen (y down); sizes are in screen heigh
 ## Quality levels and falling back
 
 - Level 2, full: 1/3 size, 30 updates a second. Level 1, medium: 1/4 size, 15 updates a second, 60 % of the marching steps and particles. Level 0, low: the kit draws nothing and the game must draw what it drew before the kit (always keep that code).
-- The kit starts at medium (or at the level stored last time) and adapts: `measure()` takes the screen's own rhythm from the fastest tenth of recent frames; 60 frames much slower than that (1.4 times) step down, four good checks in a row step up, never back into a level that failed twice in a session. Its own drawing time counts too. Five very slow frames in a row (2.5 times the rhythm, at least 50 ms) step down at once; if they are slower than 120 ms the kit switches off and stores `off`, so a device without a real graphics chip is not tried again.
+- The kit starts at medium (or at the level stored last time, when `store` is used) and adapts: `measure()` takes the screen's own rhythm from the fastest tenth of recent frames; 60 frames much slower than that (1.4 times) step down, four good checks in a row step up, never back into a level that failed twice in a session. Its own drawing time counts too. It also counts frames over each second of real time: under 45 % of what the screen can show twice running, or under 20 % once, steps down at once; under 12 frames a second the kit switches off for the session (and stores `off` when `store` is given, so a device without a real graphics chip is not tried again).
 - `FX.setCap(0 | 1 | 2)` lets the game's own quality setting hold the kit down (Stud Rush: tier 0, 1, 2 give cap 2, 1, 0).
 - `FX.ok` is false when WebGL2 is missing, a shader does not compile, a GL error shows up after something new was built, or the context is lost. Nothing is thrown and nothing is logged; `FX.reason` says why. `update`, `draw`, `bake` and `lit` then do nothing and return `false` or `null`.
 - Less motion: with the system setting on, the kit draws no particles. A game with its own setting should also skip the kit or the moving layers, as the three games do.

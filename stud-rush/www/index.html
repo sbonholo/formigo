@@ -2934,7 +2934,6 @@
            calm mode. Without WebGL2 the game draws its old background. */
         var FX = window.GFX2D
           ? window.GFX2D.create({
-              store: "sr.gfx2d",
               onLevel: function () {
                 if (!GQ) return;
                 GQ.acc = 0; /* the kit just changed its own cost: judge the tier on new frames only */
@@ -6573,7 +6572,7 @@
             lastTs = now;
             if (!(d > 0)) d = 0;
             gfxSample(d * 1000);
-            if (FX && mode === "play" && !paused && !shopOpen) FX.measure(ts);
+            if (FX && !paused && !shopOpen) FX.measure(ts); /* on the title screen too, so a slow device is not left with slow scenery there */
             musicTick();
             if (d > 0.1) d = 0.1;
             if (!paused) {
