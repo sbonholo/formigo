@@ -115,6 +115,7 @@ window.GfxKit = function (T) {
       this.rev = new Uint16Array(n); const bits = Math.log2(n); for (let i = 0; i < n; i++) { let r = 0; for (let b = 0; b < bits; b++) if (i & (1 << b)) r |= 1 << (bits - 1 - b); this.rev[i] = r; }
       this.cos = new Float32Array(n / 2); this.sin = new Float32Array(n / 2); for (let i = 0; i < n / 2; i++) { this.cos[i] = Math.cos((6.2831853 * i) / n); this.sin[i] = Math.sin((6.2831853 * i) / n); }
       this.tex = dataTexture(this.data, n, n, false);
+      this.gain = 1; this.update(0); let q = 0; for (let i = 0; i < N; i++) q += this.a[i * 2] ** 2; this.gain = (0.28 / Math.sqrt(q / N)) * gain; this.t = -1; // slopes filling the byte well, whatever the wind
     }
     line(b, s, st) {
       const n = this.n, rev = this.rev;
@@ -146,7 +147,7 @@ window.GfxKit = function (T) {
       const s = ms / 1000; if ((this.skip -= s) > 0) return;
       this.sinceUp += s; this.hold -= s;
       this.slow = Math.max(0, this.slow + (ms > 22 ? s * Math.min(3, ms / 22) : -s * 0.6)); this.fine = ms > 20 ? Math.max(0, this.fine - s * 2) : this.fine + s;
-      if (this.slow > 1.4 && this.level > this.min) { if (this.sinceUp < 12) { this.wait = Math.min(240, this.wait * 2); this.hold = this.wait * 4; } this.set(this.level - 1); }
+      if (this.slow > 1.4 && this.level > this.min) { if (this.sinceUp < 12) { this.wait = Math.min(240, this.wait * 2); this.hold = this.wait * 8; } this.set(this.level - 1); }
       else if (this.fine > this.wait && this.hold <= 0 && this.level < this.max) { this.sinceUp = 0; this.set(this.level + 1); }
     }
   }

@@ -13,6 +13,7 @@ window.TreeTopperGfx = function (T, G) {
   const R = G.renderer, gl = R.getContext();
   if (!(window.WebGL2RenderingContext && gl instanceof WebGL2RenderingContext) || !gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) return null;
   const K = window.GfxKit(T), { C, clamp, lerp, smooth, rng, soft, ridged, noise3 } = K, V3 = T.Vector3;
+  let live = 0; // the quality step now drawn
   const { scene, tree, level } = G, TOP = tree.top, R0 = tree.r, LN = tree.base, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const frost = tree.info.frost || 0, storm = tree.info.storm || (frost ? 1 : 0), icy = frost > 0.1 || level === 16;
   const auroraOf = { 14: 1, 3: 0.45, 8: 0.5, 16: 0.7, 18: 0.55, 20: 0.8, 21: 0.4, 24: 0.75 }[level] || 0;
@@ -259,8 +260,8 @@ window.TreeTopperGfx = function (T, G) {
     const glitter = m.map || kinds++ % 4 === 1 ? 1 : 0, lit = m.emissiveIntensity > 0.8 && m.isMeshStandardMaterial && !m.isMeshPhysicalMaterial;
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, rt); worldPos(sh); sh.uniforms.uFlake = U(glitter); sh.uniforms.uLit = U(lit ? 1 : 0);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vTW; varying vec3 vTO; varying vec2 vTU; uniform float uFlake, uLit;\n${TRACE}`)
-        .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vTW; varying vec3 vTO; varying vec2 vTU; uniform float uFlake, uLit;${live > 1 ? '' : ' uniform float uRt;'}\n${live > 1 ? TRACE : ''}`)
+        .replace('#include <lights_fragment_maps>', live < 2 ? '#include <lights_fragment_maps>' : `#include <lights_fragment_maps>
           { vec3 tv = normalize(vTW - cameraPosition), tn = inverseTransformDirection(normal, viewMatrix); float nearE = uRt * (1.0 - smoothstep(9.0, 15.0, distance(vTW, uElfP)));
             if (nearE > 0.01){ vec3 hit = ttTrace(vTW + tn * 0.004, reflect(tv, tn), material.roughness);
               radiance = mix(radiance, hit * 1.25, nearE * 0.92);
@@ -270,11 +271,11 @@ window.TreeTopperGfx = function (T, G) {
             } }`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           if (uLit > 0.5) { float face = abs(dot(normal, normalize(vViewPosition))); totalEmissiveRadiance *= mix(vec3(0.32, 0.2, 0.12), vec3(0.95, 0.85, 0.7), face * face); } // glowing gold keeps its shape
-          if (uFlake > 0.5){ float dist = length(vViewPosition); vec3 c = floor(vTO * 74.0), r = fract(sin(vec3(dot(c, vec3(12.98, 78.23, 37.7)), dot(c, vec3(39.3, 11.1, 83.1)), dot(c, vec3(73.1, 52.2, 9.1)))) * 43758.5) - 0.5;
+          if (uFlake > 0.5 && uRt > 0.0){ float dist = length(vViewPosition); vec3 c = floor(vTO * 74.0), r = fract(sin(vec3(dot(c, vec3(12.98, 78.23, 37.7)), dot(c, vec3(39.3, 11.1, 83.1)), dot(c, vec3(73.1, 52.2, 9.1)))) * 43758.5) - 0.5;
             vec3 fn = normalize(normalize(vTO) + r * 1.3); vec3 tv = normalize(vTW - cameraPosition); float s = pow(max(dot(reflect(tv, fn), normalize(vec3(0.4, 0.75, 0.5))), 0.0), 24.0) + pow(max(dot(reflect(tv, fn.zxy), normalize(vec3(-0.5, 0.2, 0.6))), 0.0), 24.0);
             totalEmissiveRadiance += (diffuseColor.rgb * 1.5 + 0.35) * s * 0.9 * (1.0 - smoothstep(7.0, 16.0, dist)) * uRt; }`);
     };
-    m.customProgramCacheKey = () => 'tt-shiny'; m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'tt-shiny' + (live > 1); m.needsUpdate = true;
   }
   // Needles: dark and soft inside, lit at the tips by the lamps that really hang there, snow lying where it can.
   // Thousands of twigs overlap, so their depth is drawn first with the simplest possible shader: after that the full light is
@@ -326,7 +327,7 @@ window.TreeTopperGfx = function (T, G) {
   const floorMat = floor[0].material; floorMat.envMapIntensity = 0.3;
   floorMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, rt, { tSnow: U(mapSnow), tRock: U(mapRock) }); worldPos(sh);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vTW; varying vec3 vTO; varying vec2 vTU; uniform sampler2D tSnow, tRock;\n${TRACE}\n${GIFTS}`)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vTW; varying vec3 vTO; varying vec2 vTU; uniform sampler2D tSnow, tRock;\n${live > 1 ? TRACE + GIFTS : 'uniform sampler2D tGlow; uniform vec4 uTree; vec3 ttLamps(vec3 p, float lod){ vec3 g = textureLod(tGlow, vec2(atan(p.x, p.z) / 6.2831853, (p.y - uTree.y) / (uTree.z - uTree.y)), lod).rgb; return g * g * 1.6; }'}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         vec4 fA = texture2D(tSnow, vTW.xz / 9.0), fB = texture2D(tRock, vTW.xz / 21.0), fC = texture2D(tSnow, vTW.zx / 2.3); float rim = length(vTW.xz), rimSnow = smoothstep(34.0, 41.0, rim + (fA.a - 0.5) * 11.0 + (fC.a - 0.5) * 3.0);
         ${icy ? `float deep = texture2D(tRock, vTW.xz / 21.0 + normalize(vTW - cameraPosition).xz * 0.035).a, crack = smoothstep(0.5, 0.6, fB.a), under = smoothstep(0.5, 0.62, deep);
@@ -335,11 +336,11 @@ window.TreeTopperGfx = function (T, G) {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.71, 0.86) * (0.7 + 0.4 * fC.a), rimSnow); roughnessFactor = mix(roughnessFactor, 0.95, rimSnow);`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { vec3 lp = ttLamps(vec3(vTW.x, uTree.y + 2.0, vTW.z), 5.0) * exp(-max(rim - uTree.x, 0.0) * 0.28) * 0.35; reflectedLight.indirectDiffuse += diffuseColor.rgb * lp; reflectedLight.directSpecular *= 0.22; // the lowest lamps light the boards
-          if (uRt > 0.01 && rimSnow < 0.98){ vec3 tv = normalize(vTW - cameraPosition), tn = normalize(vec3((fA.x - 0.5) * 0.05 + (fC.x - 0.5) * 0.025, 1.0, (fA.y - 0.5) * 0.05 + (fC.y - 0.5) * 0.025)), rd = reflect(tv, tn);
+          ${live < 2 ? '' : `if (uRt > 0.01 && rimSnow < 0.98){ vec3 tv = normalize(vTW - cameraPosition), tn = normalize(vec3((fA.x - 0.5) * 0.05 + (fC.x - 0.5) * 0.025, 1.0, (fA.y - 0.5) * 0.05 + (fC.y - 0.5) * 0.025)), rd = reflect(tv, tn);
             float fr = ${icy ? '0.09' : '0.06'} + 0.94 * pow(1.0 - max(dot(tn, -tv), 0.0), 5.0); vec3 hit = ttTrace(vTW, rd, roughnessFactor); vec4 gf = ttGifts(vTW + vec3(0.0, 0.01, 0.0), rd, roughnessFactor * 2.0); hit = mix(hit, gf.rgb, gf.a);
-            reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, hit * fr * ${icy ? '1.5' : '1.35'}, uRt * (1.0 - rimSnow)); } }`);
+            reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, hit * fr * ${icy ? '1.5' : '1.35'}, uRt * (1.0 - rimSnow)); }`} }`);
   };
-  floorMat.customProgramCacheKey = () => 'tt-floor' + icy; floorMat.needsUpdate = true;
+  floorMat.customProgramCacheKey = () => 'tt-floor' + icy + (live > 1); floorMat.needsUpdate = true;
 
   // Disco beams: soft shafts of coloured light instead of hard white cones.
   const beams = []; for (const p of G.plats) if (p.type === 'disco') for (const b of p.parts.beams.children) {
@@ -382,7 +383,7 @@ window.TreeTopperGfx = function (T, G) {
     return { pts, sim, m, reset() { first = 1; }, count(k) { pts.visible = k > 0; g.setDrawRange(0, k); }, u,
       step(dt, elf, vel) {
         const jump = last.distanceToSquared(elf) > 100; mid.set(elf.x, elf.y + 2.5, elf.z); u.uShift.value.subVectors(mid, last); last.copy(mid); u.uFirst.value = first || jump ? 1 : 0; first = 0;
-        u.uElfAt.value.set(0, -1.8, 0); u.uElfV.value.copy(vel); u.uDt.value = Math.min(dt, 0.04); u.tPos.value = a.textures[0]; u.tVel.value = a.textures[1]; K.draw(R, sim, b); const t = a; a = b; b = t; m.uniforms.tPos.value = a.textures[0];
+        u.uElfAt.value.set(0, -1.8, 0); u.uElfV.value.copy(vel); u.uDt.value = Math.min(dt, 0.04); u.tPos.value = a.textures[0]; u.tVel.value = a.textures[1]; K.draw(R, sim, b); R.setRenderTarget(null); const t = a; a = b; b = t; m.uniforms.tPos.value = a.textures[0];
       } };
   })();
 
@@ -459,7 +460,7 @@ window.TreeTopperGfx = function (T, G) {
       gl_FragColor = vec4(c, 1.0);${OUT}}`, finU, {}, { toneMapped: true });
 
   /* ---------- 7. Quality ---------- */
-  let W = 0, H = 0, sceneRT = null, pyr = [], ups = [], sA = null, sB = null, live = 0, dead = false;
+  let W = 0, H = 0, sceneRT = null, pyr = [], ups = [], sA = null, sB = null, dead = false;
   const cams = [G.camera, G.camera2]; for (const c of cams) { c.far = 2600; c.updateProjectionMatrix(); }
   const free = () => { for (const t of [sceneRT, sA, sB, low.vol, low.raw, low.rays, ...pyr, ...ups]) if (t) { t.depthTexture && t.depthTexture.dispose(); t.dispose(); } sceneRT = sA = sB = low.vol = low.raw = low.rays = null; pyr = []; ups = []; };
   const build = (w, h) => {
@@ -484,7 +485,8 @@ window.TreeTopperGfx = function (T, G) {
     for (let i = 0; i < n; i++) { const p = listed[i], c = ink(p); rt.uBall.value[i].set(p.mesh.position.x, p.mesh.position.y, p.mesh.position.z, p.r); rt.uBallC.value[i].set(c[0], c[1], c[2], 0); }
     rt.uStarP.value.copy(G.star.position);
   };
-  const setLook = (l) => { rt.uRt.value = l > 1 ? 1 : 0; snow.count(l > 2 ? 4096 : l > 1 ? 2200 : 0); for (const d of dust) d.visible = l < 2; };
+  const setLook = (l, was) => { if ((l > 1) !== (was > 1)) for (const m of [...shiny, floorMat]) m.needsUpdate = true; // the light steps leave the ray tracing out of the shaders altogether
+     rt.uRt.value = l > 1 ? 1 : 0; snow.count(l > 2 ? 4096 : l > 1 ? 2200 : 0); for (const d of dust) d.visible = l < 2; };
   const bake = () => { // the world as the ornaments see it, once
     const c = new T.CubeCamera(1, 3000, cube); c.position.set(0, TOP * 0.45, 0); const s = new T.Scene(); s.background = new T.Color(0); s.add(world); c.update(R, s); scene.add(world);
   };
@@ -500,7 +502,7 @@ window.TreeTopperGfx = function (T, G) {
     return use;
   };
   const picture = (l) => {
-    const old = R.getRenderTarget(); R.setRenderTarget(sceneRT); R.clear(); R.render(scene, G.camera);
+    R.setRenderTarget(sceneRT); R.clear(); R.render(scene, G.camera);
     const b = bright.uniforms; b.tB.value = sceneRT.texture; b.uPx.value.set(1 / W, 1 / H); b.uT.value = G.bloom.threshold; K.draw(R, bright, pyr[0]);
     for (let i = 1; i < pyr.length; i++) { down.uniforms.tB.value = pyr[i - 1].texture; down.uniforms.uPx.value.set(1 / pyr[i - 1].width, 1 / pyr[i - 1].height); K.draw(R, down, pyr[i]); }
     for (let i = ups.length - 1; i >= 0; i--) { const s = i === ups.length - 1 ? pyr[i + 1] : ups[i + 1], u = upF.uniforms; u.tB.value = s.texture; u.tC.value = pyr[i].texture; u.uPx.value.set(1 / s.width, 1 / s.height); u.uK.value = 0.92; K.draw(R, upF, ups[i]); }
@@ -509,7 +511,7 @@ window.TreeTopperGfx = function (T, G) {
       if (composeAir(l)) K.draw(R, rays, low.rays);
       const s = streak.uniforms; s.tB.value = pyr[2].texture; s.uS.value = 0.9 / sA.width; K.draw(R, streak, sA); s.tB.value = sA.texture; s.uS.value = 5.5 / sA.width; K.draw(R, streak, sB); finU.uStr.value = 0.55;
     }
-    K.draw(R, fin, null); R.setRenderTarget(old);
+    K.draw(R, fin, null);
   };
   const plain = () => { // back to the game's own look, for good
     dead = true; scene.remove(world); for (const [b, m] of beams) b.material = m; for (const [f, q, cut] of pre) { q.removeFromParent(); slowNeedles(f, cut); } for (const o of room) o.visible = true; for (const d of dust) d.visible = true; window.__gfxLevel = null;
@@ -532,9 +534,9 @@ window.TreeTopperGfx = function (T, G) {
       try {
         world.userData.px.value = R.domElement.height * 1.05;
         if (!baked) { baked = true; bake(); }
-        if (G.fast()) { if (live !== 0) { live = 0; setLook(0); free(); W = 0; } if (shown++ === 1 && !sound()) { plain(); } return false; }
+        if (G.fast()) { if (live !== 0) { const was = live; live = 0; setLook(0, was); free(); W = 0; } if (shown++ === 1 && !sound()) { plain(); } return false; }
         gov.tick(dt * 1000, G.playing()); const c = R.domElement; if (W !== c.width || H !== c.height) build(c.width, c.height);
-        if (live !== gov.level) { live = gov.level; setLook(live); }
+        if (live !== gov.level) { const was = live; live = gov.level; setLook(live, was); }
         if (live > 1) { watch(dt); snow.step(dt, rt.uElfP.value, vel); snow.m.uniforms.uClear.value = G.camera.position.distanceTo(rt.uElfP.value); }
         picture(live);
         if (shown < 3 && ++shown === 2) { // every shader of every step is built while the menu is up, so nothing stutters in play
