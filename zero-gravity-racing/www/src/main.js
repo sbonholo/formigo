@@ -26,7 +26,7 @@ import { clamp, damp, fmtTime } from './core/util.js';
 const VERSION = '0.4.0';
 const QUALITY = {
   low: { pr: 1, post: false, blur: false, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120, land: 14, trees: 420, towers: 150, city: 0.35, lite: true, air: null, dust: 0, lens: 0 },
-  medium: { pr: 1.5, post: true, blur: false, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180, land: 26, trees: 1900, towers: 360, city: 0.65, air: { steps: 9, scale: 3.6, shade: true, taps: 14 }, dust: 40, lens: 0.8 },
+  medium: { pr: 1.5, post: true, blur: false, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180, land: 26, trees: 1250, towers: 360, city: 0.65, air: { steps: 9, scale: 3.6, shade: true, taps: 14 }, dust: 40, lens: 0.8 },
   high: { pr: 2, post: true, blur: true, msaa: 4, sky: 2048, stars: 8000, giants: 18, giantDetail: 30, mediumDetail: 7, medium: 190, small: 420, far: 260, land: 44, trees: 5200, towers: 900, city: 1, air: { steps: 15, scale: 2.6, shade: true, taps: 24 }, dust: 72, lens: 1 },
 };
 const RadialBlur = {

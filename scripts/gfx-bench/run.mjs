@@ -20,4 +20,6 @@ for (const c of cases) for (const [name, port] of [['before', 8201], ['after', 8
   } catch (e) { console.log('FAIL', c.name, name, e.message.slice(0, 300)); }
   await x.close();
 }
+// Small copies in the log: one line per picture, so they can be looked at without the artifact.
+if (process.env.PREVIEW) { const x = await b.newContext({ viewport: { width: 800, height: 400 } }), p = await x.newPage(); for (const f of fs.readdirSync(out).filter((n) => n.endsWith('.jpg'))) { const u = 'data:image/jpeg;base64,' + fs.readFileSync(`${out}/${f}`).toString('base64'); const small = await p.evaluate(async (s) => { const i = new Image(); i.src = s; await i.decode(); const k = 560 / Math.max(i.width, i.height), c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.7).split(',')[1]; }, u); console.log(`PREVIEW ${f} ${small}`); } }
 fs.writeFileSync(`${out}/results.json`, JSON.stringify(rows, null, 1)); await b.close(); process.exit(0);

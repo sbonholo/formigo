@@ -10,7 +10,7 @@ jobs:
     strategy: { fail-fast: false, matrix: { set: [racing, others] } }
     runs-on: macos-latest
     timeout-minutes: 20
-    env: { SET: "${{ matrix.set }}" }
+    env: { SET: "${{ matrix.set }}", PREVIEW: "1" }
     steps:
       - uses: actions/checkout@v5
         with: { path: new }
