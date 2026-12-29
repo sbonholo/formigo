@@ -135,16 +135,16 @@
   L.mountains = { p: { base: 0.75, amp: 0.3, freq: 1.2, seed: 1, sharp: 0.6, rough: 1, par: 0.2, off: 0, snowl: 0.55, hazea: 0.3, trees: 0, treeh: 0.05, grass: 0, wood: 0.5, rock: '#5a5470', spec: 0.3, snow: '#f2f6ff', tsnow: 0, haze: '#8ea0d0', floor: 0.4, sun: [0.5, 0.6, 0.6], sunc: '#ffe8c8', amb: '#3a4a80', tree: '#16402e' }, g: [
     'float mt_r(float x,int b,int oc){float a=.5,s=0.,f=1.;for(int i=0;i<oc;i++){float n=vn(vec2(x*f+mountains_seed*13.7,mountains_seed*7.3+float(i)*31.));s+=a*mix(n,1.-abs(n*2.-1.),mountains_sharp);a*=.5;f*=2.07;}return s;}',
     'float mt_g(vec2 p,int b){float a=.5,s=0.;for(int i=0;i<4;i++){float n=vn(p);s+=a*(1.-abs(n*2.-1.));p=p*2.1+vec2(13.,7.);a*=.5;}return s;}',
-    'vec4 mountains(vec2 q,int b){float x=(q.x+uCam.x*mountains_par+mountains_off)*mountains_freq;float H=clamp((mt_r(x,b,7)-.3)*2.1,0.,1.),top=mountains_base-mountains_amp*H,px=PX*1.5;',
+    'vec4 mountains(vec2 q,int b){float x=(q.x+uCam.x*mountains_par+mountains_off)*mountains_freq;float H=smoothstep(.18,.92,mt_r(x,b,7)),top=mountains_base-mountains_amp*H,px=PX*1.5;',
     ' float gr=mountains_grass*(.35+.65*vn(vec2(q.x*520.,3.)))*(.6+.4*vn(vec2(q.x*90.,9.)));vec4 o=vec4(0.);float a=smoothstep(top-gr-px,top-gr+px,q.y);',
-    ' if(a>0.){float e=.006,Hx=(mt_r(x+e,b,3)-mt_r(x-e,b,3))/(2.*e)*2.1,v=(q.y-top)/mountains_amp;vec2 gp=vec2(x*3.4+(vn(vec2(x*1.3,v*2.+mountains_seed))-.5)*1.6,v*1.3+mountains_seed*3.);float g0=mt_g(gp,b),gx=(mt_g(gp+vec2(.03,0.),b)-g0)/.03,gy=(mt_g(gp+vec2(0.,.03),b)-g0)/.03,w=exp(-v*2.5);',
+    ' if(a>0.){float e=.006,Hx=(mt_r(x+e,b,3)-mt_r(x-e,b,3))/(2.*e)*1.5,v=(q.y-top)/mountains_amp;vec2 gp=vec2(x*3.+(vn(vec2(x*1.3,v*2.+mountains_seed))-.5)*1.2,v*2.4+mountains_seed*3.);float g0=mt_g(gp,b),gx=(mt_g(gp+vec2(.03,0.),b)-g0)/.03,gy=(mt_g(gp+vec2(0.,.03),b)-g0)/.03,w=exp(-v*7.);',
     '  vec3 n=normalize(vec3(-(Hx*w*.9+gx*.35*mountains_rough),.75,.7+gy*.35*mountains_rough)),sd=normalize(mountains_sun);float dif=max(dot(n,sd),0.),alt=1.-(q.y-(mountains_base-mountains_amp))/mountains_amp;',
     '  vec3 al=mountains_rock*(.75+.5*g0)*(.92+.08*sin(v*46.+g0*9.));float wd=mountains_wood*smoothstep(mountains_snowl-.12,mountains_snowl-.32,alt+(g0-.5)*.3)*smoothstep(.9,.4,abs(gx)*.5);al=mix(al,mountains_tree*(.7+.6*vn(gp*38.)),wd);',
     '  float sn=smoothstep(mountains_snowl-.07,mountains_snowl+.07,alt+(g0-.5)*.34-abs(gx)*.05);al=mix(al,mountains_snow,sn);float sp=pow(max(dot(n,normalize(sd+vec3(0.,0.,1.))),0.),40.)*mountains_spec*sn;',
     '  vec3 c=al*(mountains_sunc*dif*1.25+mountains_amb*(.55+.45*n.y))+mountains_sunc*sp;if(gr>0.)c=mix(c,mountains_tree*1.5*(.6+.5*dif),smoothstep(top+gr*1.5,top-gr,q.y)*.85);',
     '  c=mix(c,mountains_haze,clamp(mountains_hazea*(.55+.45*smoothstep(top,mountains_base+mountains_amp*mountains_floor,q.y)),0.,1.));o=vec4(c,1.)*a;}',
     ' if(mountains_trees>0.){float cw=mountains_treeh*.55,ci=floor(q.x/cw+uCam.x*mountains_par/cw);for(float k=-1.;k<=1.;k++){vec4 r=rnd(vec2(ci+k,mountains_seed*5.+3.));if(r.x>mountains_trees)continue;',
-    '   float x0=(ci+k+.2+.6*r.y)*cw-uCam.x*mountains_par,th=mountains_treeh*(.55+.6*r.z),yb=mountains_base-mountains_amp*clamp((mt_r((x0+uCam.x*mountains_par+mountains_off)*mountains_freq,b,7)-.3)*2.1,0.,1.)+th*.06;vec2 d=q-vec2(x0,yb);float y=-d.y/th;if(y<0.||y>1.)continue;',
+    '   float x0=(ci+k+.2+.6*r.y)*cw-uCam.x*mountains_par,th=mountains_treeh*(.55+.6*r.z),yb=mountains_base-mountains_amp*smoothstep(.18,.92,mt_r((x0+uCam.x*mountains_par+mountains_off)*mountains_freq,b,7))+th*.06;vec2 d=q-vec2(x0,yb);float y=-d.y/th;if(y<0.||y>1.)continue;',
     '   float ta=step(abs(d.x),th*.025)*step(y,.2),yy=.1,hh=.36,ww=.24*th,snw=0.;for(int j=0;j<5;j++){float ty=(y-yy)/hh;if(ty>0.&&ty<1.){float wj=ww*(1.-ty);float e=smoothstep(wj,wj-px,abs(d.x));if(e>ta){ta=e;snw=smoothstep(.45,.8,ty)*step(d.x*sign(mountains_sun.x)*-1.,wj*.6);}}yy+=hh*.52;hh*=.82;ww*=.8;}',
     '   if(ta>0.){vec3 tc=mountains_tree*(.75+.5*r.w)*(1.+.5*clamp(d.x/ww*sign(mountains_sun.x),-1.,1.))*(mountains_sunc*.7+mountains_amb*.6);tc=mix(tc,mountains_snow*(mountains_sunc*.8+mountains_amb*.5),snw*mountains_tsnow);tc=mix(tc,mountains_haze,mountains_hazea*.6);o=mix(o,vec4(tc,1.),ta);}}}',
     ' return o;}'] };
@@ -169,12 +169,27 @@
     ' vec3 rf=texture(uPrev,vec2(m.x/ASP,1.-m.y)).rgb;float F=.04+.96*pow(1.-max(dot(-v,n),0.),5.);vec3 c=mix(water_deep,rf,clamp(F*4.,0.,1.)*water_refl);',
     ' vec3 s=normalize(vec3(water_sun.x*ASP-ASP*.5,(water_hor-water_sun.y),.45));c+=water_sunc*pow(max(dot(r,s),0.),water_shine)*water_glit;c+=max(w1.a,w2.a)*water_foam*(1.-exp(-d*30.))*.6;',
     ' c=mix(c,water_haze,water_hazea*exp(-d*14.));return vec4(c,1.)*smoothstep(0.,PX*2.,d);}'] };
-  /* lava: a lake seen at a low angle, its skin moved by the wave spectrum: dark crust plates drift on light, cracks glow */
-  L.lava = { wave: 1, p: { y: 0.9, cam: 0.12, scale: 0.5, speed: 0.012, par: 0.3, crust: 0.55, heat: 1, edge: 0.012, alpha: 1, hot: '#ffe680', mid: '#ff6a10', cold: '#3a0a06' }, g: [
-    'vec4 lava(vec2 q,int b){vec2 wq=vec2(q.x+uCam.x*lava_par,0.);float top=lava_y+(texture(uWave,vec2(wq.x*.35,T*.02)).b-.5)*lava_edge*2.;float d=q.y-top;if(d<=0.)return vec4(0.);float z=lava_cam/(d+.02);vec2 wp=vec2((q.x-ASP*.5)*z+uCam.x*lava_par,z)*lava_scale;',
+  /* lava: a lake seen at a low angle, its skin moved by the wave spectrum: dark crust plates drift on light, cracks glow.
+     side 1: a cut through the lava instead (a side view where it fills the bottom of the screen); deep darkens it downwards. */
+  L.lava = { wave: 1, p: { y: 0.9, cam: 0.12, scale: 0.5, speed: 0.012, par: 0.3, crust: 0.55, heat: 1, edge: 0.012, alpha: 1, side: 0, deep: 0, hot: '#ffe680', mid: '#ff6a10', cold: '#3a0a06' }, g: [
+    'vec4 lava(vec2 q,int b){float top=lava_y+(texture(uWave,vec2((q.x+uCam.x*lava_par)*.35,T*.02)).b-.5)*lava_edge*2.;float d=q.y-top;if(d<=0.)return vec4(0.);vec2 wp;',
+    ' if(lava_side>.5)wp=vec2(q.x+uCam.x*lava_par,d*1.3-T*lava_speed*1.5)*lava_scale*2.5;else{float z=lava_cam/(d+.02);wp=vec2((q.x-ASP*.5)*z+uCam.x*lava_par,z)*lava_scale;}',
     ' vec4 w1=texture(uWave,wp+T*lava_speed),w2=texture(uWave,wp*.37+vec2(.5,.2)-T*lava_speed*.6);float pl=vn(wp*5.+vec2(T*lava_speed*9.,0.))*.6+vn(wp*13.-vec2(0.,T*lava_speed*6.))*.4;',
-    ' float h=(w1.b-.5)*1.6+(w2.b-.5)+pl;float cr=smoothstep(lava_crust-.1,lava_crust+.08,h);float crack=smoothstep(.09,0.,abs(h-lava_crust+.02));float t=clamp((1.-cr)*.5+crack*.5+exp(-d*90.)*.45,0.,1.)*lava_heat;',
+    ' float h=(w1.b-.5)*1.6+(w2.b-.5)+pl;float cr=smoothstep(lava_crust-.1,lava_crust+.08,h);float crack=smoothstep(.09,0.,abs(h-lava_crust+.02));float t=clamp((1.-cr)*.5+crack*.5+exp(-d*90.)*.45-d*lava_deep,0.,1.)*lava_heat;',
     ' vec3 c=mix(lava_cold,lava_mid,smoothstep(0.,.55,t));c=mix(c,lava_hot,smoothstep(.5,1.,t));c*=.8+.4*exp(-d*5.);return vec4(c,1.)*smoothstep(0.,PX*2.,d)*lava_alpha;}'] };
+  /* puffs: single clouds at the places in env.puffs ([x, y, strength, radius]), seen from above or from the side: each is a ball of 3D noise,
+     marched through in slices, lit from one side, with the shadow it drops. For clouds that are things in the game and must stay where the game puts them. */
+  L.puffs = { vol: 1, p: { scale: 0.9, dens: 3.2, speed: 0.03, steps: 7, shadow: 0.35, lit: '#f0f4ff', alpha: 0.9, shade: '#7a88b8', light: [-0.5, -0.6] }, g: [
+    'float pf_d(vec2 u,float z,float R,vec2 sd,int b){float e=1.-dot(u,u)-z*z;if(e<=0.)return 0.;vec3 p=vec3(u*puffs_scale+sd,z*puffs_scale+T*puffs_speed);float n=n3(p*.55)*.68+n3(p*1.8+.3)*.32;return clamp((n-(1.-e*.9)*.72)*3.,0.,1.)*smoothstep(0.,.1,e);}',
+    'vec4 puffs(vec2 q,int b){vec3 sum=vec3(0.);float tr=1.,sh=0.;int n=max(3,int(puffs_steps*QUAL));for(int i=0;i<uBn;i++){vec4 B=uB[i];vec2 u=(q-B.xy)/B.w,us=u+puffs_light*.35,sd=vec2(float(i)*3.7,float(i)*1.3);',
+    '  sh=max(sh,(1.-smoothstep(.45,1.,length(us)))*puffs_shadow*B.z);if(dot(u,u)>=1.)continue;for(int j=0;j<n;j++){float z=1.-2.*(float(j)+DITH)/float(n),d=pf_d(u,z,B.w,sd,b)*B.z;',
+    '   if(d>.004){float s=exp(-pf_d(u+puffs_light*.25,z+.25,B.w,sd,b)*2.4-d*.3),a=1.-exp(-d*puffs_dens*2./float(n));sum+=tr*a*mix(puffs_shade,puffs_lit,s);tr*=1.-a;}}}',
+    ' vec4 c=vec4(sum,1.-tr);return (c+(1.-c.a)*vec4(0.,0.,0.,sh))*puffs_alpha;}'] };
+  /* snowfield: fractal ground seen from above (snow drifts, sand, grass), lit from one side, with glints. Bake it once; with a whole number for scale and a square picture it tiles without a seam. */
+  L.snowfield = { p: { scale: 1, relief: 1, spark: 0.5, col: '#22346a', lit: '#8ea6dc', shade: '#111a40', light: [-0.5, -0.6] }, g: [
+    'float sf_h(vec2 p){return vn(p*4.)*.55+vn(p*8.+5.)*.28+vn(p*16.+9.)*.12+vn(p*32.+3.)*.05;}',
+    'vec4 snowfield(vec2 q,int b){vec2 p=vec2(q.x/ASP,q.y)*snowfield_scale;vec2 lv=normalize(snowfield_light)*.035;float d=.5+(sf_h(p+lv)-sf_h(p-lv))*3.*snowfield_relief+(sf_h(p*4.+lv*2.)-sf_h(p*4.-lv*2.))*.8*snowfield_relief;',
+    ' vec3 c=mix(snowfield_shade,snowfield_col,smoothstep(0.,.5,d));c=mix(c,snowfield_lit,smoothstep(.5,1.,d));c+=snowfield_lit*step(1.-snowfield_spark*.012,rnd(floor(q/PX)).r)*.8;return vec4(c,1.);}'] };
   /* glow: light that hangs in the air in a band (the heat over lava, a town's glow on the horizon), breathing a little */
   L.glow = { add: 1, p: { y: 1, h: 0.3, str: 0.6, flick: 0.3, col: '#ff6a18', scale: 2 }, g: [
     'vec4 glow(vec2 q,int b){float d=abs(q.y-glow_y)/glow_h;float n=1.-glow_flick+glow_flick*2.*vn(vec2(q.x*glow_scale+T*.3,T*.6));return vec4(glow_col*glow_str*exp(-d*d*2.2)*n,0.);}'] };
@@ -209,7 +224,7 @@
 
   var VS = '#version 300 es\nin vec2 p;out vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
   var HEAD = ['#version 300 es', 'precision highp float;precision highp sampler3D;', 'in vec2 uv;out vec4 o;',
-    'uniform sampler2D uNoise,uWave,uPrev,uPic;uniform sampler3D uVol;uniform vec4 uT,uCam,uL[96],uE[8],uO[12],uF[6],uFc[6];uniform int uEn,uOn,uFn;',
+    'uniform sampler2D uNoise,uWave,uPrev,uPic;uniform sampler3D uVol;uniform vec4 uT,uCam,uL[96],uE[8],uB[8],uO[12],uF[6],uFc[6];uniform int uEn,uBn,uOn,uFn;',
     '#define T uT.x', '#define ASP uT.y', '#define QUAL uT.z', '#define PX uT.w',
     'float DITH;',
     'float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}',
@@ -246,8 +261,8 @@
     ' a=min(a,1.)*vC.a;o=vec4(vC.rgb*a,a);}'].join('\n');
   /* lit(): a sprite lit again. Its height is worked out from its own outline (a soft pillow) and from light and dark in the paint;
      the slope of that height is the normal. Then a sun, the light of the sky and the ground, a highlight and a rim, as on a PBR material. */
-  var LIT_FS = ['#version 300 es', 'precision highp float;', 'in vec2 uv;out vec4 o;uniform sampler2D uPic;uniform vec4 uA,uB,uC,uD,uS,uG,uX;',
-    'float hgt(vec2 p){float s=0.,w=0.;for(int i=0;i<12;i++){float a=float(i)*2.39996,r=sqrt((float(i)+.5)/12.)*uA.x;vec4 t=texture(uPic,p+vec2(cos(a),sin(a))*r*uX.xy);s+=t.a;w+=1.;}s/=w;vec4 c=texture(uPic,p);float l=c.a>0.?dot(c.rgb/c.a,vec3(.3,.5,.2)):0.;return smoothstep(0.,1.,s)*uA.y+l*uA.z;}',
+  var LIT_FS = ['#version 300 es', 'precision highp float;', 'in vec2 uv;out vec4 o;uniform sampler2D uPic,uHt;uniform vec4 uA,uB,uC,uD,uS,uG,uX;',
+    'float hgt(vec2 p){if(uX.w>.5){vec4 c=texture(uPic,p);return texture(uHt,p).r*uA.y*uA.x+(c.a>0.?dot(c.rgb/c.a,vec3(.3,.5,.2)):0.)*uA.z;}float s=0.,w=0.;for(int i=0;i<12;i++){float a=float(i)*2.39996,r=sqrt((float(i)+.5)/12.)*uA.x;vec4 t=texture(uPic,p+vec2(cos(a),sin(a))*r*uX.xy);s+=t.a;w+=1.;}s/=w;vec4 c=texture(uPic,p);float l=c.a>0.?dot(c.rgb/c.a,vec3(.3,.5,.2)):0.;return smoothstep(0.,1.,s)*uA.y+l*uA.z;}',
     'void main(){vec2 p=vec2(uv.x,1.-uv.y);vec4 t=texture(uPic,p);if(t.a<.004){o=vec4(0.);return;}vec3 al=t.rgb/t.a;vec2 e=uX.xy*uA.w;float hx=hgt(p+vec2(e.x,0.))-hgt(p-vec2(e.x,0.)),hy=hgt(p+vec2(0.,e.y))-hgt(p-vec2(0.,e.y));',
     ' vec3 n=normalize(vec3(-hx,-hy,uX.z)),l=normalize(uB.xyz),v=vec3(0.,0.,1.),h=normalize(l+v);float dif=max(dot(n,l),0.),rough=uC.x,metal=uC.y,sh=2./(rough*rough+.02),sp=pow(max(dot(n,h),0.),sh)*(sh+2.)/8.*.12;',
     ' vec3 f0=mix(vec3(.04),al,metal),env=mix(uG.rgb,uS.rgb,n.y*-.5+.5),fr=f0+(1.-f0)*pow(1.-max(n.z,0.),5.);vec3 c=al*(1.-metal)*(uD.rgb*dif*uB.w+env*uC.z)+uD.rgb*sp*f0*uB.w*4.+env*fr*uC.w*(1.-rough*.6);',
@@ -260,7 +275,7 @@
     var forced = opts.quality && opts.quality !== 'auto' ? opts.quality : null, q; try { q = /[?&]gfx2d=(\w+)/.exec(location.search); if (q) forced = q[1]; } catch (e) {}
     var rm = opts.reducedMotion != null ? !!opts.reducedMotion : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var fresh = 3, stage = '', cw = 0, chh = 0, lastR = -1e9, lastT = 0, dirty = true, key = '', M = { iv: [], pos: 0, ri: 0, acc: 0, n: 0, good: 0, fails: [0, 0, 0], last: 0, ms: 0, downs: 0, ups: 0, slowR: 0 };
-    var uL = new Float32Array(384), uE = new Float32Array(32), uO = new Float32Array(48), uF = new Float32Array(24), uFc = new Float32Array(24);
+    var uL = new Float32Array(384), uE = new Float32Array(32), uB = new Float32Array(32), uO = new Float32Array(48), uF = new Float32Array(24), uFc = new Float32Array(24);
     fx.canvas = cv; fx.rm = rm;
     function fail(why) { if (fx.ok || !fx.reason) fx.reason = why; fx.ok = false; fx.level = 0; }
     function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { var m = gl.getShaderInfoLog(s); gl.deleteShader(s); throw new Error(m + '\n' + src.split('\n').slice(0, 3).join('|')); } return s; }
@@ -302,6 +317,7 @@
       if (texPic) { gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texPic); gl.uniform1i(pr.u('uPic'), 3); }
       var i, a, n;
       a = env.emit || []; n = Math.min(8, a.length); for (i = 0; i < n; i++) { uE[i * 4] = a[i][0] * asp; uE[i * 4 + 1] = a[i][1]; uE[i * 4 + 2] = a[i][2] == null ? 1 : a[i][2]; uE[i * 4 + 3] = a[i][3] || 0.1; } gl.uniform1i(pr.u('uEn'), n); if (n) gl.uniform4fv(pr.u('uE'), uE);
+      a = env.puffs || []; n = Math.min(8, a.length); for (i = 0; i < n; i++) { uB[i * 4] = a[i][0] * asp; uB[i * 4 + 1] = a[i][1]; uB[i * 4 + 2] = a[i][2] == null ? 1 : a[i][2]; uB[i * 4 + 3] = a[i][3] || 0.1; } gl.uniform1i(pr.u('uBn'), n); if (n) gl.uniform4fv(pr.u('uB'), uB);
       a = env.occ || []; n = Math.min(12, a.length); for (i = 0; i < n; i++) { uO[i * 4] = a[i][0] * asp; uO[i * 4 + 1] = a[i][1]; uO[i * 4 + 2] = a[i][2]; uO[i * 4 + 3] = a[i][3]; } gl.uniform1i(pr.u('uOn'), n); if (n) gl.uniform4fv(pr.u('uO'), uO);
       a = env.flares || []; n = Math.min(6, a.length); for (i = 0; i < n; i++) { uF[i * 4] = a[i][0] * asp; uF[i * 4 + 1] = a[i][1]; uF[i * 4 + 2] = a[i][2]; uF[i * 4 + 3] = a[i][3] || 0.2; var c = rgb(a[i][4] || '#ffffff'); uFc[i * 4] = c[0]; uFc[i * 4 + 1] = c[1]; uFc[i * 4 + 2] = c[2]; } gl.uniform1i(pr.u('uFn'), n); if (n) { gl.uniform4fv(pr.u('uF'), uF); gl.uniform4fv(pr.u('uFc'), uFc); }
     }
@@ -350,11 +366,11 @@
     /* the game's own quality setting can hold the kit down: 2, 1 or 0 */
     fx.setCap = function (c) { fx.cap = c; if (fx.level > c) setLevel(c); else if (forced && fx.ok) setLevel(Math.min(c, forced === 'low' ? 0 : forced === 'medium' ? 1 : 2)); };
     /* call once a frame while the game is playing: watches the time between frames and moves the level down before the game stutters, and back up when there is room.
-       The screen's own rhythm is the fastest tenth of recent frames; much slower than that for 90 frames steps down, as fast as it four times in a row steps up,
+       The screen's own rhythm is the fastest tenth of recent frames; much slower than that for 60 frames steps down, as fast as it four times in a row steps up,
        never back into a level that failed twice. The kit's own drawing time counts too. */
     fx.measure = function (now) {
       var ms = now - M.last; M.last = now; if (!fx.ok || forced || !(ms > 0) || ms > 250 || document.hidden) return;
-      if (M.iv.length < 90) M.iv.push(ms); else M.iv[M.pos] = ms; M.pos = (M.pos + 1) % 90; M.acc += ms; if (++M.n < 90) return;
+      if (M.iv.length < 90) M.iv.push(ms); else M.iv[M.pos] = ms; M.pos = (M.pos + 1) % 90; M.acc += ms; if (++M.n < 60) return;
       var a = M.iv.slice().sort(function (x, y) { return x - y; }), p = Math.max(6.9, Math.min(40, a[Math.floor(a.length * 0.1)] || 16.7)), iv = M.acc / M.n; M.ri = M.ri > 0 ? Math.min(p, M.ri * 1.05) : p; M.acc = 0; M.n = 0;
       if (fx.level > 0 && (iv > M.ri * 1.4 || M.ms > 9)) { M.good = 0; M.fails[fx.level]++; M.downs++; setLevel(fx.level - 1); }
       else if (iv < M.ri * 1.12 && (fx.level === 0 || M.ms < 5)) { if (++M.good >= 4 && fx.level < fx.cap && M.fails[fx.level + 1] < 2) { M.good = 0; M.ups++; setLevel(fx.level + 1); } }
@@ -364,7 +380,7 @@
 
     /* ---------- live layers ----------
        scene: { bg: [layers] (solid), back and over: [layers] (see-through, for behind and in front of the game's own things), add: [layers] (light), particles: [{ target: 'over', kind: 'snow', ... }], pic: a picture of the backdrop for rays (picKey: change it when the picture changes) }
-       env: { t: seconds, cam: [x, y], wind: [x, y], emit: [[x, y, strength, size]], occ: [[x, y, rx, ry]], flares: [[x, y, strength, size, colour]] }
+       env: { t: seconds, cam: [x, y], wind: [x, y], emit: [[x, y, strength, size]] (steam), puffs: [[x, y, strength, radius]], occ: [[x, y, rx, ry]], flares: [[x, y, strength, size, colour]] }
        Returns true when the pictures were drawn again (false: not due yet, or the kit is off; the last pictures stay). */
     fx.update = function (now, scene, env) {
       if (!fx.ok || fx.level < 1 || !cw) return false;
@@ -402,7 +418,8 @@
     /* ---------- a sprite lit again (PBR-like). src: a canvas or image with a clear background. Returns a new canvas, or null.
        o: light [x, y, z] (x right, y down, z towards the eye), power, sun colour, sky and ground colours, rough 0..1, metal 0..1,
        ambient, rim (how much the sky mirrors on grazing edges), pillow (how round the outline makes it, in pixels: radius), bump (relief from light and dark paint),
-       flat (bigger: flatter), keep (paint brighter than this stays as painted: lamps, eyes, fire) ---------- */
+       flat (bigger: flatter), keep (paint brighter than this stays as painted: lamps, eyes, fire),
+       height: a grey picture of the same size (white is high) when the game knows the real shape, as for a roof; pillow is then how many pixels high white stands ---------- */
     fx.lit = function (src, o) {
       if (!fx.ok) return null; o = o || {};
       try { if (!litProg) litProg = program(VS, LIT_FS); var w = src.width, h = src.height, W = cv.width, H = cv.height, t = gl.createTexture(); cv.width = w; cv.height = h;
@@ -412,8 +429,9 @@
         gl.useProgram(p.p); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(p.u('uPic'), 3);
         gl.uniform4f(p.u('uA'), rad, o.round == null ? 1 : o.round, o.bump == null ? 0.25 : o.bump, Math.max(1, rad * 0.35)); gl.uniform4f(p.u('uB'), l[0], l[1], l[2], o.power == null ? 1 : o.power);
         gl.uniform4f(p.u('uC'), o.rough == null ? 0.6 : o.rough, o.metal || 0, o.ambient == null ? 0.7 : o.ambient, o.rim == null ? 0.5 : o.rim); gl.uniform4f(p.u('uD'), sun[0], sun[1], sun[2], o.keep == null ? 0.92 : o.keep);
-        gl.uniform4f(p.u('uS'), sky[0], sky[1], sky[2], 0); gl.uniform4f(p.u('uG'), gnd[0], gnd[1], gnd[2], o.keep == null ? 0 : 1); gl.uniform4f(p.u('uX'), 1 / w, 1 / h, o.flat == null ? 0.35 : o.flat, 0);
-        quadDraw(); var out = document.createElement('canvas'); out.width = w; out.height = h; out.getContext('2d').drawImage(cv, 0, 0); gl.deleteTexture(t); cv.width = W; cv.height = H; dirty = true; key = ''; return out;
+        gl.uniform4f(p.u('uS'), sky[0], sky[1], sky[2], 0); gl.uniform4f(p.u('uG'), gnd[0], gnd[1], gnd[2], o.keep == null ? 0 : 1); gl.uniform4f(p.u('uX'), 1 / w, 1 / h, o.flat == null ? 0.35 : o.flat, o.height ? 1 : 0); var t2 = null;
+        if (o.height) { t2 = gl.createTexture(); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, t2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, o.height); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.uniform1i(p.u('uHt'), 4); } else gl.uniform1i(p.u('uHt'), 3);
+        quadDraw(); if (t2) gl.deleteTexture(t2); var out = document.createElement('canvas'); out.width = w; out.height = h; out.getContext('2d').drawImage(cv, 0, 0); gl.deleteTexture(t); cv.width = W; cv.height = H; dirty = true; key = ''; return out;
       } catch (err) { fail('lit: ' + err.message); if (opts.debug || forced) console.warn('GFX2D ' + fx.reason); return null; }
     };
     /* gives back the memory of a baked or lit picture */
