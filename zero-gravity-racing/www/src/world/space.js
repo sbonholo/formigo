@@ -343,7 +343,7 @@ export function buildSpace(renderer, td, q, theme) {
   if (theme.clouds === 'nebula' || theme.clouds === 'embers') for (let k = 0; k < 22; k++) {
     const r = 90 + vr() * 150, thin = k % 5 === 0; // a few thin veils lie right across the road; the thick ones keep off it
     const c = vr() < 0.5 ? tint : [tint[0] * 0.55, tint[1] * 0.75, tint[2] * 1.05];
-    if (thin) bank(k / 22, 0, 8, [r * 0.9, r * 0.5, r * 0.9], 0.005, 900, c, 0.12); else bank(k / 22 + vr() * 0.03, side() * (r + 25 + vr() * 130), (vr() - 0.35) * 120, [r * 1.3, r * 0.85, r * 1.3], 0.03, 1700, c, 0.16);
+    if (thin) bank(k / 22, 0, 8, [r * 0.9, r * 0.5, r * 0.9], 0.003, 900, c, 0.08); else bank(k / 22 + vr() * 0.03, side() * (r + 25 + vr() * 130), (vr() - 0.35) * 120, [r * 1.3, r * 0.85, r * 1.3], 0.03, 1700, c, 0.16);
   } else if (theme.clouds === 'storm') for (let k = 0; k < 24; k++) { const r = 120 + vr() * 170; bank(k / 24 + vr() * 0.03, side() * (r + 30 + vr() * 220), (vr() - 0.25) * 170, [r * 1.4, r * 0.62, r * 1.3], 0.024, 1900, [0.42, 0.45, 0.62]); }
   else if (theme.clouds === 'mist') for (let k = 0; k < 12; k++) { const r = 90 + vr() * 120; bank(k / 12 + vr() * 0.04, side() * (r + 40 + vr() * 160), -40 + vr() * 90, [r * 1.4, r * 0.5, r * 1.4], 0.009, 1200, [0.4, 0.62, 1.0], 0.03); }
   else if (theme.clouds === 'sea') for (let k = 0; k < 30; k++) {

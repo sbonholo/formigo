@@ -37,13 +37,15 @@ export function buildLand(renderer, td, q, theme, sunDir, skyCube) {
   // ---------- fractal height ----------
   const ridged = (x, z, oct) => { let a = 0.5, s = 0, f = 1, prev = 1; for (let i = 0; i < oct; i++) { let n = 1 - Math.abs(noise3(x * f + 3.7 * i, 11.3 + i, z * f)); n *= n; s += n * a * prev; prev = n; f *= 2.07; a *= 0.5; } return s; };
   const soft = (x, z, oct) => { let a = 0.5, s = 0, f = 1; for (let i = 0; i < oct; i++) { s += a * noise3(x * f, 40.5 + i, z * f); f *= 2.03; a *= 0.5; } return s; };
+  // The ground stays well clear where the road rolls over, and comes closer everywhere else.
+  const below = (s) => { for (const t of td.feat.twists) if (s * td.L > t.s0 - 90 && s * td.L < t.s1 + 90) return 29; return 16; };
   const height = (x, z) => {
     const wx = x + soft(x / 700, z / 700 + 9, 2) * 260, wz = z + soft(x / 700 + 31, z / 700, 2) * 260; // bent coordinates: ridges curl like real ranges
     const land = soft(wx / 1900 + 5, wz / 1900, 4) + 0.16, mount = smooth(0.02, 0.42, land);
     let h = SEA + land * 170 + mount * Math.pow(ridged(wx / 1150, wz / 1150, 6), 1.7) * 1150 + soft(x / 90, z / 90, 3) * 10 * mount;
     const edge = Math.hypot(x - centre.x, z - centre.z); h = lerp(h, SEA - 60, smooth(SIZE * 0.4, SIZE * 0.49, edge));
     const c = cityAt(x, z); if (c > 0) h = lerp(h, SEA + 9 + soft(x / 160, z / 160, 2) * 4, c);
-    const d = grid(dist, x, z), y = near(roadY, x, z), far = Math.max(0, d - 34), room = y - 27 + far * (0.34 + 0.3 * noise3(x / 260, 3, z / 260)) + Math.min(1, far / 160) * 95 * ridged(x / 330 + 4, z / 330, 4);
+    const d = grid(dist, x, z), y = near(roadY, x, z), far = Math.max(0, d - 34), room = y - below(near(roadS, x, z)) + far * (0.34 + 0.3 * noise3(x / 260, 3, z / 260)) + Math.min(1, far / 160) * 95 * ridged(x / 330 + 4, z / 330, 4);
     if (h > room) h = room - Math.min(6, (h - room) * 0.03);
     return h;
   };
@@ -143,12 +145,12 @@ export function buildLand(renderer, td, q, theme, sunDir, skyCube) {
     const kinds = plantShapes(), sway = plantMaterial(uTime), at = new THREE.Matrix4(), qt = new THREE.Quaternion(), ax = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3(), P = new THREE.Vector3(), c = new THREE.Color();
     const buckets = new Map(); let n = 0, tries = 0;
     while (n < q.trees && tries++ < q.trees * 14) {
-      const i = Math.floor(rnd() * td.n), side = rnd() < 0.5 ? -1 : 1, off = td.hw[i] + 17 + Math.pow(rnd(), 2) * 460;
+      const i = Math.floor(rnd() * td.n), side = rnd() < 0.5 ? -1 : 1, off = td.hw[i] + 17 + Math.pow(rnd(), 2.6) * 380;
       const x = td.pos[i].x + td.R[i].x * side * off, z = td.pos[i].z + td.R[i].z * side * off, h = height(x, z);
       if (h < SEA + 3.5 || h > SEA + 215 || cityAt(x, z) > 0.25) continue;
       if (Math.hypot(height(x + 6, z) - h, height(x, z + 6) - h) > 5.2) continue;
       if (noise3(x / 120, 8, z / 120) + 0.35 * noise3(x / 37, 2, z / 37) < -0.12) continue; // clearings
-      const y = near(roadY, x, z), tall = 13 + rnd() * 15; if (grid(dist, x, z) < 31 && h + tall > y - 11) continue;
+      const y = near(roadY, x, z), tall = 13 + rnd() * 15; if (grid(dist, x, z) < 33 && h + tall > y - 10) continue;
       const kind = h > SEA + 95 ? 0 : h < SEA + 9 ? 2 : rnd() < 0.72 ? 1 : 0;
       qt.setFromAxisAngle(ax, rnd() * 6.28); at.compose(P.set(x, h - 0.5 - drop(x, z, centre), z), qt, sc.set(tall * (0.85 + rnd() * 0.4), tall, tall * (0.85 + rnd() * 0.4)));
       const key = kind + ':' + Math.floor((Math.atan2(z - centre.z, x - centre.x) / 6.2832 + 0.5) * 14);

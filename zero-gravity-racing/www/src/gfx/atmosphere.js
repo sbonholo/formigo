@@ -78,7 +78,7 @@ const RAY_FRAG = /* glsl */ `
 uniform sampler2D tColor, tDepth, tVol; uniform vec2 uSunUv; uniform float uAspect, uHasVol; varying vec2 vUv;
 void main(){
   vec2 step = (uSunUv - vUv) / float(TAPS) * 0.92, p = vUv; vec3 sum = vec3(0.0); float w = 1.0;
-  p += step * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  p += step * 0.7 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
   for (int i = 0; i < TAPS; i++){
     vec2 q = clamp(p, 0.002, 0.998);
     float sky = step2(texture2D(tDepth, q).r);
@@ -106,7 +106,7 @@ void main(){
     }
     s /= w; c = c * s.a + s.rgb;
   }
-  if (uRayAmt > 0.0) c += texture2D(tRays, vUv).rgb * uRayCol * uRayAmt;
+  if (uRayAmt > 0.0) { vec3 r = texture2D(tRays, vUv).rgb * uRayCol * uRayAmt; c += r / (1.0 + 3.8 * max(r.r, max(r.g, r.b))); } // held back so the road can always be read
   gl_FragColor = vec4(c, 1.0);
 }`;
 
