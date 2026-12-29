@@ -22,6 +22,7 @@ const mask = (e) => e.replace(/^(.).*(@.*)$/, '$1***$2');
 const bundles = (process.argv[2] || '').split(',').map((s) => s.trim()).filter(Boolean);
 const emails = (process.argv[3] || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 const users = (await api('GET', '/users?limit=200&fields[users]=username,allAppsVisible,roles')).j.data ?? [];
+for (const u of users) console.log(`USER ${mask(u.attributes.username || '?')} allApps=${u.attributes.allAppsVisible} roles=${(u.attributes.roles || []).length}`);
 for (const bundle of bundles) {
   if (bundle === 'io.faska.app') { console.log(`SKIP ${bundle}: UMEVI is never changed by this tool`); continue; }
   const app = ((await api('GET', `/apps?filter[bundleId]=${encodeURIComponent(bundle)}&limit=5`)).j.data ?? []).find((a) => a.attributes.bundleId === bundle);
