@@ -459,6 +459,7 @@ body.rm .btn.big:after,body.rm .logo{animation:none}body.rm .btn.big:after{displ
 <script src="tutorial-kit.js"></script>
 <script src="art/art.js"></script>
 <script src="gfx.js"></script>
+<script src="gfx2d.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1226,6 +1227,7 @@ function drawShieldP0(){const p=player;c.save();c.translate(p.x+16,p.y-36);c.sca
  c.fillStyle='#2f5fb8';c.beginPath();c.moveTo(-5,-17);c.lineTo(5,-17);c.lineTo(5,1);c.lineTo(0,9);c.lineTo(-5,1);c.closePath();c.fill();
  c.fillStyle='#e3c46a';c.fillRect(-1,-15,2,20);c.fillRect(-4,-9,8,2);c.restore()}
 function drawWeather(){if(world==='wall'||world==='duel'||world==='portal')return;const w=VX1-VX0+60,h=VY1-VY0+40;
+ if(fxLive&&weather!=='fog')return;
  if(weather==='rain'){c.strokeStyle='rgba(215,232,255,.5)';c.lineWidth=1.3;c.beginPath();for(let i=0;i<120;i++){const x=VX0-30+md(i*73.3+T*(60+wind*.3),w),y=VY0-20+md(i*131.7+T*720,h);c.moveTo(x,y);c.lineTo(x-3-wind*.02,y+14)}c.stroke()}
  else if(weather==='snow'||weather==='ash'){c.fillStyle=weather==='ash'?'rgba(70,56,60,.8)':'rgba(255,255,255,.9)';for(let i=0;i<80;i++){const x=VX0-10+md(i*91.7+T*(15+wind*.2)+Math.sin(T+i)*12,w),y=VY0-10+md(i*57.3+T*45,h);c.fillRect(x,y,2.6,2.6)}}
  else if(weather==='fog'){for(let i=0;i<6;i++){const p=GFX.puff(1+i%3,FOGC(),TC.sc==='volc'?'#6a3a3a':TC.cl[1]);if(!p)break;const W=WW*(.62+.1*(i%3)),x=WW*.36+md(i*WW*.19+T*(6+i*2),WW*.62);c.globalAlpha=TC.sc==='volc'?.3:.42;c.drawImage(p,x-W*.3,VY0+(VY1-VY0)*(.12+.14*i)-W*.2,W,W*.5)}const fk='fog'+skyK,fg=GRC[fk]||(GRC[fk]=G2(c.createLinearGradient(WW*.38,0,WW*.85,0),hexA(FOGC(),0),hexA(FOGC(),.42)));c.globalAlpha=1;c.fillStyle=fg;c.fillRect(WW*.38,VY0-20,VX1-WW*.38+20,h);c.globalAlpha=1}}
@@ -1658,18 +1660,56 @@ function drawMenu(swx,swy){const wide=cw>chh*1.15,U=Math.min(chh/390,cw/(wide?76
  const pal=(q,x,y,z)=>{c.save();c.translate(x,y);c.scale(z,z);const p=GFX.px;GFX.px*=z;drawPet(Object.assign({},q,{x:0,y:0,mode:'idle',tg:null}));GFX.px=p;c.restore()};
  put(k,hx,hy+fl,()=>{for(const q of pets)if(q.d.fly){pal(q,-34,-34+Math.sin(t*2)*3,.62);break}GFX.light(c,16,-44,64,TC.sun?'#ffe9b8':'#a8c4ff',.32);GFX.island(c,0,-4,150,ty,4242);MH.x=0;MH.y=1;drawArcher(MH);if(!ty)for(const x of [-24,24])GFX.at(c,'tuft',x,4.5,Math.sin(t*1.6+x)*.04,.95);for(const q of pets)if(!q.d.fly){pal(q,36,3,.8);break}});
  for(let i=0;i<16;i++){const q=md(skyT*.05*(1+i%3*.4)+i*.137,1);GFX.light(c,md(i*173.3+skyT*9,cw),chh*(1-q),(1.6+i%3)*U*1.4,TC.sc==='volc'?'#ff9a40':'#fff2cc',Math.sin(q*3.14)*.7)}}
+/* ---------- live air (gfx2d.js): mist, smoke, lava, light rays, the lens flare and the specks in the air are worked out on the graphics chip
+   in a small picture and laid over the fight. When the kit is off (old phone, slow frames, less motion) everything below draws as before. ---------- */
+const FX=window.GFX2D?GFX2D.create({store:'sky-archer-gfx2d'}):null,
+ /* where the sun or moon sits in each sky picture (art/sky.cpp), and what it is: 1 sun, 0 moon, 2 a glow behind the clouds */
+ SUNP={dawn:[.8,.5,1,'#ffd9a0'],day:[.72,.12,1,'#fff6e0'],sunset:[.33,.545,1,'#ffb070'],dusk:[.76,.2,0,'#d8dcff'],night:[.7,.18,0,'#dfe8ff'],storm:[.52,.57,2,'#ff9058'],magic:[.5,.17,0,'#f0d0ff'],wall:[.2,.5,1,'#ffc890'],volcano:[.6,.56,2,'#ff7030'],ice:[.24,.18,0,'#e4f4ff'],castle:[.62,.26,1,'#ffe8b0'],portal:[.5,.6,2,'#c8a8ff'],gold:[.5,.34,1,'#ffe8a8']},
+ FXS={k:'',sc:null},FXE={t:0,cam:[0,0],wind:[0,0],emit:[],occ:[],flares:[]};
+let fxLive=false;
+const fxOn=()=>!!(FX&&FX.ok&&FX.level>0&&!save.rm&&skyIm());
+/* where a point of the sky picture lands on the screen (0..1 across and down) */
+function picAt(fx,fy,swx,swy){const W=cv.width*1.04,H=cv.height*1.04,k=Math.max(W/1920,H/1080),w=1920*k,h=1080*k;return[((W-w)/2+fx*w)/W*1.04-.02-swx*.06/cw,((H-h)*.62+fy*h)/H*1.04-.02-swy*.1/chh]}
+/* the layers of a world; made again only when the sky or the weather changes */
+function fxScene(){const name=skyName(),wt=state==='menu'?'clear':weather,k=name+wt;if(FXS.k===k)return FXS.sc;FXS.k=k;const th=TH[name],sp=SUNP[name],volc=name==='volcano',kind=sp[2],lc=sp[3],sc=FXS.sc={lc,over:[],add:[],particles:[],pic:bgC,picKey:''};
+ if(!volc&&th.sc!=='hills'){const a=GFX2D.rgb(th.cl[0]),b=GFX2D.rgb(th.cl[1]);sc.over.push(sc.mist={type:'fog',y:1.04,h:.16,soft:.12,scale:1.1,sy:2.2,depth:.8,thr:.6,steps:7,dens:4.5,par:0,wind:.03,lit:th.cl[0],shade:a.map((v,i)=>v*.6+b[i]*.4),shadow:1.3,glowc:lc,glow:kind===1?.3:.16,light:[.5,.2],flow:[.014,0]})}
+ if(volc){sc.back=[{type:'steam',len:2.2,w0:.1,spread:.42,rise:.06,scale:1.3,dens:2.6,wob:.5,wind:.4,lit:'#b0603c',shade:'#2a1414',lside:.4,alpha:.9,foot:'#ff8a30',foota:.9},sc.lava={type:'lava',y:.95,cam:.14,scale:.5,speed:.012,crust:.5,edge:.006}];
+  sc.add.push(sc.heat={type:'glow',y:1,h:.3,str:.42,flick:.25,col:'#ff5a14',scale:2.5})}
+ /* the volcano's own picture already has its shafts, and a light behind the mountain should not shine through it */
+ sc.rays={type:'rays',pos:[.5,.2],fall:kind===2?2:1.25,str:kind===1?.32:kind?.26:.24,cloud:.85,cscale:5,thr:.5,pic:.5,col:lc,hole:kind===2?.2:0};if(!volc)sc.add.push(sc.rays);sc.add.push({type:'flare',len:1.5,thin:.03,streak:.6,core:.5,ghost:.08,blue:kind===1?.35:.6});
+ /* the air itself: embers over lava, snow on the peaks, pollen by day, glitter at night; then the weather */
+ if(volc)sc.particles.push(sc.emb={kind:'embers',target:'add',n:220,band:[1,.06],size:.013,fall:-.15});
+ else if(name==='ice')sc.particles.push({kind:'snow',target:'add',n:wt==='snow'?700:260,size:.0085,fall:.09,wind:.5,alpha:.8});
+ else sc.particles.push(kind?{kind:'dust',target:'add',n:70,col:lc,alpha:.34,size:.015}:{kind:'sparks',target:'add',n:60,col:lc,col2:'#ffffff',size:.012,alpha:.75});
+ if(wt==='rain')sc.particles.push({kind:'rain',target:'add',n:420,alpha:.4});
+ else if(wt==='snow'&&name!=='ice')sc.particles.push({kind:'snow',target:'add',n:520,wind:.5});
+ else if(wt==='ash'&&volc)sc.particles.push({kind:'snow',target:'back',n:420,col:'#463a40',col2:'#7a6468',alpha:.8,size:.01,fall:.08,wind:.5});
+ return sc}
+function fxFrame(swx,swy){const sc=fxScene(),name=skyName(),sp=SUNP[name],P=picAt(sp[0],sp[1],swx,swy),e=FXE,X=x=>(ox-swx+x*s)/cw,Y=y=>(oy-swy-(world==='wall'&&chh<520?26*s:0)+y*s)/chh,hs=s/chh,F=e.flares;
+ e.t=skyT;e.wind[0]=wind/300;e.occ.length=0;F.length=0;e.emit.length=0;sc.picKey=bgKey;sc.rays.pos=P;if(sc.mist)sc.mist.light=P;
+ if(sp[2]<2)F.push([P[0],P[1],sp[2]?.22:.18,.2,sc.lc]);
+ if(sc.lava){const ly=Y(Math.min(WH-6,VY1-20));sc.lava.y=ly;sc.heat.y=ly+.03;sc.emb.band[0]=ly+.02;for(const q of [[.646,.33,1,.3],[.27,.475,.8,.2],[.9,.515,.7,.14]]){const a=picAt(q[0],q[1],swx,swy);e.emit.push([a[0],a[1],q[2],q[3]])}}
+ if(state!=='menu'){for(const i of islands)if(i.t&&!i.t.ground&&e.occ.length<10)e.occ.push([X(islX(i)),Y(islTop(i)+30),i.w*.45*hs,34*hs]);
+  for(const b of booms)F.push([X(b.x),Y(b.y),1.6*(1-b.t/.6),.32,'#ffb060']);
+  for(const z of zaps)F.push([X(z.x2),Y(z.y2),.9*(1-z.t/.35),.2,'#bfd8ff']);
+  if(chest&&chest.open&&chest.t<1.2)F.push([X(chest.x),Y(chest.y),1-chest.t/1.2,.22,'#ffd860']);
+  for(const q of enemies)if(q.cast>0&&!q.dead&&(q.kind==='dragonB'||q.kind==='wizard'))F.push([X(q.x+q.face*30*q.big),Y(q.y-56*q.big),.55,.16,q.kind==='wizard'?'#d090ff':'#ff9a40']);
+  for(const b of bolts)if(F.length<6)F.push([X(b.x),Y(b.y),.4,.12,b.fire||b.rock===1?'#ff8a30':b.ice||b.rock===2?'#8fdcff':'#c080ff'])}
+ FX.resize(cv.width,cv.height);FX.update(performance.now(),sc,e);return FX.ok&&FX.level>0}
+function fxAdd(){if(!fxLive)return;c.save();c.setTransform(dpr,0,0,dpr,0,0);FX.draw(c,'add',0,0,cw,chh);c.restore()}
 function draw(){
  const ok=artOK();paintSky();GFX.px=s*dpr;
  c.setTransform(dpr,0,0,dpr,0,0);c.globalAlpha=1;const rm=save.rm,sh=rm?0:shake,swx=rm?0:Math.sin(skyT*.13)*8*s,swy=rm?0:Math.cos(skyT*.17)*3*s;
  if(skyIm())c.drawImage(bgC,-cw*.02-swx*.06,-chh*.02-swy*.1,cw*1.04,chh*1.04);else c.drawImage(bgC,0,0,cw,chh);
  if(!skyIm()&&artW)return;drawFar(swx,FDT);
  if(!ok)return;
- if(state==='menu'){drawMenu(swx,swy);drawMist(swx);return}
+ fxLive=fxOn()&&fxFrame(swx,swy);const fxB=fxLive&&FX.draw(c,'back',0,0,cw,chh);
+ if(state==='menu'){drawMenu(swx,swy);fxAdd();if(!(fxLive&&FX.draw(c,'over',0,0,cw,chh,.6,1)))drawMist(swx);return}
  c.save();
  if(kick.v>0&&!rm){const z=1+.05*GFX.sm(kick.v),kx=ox+kick.x*s,ky=oy+kick.y*s;c.translate(kx,ky);c.scale(z,z);c.translate(-kx,-ky)}
  c.translate(ox-swx+(Math.random()-.5)*sh,oy-swy+(Math.random()-.5)*sh-(world==='wall'&&chh<520?26*s:0));c.scale(s,s);
- if(world==='volcano')drawLava();
- drawMotes();
+ if(world==='volcano'&&!fxB)drawLava();
+ if(!fxLive)drawMotes();
  if(world==='ice')drawAurora();
  for(const i of islands)drawIsl(i);
  if(world==='wall'&&WALL)drawWall();
@@ -1695,12 +1735,12 @@ function draw(){
   if(drag2&&drag2.pw>0&&mate)aimDots(mate,drag2.ang,drag2.pw,'#bfe0ff')}
  drawChest();drawRune();drawDrops();
  if(night)drawNight();
- drawWeather();
+ drawWeather();fxAdd();
  for(const e of enemies)bar(e,e.kind==='p2'?'Player 2':e.kind==='monster'?(e.ice?'Frost Giant':'Magma Monster'):e.kind==='dragonB'?(e.V?'Golden Dragon':'Dragon'):e.kind==='master'?'Sword Master':e.kind==='wizard'?(e.king?'Sky King':'Big Wizard'):e.giant?'Giant Boss':e.boss&&e.kind!=='warrior'?'Boss':'');bar(player,world==='duel'||mate?'Player 1':'You');if(mate)bar(mate,'Player 2');
  c.textAlign='center';
  for(const t of texts){const k=t.t,pp=1+.6*Math.max(0,1-k/.16);c.globalAlpha=Math.min(1,(1.3-k)*2.2);c.font='900 '+((t.big?21:16)*pp/s)+'px '+FONT;otext(t.txt,t.x,t.y,t.col,4/s)}
  c.globalAlpha=1;c.restore();
- drawMist(swx);
+ if(!(fxLive&&FX.draw(c,'over',0,0,cw,chh,.6,1)))drawMist(swx);
  /* screen-space UI drawn on the canvas: banner below the HUD, timers, hints */
  const fs=Math.round(Math.max(22,Math.min(40,cw/21))),by=ST+Math.max(92,chh*.27);
  if(banner>0){const a=Math.min(1,banner*1.5),hot=ES.boss||ES.giant||ES.wiz||ES.mon||ES.drag;c.globalAlpha=a;c.textAlign='center';c.font='900 '+fs+'px '+FONT;const w=Math.min(cw,c.measureText(bannerTxt).width+fs*7),x0=(cw-w)/2,y0=by-fs*1.08,h=fs*1.56,g=c.createLinearGradient(x0,0,x0+w,0),l=c.createLinearGradient(x0,0,x0+w,0),q=hot?'120,16,20':'18,20,86';g.addColorStop(0,'rgba('+q+',0)');g.addColorStop(.25,'rgba('+q+',.78)');g.addColorStop(.75,'rgba('+q+',.78)');g.addColorStop(1,'rgba('+q+',0)');l.addColorStop(0,'rgba(255,214,110,0)');l.addColorStop(.5,'rgba(255,226,140,1)');l.addColorStop(1,'rgba(255,214,110,0)');c.fillStyle=g;c.fillRect(x0,y0,w,h);c.fillStyle=l;c.fillRect(x0,y0-2,w,2);c.fillRect(x0,y0+h,w,2);otext(bannerTxt,cw/2,by,hot?'#ffd0b8':'#ffffff',Math.max(5,fs*.17));c.globalAlpha=1}
@@ -1994,7 +2034,7 @@ let last=0,errd=false,raf=0;
 function loop(ts){if(asleep)return;const dt=last?Math.min(.033,(ts-last)/1000||0):0;last=ts;
  FDT=dt;try{if(!paused&&!document.hidden){if(!artOK());else if(hitStop>0)hitStop-=dt;else update(dt)}
   /* paused or a card covers the fight: draw one frame, then keep the canvas still (saves battery) */
-  const idle=paused||ovOpen;if(!idle||!drawnIdle){draw();drawnIdle=idle}else if(shownC!==save.coins){shownC=save.coins;$('hC').textContent=shownC.toLocaleString()}musTick();if(state==='fight'&&(T*10|0)!==spUI.t){spUI.t=T*10|0;spUI()}}catch(e){if(!errd){errd=true;toast('Something glitched. The game keeps going.')}}
+  const idle=paused||ovOpen;if(FX&&!idle)FX.measure(ts);if(!idle||!drawnIdle){draw();drawnIdle=idle}else if(shownC!==save.coins){shownC=save.coins;$('hC').textContent=shownC.toLocaleString()}musTick();if(state==='fight'&&(T*10|0)!==spUI.t){spUI.t=T*10|0;spUI()}}catch(e){if(!errd){errd=true;toast('Something glitched. The game keeps going.')}}
  raf=requestAnimationFrame(loop)}
 /* app to the background: save, pause the fight, stop the loop and suspend audio. Back to the front: resume both, no time jump. */
 function sleep(){if(asleep)return;store();if((state==='fight'||state==='portal')&&!paused)setPause(true);walkDir=0;drag=null;drag2=null;if(player)player.shielding=false;

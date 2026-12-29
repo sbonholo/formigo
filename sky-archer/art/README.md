@@ -9,3 +9,8 @@ Every picture in `www/art` is made here, by code, with free tools. No paid gener
 
 `www/gfx.js` draws them: it loads each sheet when a world first needs it, keeps half and quarter size copies tinted with the light of that world, and adds light on top.
 Font: Lilita One (SIL Open Font License, `www/art/lilita-OFL.txt`).
+
+## Live air (`www/gfx2d.js`)
+`www/gfx2d.js` is a copy of the shared kit `scripts/gfx2d/gfx2d.js` (see its README). It works out, on the graphics chip and in a picture a third of the screen's size, what moves in the air, and `index.html` (`fxScene`, `fxFrame`) lays that over the fight:
+mist drifting along the bottom, smoke from the craters and the lava lake of the volcano, sun and moon beams, embers, snow, rain, pollen, and the lens streak on explosions, lightning, chests and spells.
+The sky pictures, figures, islands, HUD and every rule of play are untouched. With the kit off (no WebGL2, slow frames, "less motion") the game draws exactly what it drew before.
