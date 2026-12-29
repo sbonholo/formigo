@@ -20,9 +20,11 @@ async function api(method, path, payload) {
 }
 const mask = (e) => e.replace(/^(.).*(@.*)$/, '$1***$2');
 const bundles = (process.argv[2] || '').split(',').map((s) => s.trim()).filter(Boolean);
-const emails = (process.argv[3] || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+let emails = (process.argv[3] || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 const users = (await api('GET', '/users?limit=200&fields[users]=username,allAppsVisible,roles')).j.data ?? [];
 for (const u of users) console.log(`USER ${mask(u.attributes.username || '?')} allApps=${u.attributes.allAppsVisible} roles=${(u.attributes.roles || []).length}`);
+// "owner,kid" picks the two family users by pattern, so no address is ever written in a public log
+if (emails.join() === 'owner,kid') emails = users.map((u) => (u.attributes.username || '').toLowerCase()).filter((e) => /^s.*@petrobr\.com$|^p.*@icloud\.com$/.test(e));
 for (const bundle of bundles) {
   if (bundle === 'io.faska.app') { console.log(`SKIP ${bundle}: UMEVI is never changed by this tool`); continue; }
   const app = ((await api('GET', `/apps?filter[bundleId]=${encodeURIComponent(bundle)}&limit=5`)).j.data ?? []).find((a) => a.attributes.bundleId === bundle);
