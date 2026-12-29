@@ -1,0 +1,18 @@
+name: Touch
+options: { deploymentTarget: { iOS: "16.0" } }
+settings: { base: { CODE_SIGNING_ALLOWED: "NO", SWIFT_VERSION: "5.0", GENERATE_INFOPLIST_FILE: "YES" } }
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [Host]
+    info: { path: Host/Info.plist, properties: { NSAppTransportSecurity: { NSAllowsArbitraryLoads: true }, UILaunchScreen: {} } }
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: test.touch.host, GENERATE_INFOPLIST_FILE: "NO" } }
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: Host }]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: test.touch.uitests, TEST_TARGET_NAME: Host } }
+schemes:
+  Touch: { build: { targets: { Host: all, UITests: [test] } }, test: { targets: [UITests] } }

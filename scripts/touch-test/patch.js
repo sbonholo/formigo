@@ -1,0 +1,1 @@
+(function(){var m=document.querySelector('meta[name="viewport"]');m.content+=', maximum-scale=1, user-scalable=no';var s=document.createElement('style');s.textContent='html{touch-action:manipulation}';document.head.appendChild(s)})();
