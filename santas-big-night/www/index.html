@@ -344,9 +344,12 @@ function feat(n){return{clouds:Math.min(6,n-1),snowmen:n>=2?Math.min(3,1+Math.fl
 /* ---------- sound (all synthesized) ---------- */
 let AC=null,OUT=null,primed=false,kick=-1e9;
 const touched=()=>!navigator.userActivation||navigator.userActivation.hasBeenActive; /* phones only let sound start after a touch */
+/* iPhone: sound plays with the ring/silent switch on too; with the game's sound off the player's own music is left alone */
+function silentSwitch(){try{if(navigator.audioSession)navigator.audioSession.type=S.mute?'auto':'playback';}catch(e){}}
 function ac(){ /* make or wake the sound engine; runs on every touch, so the first touch unlocks it */
   if(!touched())return null;
   if(!AC){
+    silentSwitch();
     try{AC=new(window.AudioContext||window.webkitAudioContext)();OUT=AC.createGain();OUT.connect(AC.destination);
       AC.onstatechange=()=>{if(AC.state==='running'){mt=0;const t=AC.currentTime;OUT.gain.cancelScheduledValues(t);OUT.gain.setValueAtTime(OUT.gain.value,t);OUT.gain.linearRampToValueAtTime(1,t+.12);}};
     }catch(e){AC=null;return null;}
@@ -1120,7 +1123,7 @@ function act(a,b){
   else if(a==='go')goTo(+b.dataset.n);
   else if(a==='new')askNew();
   else if(a==='new2'){const m=S.mute;S=fresh();S.mute=m;S.tipWs=true;save();showMenu();}
-  else if(a==='mute'){S.mute=!S.mute;save();b.textContent=soundLabel();}
+  else if(a==='mute'){S.mute=!S.mute;silentSwitch();save();b.textContent=soundLabel();}
   else if(a==='fly2'||a==='retry')startNight();
   else if(a==='more'){S.wsT=DAYS*DAYLEN-8*DAYLEN;startWorkshop();}
   else if(a==='next'){if(N&&N.end)showEnding(N.end);else startWorkshop();}

@@ -221,7 +221,7 @@ const I18N_ROWS=[
 ['Save now','Salvar agora','Guardar ahora'],['Your colony also saves by itself','Sua colônia também salva sozinha','Tu colonia también se guarda sola'],
 ['Colony saved to your account!','Colônia salva na sua conta!','¡Colonia guardada en tu cuenta!'],['Colony saved on this device!','Colônia salva neste aparelho!','¡Colonia guardada en este dispositivo!'],
 ['Back up this colony','Fazer backup desta colônia','Hacer copia de esta colonia'],['Save a file you can load on another device','Salve um arquivo para abrir em outro aparelho','Guarda un archivo para abrirlo en otro dispositivo'],
-['My colonies','Minhas colônias','Mis colonias'],['Switch to another colony or start a new one','Troque de colônia ou comece uma nova','Cambia a otra colonia o empieza una nueva'],
+['Exit to my colonies','Sair para minhas colônias','Salir a mis colonias'],['This one is saved. Open another or start a new one','Esta fica salva. Abra outra ou comece uma nova','Esta queda guardada. Abre otra o empieza una nueva'],
 ['Language','Idioma','Idioma'],['English, Português or Español','English, Português ou Español','English, Português o Español'],
 ['All challenges done!','Todos os desafios feitos!','¡Todos los desafíos hechos!'],['Day {0}','Dia {0}','Día {0}'],
 ['Workers','Operárias','Obreras'],['Mix','Mistura','Mezcla'],['Soldiers','Soldados','Soldados'],['Nest','Ninho','Nido'],['Surface','Superfície','Superficie'],

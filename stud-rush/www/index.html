@@ -2221,6 +2221,12 @@
             rumbleGain.gain.setTargetAtTime(v, AC.currentTime, tc);
           } catch (e) {}
         }
+        /* iPhone: without this the ring/silent switch mutes the whole game. With sound off, the player's own music is left alone */
+        function silentSwitch() {
+          try {
+            if (navigator.audioSession) navigator.audioSession.type = S.mute ? "auto" : "playback";
+          } catch (e) {}
+        }
         function audioInit() {
           if (AC) {
             resumeAudio();
@@ -2229,6 +2235,7 @@
           try {
             var C = window.AudioContext || window.webkitAudioContext;
             if (!C) return;
+            silentSwitch();
             AC = new C();
             master = AC.createGain();
             master.gain.value = S.mute ? 0 : 0.55;
@@ -2555,6 +2562,7 @@
             try {
               master.gain.setTargetAtTime(S.mute ? 0 : 0.55, AC.currentTime, 0.02);
             } catch (e) {}
+            silentSwitch();
           }
           $("bMute").setAttribute("aria-pressed", S.mute ? "true" : "false");
           $("bMute").setAttribute("aria-label", tr(S.mute ? "aUnmute" : "aMute"));
