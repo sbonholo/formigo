@@ -9,13 +9,14 @@ const { cases } = await import(path.resolve(path.dirname(process.argv[1]), 'case
 const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-vsync', '--disable-frame-rate-limit'] });
 const rows = [];
 for (const c of cases) for (const [name, port] of [['before', 8201], ['after', 8202]]) {
-  const x = await b.newContext({ viewport: { width: c.w || 844, height: c.h || 390 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true }), p = await x.newPage();
+  const x = await b.newContext({ viewport: { width: c.w || 844, height: c.h || 390 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true }), p = await x.newPage(); if (c.ls) await x.addInitScript((o) => { for (const k in o) localStorage.setItem(k, o[k]); }, c.ls);
   p.on('pageerror', (e) => console.log('ERROR', c.name, name, e.message));
   p.on('console', (m) => { if (m.type() === 'error') console.log('ERR', c.name, name, m.text().slice(0, 600)); });
   try {
     await p.goto(`http://localhost:${port}/${c.path}`); await p.waitForFunction(c.ready, null, { timeout: 60000 });
+    if (c.settle) { await p.waitForTimeout(3000); for (const q of c.press || []) { const e = p.locator(q); if (await e.isVisible().catch(() => false)) { await e.click({ timeout: 4000, force: true }).catch(() => {}); break; } } await p.waitForTimeout(c.settle); }
     const r = await p.evaluate(c.run); rows.push({ game: c.name, version: name, ...r }); console.log(JSON.stringify(rows.at(-1)));
-    if (c.shot !== false) await p.screenshot({ path: `${out}/${c.name}-${name}.png` });
+    if (c.shot !== false) await p.screenshot({ type: 'jpeg', quality: 85, path: `${out}/${c.name}-${name}.jpg`, timeout: 15000 });
   } catch (e) { console.log('FAIL', c.name, name, e.message.slice(0, 300)); }
   await x.close();
 }
