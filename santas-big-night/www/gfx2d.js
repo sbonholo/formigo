@@ -285,6 +285,8 @@
     function init() {
       gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
       if (!gl) return fail('no WebGL2');
+      /* a graphics chip imitated by the processor (test machines, a few old devices) can only lose here: stay off, the game draws what it always drew */
+      if (!forced) { var di = gl.getExtension('WEBGL_debug_renderer_info'), rn = di ? String(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)) : ''; if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(rn)) { fail('software renderer'); var lc = gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); gl = null; return; } }
       try {
         quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
         gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); texNoise = tex2D(256, 256, noise2D(), gl.REPEAT, false);
