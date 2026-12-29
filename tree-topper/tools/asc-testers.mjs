@@ -36,6 +36,12 @@ for (const bundle of bundles) {
   if (!group) continue;
   console.log(`APP ${app.attributes.name} (${bundle}): group "${group.attributes.name}" allBuilds=${group.attributes.hasAccessToAllBuilds}`);
   const members = ((await api('GET', `/betaGroups/${group.id}/betaTesters?limit=200&fields[betaTesters]=email,state,inviteType`)).j.data ?? []);
+  for (const m of members) console.log(`  member ${mask(m.attributes.email || '?')} state ${m.attributes.state ?? '-'}`);
+  const bl = (await api('GET', `/builds?filter[app]=${app.id}&sort=-uploadedDate&limit=2&include=preReleaseVersion,buildBetaDetail`)).j;
+  for (const b of bl.data ?? []) {
+    const inc = (type, r) => (bl.included ?? []).find((i) => i.type === type && i.id === b.relationships?.[r]?.data?.id)?.attributes ?? {};
+    console.log(`  build ${b.attributes.version} v${inc('preReleaseVersions', 'preReleaseVersion').version} ${b.attributes.processingState} internal=${inc('buildBetaDetails', 'buildBetaDetail').internalBuildState} encryption=${b.attributes.usesNonExemptEncryption}`);
+  }
   for (const email of emails) {
     const user = users.find((u) => (u.attributes.username || '').toLowerCase() === email);
     if (!user) { console.log(`  ${mask(email)}: not an App Store Connect user (cannot be an internal tester)`); continue; }
