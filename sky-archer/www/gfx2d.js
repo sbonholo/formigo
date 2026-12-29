@@ -274,7 +274,7 @@
     var progs = {}, nProg = 0, texNoise, texVol = null, texWave = null, texPic = null, picSrc = null, spec = null, fbo = null, fboTex = null, quad, parts = {}, litProg = null, pUp = null, pDraw = null;
     var forced = opts.quality && opts.quality !== 'auto' ? opts.quality : null, q; try { q = /[?&]gfx2d=(\w+)/.exec(location.search); if (q) forced = q[1]; } catch (e) {}
     var rm = opts.reducedMotion != null ? !!opts.reducedMotion : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var fresh = 3, stage = '', cw = 0, chh = 0, lastR = -1e9, lastT = 0, dirty = true, key = '', M = { iv: [], pos: 0, ri: 0, acc: 0, n: 0, good: 0, fails: [0, 0, 0], last: 0, ms: 0, downs: 0, ups: 0, slowR: 0 };
+    var fresh = 3, stage = '', cw = 0, chh = 0, lastR = -1e9, lastT = 0, dirty = true, key = '', M = { iv: [], pos: 0, ri: 0, acc: 0, n: 0, good: 0, fails: [0, 0, 0], last: 0, ms: 0, downs: 0, ups: 0, slow: 0 };
     var uL = new Float32Array(384), uE = new Float32Array(32), uB = new Float32Array(32), uO = new Float32Array(48), uF = new Float32Array(24), uFc = new Float32Array(24);
     fx.canvas = cv; fx.rm = rm;
     function fail(why) { if (fx.ok || !fx.reason) fx.reason = why; fx.ok = false; fx.level = 0; }
@@ -367,9 +367,12 @@
     fx.setCap = function (c) { fx.cap = c; if (fx.level > c) setLevel(c); else if (forced && fx.ok) setLevel(Math.min(c, forced === 'low' ? 0 : forced === 'medium' ? 1 : 2)); };
     /* call once a frame while the game is playing: watches the time between frames and moves the level down before the game stutters, and back up when there is room.
        The screen's own rhythm is the fastest tenth of recent frames; much slower than that for 60 frames steps down, as fast as it four times in a row steps up,
-       never back into a level that failed twice. The kit's own drawing time counts too. */
+       never back into a level that failed twice. The kit's own drawing time counts too. Five very slow frames in a row step down at once. */
     fx.measure = function (now) {
-      var ms = now - M.last; M.last = now; if (!fx.ok || forced || !(ms > 0) || ms > 250 || document.hidden) return;
+      var ms = now - M.last; M.last = now; if (!fx.ok || forced || !(ms > 0) || document.hidden) return;
+      /* five very slow frames in a row: do not wait for the long check. If they are hopeless (a device without a real graphics chip), switch off and remember it. */
+      if (fx.level > 0 && ms > Math.max(50, (M.ri || 16.7) * 2.5) && ms < 2000) { if (++M.slow >= 5) { var bad = ms > 120; M.slow = 0; M.acc = 0; M.n = 0; M.good = 0; M.downs++; M.fails[fx.level]++; if (bad) M.fails[1] = M.fails[2] = 2; setLevel(bad ? 0 : fx.level - 1); if (bad && opts.store) try { localStorage.setItem(opts.store, 'off'); } catch (e) {} } return; }
+      M.slow = 0; if (ms > 250) return;
       if (M.iv.length < 90) M.iv.push(ms); else M.iv[M.pos] = ms; M.pos = (M.pos + 1) % 90; M.acc += ms; if (++M.n < 60) return;
       var a = M.iv.slice().sort(function (x, y) { return x - y; }), p = Math.max(6.9, Math.min(40, a[Math.floor(a.length * 0.1)] || 16.7)), iv = M.acc / M.n; M.ri = M.ri > 0 ? Math.min(p, M.ri * 1.05) : p; M.acc = 0; M.n = 0;
       if (fx.level > 0 && (iv > M.ri * 1.4 || M.ms > 9)) { M.good = 0; M.fails[fx.level]++; M.downs++; setLevel(fx.level - 1); }
@@ -441,7 +444,7 @@
     fx.dispose = function () { if (!gl) return; var k; for (k in progs) gl.deleteProgram(progs[k].p); for (k in parts) freePart(parts[k]); [texNoise, texVol, texWave, texPic, fboTex].forEach(function (t) { if (t) gl.deleteTexture(t); }); if (fbo) gl.deleteFramebuffer(fbo.f); [litProg, pUp, pDraw].forEach(function (p) { if (p) gl.deleteProgram(p.p); }); gl.deleteBuffer(quad); progs = {}; parts = {}; spec = null; fx.ok = false; fx.level = 0; cv.width = cv.height = 1; pic.width = pic.height = 1; var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); gl = null; };
 
     init();
-    if (fx.ok) { var st = null; if (opts.store) try { st = localStorage.getItem(opts.store); } catch (e) {} fx.level = -1; setLevel(forced ? (forced === 'low' ? 0 : forced === 'medium' ? 1 : 2) : st === '0' ? 1 : st === '2' ? 2 : 1); }
+    if (fx.ok) { var st = null; if (opts.store) try { st = localStorage.getItem(opts.store); } catch (e) {} if (st === 'off' && !forced) M.fails[1] = M.fails[2] = 2; fx.level = -1; setLevel(forced ? (forced === 'low' ? 0 : forced === 'medium' ? 1 : 2) : st === 'off' || st === '0' ? 0 : st === '2' ? 2 : 1); if (st === 'off' && opts.store) try { localStorage.setItem(opts.store, 'off'); } catch (e) {} }
     return fx;
   }
 
