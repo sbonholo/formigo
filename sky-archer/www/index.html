@@ -1662,7 +1662,7 @@ function drawMenu(swx,swy){const wide=cw>chh*1.15,U=Math.min(chh/390,cw/(wide?76
  for(let i=0;i<16;i++){const q=md(skyT*.05*(1+i%3*.4)+i*.137,1);GFX.light(c,md(i*173.3+skyT*9,cw),chh*(1-q),(1.6+i%3)*U*1.4,TC.sc==='volc'?'#ff9a40':'#fff2cc',Math.sin(q*3.14)*.7)}}
 /* ---------- live air (gfx2d.js): mist, smoke, lava, light rays, the lens flare and the specks in the air are worked out on the graphics chip
    in a small picture and laid over the fight. When the kit is off (old phone, slow frames, less motion) everything below draws as before. ---------- */
-const FX=window.GFX2D?GFX2D.create({store:'sky-archer-gfx2d'}):null,
+const FX=window.GFX2D?GFX2D.create():null,
  /* where the sun or moon sits in each sky picture (art/sky.cpp), and what it is: 1 sun, 0 moon, 2 a glow behind the clouds */
  SUNP={dawn:[.8,.5,1,'#ffd9a0'],day:[.72,.12,1,'#fff6e0'],sunset:[.33,.545,1,'#ffb070'],dusk:[.76,.2,0,'#d8dcff'],night:[.7,.18,0,'#dfe8ff'],storm:[.52,.57,2,'#ff9058'],magic:[.5,.17,0,'#f0d0ff'],wall:[.2,.5,1,'#ffc890'],volcano:[.6,.56,2,'#ff7030'],ice:[.24,.18,0,'#e4f4ff'],castle:[.62,.26,1,'#ffe8b0'],portal:[.5,.6,2,'#c8a8ff'],gold:[.5,.34,1,'#ffe8a8']},
  FXS={k:'',sc:null},FXE={t:0,cam:[0,0],wind:[0,0],emit:[],occ:[],flares:[]};
