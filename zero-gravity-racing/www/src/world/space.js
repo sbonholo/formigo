@@ -1,6 +1,9 @@
 // Outer space: a baked nebula sky (also used for reflections), stars, planets and asteroid fields.
 import * as THREE from '../three.js';
-import { rockGeometry, rockMaterial } from './rocks.js';
+import { buildLand } from '../gfx/land.js';
+import { orbitalCity, buildCity, cityMaterial } from '../gfx/city.js';
+import { volume } from '../gfx/atmosphere.js';
+import { rockGeometry, rockMaterial, rockLook } from './rocks.js';
 import { rng, fbm3, noise3, clamp, lerp, TAU } from '../core/util.js';
 
 // The direction the sunlight comes from. Each track sets it from its theme in buildSpace().
@@ -217,6 +220,7 @@ function makeBlackHole(o) {
 
 export function buildSpace(renderer, td, q, theme) {
   const group = new THREE.Group();
+  rockLook.relief = !q.lite;
   SUN_DIR.set(...theme.sun).normalize();
   const sky = bakeSky(renderer, q.sky, theme.sky);
   // Middle of the track, for things placed around it.
@@ -239,6 +243,12 @@ export function buildSpace(renderer, td, q, theme) {
   if (theme.blackHole) group.add(makeBlackHole(theme.blackHole));
   const blackHole = group.children[group.children.length - 1].userData.disk ? group.children[group.children.length - 1] : null;
 
+  // ----- the planet below (Planetary Ring) -----
+  const land = theme.land ? buildLand(renderer, td, q, theme, SUN_DIR, back.texture) : null;
+  if (land) group.add(land.group);
+  const share = theme.debris == null ? 1 : theme.debris;
+  const buried = (p, r) => land && p.y < Math.max(land.height(p.x, p.z), land.sea) + r + 30;
+
   // ----- asteroids -----
   const rnd = rng(4242);
   // Two copies: a material used for both single and instanced rocks is prepared again each time it changes hands, every frame.
@@ -253,9 +263,11 @@ export function buildSpace(renderer, td, q, theme) {
   const giants = [], tmpV = new THREE.Vector3();
   const c = new THREE.Vector3();
   const place = (i, lat, vert, r) => {
+    if (land) return false;
     c.copy(td.pos[i]).addScaledVector(td.R[i], lat).addScaledVector(td.N[i], vert);
     if (near(c, 0) < r * 1.3 + 20) return false;
     for (const p of theme.planets) if (p.near && c.distanceTo(tmpV.set(...p.at)) < p.r * 1.25 + r) return false;
+    if (town) for (const b of town.bases) if (b.p.distanceTo(c) < b.r + r * 1.3 + 60) return false;
     for (const g of giants) if (g.position.distanceTo(c) < (g.userData.r + r) * 0.95) return false;
     const mesh = new THREE.Mesh(giantGeos[giants.length % 3], mat);
     mesh.position.copy(c);
@@ -266,6 +278,7 @@ export function buildSpace(renderer, td, q, theme) {
     return true;
   };
   // A few placed by hand so the start line and the corkscrew always have rocks looming over them.
+  const town = theme.city ? orbitalCity(td, { ...theme.city, decks: Math.max(3, Math.round(theme.city.decks * (q.city || 1))), towers: Math.round(theme.city.towers * (0.55 + 0.45 * (q.city || 1))), keep: (p, r) => near(p, 0) > r + 17 }) : null;
   place(45, 30, 122, 74); place(td.n - 60, -150, 40, 96); place(150, -70, -150, 105); place(20, 190, 20, 88);
   let tries = 0;
   while (giants.length < q.giants && tries++ < 400) {
@@ -297,28 +310,60 @@ export function buildSpace(renderer, td, q, theme) {
     });
   };
   // Medium rocks in a wide band around the track.
-  scatter(q.medium, q.mediumDetail, 200, (out) => {
+  scatter(Math.round(q.medium * share), q.mediumDetail, 200, (out) => {
     const i = Math.floor(rnd() * td.n), r = 6 + Math.pow(rnd(), 2) * 34;
     out.copy(td.pos[i]).add(new THREE.Vector3(rnd() * 2 - 1, (rnd() * 2 - 1) * 0.55, rnd() * 2 - 1).multiplyScalar(90 + rnd() * 620));
+    if (buried(out, r) || (town && town.bases.some((b) => b.p.distanceTo(out) < b.r + r + 90))) return 0;
     return near(out, 0) < r * 1.3 + 28 ? 0 : r;
   });
   // Small debris right beside and above the road, for a strong sense of speed.
-  scatter(q.small, 2, 300, (out) => {
+  scatter(Math.round(q.small * share), 2, 300, (out) => {
     const i = Math.floor(rnd() * td.n), r = 0.5 + Math.pow(rnd(), 2) * 3.4, hw = td.hw[i];
     const above = rnd() < 0.3;
     const lat = above ? (rnd() * 2 - 1) * hw : (rnd() < 0.5 ? -1 : 1) * (hw + 7 + rnd() * 85);
     const vert = above ? 13 + rnd() * 50 : -12 + rnd() * 48;
     out.copy(td.pos[i]).addScaledVector(td.R[i], lat).addScaledVector(td.N[i], vert);
+    if (buried(out, r - 20)) return 0;
     return near(out, 0) < (above ? 11 : hw + 5) ? 0 : r;
   });
   // A far belt so the horizon is never empty.
-  scatter(q.far, 3, 400, (out) => {
+  if (!land) scatter(q.far, 3, 400, (out) => {
     const a = rnd() * TAU, dist = 1700 + rnd() * 3800, r = 25 + Math.pow(rnd(), 2) * 130;
     out.set(mid.x + Math.cos(a) * dist, mid.y + (rnd() * 2 - 1) * 1300, mid.z + Math.sin(a) * dist);
     return r;
   });
 
+  let townMat = null;
+  if (town) { townMat = cityMaterial({ lit: 0.5, glow: 1.3, ...(theme.blackHole ? { warm: [1.0, 0.5, 0.2], cool: [1.0, 0.25, 0.5] } : {}) }); group.add(buildCity(town.lots, townMat), ...town.extra); }
+
+  // ----- clouds and steam (drawn by gfx/atmosphere.js) -----
+  const vols = [], vr = rng(31), V = new THREE.Vector3(), tint = theme.vapour || [1, 1, 1];
+  const bank = (f, lat, vert, size, density, far, color = tint, glow = 0) => { const i = Math.floor((((f % 1) + 1) % 1) * td.n); V.copy(td.pos[i]).addScaledVector(td.R[i], lat).addScaledVector(td.N[i], vert); vols.push(volume({ pos: V, size, color, density, grain: 1 / (Math.max(...size) * 2.1), far, glow })); };
+  const side = () => (vr() < 0.5 ? -1 : 1);
+  if (theme.clouds === 'nebula' || theme.clouds === 'embers') for (let k = 0; k < 22; k++) {
+    const r = 90 + vr() * 150, thin = k % 5 === 0; // a few thin veils lie right across the road; the thick ones keep off it
+    const c = vr() < 0.5 ? tint : [tint[0] * 0.55, tint[1] * 0.75, tint[2] * 1.05];
+    if (thin) bank(k / 22, 0, 8, [r * 0.9, r * 0.5, r * 0.9], 0.005, 900, c, 0.12); else bank(k / 22 + vr() * 0.03, side() * (r + 25 + vr() * 130), (vr() - 0.35) * 120, [r * 1.3, r * 0.85, r * 1.3], 0.03, 1700, c, 0.16);
+  } else if (theme.clouds === 'storm') for (let k = 0; k < 24; k++) { const r = 120 + vr() * 170; bank(k / 24 + vr() * 0.03, side() * (r + 30 + vr() * 220), (vr() - 0.25) * 170, [r * 1.4, r * 0.62, r * 1.3], 0.024, 1900, [0.42, 0.45, 0.62]); }
+  else if (theme.clouds === 'mist') for (let k = 0; k < 12; k++) { const r = 90 + vr() * 120; bank(k / 12 + vr() * 0.04, side() * (r + 40 + vr() * 160), -40 + vr() * 90, [r * 1.4, r * 0.5, r * 1.4], 0.009, 1200, [0.4, 0.62, 1.0], 0.03); }
+  else if (theme.clouds === 'sea') for (let k = 0; k < 30; k++) {
+    const f = k / 30 + vr() * 0.03, i = Math.floor((f % 1) * td.n), r = 150 + vr() * 190, off = side() * (r * 0.9 + 60 + vr() * 520), y = 95 + vr() * 190;
+    V.copy(td.pos[i]).addScaledVector(td.R[i], off); V.y = Math.max(td.pos[i].y + y, land.height(V.x, V.z) + 60 + r * 0.3);
+    vols.push(volume({ pos: V, size: [r * 1.25, r * 0.42, r], color: [1, 1, 1], density: 0.03, grain: 1 / (r * 1.9), far: 3000 }));
+  }
+  // Steam vents beside the road, one every few hundred metres.
+  const vents = Math.round(td.L / 430), ventMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(1.1, 1.5, 1.4, 10, 1, true), new THREE.MeshStandardMaterial({ color: 0x39414f, metalness: 0.9, roughness: 0.35, side: THREE.DoubleSide }), vents);
+  for (let k = 0; k < vents; k++) {
+    const i = Math.floor(((k + 0.45 + vr() * 0.3) / vents) * td.n), s1 = k % 2 ? 1 : -1, h = 26 + vr() * 14;
+    m.makeBasis(td.R[i], td.N[i], V.copy(td.T[i]).negate()); V.copy(td.pos[i]).addScaledVector(td.R[i], s1 * (td.hw[i] + 2.9)).addScaledVector(td.N[i], 1.2); m.setPosition(V); ventMesh.setMatrixAt(k, m);
+    V.addScaledVector(td.N[i], h * 0.5 - 0.5);
+    vols.push(volume({ pos: V, size: [h * 0.4, h * 0.5, h * 0.4], up: td.N[i], color: [0.86, 0.92, 1.0], density: 0.32, grain: vr(), rise: 0.42, steam: true, far: 420, glow: 0.1 }));
+  }
+  ventMesh.computeBoundingSphere(); group.add(ventMesh);
+
   function tick(time, dt, camera) {
+    if (land) land.tick(time);
+    if (townMat) townMat.userData.time.value = time;
     stars.position.copy(camera.position);
     stars.material.uniforms.uTime.value = time;
     for (const g of giants) g.rotation.y += g.userData.spin * dt;
@@ -331,5 +376,5 @@ export function buildSpace(renderer, td, q, theme) {
     }
   }
   let flash = 0;
-  return { group, env: env.texture, background: back.texture, dispose: () => { back.dispose(); env.dispose(); }, tick, flash: () => (flash > 0 ? flash * (0.6 + 0.4 * Math.sin(flash * 40)) : 0), setPixelRatio: (pr) => { stars.material.uniforms.uPx.value = pr; } };
+  return { group, env: env.texture, background: back.texture, vols, land, dispose: () => { back.dispose(); env.dispose(); if (land) land.dispose(); }, tick, flash: () => (flash > 0 ? flash * (0.6 + 0.4 * Math.sin(flash * 40)) : 0), setPixelRatio: (pr) => { stars.material.uniforms.uPx.value = pr; } };
 }

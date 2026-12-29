@@ -1,0 +1,6 @@
+// One entry per game and scene. `run` plays a little, then times pictures; it runs inside the page.
+const zg = (q, track, sec) => ({ name: `zgr-${q}-${track}`, path: `zero-gravity-racing/www/?q=${q}&autopilot`, ready: 'window.__zg', run: `(async()=>{const z=__zg;window.requestAnimationFrame=()=>0;const t0=performance.now();z.loadTrack('${track}',true);const load=performance.now()-t0;z.save.settings.track='${track}';z.startRace('race');z.step(${sec},1/30);z.perf.scale=1;
+  const cv=document.getElementById('view'),gl=cv.getContext('webgl2'),px=new Uint8Array(4),e=gl.getExtension('WEBGL_debug_renderer_info'),fin=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
+  const d=[];for(let i=0;i<70;i++){const k=performance.now();z.step(1/60);z.render();fin();d.push(performance.now()-k);if(i%10==0)await new Promise(r=>setTimeout(r,0))}d.splice(0,10);d.sort((a,b)=>a-b);const s=z.stats();
+  return{ms:+d[30].toFixed(2),p90:+d[54].toFixed(2),load:Math.round(load),calls:s.calls,tris:s.triangles,size:cv.width+'x'+cv.height,gpu:gl.getParameter(e.UNMASKED_RENDERER_WEBGL)}})()` });
+export const cases = [zg('low', 'highway', 12), zg('low', 'ring', 9), zg('medium', 'highway', 12), zg('medium', 'ring', 9), zg('medium', 'ring', 30), zg('medium', 'nebula', 20), zg('high', 'highway', 12), zg('high', 'ring', 9)];
