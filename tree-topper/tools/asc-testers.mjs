@@ -21,7 +21,7 @@ async function api(method, path, payload) {
 const mask = (e) => e.replace(/^(.).*(@.*)$/, '$1***$2');
 const bundles = (process.argv[2] || '').split(',').map((s) => s.trim()).filter(Boolean);
 let emails = (process.argv[3] || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-const users = (await api('GET', '/users?limit=200&fields[users]=username,allAppsVisible,roles')).j.data ?? [];
+const users = (await api('GET', '/users?limit=200&fields[users]=username,allAppsVisible,roles,firstName,lastName')).j.data ?? [];
 for (const u of users) console.log(`USER ${mask(u.attributes.username || '?')} allApps=${u.attributes.allAppsVisible} roles=${(u.attributes.roles || []).length}`);
 // "owner,kid" picks the two family users by pattern, so no address is ever written in a public log
 if (emails.join() === 'owner,kid') emails = users.map((u) => (u.attributes.username || '').toLowerCase()).filter((e) => /^s.*@petrobr\.com$|^p.*@icloud\.com$/.test(e));
@@ -54,10 +54,12 @@ for (const bundle of bundles) {
     }
     const already = members.find((m) => (m.attributes.email || '').toLowerCase() === email);
     if (already) { console.log(`  ${mask(email)}: already in group (state ${already.attributes.state ?? '-'})`); continue; }
-    let tester = ((await api('GET', `/betaTesters?filter[email]=${encodeURIComponent(email)}&limit=5`)).j.data ?? [])[0];
-    let res;
-    if (tester) res = await api('POST', `/betaGroups/${group.id}/relationships/betaTesters`, { data: [{ type: 'betaTesters', id: tester.id }] });
-    else res = await api('POST', '/betaTesters', { data: { type: 'betaTesters', attributes: { email }, relationships: { betaGroups: { data: [{ type: 'betaGroups', id: group.id }] } } } });
+    const recs = (await api('GET', `/betaTesters?filter[email]=${encodeURIComponent(email)}&include=apps,betaGroups&limit=50`)).j.data ?? [];
+    let res = { ok: false, status: 0, err: 'none' };
+    const mine = recs.filter((r) => (r.relationships?.apps?.data ?? []).some((x) => x.id === app.id));
+    console.log(`  ${mask(email)}: ${recs.length} tester records, ${mine.length} on this app, groups ${recs.map((r) => (r.relationships?.betaGroups?.data ?? []).length).join('/')}`);
+    for (const r of [...mine, ...recs.filter((x) => !mine.includes(x))]) { res = await api('POST', `/betaGroups/${group.id}/relationships/betaTesters`, { data: [{ type: 'betaTesters', id: r.id }] }); if (res.ok) break; }
+    if (!res.ok) { const c = await api('POST', '/betaTesters', { data: { type: 'betaTesters', attributes: { email, firstName: user.attributes.firstName, lastName: user.attributes.lastName }, relationships: { betaGroups: { data: [{ type: 'betaGroups', id: group.id }] } } } }); console.log(`  ${mask(email)}: new tester record -> HTTP ${c.status} ${c.err}`); if (c.ok) res = c; }
     console.log(`  ${mask(email)}: add to group -> HTTP ${res.status} ${res.err}`);
   }
 }
