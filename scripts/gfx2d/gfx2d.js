@@ -270,7 +270,7 @@
 
   function create(opts) {
     opts = opts || {};
-    var fx = { ok: false, level: 0, cap: 2, reason: '', W: 0, H: 0, rows: [] }, cv = document.createElement('canvas'), gl = null;
+    var fx = { ok: false, level: 0, cap: 2, reason: '', W: 0, H: 0, rows: [] }, cv = document.createElement('canvas'), gl = null, pic = document.createElement('canvas'), pctx = pic.getContext('2d');
     var progs = {}, nProg = 0, texNoise, texVol = null, texWave = null, texPic = null, picSrc = null, spec = null, fbo = null, fboTex = null, quad, parts = {}, litProg = null, pUp = null, pDraw = null;
     var forced = opts.quality && opts.quality !== 'auto' ? opts.quality : null, q; try { q = /[?&]gfx2d=(\w+)/.exec(location.search); if (q) forced = q[1]; } catch (e) {}
     var rm = opts.reducedMotion != null ? !!opts.reducedMotion : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -397,6 +397,8 @@
         for (k in parts) if (!parts[k].seen && !rm) { freePart(parts[k]); delete parts[k]; }
         if (fresh || forced) { var e = gl.getError(); if (e && e !== gl.CONTEXT_LOST_WEBGL) throw new Error('GL error ' + e + ' after ' + stage); }
       } catch (err) { fail('draw: ' + err.message); if (opts.debug || forced) console.warn('GFX2D ' + fx.reason); return false; }
+      /* one copy of the finished pictures for the game to paint from, so painting three of them every frame never goes back to the graphics chip's own canvas */
+      if (pic.width !== cv.width || pic.height !== cv.height) { pic.width = cv.width; pic.height = cv.height; } pctx.globalCompositeOperation = 'copy'; pctx.drawImage(cv, 0, 0);
       if (!fresh) { var ms = performance.now() - t0; M.ms = M.ms ? M.ms * 0.9 + ms * 0.1 : ms; } else fresh--; return true;
     };
     /* paints one of the live pictures ('bg', 'back', 'over' or 'add') onto the game's canvas, stretched over x, y, w, h.
@@ -404,7 +406,7 @@
     fx.draw = function (ctx, target, x, y, w, h, y0, y1) {
       var r = fx.rows.indexOf(target); if (!fx.ok || fx.level < 1 || r < 0 || dirty) return false;
       var sy = (fx.rows.length - 1 - r) * (fx.H + 2), op = ctx.globalCompositeOperation, a = Math.floor((y0 || 0) * fx.H), b = Math.ceil((y1 == null ? 1 : y1) * fx.H); if (target === 'add') ctx.globalCompositeOperation = 'lighter';
-      ctx.drawImage(cv, 0, sy + a, fx.W, b - a, x, y + h * a / fx.H, w, h * (b - a) / fx.H); ctx.globalCompositeOperation = op; return true;
+      ctx.drawImage(pic, 0, sy + a, fx.W, b - a, x, y + h * a / fx.H, w, h * (b - a) / fx.H); ctx.globalCompositeOperation = op; return true;
     };
     /* ---------- baked pictures: layers drawn once at any size and handed over as an ordinary canvas (null when the kit is off) ---------- */
     fx.bake = function (layers, w, h, env, o) {
@@ -436,7 +438,7 @@
     };
     /* gives back the memory of a baked or lit picture */
     fx.free = function (c) { if (c && c.getContext) c.width = c.height = 0; };
-    fx.dispose = function () { if (!gl) return; var k; for (k in progs) gl.deleteProgram(progs[k].p); for (k in parts) freePart(parts[k]); [texNoise, texVol, texWave, texPic, fboTex].forEach(function (t) { if (t) gl.deleteTexture(t); }); if (fbo) gl.deleteFramebuffer(fbo.f); [litProg, pUp, pDraw].forEach(function (p) { if (p) gl.deleteProgram(p.p); }); gl.deleteBuffer(quad); progs = {}; parts = {}; spec = null; fx.ok = false; fx.level = 0; cv.width = cv.height = 1; var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); gl = null; };
+    fx.dispose = function () { if (!gl) return; var k; for (k in progs) gl.deleteProgram(progs[k].p); for (k in parts) freePart(parts[k]); [texNoise, texVol, texWave, texPic, fboTex].forEach(function (t) { if (t) gl.deleteTexture(t); }); if (fbo) gl.deleteFramebuffer(fbo.f); [litProg, pUp, pDraw].forEach(function (p) { if (p) gl.deleteProgram(p.p); }); gl.deleteBuffer(quad); progs = {}; parts = {}; spec = null; fx.ok = false; fx.level = 0; cv.width = cv.height = 1; pic.width = pic.height = 1; var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); gl = null; };
 
     init();
     if (fx.ok) { var st = null; if (opts.store) try { st = localStorage.getItem(opts.store); } catch (e) {} fx.level = -1; setLevel(forced ? (forced === 'low' ? 0 : forced === 'medium' ? 1 : 2) : st === '0' ? 1 : st === '2' ? 2 : 1); }

@@ -875,6 +875,8 @@ function menuArt(){const k=W+'x'+H+'x'+DPR;if(MS.k===k)return!!MS.sky;MS.k=k;[MS
   const land=[{type:'mountains',base:.31,amp:.25,freq:1.3,seed:2,sharp:.7,rough:.8,snowl:.5,rock:'#1e2a5c',snow:'#8ea8e6',spec:.2,haze:'#243c7c',hazea:.5,floor:.5,sun:moon,sunc:'#c4d2ff',amb:'#1a2a62',wood:0},
     {type:'mountains',base:.355,amp:.1,freq:2.6,seed:7,sharp:.3,rough:.7,snowl:.2,rock:'#1a2552',snow:'#7f98da',spec:.15,haze:'#243c7c',hazea:.3,floor:.5,sun:moon,sunc:'#c4d2ff',amb:'#1a2a62',wood:0,trees:.9,treeh:.05*q,tsnow:.8,tree:'#103428'},
     {type:'city',base:.385,h:.055*q,w:.03*q,win:.0052*q,seed:3,lit:.6,tw:.2,pitch:.75,mast:0,snowa:1,side:.2,wall:'#141838',wc1:'#ffd27a',wc2:'#ffb86a',haze:'#243c7c',hazea:.22,snow:'#aebfee'},
+    /* a lake under the town: the wave spectrum bends the mirror picture of the mountains and the lit windows, and the moon glitters on it */
+    {type:'water',hor:.388,cam:.05,scale:.9,chop:.55,dist:.2,refl:.95,shine:120,glit:1.1,deep:'#0b1640',haze:'#243c7c',hazea:.35,sun:[.76,.02],sunc:'#cfdcff',foam:0},
     {type:'mountains',base:.47,amp:.09,freq:1.1,seed:11,sharp:0,rough:.3,snowl:-1,rock:'#c8d6ee',snow:'#c8d6ee',spec:.4,haze:'#243c7c',hazea:0,floor:1,sun:moon,sunc:'#dfe8ff',amb:'#5a6eb4',wood:0,trees:.5,treeh:.12*q,tsnow:1,tree:'#17543a'}];
   MS.land[0]=FX.bake(land,w,hl,{t:0});MS.land[1]=FX.bake(land,w,hl,{t:40});
   if(!MS.house)MS.house=litSprite(140,130,2,c=>{c.fillStyle='#2b2140';c.fillRect(20,70,100,60);c.beginPath();c.moveTo(10,70);c.lineTo(70,25);c.lineTo(130,70);c.fill();c.fillStyle='#7a3a2c';c.fillRect(92,34,14,26);
@@ -884,7 +886,7 @@ function drawHouse(c,h,t){
   const x0=h.x-h.w/2,y0=h.y-h.h/2;
   if(h.light)glow(c,GLOW,h.x,h.y,h.w*1.05);
   if(h.done)glow(c,GLOW,h.x,h.y,h.w*.75);
-  const lit=fxLive&&(h.sp||(HSP.push(h.sp=houseSprite(h)),h.sp));
+  const lit=fxLive&&h.sp;
   if(lit){if(h.light){c.fillStyle='#ffd27a';c.fillRect(x0-3,y0+h.h*.55,h.w+6,h.h*.2);}c.drawImage(h.sp,x0-20,y0-20,h.w+40,h.h+40);}
   else{c.fillStyle='rgba(3,6,18,.45)';c.fillRect(x0+12,y0+14,h.w,h.h);
   if(h.light){c.fillStyle='#ffd27a';c.fillRect(x0-3,y0+h.h*.55,h.w+6,h.h*.2);}
@@ -915,7 +917,8 @@ function drawNight(){
   const n=N,c=cx,t=T;
   n.zoom=clamp(Math.min(W/640,H/1100),.5,1.6);const z=n.zoom;
   c.fillStyle='#0a1230';c.fillRect(0,0,W,H);
-  fxLive=false;if(fxOn()){nightArt();fxLive=nightFxFrame(n,z);}
+  /* the kit's own pictures must be made before it draws the frame: the still art once, then a few house pictures a frame until the town is done */
+  fxLive=false;if(fxOn()){nightArt();let k=0;for(const h of n.houses)if(!h.sp&&k++<3)HSP.push(h.sp=houseSprite(h));fxLive=nightFxFrame(n,z);}
   c.save();c.translate(W/2-n.cam.x*z,H/2-n.cam.y*z);c.scale(z,z);
   const vx0=n.cam.x-W/2/z-120,vx1=n.cam.x+W/2/z+120,vy0=n.cam.y-H/2/z-120,vy1=n.cam.y+H/2/z+120;
   const vis=(x,y)=>x>vx0&&x<vx1&&y>vy0&&y<vy1;
@@ -1241,7 +1244,7 @@ function frame(now){
   if(!paused)raf=requestAnimationFrame(frame); /* paused: draw this frame, then rest until resume() */
   const raw=Math.max(0,(now-last)/1000),dt=Math.min(.05,raw);last=now;
   try{
-    quality(raw);if(FX&&!paused&&ov.hidden)FX.measure(now);
+    quality(raw);if(FX&&!paused)FX.measure(now);
     if(flashT>0){flashT-=dt;if(flashT<=0)showMsg();}
     countUps.forEach(q=>{q.t+=dt;const v=Math.round(q.to*clamp((q.t-.9)/.9,0,1));if(v!==q.v){q.v=v;q.el.textContent='+'+v;if(v%3===0)tone(900+v*6,.05,'sine',.025);}});
     if(!paused){
