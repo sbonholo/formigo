@@ -97,11 +97,10 @@ void main(){
   vec3 c = texture2D(tDiffuse, vUv).rgb;
   if (uHasVol > 0.5){
     float d = lin(texture2D(tDepth, vUv).r);
-    vec2 g = vUv * uLow - 0.5, b = floor(g), f = g - b; vec4 s = vec4(0.0); float w = 0.0;
-    for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++){
-      vec2 o = vec2(float(x), float(y)), u = (b + o + 0.5) / uLow;
-      float ld = lin(texture2D(tDepth, u).r), k = mix(1.0 - f.x, f.x, o.x) * mix(1.0 - f.y, f.y, o.y);
-      k = (k + 0.001) / (0.02 + abs(ld - d) / min(d, ld));
+    vec4 s = vec4(0.0); float w = 0.0;
+    for (int i = 0; i < 5; i++){ // five soft taps cover 4 by 4 small pixels, which hides the grain of the ray march; those behind another object count little
+      vec2 u = vUv + (i == 4 ? vec2(0.0) : vec2(float(i - i / 2 * 2) * 2.0 - 1.0, float(i / 2) * 2.0 - 1.0)) * 1.1 / uLow;
+      float ld = lin(texture2D(tDepth, u).r), k = 1.0 / (0.02 + abs(ld - d) / min(d, ld));
       s += texture2D(tVol, u) * k; w += k;
     }
     s /= w; c = c * s.a + s.rgb;
