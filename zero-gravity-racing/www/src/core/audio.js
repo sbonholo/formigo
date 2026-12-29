@@ -12,7 +12,6 @@ export class GameAudio {
     if (this.ctx) { if (this.ctx.state === 'suspended' && !this.paused) this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
-    this.silentSwitch();
     try { this.ctx = new AC(); } catch (e) { this.ctx = null; return; }
     const c = this.ctx;
     this.master = c.createGain(); this.master.gain.value = 0.9;
@@ -50,14 +49,8 @@ export class GameAudio {
     this.apply();
   }
 
-  // iPhone: sound plays with the ring/silent switch on too. With sound and music off, the player's own music is left alone.
-  silentSwitch() {
-    try { if (navigator.audioSession) navigator.audioSession.type = this.sound || this.music ? 'playback' : 'auto'; } catch (e) { /* older iPhones: the switch still mutes the game */ }
-  }
-
   apply() {
     if (!this.ctx) return;
-    this.silentSwitch();
     this.sfxBus.gain.value = this.sound ? 1 : 0;
     this.musicBus.gain.value = this.music ? 0.2 : 0;
   }
