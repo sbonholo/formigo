@@ -326,16 +326,18 @@
     function quadDraw() { gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.disableVertexAttribArray(1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     function needs(list, t, env) { for (var i = 0; i < list.length; i++) { var ty = L[list[i].type]; if (!ty) throw new Error('GFX2D: no layer ' + list[i].type); if (ty.vol) volTex(); if (ty.wave) waveTex(t, env.waves); } }
     /* draws a list of layers into the rectangle x, y, w, h of the canvas (or of the frame buffer that is bound) */
-    function drawLayers(list, mode, t, x, y, w, h, env, qual) {
+    /* band: [y0, y1] (0..1 from the top) draws only that part of the picture (scene.clip), for a backdrop that shows only in part of the screen */
+    function drawLayers(list, mode, t, x, y, w, h, env, qual, band) {
       if (list.length > 8) list = list.slice(0, 8); needs(list, t, env);
       var cut = -1, i; for (i = 0; i < list.length; i++) if (L[list[i].type].prev) { cut = i; break; }
-      gl.disable(gl.BLEND);
+      gl.disable(gl.BLEND); var sc = band ? [Math.max(0, Math.floor((1 - band[1]) * h)), Math.min(h, Math.ceil((band[1] - band[0]) * h) + 1)] : null;
       if (cut > 0) { /* water: first what lies above it, into a picture of its own; then that picture with the water mirroring it */
         if (!fbo || fbo.w !== w || fbo.h !== h) { if (fboTex) gl.deleteTexture(fboTex); if (fbo) gl.deleteFramebuffer(fbo.f); fboTex = tex2D(w, h, null, gl.CLAMP_TO_EDGE, false); fbo = { f: gl.createFramebuffer(), w: w, h: h }; gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0); }
         var A = list.slice(0, cut), B = list.slice(cut), pa = layersProg(A, mode, false);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.f); gl.viewport(0, 0, w, h); common(pa, t, w, h, env, qual); pack(A); gl.uniform4fv(pa.u('uL'), uL.subarray(0, A.length * 48)); quadDraw(); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        var pb = layersProg(B, mode, true); gl.viewport(x, y, w, h); common(pb, t, w, h, env, qual); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, fboTex); gl.uniform1i(pb.u('uPrev'), 4); pack(B); gl.uniform4fv(pb.u('uL'), uL.subarray(0, B.length * 48)); quadDraw();
-      } else { var pr = layersProg(list, mode, false); gl.viewport(x, y, w, h); common(pr, t, w, h, env, qual); pack(list); gl.uniform4fv(pr.u('uL'), uL.subarray(0, list.length * 48)); quadDraw(); }
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.f); gl.viewport(0, 0, w, h); common(pa, t, w, h, env, qual); pack(A); gl.uniform4fv(pa.u('uL'), uL.subarray(0, A.length * 48)); if (sc) { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, sc[0], w, sc[1]); } quadDraw(); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        var pb = layersProg(B, mode, true); gl.viewport(x, y, w, h); common(pb, t, w, h, env, qual); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, fboTex); gl.uniform1i(pb.u('uPrev'), 4); pack(B); gl.uniform4fv(pb.u('uL'), uL.subarray(0, B.length * 48)); if (sc) { gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y + sc[0], w, sc[1]); } quadDraw();
+      } else { var pr = layersProg(list, mode, false); gl.viewport(x, y, w, h); common(pr, t, w, h, env, qual); pack(list); gl.uniform4fv(pr.u('uL'), uL.subarray(0, list.length * 48)); if (sc) { gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y + sc[0], w, sc[1]); } quadDraw(); }
+      if (sc) gl.disable(gl.SCISSOR_TEST);
     }
     /* particles: their places and speeds live in two buffers on the graphics chip; each step one is worked out from the other (transform feedback) */
     function partSys(id, K) {
@@ -389,7 +391,7 @@
     fx.stats = function () { return { ok: fx.ok, level: fx.level, cap: fx.cap, w: fx.W, h: fx.H, ms: +M.ms.toFixed(2), display: +M.ri.toFixed(1), downs: M.downs, ups: M.ups, reason: fx.reason, programs: Object.keys(progs).length }; };
 
     /* ---------- live layers ----------
-       scene: { bg: [layers] (solid), back and over: [layers] (see-through, for behind and in front of the game's own things), add: [layers] (light), particles: [{ target: 'over', kind: 'snow', ... }], pic: a picture of the backdrop for rays (picKey: change it when the picture changes) }
+       scene: { clip: { bg: [y0, y1] } (optional: draw only that band of a picture, 0..1 from the top; paint the same band with draw), bg: [layers] (solid), back and over: [layers] (see-through, for behind and in front of the game's own things), add: [layers] (light), particles: [{ target: 'over', kind: 'snow', ... }], pic: a picture of the backdrop for rays (picKey: change it when the picture changes) }
        env: { t: seconds, cam: [x, y], wind: [x, y], emit: [[x, y, strength, size]] (steam), puffs: [[x, y, strength, radius]], occ: [[x, y, rx, ry]], flares: [[x, y, strength, size, colour]] }
        Returns true when the pictures were drawn again (false: not due yet, or the kit is off; the last pictures stay). */
     fx.update = function (now, scene, env) {
@@ -402,7 +404,7 @@
         if (scene.pic !== undefined) setPic(scene.pic, scene.picKey);
         gl.clearColor(0, 0, 0, 0); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT); for (k in parts) parts[k].seen = 0;
         for (i = 0; i < rows.length; i++) { var y = i * (fx.H + 2), list = scene[rows[i]] || [], mode = rows[i] === 'bg' ? 1 : rows[i] === 'add' ? 2 : 0;
-          stage = rows[i]; if (list.length) drawLayers(list, mode, t, 0, y, fx.W, fx.H, env, qual); else if (mode === 2) { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y, fx.W, fx.H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0, 0, 0, 0); gl.disable(gl.SCISSOR_TEST); }
+          stage = rows[i]; if (list.length) drawLayers(list, mode, t, 0, y, fx.W, fx.H, env, qual, scene.clip && scene.clip[rows[i]]); else if (mode === 2) { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y, fx.W, fx.H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0, 0, 0, 0); gl.disable(gl.SCISSOR_TEST); }
           (scene.particles || []).forEach(function (P, j) { if ((P.target || 'over') === rows[i] && !rm) { stage = rows[i] + ' particles ' + j; drawParts(P, 'p' + j, t, dt, 0, y, fx.W, fx.H, env, mode, qual); parts['p' + j].seen = 1; } }); }
         for (k in parts) if (!parts[k].seen && !rm) { freePart(parts[k]); delete parts[k]; }
         if (fresh || forced) { var e = gl.getError(); if (e && e !== gl.CONTEXT_LOST_WEBGL) throw new Error('GL error ' + e + ' after ' + stage); }

@@ -83,6 +83,7 @@ Places are x and y from 0 to 1 of the screen (y down); sizes are in screen heigh
 ## Cost and memory
 
 - Each live picture is one more `drawImage` stretched over the game's canvas, so use as few targets as the look needs, and paint only the band you use (`y0`, `y1`).
+- A picture that shows only in part of the screen (a sky above a ground line) can also be worked out only there: `scene.clip = { bg: [y0, y1] }` (0 to 1 from the top; Formigo). Paint the same band with `draw`.
 - Up to 8 layers a target; a `water` layer needs one more pass.
 - Programs are compiled when a new combination of layer types is first drawn (about ten are kept). Change parameters freely; change the list of layer types rarely (per world, not per frame).
 - Created on first use only: the 3D noise (32 KB), the wave spectrum, particle buffers (32 bytes a particle). `FX.dispose()` frees everything.
