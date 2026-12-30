@@ -9,4 +9,5 @@ One web page (`www/index.html`, Three.js built in, no network), packaged for iOS
 - Privacy: `legal/privacy.html`, published at https://sbonholo.github.io/formigo/catch-the-charm/privacy.html by `web.yml`, linked from the Charm book and both listings.
 - Support link: the shared Arborium App page.
 - Android Back: `MainActivity` asks `window.charmBack()`, which closes the open card or pauses the game.
+- Sharing: `www/share-kit.js` (copy of `scripts/share-test/share-kit.js`), behind a grown-up sum. Buttons on the first screen and on the card of a cleared level. Test: `catch-the-charm/share.test.mjs` with the `Tutorial test` workflow.
 - Saves in `localStorage` (`catch-the-charm-v1`). The app carries no personal names.
