@@ -1,0 +1,16 @@
+/* Store version only: phones held sideways, the privacy link, the tutorial's place on the screen. */
+.foot a{color:inherit;display:inline-block;padding:12px 0;text-decoration:underline;text-underline-offset:3px}
+.foot{bottom:max(4px,env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}
+@media(max-height:480px){
+ .scr{gap:10px}
+ #title{justify-content:flex-start}#title h1{font-size:min(72px,19vh)}#title h1 small{font-size:17px}
+ #title .menu{display:grid;grid-template-columns:auto auto;gap:4px 26px;margin-top:4px}
+ #title .foot{left:auto;right:max(18px,env(safe-area-inset-right,0px),var(--safe-area-inset-right,0px))}
+ #pause .menu{display:grid;grid-template-columns:auto auto;gap:4px 20px}
+ #card .menu,#set .menu{flex-direction:row}
+ .set{grid-template-columns:auto minmax(110px,1fr) auto auto;max-width:none;gap:2px 14px}.set label{font-size:17px}.set .seg{flex-wrap:nowrap}.set .seg button{min-width:44px;padding:4px 9px;font-size:16px}
+ #set{justify-content:flex-start}#set h2{font-size:30px}
+}
+/* while the tutorial bubble is up, the thing to do moves down to make room */
+body.tut #obj{top:calc(max(14px,env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)) + 74px)}
+body.tut #cap{visibility:hidden}
