@@ -126,6 +126,13 @@ if (mode === 'pull') {
 }
 if (mode !== 'submit' || !wantVersion) { console.log('submit needs a version string'); process.exit(2); }
 
+// 0. Apple's Content Rights answer, only when the owner gave one for this app (CONTENT_RIGHTS). Apple refuses a first submission without it.
+if (env.CONTENT_RIGHTS) {
+  const r = await call('PATCH', `/apps/${app.id}`, { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: env.CONTENT_RIGHTS } });
+  console.log(`content rights -> ${r.j.data?.attributes?.contentRightsDeclaration ?? '-'}: HTTP ${r.status} ${r.err}`);
+  if (!r.ok) fail('could not record the content rights answer; nothing sent');
+}
+
 // 1. The version to send.
 const live = versions.data.find((x) => ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(x.attributes.appStoreState));
 if (live) {

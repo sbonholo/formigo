@@ -25,6 +25,11 @@ on:
       notes_dir:
         description: "submit only: folder with <locale>/release_notes.txt for What's New, e.g. santas-big-night/fastlane/metadata"
         default: ""
+      content_rights:
+        description: "submit only: record the owner's own answer to Apple's Content Rights question first (the owner must have given it)"
+        type: choice
+        options: ["", USES_THIRD_PARTY_CONTENT, DOES_NOT_USE_THIRD_PARTY_CONTENT]
+        default: ""
 concurrency:
   group: asc-review-${{ inputs.bundle_id }}
   cancel-in-progress: false
@@ -38,6 +43,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          CONTENT_RIGHTS: ${{ inputs.content_rights }}
           BUNDLE: ${{ inputs.bundle_id }}
           MODE: ${{ inputs.mode }}
           VERSION: ${{ inputs.version }}
