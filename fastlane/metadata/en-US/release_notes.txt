@@ -1,1 +1,1 @@
-Safer for younger queens: sharing the game or a visit link now asks a grown-up first.
+"Exit to my colonies" is now near the top of the menu, so leaving a colony is easy. The game also runs lighter, and a glitch when opening another colony is fixed.
