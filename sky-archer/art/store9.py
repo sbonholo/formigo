@@ -37,8 +37,8 @@ def title(d, x, y, t, f, anchor='mm', sw=3):
 def feature(W=1024, H=500):
     k = 2; W *= k; H *= k; im = vign(cover(A + 'sky_storm.webp', W, H, .5, .75), .5); im = glow(im, (W * .205, H * .5), H * .36, (255, 140, 60), .6)
     b = BOW.rotate(22, Image.BICUBIC, expand=True); b = b.crop(b.getbbox()); q = H * .8 / b.height; b = b.resize((round(b.width * q), round(b.height * q)), Image.LANCZOS); shadow(im, b, (round(W * .205 - b.width / 2), (H - b.height) // 2), 18, 14)
-    d = ImageDraw.Draw(im); title(d, W * .7, H * .43, 'SKY ARCHER', font('cinzel', int(H * .15), 900)); title(d, W * .7, H * .62, 'MASTER THE BOW. READ THE WIND.', font('cinzel', int(H * .054), 700), sw=1); return im.resize((W // k, H // k), Image.LANCZOS)
-SHOTS = [('volcano', 'FACE THE DRAGON'), ('l30', 'OUTSHOOT THE WARLORD'), ('ice', 'BRING DOWN THE FROST GIANT'), ('wall', 'STORM THE WALL'), ('dusk', 'READ THE WIND, MAKE THE SHOT'), ('shop', 'MASTER 12 BOWS')]
+    d = ImageDraw.Draw(im); title(d, W * .7, H * .43, 'SKY ARCHER', font('cinzel', int(H * .15), 900)); title(d, W * .7, H * .62, 'BOW BATTLES IN THE SKY', font('cinzel', int(H * .054), 700), sw=1); return im.resize((W // k, H // k), Image.LANCZOS)
+SHOTS = [('volcano', 'FIGHT THE DRAGON'), ('l30', 'BEAT THE BIG BOSS'), ('ice', 'BEAT THE FROST GIANT'), ('wall', 'ATTACK THE WALL'), ('dusk', 'WATCH THE WIND, THEN SHOOT'), ('shop', 'COLLECT 12 BOWS')]
 def shot(n, t, W=1920, H=1080):
     r = Image.open(f'{raw}/{n}-after.jpg').convert('RGB'); im = ImageEnhance.Brightness(r.resize((W, H)).filter(ImageFilter.GaussianBlur(60))).enhance(.28); top = 150; h = H - top - 40; w = round(h * r.width / r.height); x = (W - w) // 2; d = ImageDraw.Draw(im)
     d.rectangle((x - 3, top - 3, x + w + 2, top + h + 2), fill=(176, 134, 78)); im.paste(r.resize((w, h), Image.LANCZOS), (x, top)); title(d, W / 2, top / 2 + 2, t, font('cinzel', 74, 800), sw=1); return im
