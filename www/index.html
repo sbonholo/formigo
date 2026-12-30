@@ -973,10 +973,10 @@ function fxFrame(t,L,sky){fxLive=fxSky=false;if(!fxOn()||REC||!VH)return;const k
   for(const[m,base,amp,per,rock,tree,ha]of[[FXL.m1,106,100,560,[70,112,132],[40,92,88],.4],[FXL.m2,106,30,240,[62,116,92],[30,88,58],.2]]){m.base=Y(base);m.amp=amp*k;m.freq=1/(per*k);m.rock=c01(rock);m.tree=c01(tree);m.haze=hz;m.hazea=ha+.2*rain;m.sun=sunV;m.sunc=sc;m.amb=amb;m.snowl=snow+(m===FXL.m2?.25:0);m.snow=c01([236,242,250])}
   const q=FXL.wa;q.hor=Y(106);q.cam=.05*cam.z;q.deep=c01(mix3(mix3([38,104,112],[120,84,96],w*.6),[8,20,44],nt));q.haze=hz;q.sun=sun;q.sunc=c01(lightC,dim);q.squash=1.1;
   const r=FXL.ry,on=sy<118&&sun[1]>-.05?1:0;r.pos=sun;r.str=on*(day?.3*(.4+.6*d)+.25*w:.07*nt)*(1-.85*rain);r.col=c01(lightC);
-  if(on&&sun[0]>-.1&&sun[0]<1.1)FXE.flares.push([sun[0],sun[1],(day?.55+.3*w:.4*nt)*(1-rain),.34*cam.z,rgb3(lightC)])}
+  if(on&&sun[0]>-.1&&sun[0]<1.1)FXE.flares.push([sun[0],sun[1],(day?.55+.3*w:.4*nt)*(1-rain),.34*cam.z,'#'+lightC.map(v=>(256+clamp(v|0,0,255)).toString(16).slice(1)).join('')])}
  const mist=clamp(Math.max(w*(ph<.5?1:.5),rain*.6,win*.55,nt*.3),0,1),f=FXL.fog;if(sky&&mist>.03){f.y=Y(GY-36);f.h=24*k;f.soft=30*k;f.scale=1.5/(k*620);f.alpha=mist*.45;f.lit=c01(mix3(mix3([244,248,240],[255,214,170],w),[120,140,190],nt));f.shade=c01(mix3([150,176,170],[40,54,96],nt));f.glowc=c01(lightC,.6);f.light=sun}else{f.y=-9;f.h=0;f.soft=.0001;f.alpha=0}
  if(S&&cam.y+viewH()>GY+20){let n=0;for(const o of S.nodes){if(n>5)break;if(!o.done||o.gone||o.rx<=20||!inView(o.x,o.y))continue;const yy=Y(o.y+o.ry*.55),xx=X(o.x);if(xx<-.1||xx>1.1||yy<0||yy>1.2)continue;FXE.emit.push([xx,yy,.5,o.ry*2.3*k]);if(FXE.flares.length<5&&cam.z>.45)FXE.flares.push([xx,Y(o.y+o.ry*.3),.1,.14*cam.z,'#ffc880']);n++}}
- FXL.st.alpha=.12;FXL.du.alpha=.5-.25*nt;FXL.du.col=nt>.5?'#cfe0ff':'#fff0c4';
+ FXL.st.alpha=.2;FXL.du.alpha=.5-.25*nt;FXL.du.col=nt>.5?'#cfe0ff':'#fff0c4';
  FX.resize(cv.width,cv.height);FX.update(performance.now(),FXS[sky?1:0],FXE);fxLive=FX.ok&&FX.level>0;fxSky=fxLive&&sky}
 /* A human town on the far shore of the lake, tiny from down here: baked once by day and once by night (lit windows), with soft ends. */
 let TOWN=null;const TOWN_W=300,TOWN_H=32,TOWN_Y=107;
