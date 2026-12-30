@@ -20,6 +20,8 @@ swap('That is Dale, from the night shift. That was Dale.', 'That is Earl, from t
 // phone: no page zoom, notch room on every Android version, the store buttons
 swap('width=device-width,initial-scale=1,viewport-fit=cover', 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover');
 s = s.replace(/env\((safe-area-inset-\w+),0px\)/g, 'max(env($1,0px),var(--$1,0px))');
+// phones that also see a mouse or a pen still get the thumb controls
+s = s.replace(/\(pointer:coarse\)/g, '(any-pointer:coarse)');
 swap('<button id="mSet">Settings</button></div>', '<button id="mSet">Settings</button><button id="mShare">Share</button></div>');
 swap('<button id="cardGo">Start</button></div>', '<button id="cardGo">Start</button><button id="cardShare" hidden>Share</button></div>');
 swap('<button class="sub" id="setBack">Back</button>', '<button class="sub" id="setTut">How to play (starts chapter 1 again)</button><button class="sub" id="setBack">Back</button>');
