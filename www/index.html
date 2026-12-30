@@ -953,10 +953,10 @@ function drawFx(c){for(const e of DEC.fx){const k=e.t/e.life;c.save();c.globalAl
    Everything here is extra: with the kit off, on its low level or with "Fewer effects" on, the game draws exactly what it drew before. ===== */
 const FX=window.GFX2D?GFX2D.create():null,FXE={t:0,cam:[0,0],wind:[.04,0],emit:[],flares:[]};
 const fxOn=()=>!!(FX&&FX.ok&&FX.level>0&&!lessFx());let fxLive=false,fxSky=false,fxClip=1,SOILFX=0,soilT=0;
-const FXL={sky:{type:'sky',glow:.55},cl:{type:'clouds',y0:.55,y1:1.5,scale:.34,steps:14,far:12,speed:.012,par:.35,fov:1.1,hazek:.045,sunk:.4},
+const FXL={sky:{type:'sky',glow:.55},cl:{type:'clouds',y0:.55,y1:1.5,scale:.34,steps:9,far:12,speed:.012,par:.35,fov:1.1,hazek:.045,sunk:.4},
  m1:{type:'mountains',seed:3,sharp:.75,rough:.9,par:.1,snowl:2,trees:0,wood:.35,spec:.2,floor:.6},m2:{type:'mountains',seed:8,sharp:.45,rough:.5,par:.2,snowl:2,trees:0,wood:.45,spec:.1,floor:.5},
  wa:{type:'water',scale:.7,chop:.45,dist:.14,refl:.95,shine:300,glit:.5,par:.2,speed:.015,foam:0,hazea:.3},ry:{type:'rays',steps:6,len:.6,fall:1.5,cloud:.85,cscale:6,thr:.5,drift:.02,hole:.02},
- fog:{type:'fog',steps:6,dens:4,depth:.5,thr:.48,sy:2.2,par:1,wind:.02,glow:.3,shadow:2,flow:[.006,0]},st:{type:'steam',len:1,w0:.42,spread:.25,rise:.1,scale:2.4,dens:1.6,wob:.25,wind:0,lside:.3,lit:'#ffc98a',shade:'#b0703a'},
+ fog:{type:'fog',steps:4,dens:4,depth:.5,thr:.48,sy:2.2,par:1,wind:.02,glow:.3,shadow:2,flow:[.006,0]},st:{type:'steam',len:1,w0:.42,spread:.25,rise:.1,scale:2.4,dens:1.6,wob:.25,wind:0,lside:.3,lit:'#ffc98a',shade:'#b0703a'},
  fl:{type:'flare',len:1.1,thin:.02,streak:.4,core:.1,ghost:.05,blue:.2},du:{kind:'dust',target:'back',n:110,size:.006,alpha:.5,par:1,life:8,curl:.03,fall:-.003}};
 /* FXL.st (warm air rising in the chambers) is left out of the pictures: strong enough to see, it washed out the ants in the rooms; add it to both back lists to try again */
 const FXS=[{back:[FXL.fog,FXL.fl],particles:[FXL.du]},{clip:{bg:[0,1]},bg:[FXL.sky,FXL.cl,FXL.m1,FXL.m2,FXL.wa,FXL.ry],back:[FXL.fog,FXL.fl],particles:[FXL.du]}];
