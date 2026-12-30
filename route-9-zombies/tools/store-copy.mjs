@@ -29,7 +29,7 @@ swap('</style>', '</style>\n<link rel="stylesheet" href="store.css">');
 // For players of 14 and up: no fresh blood. Wounds become dry and earth coloured, hits raise dust, the ground keeps no red.
 // --gore leaves the original look (expect ratings for adults).
 if (look !== '--gore') {
-  swap('float heroBand=0.;${t?"":', 'float heroBand=0.;${t?"{float dry=max(smoothstep(4.5,8.,diffuseColor.r/(max(diffuseColor.g,diffuseColor.b)+.0012)),step(2.5,vM));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.0095,.0075)*(.85+.3*sin(vRP.x*140.)*sin(vRP.y*110.+vRP.z*60.))*(vM>2.5?.6:1.)*clamp(diffuseColor.r*38.,.25,1.25),dry);}":');
+  swap('float heroBand=0.;${t?"":', 'float heroBand=0.;${t?"{float dry=max(smoothstep(4.5,8.,diffuseColor.r/(max(diffuseColor.g,diffuseColor.b)+.0012)),step(2.5,vM));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.0062,.0050,.0040)*(.85+.3*sin(vRP.x*140.)*sin(vRP.y*110.+vRP.z*60.))*(vM>2.5?.6:1.)*clamp(diffuseColor.r*38.,.25,1.25),dry);}":');
   swap('vM<2.5?.5:vM<3.5?.16:.3;', 'vM<2.5?.5:vM<3.5?${t?".66":".16"}:.3;');
   swap('assist:1,blood:1,flash:1', 'assist:1,blood:0,flash:1');
   swap('set:{...r5,...n.set||{}}', 'set:{...r5,...n.set||{},blood:0}');
