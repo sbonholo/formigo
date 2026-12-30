@@ -1317,7 +1317,7 @@ function renderRec(){const R0=save.records,b=save.best,st=(a,m)=>Math.max(0,Math
  $('recL').innerHTML=rows.map(([n,v])=>'<div class="row"><div><b>'+n+'</b></div><span class="bd">'+v+'</span></div>').join('')}
 /* ---------- sharing: the phone's own share sheet, with a picture of the hero and the win ---------- */
 let WON=null; /* the last win: words for the share and the picture */
-ShareKit.init({title:'Sky Archer: Bow Battle',url:'https://sbonholo.github.io/ArboriumApp/get/sky-archer/',lang:'en',toast:m=>note(m),family:FONT,accent:'#ffcf4a',accentInk:'#3d2203',pillBg:'rgba(20,29,82,.96)',pillInk:'#fff8e8'});
+ShareKit.init({gate:true,title:'Sky Archer: Bow Battle',url:'https://sbonholo.github.io/ArboriumApp/get/sky-archer/',lang:'en',toast:m=>note(m),family:FONT,accent:'#ffcf4a',accentInk:'#3d2203',pillBg:'rgba(20,29,82,.96)',pillInk:'#fff8e8'});
 for(const id of ['shareB','winShareB','msgShareB'])$(id).insertAdjacentHTML('afterbegin',ShareKit.ICON);
 function winInfo(){const n=Math.max(1,Math.round(fightT)),secs=n+(n===1?' second':' seconds');
  if(curMode==='coop')return{title:'Team win!',big:'Co-op level '+(save.coop-1),line:'Won together in '+secs,text:'We won Co-op level '+(save.coop-1)+' together in Sky Archer. Try it with a friend!'};
