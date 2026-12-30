@@ -43,7 +43,8 @@
   }
 
   /* ---- the first chapter teaches itself in three steps ---- */
-  var replay = false, asked = false, fresh = false;
+  var replay = false, asked = false, fresh = isFresh();
+  function isFresh() { var s = game() && game().save, c = s && s.cur; return !!s && !s.open && !s.done && (!c || c.ch === 0 && c.step < 2); }
   if (K) K.init({ key: 'route-9-zombies.tutorial', lang: 'en', theme: { font: FONT, bg: 'rgba(8,9,11,.94)', ink: INK, accent: HOT, on: '#fff', line: '1px solid rgba(233,228,214,.3)', radius: '4px' } });
   else $('setTut').hidden = true;
   function steps() {
@@ -63,7 +64,7 @@
   }
   setInterval(function () { /* the game starts by itself; this only watches for the first chapter to open */
     var d = game(); if (!d) return;
-    if (d.mode === 'title') { asked = false; var c = d.save.cur; fresh = !d.save.open && !d.save.done && (!c || c.ch === 0 && c.step < 2); if (!fresh && K) K.isNew(true); }
+    if (d.mode === 'title') { asked = false; fresh = isFresh(); if (!fresh && K) K.isNew(true); }
     if (d.mode === 'play' && !asked) { if (d.G.ch === 0 && d.G.step < 2) teach(); else asked = true; }
   }, 250);
   $('setTut').addEventListener('click', function () { replay = true; $('pQuit').click(); setTimeout(function () { asked = false; $('mNew').click(); }, 400); });
