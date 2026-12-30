@@ -974,9 +974,9 @@ function fxFrame(t,L,sky){fxLive=fxSky=false;if(!fxOn()||REC||!VH)return;const k
   const q=FXL.wa;q.hor=Y(106);q.cam=.05*cam.z;q.deep=c01(mix3(mix3([38,104,112],[120,84,96],w*.6),[8,20,44],nt));q.haze=hz;q.sun=sun;q.sunc=c01(lightC,dim);q.squash=1.1;
   const r=FXL.ry,on=sy<118&&sun[1]>-.05?1:0;r.pos=sun;r.str=on*(day?.3*(.4+.6*d)+.25*w:.07*nt)*(1-.85*rain);r.col=c01(lightC);
   if(on&&sun[0]>-.1&&sun[0]<1.1)FXE.flares.push([sun[0],sun[1],(day?.55+.3*w:.4*nt)*(1-rain),.34*cam.z,'#'+lightC.map(v=>(256+clamp(v|0,0,255)).toString(16).slice(1)).join('')])}
- const mist=clamp(Math.max(w*(ph<.5?1:.5),rain*.6,win*.55,nt*.3),0,1),f=FXL.fog;if(sky&&mist>.03){f.y=Y(GY-36);f.h=24*k;f.soft=30*k;f.scale=1.5/(k*620);f.alpha=mist*.45;f.lit=c01(mix3(mix3([244,248,240],[255,214,170],w),[120,140,190],nt));f.shade=c01(mix3([150,176,170],[40,54,96],nt));f.glowc=c01(lightC,.6);f.light=sun}else{f.y=-9;f.h=0;f.soft=.0001;f.alpha=0}
+ const mist=clamp(Math.max(w*(ph<.5?1:.5),rain*.6,win*.55,nt*.3),0,1),f=FXL.fog;if(sky&&mist>.03){f.y=Y(GY-40);f.h=14*k;f.soft=38*k;f.scale=1.5/(k*620);f.alpha=mist*.45;f.lit=c01(mix3(mix3([244,248,240],[255,214,170],w),[120,140,190],nt));f.shade=c01(mix3([150,176,170],[40,54,96],nt));f.glowc=c01(lightC,.6);f.light=sun}else{f.y=-9;f.h=0;f.soft=.0001;f.alpha=0}
  if(S&&cam.y+viewH()>GY+20){let n=0;for(const o of S.nodes){if(n>5)break;if(!o.done||o.gone||o.rx<=20||!inView(o.x,o.y))continue;const yy=Y(o.y+o.ry*.55),xx=X(o.x);if(xx<-.1||xx>1.1||yy<0||yy>1.2)continue;FXE.emit.push([xx,yy,.5,o.ry*2.3*k]);if(FXE.flares.length<5&&cam.z>.45)FXE.flares.push([xx,Y(o.y+o.ry*.3),.1,.14*cam.z,'#ffc880']);n++}}
- FXL.st.alpha=.2;FXL.du.alpha=.5-.25*nt;FXL.du.col=nt>.5?'#cfe0ff':'#fff0c4';
+ FXL.st.alpha=.08;FXL.du.alpha=.5-.25*nt;FXL.du.col=nt>.5?'#cfe0ff':'#fff0c4';
  FX.resize(cv.width,cv.height);FX.update(performance.now(),FXS[sky?1:0],FXE);fxLive=FX.ok&&FX.level>0;fxSky=fxLive&&sky}
 /* A human town on the far shore of the lake, tiny from down here: baked once by day and once by night (lit windows), with soft ends. */
 let TOWN=null;const TOWN_W=300,TOWN_H=32,TOWN_Y=107;
@@ -991,7 +991,7 @@ function soilFx(c,x0,w,seed){SOILFX=fxOn()?1:0;if(!SOILFX)return;const r=mulberr
  for(let i=0;i<900*n;i++){const x=x0+r()*w,y=GY+10+r()*(H-GY-20),q=5+r()*16,g=c.createRadialGradient(x,y,0,x,y,q),l=r()<.5;g.addColorStop(0,l?'rgba(255,214,160,.13)':'rgba(24,12,6,.15)');g.addColorStop(1,l?'rgba(255,214,160,0)':'rgba(24,12,6,0)');c.fillStyle=g;c.fillRect(x-q,y-q,q*2,q*2)}
  const cvs=c.canvas,cw=cvs.width,ch=cvs.height,SH=1024,OV=10,tmp=document.createElement('canvas');c.save();c.setTransform(1,0,0,1,0,0);
  for(let y=0;y<ch;y+=SH){const y0=Math.max(0,y-OV),hh=Math.min(ch,y+SH+OV)-y0,bh=Math.min(SH,ch-y);tmp.width=cw;tmp.height=hh;tmp.getContext('2d').drawImage(cvs,0,y0,cw,hh,0,0,cw,hh);
-  const o=FX.lit(tmp,{light:[-.55,-.65,.5],sun:'#ffe9c8',sky:'#c69a72',ground:'#4a2c1a',ambient:.82,power:1.05,rough:.78,rim:0,pillow:3,round:0,bump:1.5,flat:.3});if(!o){SOILFX=0;break}c.clearRect(0,y,cw,bh);c.drawImage(o,0,y-y0,cw,bh,0,y,cw,bh);FX.free(o)}
+  const o=FX.lit(tmp,{light:[-.55,-.65,.5],sun:'#fff0dc',sky:'#a8957e',ground:'#43301f',ambient:.74,power:.92,rough:.78,rim:0,pillow:3,round:0,bump:1.5,flat:.3});if(!o){SOILFX=0;break}c.clearRect(0,y,cw,bh);c.drawImage(o,0,y-y0,cw,bh,0,y,cw,bh);FX.free(o)}
  c.restore();tmp.width=tmp.height=0;if(!SOILFX)return;
  for(let i=0;i<46*n;i++){const x=x0+r()*w,y=GY+120+r()*(H-GY-160),dp=(y-GY)/(H-GY),col=dp>.55&&r()<.5?['#c9a6ff','#8f6bd8']:r()<.4?['#ffe08a','#d9a034']:['#f4fbff','#a9c4d8'],m=3+(r()*4|0);
   for(let j=0;j<m;j++){const a=-Math.PI/2+(r()-.5)*1.7,l=2.5+r()*4.5,px=x+(r()-.5)*6,py=y+(r()-.5)*3;c.fillStyle=col[1];c.beginPath();c.moveTo(px-1.3,py);c.lineTo(px+Math.cos(a)*l,py+Math.sin(a)*l);c.lineTo(px+1.3,py);c.closePath();c.fill();c.fillStyle=col[0];c.beginPath();c.moveTo(px-1.3,py);c.lineTo(px+Math.cos(a)*l,py+Math.sin(a)*l);c.lineTo(px-.1,py);c.closePath();c.fill()}
