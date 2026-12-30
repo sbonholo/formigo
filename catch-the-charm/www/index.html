@@ -3970,7 +3970,7 @@ function spoons(g,W,n){for(var i=0;i<3;i++){var x=W/2+(i-1)*96,y=i===1?742:760;g
 function win(){
   var level=($('#lvl').textContent.match(/\d+/)||[1])[0],n=all('#spoons svg.on').length,c=all('#want i').length,s=n+' golden spoon'+(n===1?'':'s');
   return ShareKit.share({text:'I cleared level '+level+' in Catch the Charm with '+s+'! Can you find all the charms?',name:'catch-the-charm',
-    image:ShareKit.card({bg:['#2b36a0','#1c2470'],accent:'#ffc02e',ink:'#fff',muted:'#ffe3a1',family:'Chango,sans-serif',artH:900,title:'Catch the Charm',big:'Level '+level+' cleared!',line:c+' charms found. '+s+'!',draw:function(g,W){bowl(g,W);spoons(g,W,n)}})});
+    image:ShareKit.card({bg:['#2b36a0','#1c2470'],accent:'#ffc02e',ink:'#fff',muted:'#ffe3a1',family:'Chango,sans-serif',artH:900,title:'Catch the Charm',big:'Level '+level+' cleared!',line:c+' charms, '+s+'!',draw:function(g,W){bowl(g,W);spoons(g,W,n)}})});
 }
 all('.share .ic').forEach(function(e){e.outerHTML=ShareKit.ICON});
 $('#sharebtn').addEventListener('click',function(){ShareKit.share({text:'Help Tiny Tuck find the charms hiding in a giant bowl of breakfast! Play Catch the Charm with me.'})});
