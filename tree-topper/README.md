@@ -21,3 +21,7 @@ with the time and medal.
 First-play tutorial (`www/tutorial-kit.js`, copied from `scripts/tutorial-kit`): three steps on the
 first climb (run, jump on a present, hop up), with a gold arrow over the next hop. New players only;
 Pause, How to play shows it again. Test: `tutorial.test.mjs`.
+
+Advanced picture (`www/gfx-kit.js`, `www/gfx.js`): a separate, commented layer over the bundled game. One hook in `index.html`
+hands it the bundle's three.js classes and a read-only look at the game. It adapts by itself (steps 1 to 3; the game's own
+"Fast" stays below them) and falls back to the old look if a shader fails.

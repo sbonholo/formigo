@@ -6,6 +6,8 @@ import { mergeGeometries as mergeAll } from '../../vendor/addons/utils/BufferGeo
 const mergeGeometries = (list) => (list.length ? mergeAll(list) : new THREE.BufferGeometry());
 import { rockGeometry, rockMaterial } from '../world/rocks.js';
 import { rng } from '../core/util.js';
+import { polishedDeck, rtUniforms } from '../gfx/reflect.js';
+import { detailMap } from '../gfx/noise.js';
 
 const RED = [3.4, 0.2, 0.26], BLUE = [0.2, 0.8, 3.6], CYAN = [0.45, 1.9, 2.7], AMBER = [3.0, 1.45, 0.14], WHITE = [2.1, 2.4, 2.9];
 const _m = new THREE.Matrix4(), _t = new THREE.Vector3(), _P = new THREE.Vector3(), _R = new THREE.Vector3(), _N = new THREE.Vector3();
@@ -45,6 +47,18 @@ function strip(td, i0, i1, prof, vLen, relV) {
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
+  return g;
+}
+
+// Where each point of the deck is on the track: the ray-traced reflections need it (see gfx/reflect.js).
+function addTrackCoords(td, g, i0) {
+  const n = td.n, cnt = g.attributes.position.count / 2, a = new Float32Array(cnt * 8), b = new Float32Array(cnt * 8);
+  for (let j = 0; j < cnt; j++) {
+    const i = (((i0 + j) % n) + n) % n, T0 = td.T[(i - 2 + n) % n], T1 = td.T[(i + 2) % n], N = td.N[i], R = td.R[i];
+    const pitch = ((T1.x - T0.x) * N.x + (T1.y - T0.y) * N.y + (T1.z - T0.z) * N.z) / (4 * td.ds);
+    for (let k = 0; k < 2; k++) { const o = (j * 2 + k) * 4; a[o] = k ? td.hw[i] : -td.hw[i]; a[o + 1] = td.hw[i]; a[o + 2] = (i0 + j) * td.ds; a[o + 3] = td.kappa[i]; b[o] = R.x; b[o + 1] = R.y; b[o + 2] = R.z; b[o + 3] = pitch; }
+  }
+  g.setAttribute('aTrk', new THREE.BufferAttribute(a, 4)); g.setAttribute('aSide', new THREE.BufferAttribute(b, 4));
   return g;
 }
 
@@ -137,9 +151,11 @@ export function buildTrackMesh(td, opts) {
     g.fillStyle = gr; g.fillRect(w * 0.8, 0, w * 0.2, h);
   });
   const deckMat = new THREE.MeshStandardMaterial({
-    map: deckTex, bumpMap: bumpTex, bumpScale: 1.0, metalness: 0.6, roughness: 0.5,
-    emissive: 0xffffff, emissiveMap: emisTex, emissiveIntensity: 1.15, envMapIntensity: 1.5,
+    map: deckTex, bumpMap: bumpTex, bumpScale: 1.0, metalness: 0.72, roughness: 0.5,
+    emissive: 0xffffff, emissiveMap: emisTex, emissiveIntensity: 1.0, envMapIntensity: 1.35,
   });
+  polishedDeck(deckMat, detailMap('metal'));
+  rtUniforms.uArch.value.set(30 * td.ds, 60 * td.ds, Math.floor((n - 42) / 60) + 1, 0);
   const wallTex = canvasTex(64, 64, (g, w, h) => {
     g.fillStyle = '#2a3142'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#141925'; g.fillRect(0, 0, w, 3); g.fillRect(0, 30, w, 2);
@@ -166,7 +182,7 @@ export function buildTrackMesh(td, opts) {
   const br = td.feat.bridge, b0 = br ? idxOf(br.s0) : n + 2, b1 = br ? idxOf(br.s1) : n + 1;
   const hw = td.hw;
   const deckLen = td.L / Math.round(td.L / 32);
-  add(strip(td, b1, b0 + n, (i, o) => { o[0] = -hw[i]; o[1] = 0; o[2] = hw[i]; o[3] = 0; }, deckLen), deckMat);
+  add(addTrackCoords(td, strip(td, b1, b0 + n, (i, o) => { o[0] = -hw[i]; o[1] = 0; o[2] = hw[i]; o[3] = 0; }, deckLen), b1), deckMat);
   const wallLen = td.L / Math.round(td.L / 6);
   const walls = [
     strip(td, 0, n, (i, o) => { o[0] = -hw[i] - 0.5; o[1] = 1.1; o[2] = -hw[i]; o[3] = 0; }, wallLen),

@@ -1,6 +1,7 @@
 // Asteroid shapes: a sphere pushed in and out by noise, with craters and baked colour.
 import * as THREE from '../three.js';
 import { mergeVertices } from '../../vendor/addons/utils/BufferGeometryUtils.js';
+import { reliefMaterial } from '../gfx/noise.js';
 import { fbm3, noise3, rng, clamp, lerp, smooth } from '../core/util.js';
 
 // The same few shapes are used on every track, so each is worked out once. (Freeing one only clears its copy on the
@@ -48,6 +49,9 @@ function buildRock(detail, seed) {
   return g;
 }
 
+// The Fast level keeps the plain rocks; the others get fine relief.
+export const rockLook = { relief: true };
 export function rockMaterial() {
-  return new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0.04, envMapIntensity: 0.55 });
+  if (!rockLook.relief) return new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0.04, envMapIntensity: 0.55 });
+  return reliefMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0.06, envMapIntensity: 0.6 }), { size: 11, far: 700, bump: 1.15 });
 }

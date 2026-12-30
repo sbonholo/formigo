@@ -4,7 +4,9 @@ import { EffectComposer } from '../vendor/addons/postprocessing/EffectComposer.j
 import { RenderPass } from '../vendor/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from '../vendor/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from '../vendor/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from '../vendor/addons/postprocessing/OutputPass.js';
+import { AirPass, LensPass, finishMaterial } from './gfx/atmosphere.js';
+import { rtUniforms, RT_SHIPS } from './gfx/reflect.js';
+import { Dust } from './gfx/dust.js';
 import { buildTrackData, TRACKS } from './track/data.js';
 import { buildTrackMesh } from './track/mesh.js';
 import { buildSpace, SUN_DIR } from './world/space.js';
@@ -23,9 +25,9 @@ import { clamp, damp, fmtTime } from './core/util.js';
 
 const VERSION = '0.4.0';
 const QUALITY = {
-  low: { pr: 1, post: false, blur: false, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120 },
-  medium: { pr: 1.5, post: true, blur: false, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180 },
-  high: { pr: 2, post: true, blur: true, msaa: 4, sky: 2048, stars: 8000, giants: 18, giantDetail: 30, mediumDetail: 7, medium: 190, small: 420, far: 260 },
+  low: { pr: 1, post: false, blur: false, msaa: 0, sky: 1024, stars: 3500, giants: 10, giantDetail: 14, mediumDetail: 4, medium: 90, small: 200, far: 120, land: 14, trees: 420, towers: 150, city: 0.35, lite: true, air: null, dust: 0, lens: 0 },
+  medium: { pr: 1.5, post: true, blur: false, msaa: 0, sky: 2048, stars: 5000, giants: 13, giantDetail: 18, mediumDetail: 4, medium: 130, small: 280, far: 180, land: 26, trees: 1250, towers: 360, city: 0.65, air: { steps: 9, scale: 3.6, shade: true, taps: 14 }, dust: 40, lens: 0.8 },
+  high: { pr: 2, post: true, blur: true, msaa: 4, sky: 2048, stars: 8000, giants: 18, giantDetail: 30, mediumDetail: 7, medium: 190, small: 420, far: 260, land: 44, trees: 5200, towers: 900, city: 1, air: { steps: 15, scale: 2.6, shade: true, taps: 24 }, dust: 72, lens: 1 },
 };
 const RadialBlur = {
   uniforms: { tDiffuse: { value: null }, uAmount: { value: 0 }, uCenter: { value: new THREE.Vector2(0.5, 0.4) } },
@@ -51,7 +53,8 @@ const remotes = new Map();
 let names = {};
 const audio = new GameAudio(), input = new Input();
 const ships = [];
-let trails, particles, streaks, engineLight;
+let trails, particles, streaks, engineLight, air = null, lens = null, dust = null;
+G.fx = 2; // how much of the air effects this phone can take: 2 all, 1 lighter, 0 none (see frame check in update())
 
 // Scratch vectors
 const P = new THREE.Vector3(), T = new THREE.Vector3(), R = new THREE.Vector3(), N = new THREE.Vector3();
@@ -129,7 +132,7 @@ async function boot() {
     return true;
   };
   applySettings();
-  buildComposer();
+  buildComposer(); buildDust();
   resize();
   toMenu();
   bindCanvas();
@@ -153,7 +156,7 @@ async function boot() {
   hud.loaded();
   last = performance.now();
   requestAnimationFrame(frame);
-  window.__zg = { G, friends, remotes, startOnline, get camera() { return camera; }, get sim() { return sim; }, get td() { return td; }, board, perf, loadTrack, cam, save, ships, startRace, toMenu, pause, resume, step: (sec, dt = 1 / 60) => { for (let t = 0; t < sec; t += dt) update(dt); }, render, version: VERSION,
+  window.__zg = { G, friends, remotes, startOnline, get camera() { return camera; }, get sim() { return sim; }, get td() { return td; }, scene: () => scene, gfx: () => ({ air, lens, dust, land: space.land, setFx }), board, perf, loadTrack, cam, save, ships, startRace, toMenu, pause, resume, step: (sec, dt = 1 / 60) => { for (let t = 0; t < sec; t += dt) update(dt); }, render, version: VERSION,
     stats: () => { renderer.info.autoReset = false; renderer.info.reset(); render(); const r = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; renderer.info.autoReset = true; return r; }, noAuto: params.has('q') };
 }
 
@@ -167,7 +170,7 @@ function applySettings() {
 function setSetting(key, val) {
   save.settings[key] = val;
   if (key === 'quality' && val !== quality) {
-    quality = val; Q = QUALITY[val]; perf.scale = 1; perf.lock = false; buildComposer(); resize();
+    quality = val; Q = QUALITY[val]; perf.scale = 1; perf.lock = false; G.fx = 2; buildComposer(); buildDust(); resize();
     if (G.state === 'menu' || G.state === 'paused') switchTrack(td.id, true); // asteroid counts and detail depend on it
   }
   applySettings(); store(save);
@@ -214,6 +217,7 @@ function loadTrack(id, force) {
   hemi.color.set(th.hemi[0]); hemi.groundColor.set(th.hemi[1]);
   trackMesh = buildTrackMesh(td, { aniso: Math.min(renderer.capabilities.getMaxAnisotropy(), quality === 'low' ? 4 : 12) });
   scene.add(trackMesh.group);
+  airForTrack();
   if (hud) hud.setTrack(td);
   if (ships.length) freshShips();
 }
@@ -244,8 +248,54 @@ function sheetChanged(name) {
 
 function pixelRatio() { return Math.max(0.5, Math.min(devicePixelRatio || 1, Q.pr) * perf.scale); }
 
+// ---------- advanced graphics (src/gfx) ----------
+function buildDust() {
+  if (dust) { scene.remove(dust.points); dust.dispose(); dust = null; }
+  if (!Q.dust || !renderer.extensions.has('EXT_color_buffer_half_float') && !renderer.extensions.has('EXT_color_buffer_float')) return;
+  dust = new Dust(renderer, Q.dust); scene.add(dust.points); airForTrack();
+}
+// Sunlight, sky colour and clouds of the current track, for the passes that draw the air.
+function airForTrack() {
+  if (!td) return;
+  const th = td.def.theme;
+  rtUniforms.uRtSun.value.copy(SUN_DIR);
+  if (dust) { const v = th.vapour || [0.8, 0.9, 1]; dust.mat.uniforms.uTint.value.setRGB(0.5 + v[0] * 0.5, 0.5 + v[1] * 0.5, 0.5 + v[2] * 0.5); }
+  if (!air || !space) return;
+  air.vols = space.vols; air.sunDir.copy(SUN_DIR);
+  const c = air.vol.uniforms.uSunCol.value.set(th.sunColor), a = air.vol.uniforms.uAmb.value, f = tmpCol.set(th.hemi[0]);
+  c.multiplyScalar(th.land ? 1.25 : 0.95); a.copy(f).multiplyScalar(th.land ? 0.42 : 0.3); if (th.land) a.lerp(tmpCol.set(0xbfe0ee), 0.4);
+  air.mix.uniforms.uRayCol.value.set(th.sunColor); air.strength = th.land ? 0.7 : 0.55;
+  if (lens) lens.flare.uniforms.uSunTint.value.set(th.sunColor);
+}
+const tmpCol = new THREE.Color();
+// The nearest ships, for the ray-traced road and for the dust they stir up.
+const shipList = [], invM = new THREE.Matrix4(), dirV = Array.from({ length: 10 }, () => new THREE.Vector3());
+function feedShips(dt) {
+  shipList.length = 0;
+  for (const s of ships) if (s.group.visible) { const e = s.group.matrix.elements, dx = e[12] - camera.position.x, dy = e[13] - camera.position.y, dz = e[14] - camera.position.z; s.camD = dx * dx + dy * dy + dz * dz; shipList.push(s); }
+  shipList.sort((a, b) => a.camD - b.camD);
+  const n = Math.min(quality === 'low' ? 2 : RT_SHIPS, shipList.length), u = rtUniforms;
+  u.uShipN.value = n;
+  for (let i = 0; i < n; i++) {
+    const s = shipList[i]; s.body.updateMatrix();
+    u.uShipInv.value[i].copy(invM.multiplyMatrices(s.group.matrix, s.body.matrix)).invert();
+    const c = s.paintMat.color; u.uShipPaint.value[i].set(c.r, c.g, c.b);
+    const k = 0.5 + 0.7 * s.pw + 0.9 * s.bs; u.uShipFire.value[i].set(s.engine.r * k, s.engine.g * k, s.engine.b * k, 1.2 + 2.6 * s.pw + 5.2 * s.bs); u.uShipDim.value[i].set(s.nx, s.span);
+  }
+  if (dust && G.fx > 0 && dt > 0) {
+    const list = shipList.slice(0, 5).map((s, i) => { const e = s.group.matrix.elements; return { pos: { x: e[12], y: e[13], z: e[14] }, dir: dirV[i].set(-e[8], -e[9], -e[10]), speed: Math.min(1, 0.25 + s.pw * 0.6 + s.bs * 0.5), power: 0.3 + 0.7 * s.bs }; });
+    dust.mat.uniforms.uGlow.value.copy(ships[0].engine);
+    dust.update(dt, G.time, camera, vh * renderer.getPixelRatio() / (2 * Math.tan((camera.fov * Math.PI) / 360)), list);
+  }
+}
+function setFx(level) {
+  G.fx = level;
+  if (air) { air.on.vol = air.on.rays = level > 0; const d = air.vol.defines, st = level > 1 ? Q.air.steps : Math.max(6, Math.round(Q.air.steps * 0.6)); if (d.STEPS !== st) { d.STEPS = st; air.vol.needsUpdate = true; } air.scale = Q.air.scale * (level > 1 ? 1 : 1.35); }
+  if (dust) dust.points.visible = level > 0;
+}
+
 function buildComposer() {
-  if (composer) { for (const p of composer.passes) p.dispose(); composer.dispose(); composer = null; }
+  if (composer) { for (const p of composer.passes) p.dispose(); if (composer.renderTarget2.depthTexture) composer.renderTarget2.depthTexture.dispose(); composer.dispose(); composer = null; air = lens = null; }
   renderer.setPixelRatio(pixelRatio());
   if (space) space.setPixelRatio(renderer.getPixelRatio());
   if (!Q.post) return;
@@ -258,10 +308,14 @@ function buildComposer() {
   const rt = new THREE.WebGLRenderTarget(Math.max(size.x, 2), Math.max(size.y, 2), { type: THREE.HalfFloatType, samples, resolveDepthBuffer: false });
   composer = new EffectComposer(renderer, rt);
   composer.renderTarget1.depthBuffer = false; composer.renderTarget1.samples = 0; // see render()
+  // The air effects (clouds, steam, light rays) need to know how far away everything is.
+  if (Q.air) { composer.renderTarget2.depthTexture = new THREE.DepthTexture(size.x, size.y, THREE.UnsignedIntType); composer.renderTarget2.resolveDepthBuffer = true; }
   // The sizes passed in are already real pixels. Without this the composer multiplies them by the pixel ratio
   // again, and the post effects were drawn at up to 2.25 times the screen's pixels.
   composer.setPixelRatio(1);
   composer.addPass(new RenderPass(scene, camera));
+  air = null; lens = null;
+  if (Q.air) { air = new AirPass(Q.air); composer.addPass(air); }
   bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.5, 0.5, 1.0);
   for (const b of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) b.depthBuffer = false; // flat pictures
   if (touchDevice) {
@@ -270,10 +324,12 @@ function buildComposer() {
     bloom.setSize = (w, h) => setSize(Math.max(2, w / 2), Math.max(2, h / 2));
   }
   composer.addPass(bloom);
+  if (Q.lens) { lens = new LensPass(() => bloom.renderTargetBright.texture, Q.lens); lens.air = air; composer.addPass(lens); }
   blurPass = new ShaderPass(RadialBlur);
   blurPass.enabled = false;
   composer.addPass(blurPass);
-  composer.addPass(new OutputPass());
+  composer.addPass(new ShaderPass(finishMaterial(Q.lens && !calm ? 0.02 : 0)));
+  setFx(G.fx); airForTrack();
 }
 
 let vw = 0, vh = 0;
@@ -596,6 +652,7 @@ function update(dt) {
 
   trackMesh.tick(G.time, sim.time);
   space.tick(G.time, dt, camera);
+  feedShips(dt);
   hemi.intensity = 0.95 + 2.2 * space.flash();
   const sf = clamp(p.v / TUNE.vmax, 0, 1.45);
   streaks.update(camera, cam.vel, cam.mode === 'chase' ? clamp((sf - 0.3) * 1.3, 0, 1.4) : 0);
@@ -625,7 +682,8 @@ function update(dt) {
     if (perf.t >= 1) {
       const fps = perf.frames / perf.t;
       perf.t = 0; perf.frames = 0;
-      if (fps < 50 && !perf.lock && perf.scale > perf.min + 0.01) {
+      if (fps < 50 && G.fx > 0 && Q.air && perf.scale < 0.8) { setFx(G.fx - 1); resize(); perf.good = 0; perf.dropped = false; } // first the air gets simpler, then the picture softer
+      else if (fps < 50 && !perf.lock && perf.scale > perf.min + 0.01) {
         if (perf.dropped && fps < perf.lastFps + 2) { perf.lock = true; perf.scale = Math.min(1, perf.scale + 0.1); perf.dropped = false; }
         else { perf.scale = Math.max(perf.min, perf.scale - 0.1); perf.dropped = true; }
         resize(); perf.good = 0;
@@ -807,6 +865,7 @@ function onlineResults() {
 }
 
 function render() {
+  if (air) air.prepare(camera, G.time, space.flash());
   if (composer) {
     // The scene is always drawn into the same one of the two buffers, so only that one needs depth and smooth edges.
     composer.readBuffer = composer.renderTarget2; composer.writeBuffer = composer.renderTarget1;

@@ -19,6 +19,16 @@ on:
       app_version:
         description: "Apple: App Store version to fill (created if it does not exist yet)"
         default: "1.1.0"
+      google_package:
+        description: "Google: package to fill (another game's pictures can go through here too)"
+        default: "com.arborium.treetopper"
+      google_metadata:
+        description: "Google: folder with <locale>/images"
+        default: "tree-topper/fastlane/play"
+      google_texts:
+        description: "Google: also upload the texts"
+        type: boolean
+        default: true
       google_images:
         description: "Google: also upload icon, feature graphic and screenshots"
         type: boolean
@@ -62,9 +72,9 @@ jobs:
         run: printf '%s' "$JSON" > "$RUNNER_TEMP/play.json"
       - name: Upload Google Play listing and graphics
         run: |
-          fastlane supply --json_key "$RUNNER_TEMP/play.json" --package_name com.arborium.treetopper \
-            --metadata_path fastlane/play --skip_upload_apk true --skip_upload_aab true \
-            --skip_upload_changelogs true --sync_image_upload true --changes_not_sent_for_review true \
+          fastlane supply --json_key "$RUNNER_TEMP/play.json" --package_name "${{ inputs.google_package }}" \
+            --metadata_path "$GITHUB_WORKSPACE/${{ inputs.google_metadata }}" --skip_upload_metadata ${{ !inputs.google_texts }} --skip_upload_apk true --skip_upload_aab true \
+            --skip_upload_changelogs true --sync_image_upload true \
             --track internal --release_status draft --version_code "${{ inputs.version_code }}" \
             --skip_upload_images ${{ !inputs.google_images }} --skip_upload_screenshots ${{ !inputs.google_images }}
   google-probe:

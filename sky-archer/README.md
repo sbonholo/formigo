@@ -30,4 +30,6 @@ packaged for iOS and Android with Capacitor. Landscape only.
   the game itself sends nothing and gives no reward for it.
 - **Settings.** Sound, music, reduce motion (no shake, no hit-stop, fewer particles), hard
   mode, rebirth, reset.
-- Everything is drawn in code (canvas and CSS). `www/index.html` is about 220 KB.
+- The art is rendered by our own code in `art/` (see `art/README.md`) into about 4 MB of pictures in
+  `www/art`; `www/gfx.js` poses, lights and draws them on the canvas. The simple shapes in `index.html`
+  stay as the fallback while a picture is missing.

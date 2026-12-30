@@ -43,6 +43,7 @@ export const TRACKS = [
         fil: [0.25, 0.55, 1.0], vio: [0.32, 0.08, 0.58], band: [0.1, 0.16, 0.34], sunCol: [1.0, 0.84, 0.64], seed: 0 },
       fog: 0x0a1c46, fogDensity: 0.00017, sun: [-0.5, 0.42, -0.76], sunColor: 0xfff0dc, hemi: [0x6f90ff, 0x0b0d1c],
       rockTint: 0xffffff, stars: 1,
+      city: { decks: 11, towers: 30, seed: 9 }, clouds: 'mist', vapour: [0.55, 0.75, 1.0],
       planets: [
         { r: 4600, at: [15500, 2600, -7200], kind: 'gas', seed: 3, tw: 1024, atmo: [0.25, 0.6, 1.5], ring: true, tilt: 0.3 },
         { r: 950, at: [-3900, 1300, 3300], kind: 'rust', seed: 8, atmo: [0.9, 0.35, 0.15], tilt: 0.1 },
@@ -68,6 +69,7 @@ export const TRACKS = [
         fil: [1.0, 0.45, 0.85], vio: [0.1, 0.35, 0.7], band: [0.3, 0.12, 0.35], sunCol: [1.0, 0.7, 0.9], seed: 37 },
       fog: 0x2a0d3d, fogDensity: 0.00016, sun: [0.6, 0.35, -0.72], sunColor: 0xffd6f2, hemi: [0xc070ff, 0x140818],
       rockTint: 0xd8c4e8, stars: 0.9,
+      clouds: 'nebula', vapour: [1.0, 0.6, 0.95],
       planets: [
         { r: 3800, at: [-14000, 3000, -9000], kind: 'gas', seed: 11, tw: 1024, atmo: [1.4, 0.4, 1.3], tilt: -0.25, pal: 'pink' },
         { r: 1300, at: [9000, 1800, 4000], kind: 'ice', seed: 5, atmo: [0.5, 1.4, 1.3], tilt: 0.2, pal: 'teal' },
@@ -93,6 +95,7 @@ export const TRACKS = [
         fil: [1.0, 0.5, 0.2], vio: [0.35, 0.08, 0.45], band: [0.12, 0.06, 0.1], sunCol: [1.0, 0.6, 0.35], seed: 71 },
       fog: 0x120608, fogDensity: 0.00019, sun: [0.3, 0.5, 0.8], sunColor: 0xffb070, hemi: [0x9a5cff, 0x1a0804],
       rockTint: 0xb8a8a0, stars: 0.7,
+      city: { decks: 5, towers: 22, seed: 12 }, clouds: 'embers', vapour: [1.0, 0.72, 0.5],
       blackHole: { at: [-5200, 1900, -7200], r: 1300 },
       planets: [{ r: 600, at: [7000, -1200, 3000], kind: 'rust', seed: 23, atmo: [1.2, 0.4, 0.2], tilt: 0 }],
     },
@@ -112,10 +115,10 @@ export const TRACKS = [
     theme: {
       sky: { base0: [0.003, 0.012, 0.025], base1: [0.01, 0.06, 0.1], nebA: [0.02, 0.22, 0.32], nebB: [0.1, 0.45, 0.55],
         fil: [0.5, 0.9, 1.0], vio: [0.15, 0.25, 0.55], band: [0.12, 0.2, 0.28], sunCol: [1.0, 0.92, 0.75], seed: 113 },
-      fog: 0x0b2630, fogDensity: 0.00012, sun: [-0.6, 0.5, 0.6], sunColor: 0xfff2d8, hemi: [0x7fd0ff, 0x0b1216],
-      rockTint: 0xe8dcc8, stars: 1,
+      fog: 0x2b6f88, fogDensity: 0.0002, sun: [-0.6, 0.5, 0.6], sunColor: 0xfff2d8, hemi: [0x7fd0ff, 0x0b1216],
+      rockTint: 0xe8dcc8, stars: 0.6, land: true, debris: 0.3,
+      clouds: 'sea',
       planets: [
-        { r: 1300, at: [0, -1500, -1150], kind: 'gas', seed: 29, tw: 1024, atmo: [1.2, 0.9, 0.5], ring: true, tilt: 0.12, pal: 'gold', near: true },
         { r: 500, at: [6000, 900, -8000], kind: 'ice', seed: 31, atmo: [0.5, 1.0, 1.4], tilt: 0 },
       ],
     },
@@ -133,6 +136,7 @@ export const TRACKS = [
         fil: [0.4, 0.8, 1.0], vio: [0.6, 0.2, 0.7], band: [0.55, 0.45, 0.75], bandK: 2.2, sunCol: [0.85, 0.9, 1.0], seed: 151 },
       fog: 0x101436, fogDensity: 0.00014, sun: [0.2, 0.7, -0.68], sunColor: 0xdfe8ff, hemi: [0x8aa0ff, 0x0c0c1e],
       rockTint: 0xc8d0e8, stars: 1.6, storm: true,
+      clouds: 'storm', vapour: [0.75, 0.8, 1.0],
       planets: [
         { r: 2600, at: [12000, -2500, 6000], kind: 'ice', seed: 41, atmo: [0.5, 0.8, 1.6], tilt: 0.3 },
         { r: 900, at: [-8000, 2500, -6000], kind: 'gas', seed: 43, atmo: [1.0, 0.4, 1.4], tilt: -0.2, pal: 'pink' },
