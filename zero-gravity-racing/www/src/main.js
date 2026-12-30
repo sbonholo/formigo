@@ -10,7 +10,7 @@ import { buildTrackMesh } from './track/mesh.js';
 import { buildSpace, SUN_DIR } from './world/space.js';
 import { Ship, ENGINES, PAINTS } from './ships/ship.js';
 import { Trails, Particles, Streaks } from './fx/fx.js';
-import { Sim, TUNE, DIFFICULTY, DIFF_ORDER } from './game/sim.js';
+import { Sim, TUNE, DIFFICULTY } from './game/sim.js';
 import { GameAudio } from './core/audio.js';
 import { Input } from './core/input.js';
 import { load, store, addTime } from './core/save.js';
@@ -143,7 +143,7 @@ async function boot() {
   addEventListener('error', onErr); addEventListener('unhandledrejection', onErr);
 
   update(0);
-  try { renderer.compile(scene, camera); } catch (e) { /* compiles on first draw instead */ }
+  warmUp();
   render();
   window.__zgBooted = true;
   board.start();
@@ -181,14 +181,18 @@ function setSetting(key, val) {
 
 // ---------- tracks ----------
 // Frees everything a track built (shapes, materials, pictures), so switching tracks does not eat memory.
+// The materials go last, after the first picture of the new track (see render()): most of its shaders are the same
+// ones, and they are only reused while something still holds them.
+const oldMats = [];
 function disposeTree(root) {
   root.traverse((o) => {
     if (o.geometry) o.geometry.dispose();
+    if (o.isInstancedMesh) o.dispose();
     const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
     for (const m of mats) {
       for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose();
       if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k].value; if (v && v.isTexture) v.dispose(); }
-      m.dispose();
+      oldMats.push(m);
     }
   });
 }
@@ -223,7 +227,7 @@ function switchTrack(id, force) {
   switchT = setTimeout(() => {
     try { loadTrack(id, force); } catch (e) { console.error(e); hud.toast('That track could not be built. Try another one.'); }
     if (G.state === 'menu') setCam('orbit');
-    try { renderer.compile(scene, camera); } catch (e) { /* compiles on first draw instead */ }
+    warmUp();
     hud.loaded();
   }, 380);
 }
@@ -241,7 +245,7 @@ function sheetChanged(name) {
 function pixelRatio() { return Math.max(0.5, Math.min(devicePixelRatio || 1, Q.pr) * perf.scale); }
 
 function buildComposer() {
-  if (composer) { composer.dispose(); composer = null; }
+  if (composer) { for (const p of composer.passes) p.dispose(); composer.dispose(); composer = null; }
   renderer.setPixelRatio(pixelRatio());
   if (space) space.setPixelRatio(renderer.getPixelRatio());
   if (!Q.post) return;
@@ -251,13 +255,15 @@ function buildComposer() {
   try { const gl = renderer.getContext(), list = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES); samples = list && list.length ? Math.min(Q.msaa, Math.max.apply(null, list)) : 0; } catch (e) { samples = 0; }
   if (params.has('msaa')) samples = +params.get('msaa');
   G.samples = samples;
-  const rt = new THREE.WebGLRenderTarget(Math.max(size.x, 2), Math.max(size.y, 2), { type: THREE.HalfFloatType, samples });
+  const rt = new THREE.WebGLRenderTarget(Math.max(size.x, 2), Math.max(size.y, 2), { type: THREE.HalfFloatType, samples, resolveDepthBuffer: false });
   composer = new EffectComposer(renderer, rt);
+  composer.renderTarget1.depthBuffer = false; composer.renderTarget1.samples = 0; // see render()
   // The sizes passed in are already real pixels. Without this the composer multiplies them by the pixel ratio
   // again, and the post effects were drawn at up to 2.25 times the screen's pixels.
   composer.setPixelRatio(1);
   composer.addPass(new RenderPass(scene, camera));
   bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.5, 0.5, 1.0);
+  for (const b of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) b.depthBuffer = false; // flat pictures
   if (touchDevice) {
     // On phones the glow is worked out at half the usual size: it looks almost the same and costs a quarter.
     const setSize = bloom.setSize.bind(bloom);
@@ -801,7 +807,18 @@ function onlineResults() {
 }
 
 function render() {
-  if (composer) composer.render(); else renderer.render(scene, camera);
+  if (composer) {
+    // The scene is always drawn into the same one of the two buffers, so only that one needs depth and smooth edges.
+    composer.readBuffer = composer.renderTarget2; composer.writeBuffer = composer.renderTarget1;
+    composer.render();
+  } else renderer.render(scene, camera);
+  while (oldMats.length) oldMats.pop().dispose();
+}
+// Builds the shaders before the first picture. They depend on where the scene is drawn: straight to the screen, or into
+// the composer's buffer. Building for the wrong one is wasted time, because the first picture then builds them again.
+function warmUp() {
+  try { renderer.setRenderTarget(composer ? composer.renderTarget2 : null); renderer.compile(scene, camera); } catch (e) { /* compiles on first draw instead */ }
+  renderer.setRenderTarget(null);
 }
 
 // A clean picture of the player's ship on the track, for sharing. Drawn at the size that is asked for,

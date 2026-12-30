@@ -143,7 +143,6 @@ export class Hud {
     $('trackBlurb').textContent = t.blurb;
     this.fit();
   }
-  hideMenu() { $('menu').hidden = true; }
   fit() { $('rotateTip').hidden = !(this.touch && innerHeight > innerWidth); }
 
   sync(save) {
@@ -333,5 +332,4 @@ export class Hud {
   }
   loaded() { $('loading').hidden = true; }
   loading(text) { $('loadTxt').textContent = text; $('loading').hidden = false; }
-  loadText(t) { $('loadTxt').textContent = t; }
 }
