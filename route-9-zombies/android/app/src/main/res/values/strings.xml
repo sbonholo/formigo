@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Route 9 Zombies</string>
+    <string name="title_activity_main">Route 9 Zombies</string>
+    <string name="package_name">com.arborium.route9zombies</string>
+    <string name="custom_url_scheme">com.arborium.route9zombies</string>
+</resources>

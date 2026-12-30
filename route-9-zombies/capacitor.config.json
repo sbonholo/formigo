@@ -1,0 +1,12 @@
+{
+  "appId": "com.arborium.route9zombies",
+  "appName": "Route 9 Zombies",
+  "webDir": "www",
+  "backgroundColor": "#05070a",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#05070a" },
+  "android": { "backgroundColor": "#05070a", "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 900, "launchAutoHide": true, "backgroundColor": "#05070a", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "StatusBar": { "overlaysWebView": true, "style": "DARK", "backgroundColor": "#00000000" }
+  }
+}
