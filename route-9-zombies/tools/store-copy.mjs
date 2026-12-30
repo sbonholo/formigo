@@ -37,6 +37,9 @@ if (look !== '--gore') {
   s = s.replace(/ <label>Blood<\/label><div class="seg" id="sBlood">.*?<\/div>\n/, ' <div id="sBlood" hidden></div>\n');
   swap('polygonOffsetFactor:-2,color:"#553"', 'polygonOffsetFactor:-2,color:"#121a1a"');
 }
+// iOS can drop the graphics for a moment while the game starts; three.js then trips on its own shader report. The report is
+// only for developers, so it is off: the game carries on and starts a little faster.
+swap('checkShaderErrors:!0', 'checkShaderErrors:!1');
 const end = s.lastIndexOf('</body>'); if (end < 0) throw new Error('no </body>');
 s = s.slice(0, end) + '<script src="share-kit.js"></script><script src="tutorial-kit.js"></script><script src="store.js"></script>\n' + s.slice(end);
 for (const w of [/pedro/i, /dead mile/i, /\bdale\b/i, /claude\.ai/i]) if (w.test(s.replace(/base64,[A-Za-z0-9+/=]+/g, ''))) throw new Error(`still there: ${w}`);
