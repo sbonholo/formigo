@@ -47,3 +47,4 @@ jobs:
           releaseFiles: sky-archer/android/app/build/outputs/bundle/release/app-release.aab
           track: internal
           status: draft
+          changesNotSentForReview: true  # after a rejection Google only takes the changes this way; review is sent from Play Console
