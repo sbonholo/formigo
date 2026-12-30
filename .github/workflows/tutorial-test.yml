@@ -23,5 +23,10 @@ jobs:
       - env: { TEST: "${{ inputs.test }}" }
         run: bash kit/scripts/tutorial-test/ci.sh game "$TEST" shots
       - if: always()
+        run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null 2>&1 || true; cd shots; ls; montage phone-1-step.jpg phone-2-step.jpg phone-3-step.jpg phone-4-after.jpg small-1-step.jpg small-2-step.jpg small-3-step.jpg phone-6-replay.jpg -tile 4x2 -geometry x640+6+6 a.jpg || true
+          montage sideways-1-step.jpg sideways-2-step.jpg sideways-3-step.jpg tablet-1-step.jpg tablet-3-step.jpg desktop-1-step.jpg -tile 3x2 -geometry 620x+6+6 b.jpg || true
+          for f in a b; do convert $f.jpg -quality 55 $f.o.jpg; echo "BEGIN_$f"; base64 -w 4000 $f.o.jpg; echo "END_$f"; done
+      - if: always()
         uses: actions/upload-artifact@v5
         with: { name: shots, path: shots, retention-days: 7 }
