@@ -15,3 +15,14 @@ if (process.env.SET === 'others') {
   for (const l of [2, 3]) cases.push(free('tree-topper-step' + l, 'tree-topper/www/', { ls: { ...tt, 'tt-gfx-level': l }, press: ['#continue', '#play'], settle: 5000 }), free('catch-the-charm-step' + l, 'catch-the-charm/www/', { ls: { ...cc, 'cc-gfx-level': l }, press: ['#playbtn'], settle: 4000 }));
   for (const q of ['medium', 'full']) cases.push(free('santa-title-' + q, 'santas-big-night/www/?gfx2d=' + q, { ls: sn }), free('stud-rush-' + q, 'stud-rush/www/?gfx2d=' + q, { ls: sr, press: ['#bPlay'], settle: 1500, secs: 3 }), free('sky-archer-' + q, 'sky-archer/www/?gfx2d=' + q, { ls: sky, press: ['#playB'], w: 844, h: 390 }));
 }
+// Formigo: puts a grown colony on screen through the page's own globals, then times whole pictures.
+if (process.env.SET === 'formigo') {
+  cases.length = 0;
+  const NEST = {n:'Test',sp:'leafcutter',d:6,a:140,f:400,q:1,w:90,s:14,
+ N:[[1112,362,8,8,'entrance'],[1100,440,46,20,'queen'],[980,500,50,22,'nursery'],[1230,520,52,22,'food'],[1090,600,56,24,'home'],[920,660,48,20,'barracks'],[1260,690,54,22,'food'],[1100,780,60,24,'nursery'],[960,860,50,20,'home'],[1240,880,50,22,'home']],
+ E:[[0,1],[1,2],[1,3],[1,4],[4,5],[4,6],[4,7],[7,8],[7,9]]};
+  const scenes = { day: "S.t=DAY*5.5;", night: "S.t=DAY*5;", rain: "S.t=DAY*5.45;S.rain=40;", under: "S.t=DAY*5.5;" };
+  for (const q of ['medium', 'full']) for (const n in scenes) { const c = free(`formigo-${n}-${q}`, `www/?gfx2d=${q}`, { ls: { 'formigo-tutorial': '1' }, settle: 500, secs: 4 });
+    const setup = `party=()=>{};ach=()=>{};tipsTick=()=>{};startVisit(${JSON.stringify(NEST)});S.visit=null;S.nextPred=1e9;S.nextVisitor=1e9;${scenes[n]}camFree=true;cam.tz=null;cam.z=${n === 'under' ? 1.5 : 1}*baseZ();centerOn(1100,${n === 'under' ? 620 : 250},true);`;
+    cases.push({ ...c, run: `(async()=>{${setup}await new Promise(r=>setTimeout(r,2500));return ${c.run}})()` }); }
+}

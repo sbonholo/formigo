@@ -7,7 +7,7 @@ on:
 permissions: { contents: read }
 jobs:
   bench:
-    strategy: { fail-fast: false, matrix: { set: [racing, others] } }
+    strategy: { fail-fast: false, matrix: { set: [formigo] } }
     runs-on: macos-latest
     timeout-minutes: 20
     env: { SET: "${{ matrix.set }}", PREVIEW: "1" }
@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v5
         with: { path: new }
       - uses: actions/checkout@v5
-        with: { ref: code-cleanup, path: old }
+        with: { ref: phone-test-fixes, path: old }
       # Sky Archer lives on its own branches until its new look is decided.
       - uses: actions/checkout@v5
         with: { ref: graficos-sky, path: sky, sparse-checkout: sky-archer/www }
