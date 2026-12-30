@@ -1,1 +1,1 @@
-O jogo está mais leve e ocupa menos espaço no celular. No Android, a música agora toca mesmo sem internet.
+Cenas mais vivas: raios de luz, vapor, nuvens na janela, piso que reflete e poeira no ar. Se o celular ficar lento, o jogo diminui os efeitos sozinho.

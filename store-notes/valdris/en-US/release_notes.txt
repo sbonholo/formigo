@@ -1,1 +1,1 @@
-Double taps no longer zoom the screen, and the game runs lighter.
+The world has a new look: livelier light, mist, clouds, water and ground.

@@ -1,1 +1,1 @@
-"Sair para minhas colônias" agora fica no começo do menu, para sair de uma colônia com facilidade. O jogo também está mais leve, e uma falha ao abrir outra colônia foi corrigida.
+Visual novo para a sua colônia: luz e névoa nos túneis, nuvens e um céu mais vivo lá fora. Se o celular ficar lento, o jogo diminui os efeitos sozinho.

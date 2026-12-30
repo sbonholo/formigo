@@ -1,1 +1,1 @@
-O toque duplo não amplia mais a tela, e o jogo está mais leve.
+O mundo tem visual novo: luz, névoa, nuvens, água e terreno com mais vida.
