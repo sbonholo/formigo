@@ -255,6 +255,7 @@ h1{margin:4px 0 8px;font:900 clamp(44px,11vw,84px)/.95 var(--display);letter-spa
 <script src="i18n.js"></script>
 <script src="share-kit.js"></script>
 <script src="tutorial-kit.js"></script>
+<script src="gfx2d.js"></script>
 <script>
 'use strict';
 /* ===== World constants ===== */
@@ -301,12 +302,12 @@ const BARE={nest:0,l:0,r:0};
 function initCanvases(){surf=mk(W,GY+20);sctx=surf.getContext('2d');nest=mk(NWD,H-Y0,NSC);nctx=nest.getContext('2d');tun=mk(NWD,H-Y0,NSC);tctx=tun.getContext('2d');sideL=mk(NX0,H-Y0,1);sideR=mk(W-NX0-NWD,H-Y0,1);BARE.nest=BARE.l=BARE.r=0;fgc=mk(W,FGH);fctx=fgc.getContext('2d');
  sctx.setTransform(SC,0,0,SC,0,0);nctx.setTransform(NSC,0,0,NSC,-NX0*NSC,-Y0*NSC);tctx.setTransform(NSC,0,0,NSC,-NX0*NSC,-Y0*NSC);fctx.setTransform(SC,0,0,SC,0,-FG0*SC);paintSurface();paintFg()}
 
-function paintSurface(){const c=sctx,r=mulberry(77);
+function paintSurface(){const c=sctx,r=mulberry(77),far=fxOn();
  let g; /* no sky here: it is painted live behind this layer, see drawSky */
  const L=[['#a6cbb2',140,46,1],['#83b598',182,50,1],['#5f977a',228,54,1],['#3e7859',270,60,0]];
- for(const[col,base,amp,mist]of L){c.fillStyle=col;for(let x=-30;x<W+40;x+=12+r()*16){c.beginPath();c.arc(x,base-r()*amp*.55,16+r()*amp*.55,0,TAU);c.fill()}c.fillRect(0,base,W,GY+20-base);
+ for(const[col,base,amp,mist]of L){if(far&&base===140)c.globalAlpha=0;/* the farthest hills: the live mountains and lake take their place */c.fillStyle=col;for(let x=-30;x<W+40;x+=12+r()*16){c.beginPath();c.arc(x,base-r()*amp*.55,16+r()*amp*.55,0,TAU);c.fill()}c.fillRect(0,base,W,GY+20-base);
   for(let k=0;k<7;k++){c.fillStyle='rgba(20,50,35,.16)';c.fillRect(r()*W,base-r()*30,3+r()*5,GY-base+40)}
-  if(mist){g=c.createLinearGradient(0,base-20,0,base+50);g.addColorStop(0,'rgba(232,242,226,0)');g.addColorStop(1,'rgba(232,242,226,.45)');c.fillStyle=g;c.fillRect(0,base-20,W,70)}}
+  if(mist){g=c.createLinearGradient(0,base-20,0,base+50);g.addColorStop(0,'rgba(232,242,226,0)');g.addColorStop(1,'rgba(232,242,226,.45)');c.fillStyle=g;c.fillRect(0,base-20,W,70)}c.globalAlpha=1}
  const tips=TREES.map(T=>bigTree(c,T,r));
  for(let i=0;i<tips.length;i++){for(const[tx,ty]of tips[i].slice(0,4))if(r()<.8)vine(c,tx,ty+10,60+r()*110,r);if(i<tips.length-1)liana(c,tips[i][1][0],tips[i][1][1]+8,tips[i+1][0][0],tips[i+1][0][1]+8,r)}
  for(const P of PALMS)palm(c,P,r);
@@ -353,7 +354,7 @@ function paintDirt(c,x0,w,seed,deep){const r=mulberry(seed),X1=x0+w;c.save();c.s
  for(const T of TREES){if(T.x<x0-60||T.x>X1+60)continue;for(let k=0;k<5;k++){let x=T.x+(r()-.5)*40,y=GY,lw=4;c.strokeStyle='rgba(150,110,70,.55)';c.lineCap='round';for(let s=0;s<14;s++){const nx=x+(r()-.5)*30,ny=y+10+r()*16;c.lineWidth=lw;c.beginPath();c.moveTo(x,y);c.lineTo(nx,ny);c.stroke();x=nx;y=ny;lw*=.86}}}
  deepStuff(c,r,x0,w,deep);
  c.fillStyle='#4a4340';for(let x=x0;x<X1;x+=8+r()*14){c.beginPath();c.ellipse(x,H-8+r()*6,8+r()*12,6+r()*8,0,0,TAU);c.fill()}
- clipAbove(c,x0,w);c.strokeStyle='#3a2616';c.lineWidth=2;c.beginPath();for(let x=x0;x<=X1;x+=4)c.lineTo(x,groundAt(x)+1);c.stroke()}
+ soilFx(c,x0,w,seed);clipAbove(c,x0,w);c.strokeStyle='#3a2616';c.lineWidth=2;c.beginPath();for(let x=x0;x<=X1;x+=4)c.lineTo(x,groundAt(x)+1);c.stroke()}
 function clipAbove(c,x0,w){c.save();c.globalCompositeOperation='destination-out';c.beginPath();c.moveTo(x0,Y0);for(let x=x0;x<=x0+w;x+=4)c.lineTo(x,groundAt(x));c.lineTo(x0+w,Y0);c.closePath();c.fill();c.restore()}
 function paintTun(){const c=tctx,r=mulberry(5);c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,tun.width,tun.height);c.restore();c.fillStyle='#1e120a';c.fillRect(NX0,Y0,NWD,H-Y0);c.fillStyle='rgba(0,0,0,.3)';for(let i=0;i<5000;i++)c.fillRect(NX0+r()*NWD,Y0+r()*(H-Y0),1.2,1.2);clipAbove(c,NX0,NWD)}
 
@@ -927,36 +928,79 @@ function drawSky(c,t,L){const nt=clamp((.45-L)/.35,0,1),ph=dayPhase(),vx0=cam.x,
  c.globalCompositeOperation='destination-over';
  if(top<140){
   /* clouds (nearest) */
-  const ca=(.3+.6*clamp((L-.2)/.4,0,1))*(lessFx()?.8:1);c.globalAlpha=ca;for(const k of CLOUDS){const x=((k.x+t*k.v)%(W+600))-300;if(x+k.w<vx0||x>vx0+vw)continue;c.drawImage(k.img,x,k.y,k.w,k.h)}c.globalAlpha=1;
+  const ca=(.3+.6*clamp((L-.2)/.4,0,1))*(lessFx()?.8:1);c.globalAlpha=ca;if(!fxSky)for(const k of CLOUDS){const x=((k.x+t*k.v)%(W+600))-300;if(x+k.w<vx0||x>vx0+vw)continue;c.drawImage(k.img,x,k.y,k.w,k.h)}c.globalAlpha=1;
   /* sun by day, moon by night: they cross the screen once per day */
   const day=ph>.22&&ph<.78,u=day?(ph-.22)/.56:((ph+.22)%1)/.44,sx=S?vx0+vw*(.12+.76*u):QX+22,sy=S?128-Math.sin(Math.PI*u)*(day?150:135):56;SUN.x=sx;SUN.y=sy;SUN.on=sy<118?1:0;SUN.moon=day?0:1;
   if(SUN.fun>0){ /* a tapped sun puts on sunglasses, a tapped moon winks */
    c.fillStyle='#2b1a04';c.strokeStyle='#2b1a04';c.lineWidth=1.6;c.lineCap='round';
    if(day){c.beginPath();c.ellipse(sx-5,sy-2,4.4,3.4,0,0,TAU);c.ellipse(sx+5,sy-2,4.4,3.4,0,0,TAU);c.fill();c.beginPath();c.moveTo(sx-10,sy-3);c.lineTo(sx+10,sy-3);c.stroke();c.beginPath();c.arc(sx,sy+2.5,5,.2*Math.PI,.8*Math.PI);c.stroke()}
    else{c.beginPath();c.arc(sx-4,sy-1,2.6,Math.PI,TAU);c.stroke();c.beginPath();c.arc(sx+4,sy-2,1.5,0,TAU);c.fill();c.beginPath();c.arc(sx,sy+2,4,.15*Math.PI,.85*Math.PI);c.stroke()}}
-  if(day){c.fillStyle='#fff0a8';c.beginPath();c.arc(sx,sy,13,0,TAU);c.fill();c.fillStyle='rgba(255,232,150,.5)';c.beginPath();c.arc(sx,sy,18,0,TAU);c.fill();const g=glowSpr('255,236,160',70);c.drawImage(g,sx-70,sy-70)}
+  if(fxSky);else if(day){c.fillStyle='#fff0a8';c.beginPath();c.arc(sx,sy,13,0,TAU);c.fill();c.fillStyle='rgba(255,232,150,.5)';c.beginPath();c.arc(sx,sy,18,0,TAU);c.fill();const g=glowSpr('255,236,160',70);c.drawImage(g,sx-70,sy-70)}
   else{c.globalAlpha=clamp(nt*1.6,0,1);c.fillStyle='rgba(190,196,214,.55)';c.beginPath();c.arc(sx-3,sy-2,2.6,0,TAU);c.arc(sx+4,sy+3,1.8,0,TAU);c.arc(sx+2,sy-5,1.2,0,TAU);c.fill();c.fillStyle='#f3f1e2';c.beginPath();c.arc(sx,sy,11,0,TAU);c.fill();const g=glowSpr('190,205,255',48);c.drawImage(g,sx-48,sy-48);c.globalAlpha=1}
   if(nt>.05){ /* a shooting star now and then, then the star field */
    if(SHOOT.t>0){const k=1-SHOOT.t/1.1,x=SHOOT.x+SHOOT.d*k*260,y=SHOOT.y+k*70;c.strokeStyle=`rgba(255,250,220,${(nt*(1-k)).toFixed(2)})`;c.lineWidth=1.6;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(x-SHOOT.d*46,y-12.4);c.stroke()}
-   c.globalAlpha=nt;const x0=Math.floor(vx0/256)*256;for(let x=x0;x<vx0+vw;x+=256)c.drawImage(STARS.c,x,-170,256,150);c.globalAlpha=nt*(.55+.45*Math.sin(t*2.3));for(let x=x0;x<vx0+vw;x+=256)c.drawImage(STARS.c,0,0,256,300,x+128,-40,128,150);c.globalAlpha=1}}
+   if(!fxSky){c.globalAlpha=nt;const x0=Math.floor(vx0/256)*256;for(let x=x0;x<vx0+vw;x+=256)c.drawImage(STARS.c,x,-170,256,150);c.globalAlpha=nt*(.55+.45*Math.sin(t*2.3));for(let x=x0;x<vx0+vw;x+=256)c.drawImage(STARS.c,0,0,256,300,x+128,-40,128,150);c.globalAlpha=1}}}
  else SUN.on=0;
- c.fillStyle=skyGrad(c,L);c.fillRect(-500,-500,W+1000,GY+500);if(vx0<-500||vx0+vw>W+500||top<-500||top+viewH()>H+200){c.setTransform(1,0,0,1,0,0);c.fillStyle='#14241b';c.fillRect(0,0,cv.width,cv.height)}c.globalCompositeOperation='source-over'}
+ if(!(fxSky&&fxDraw(c,'bg',(GY+12-cam.y)*cam.z/VH))){c.fillStyle=skyGrad(c,L);c.fillRect(-500,-500,W+1000,GY+500)}if(vx0<-500||vx0+vw>W+500||top<-500||top+viewH()>H+200){c.setTransform(1,0,0,1,0,0);c.fillStyle='#14241b';c.fillRect(0,0,cv.width,cv.height)}c.globalCompositeOperation='source-over'}
 function skyTick(dt){if(SUN.fun>0)SUN.fun-=dt;if(SHOOT.t>0)SHOOT.t-=dt;else if(S&&started&&isNight()&&!lessFx()&&(SHOOT.next-=dt)<=0){SHOOT.next=rr(25,60);SHOOT.t=1.1;SHOOT.d=R()<.5?1:-1;SHOOT.x=cam.x+viewW()*rr(.2,.8);SHOOT.y=rr(-120,-10)}}
 function drawFx(c){for(const e of DEC.fx){const k=e.t/e.life;c.save();c.globalAlpha=1-k;if(e.k==='heart'){c.fillStyle='#f2ac35';c.translate(e.x,e.y-k*8);c.rotate(Math.PI/4);c.fillRect(-1.3,-1.3,2.6,2.6)}
  else if(e.k==='spark'){c.fillStyle='#fff3c4';c.beginPath();c.arc(e.x,e.y-k*6,1.2,0,TAU);c.fill()}
  else if(e.k==='poof'){c.strokeStyle='rgba(240,230,210,.8)';c.lineWidth=.8;c.beginPath();c.arc(e.x,e.y,2+k*7,0,TAU);c.stroke()}
  else if(e.k==='wing'){c.translate(e.x+e.s*k*16,e.y-6+k*10);c.rotate(e.s*(.6+k*3));c.fillStyle='rgba(225,240,255,.6)';c.beginPath();c.ellipse(0,0,8*e.sz,2.4*e.sz,0,0,TAU);c.fill()}c.restore()}}
 
+
+/* ===== Advanced scenery (GFX2D kit): live sky, clouds, far mountains and lake behind the jungle; mist, warm air and dust in front of it; lit soil.
+   Everything here is extra: with the kit off, on its low level or with "Fewer effects" on, the game draws exactly what it drew before. ===== */
+const FX=window.GFX2D?GFX2D.create():null,FXE={t:0,cam:[0,0],wind:[.04,0],emit:[],flares:[]};
+const fxOn=()=>!!(FX&&FX.ok&&FX.level>0&&!lessFx());let fxLive=false,fxSky=false,SOILFX=0,soilT=0;
+const FXL={sky:{type:'sky',glow:.55},cl:{type:'clouds',y0:.55,y1:1.5,scale:.34,steps:18,far:12,speed:.012,par:.35,fov:1.1,hazek:.045,sunk:.4},
+ m1:{type:'mountains',seed:3,sharp:.75,rough:.9,par:.1,snowl:2,trees:0,wood:.35,spec:.2,floor:.6},m2:{type:'mountains',seed:8,sharp:.45,rough:1,par:.2,snowl:2,trees:0,wood:.9,spec:.1,floor:.5},
+ wa:{type:'water',scale:.7,chop:.45,dist:.14,refl:.95,shine:300,glit:.5,par:.2,speed:.015,foam:0,hazea:.3},ry:{type:'rays',steps:6,len:.6,fall:1.5,cloud:.85,cscale:6,thr:.5,drift:.02,hole:.02},
+ fog:{type:'fog',steps:6,dens:4,depth:.5,thr:.48,sy:2.2,par:1,wind:.02,glow:.3,shadow:2,flow:[.006,0]},st:{type:'steam',len:1,w0:.42,spread:.25,rise:.1,scale:2.4,dens:2.2,wob:.25,wind:0,lside:.3,lit:'#ffe3b4',shade:'#8a5f3c'},
+ fl:{type:'flare',len:1.1,thin:.02,streak:.4,core:.1,ghost:.05,blue:.2},du:{kind:'dust',target:'back',n:110,size:.006,alpha:.5,par:1,life:8,curl:.03,fall:-.003}};
+const FXS=[{back:[FXL.fog,FXL.st,FXL.fl],particles:[FXL.du]},{bg:[FXL.sky,FXL.cl,FXL.m1,FXL.m2,FXL.wa,FXL.ry],back:[FXL.fog,FXL.st,FXL.fl],particles:[FXL.du]}];
+function skyCols(L){const d=clamp((L-.28)/.4,0,1),w=Math.max(0,1-Math.abs(L-.42)/.27)*.92;return[mix3(mix3([9,16,44],[134,201,187],d),[104,104,186],w),mix3(mix3([20,30,70],[198,226,192],d),[255,160,138],w),mix3(mix3([30,44,88],[230,236,200],d),[255,206,118],w)]}
+const c01=(c,k=1)=>[c[0]*k/255,c[1]*k/255,c[2]*k/255];
+function fxFrame(t,L,sky){fxLive=fxSky=false;if(!fxOn()||REC||!VH)return;const k=cam.z/VH,Y=wy=>(wy-cam.y)*k,X=wx=>(wx-cam.x)*cam.z/VW;
+ const nt=clamp((.45-L)/.35,0,1),d=clamp((L-.28)/.4,0,1),w=Math.max(0,1-Math.abs(L-.42)/.27)*.92,rain=S&&S.rain>0?Math.min(1,S.rain/4):0,win=S&&S.winter>0?Math.min(1,S.winter/5):0,ph=dayPhase(),day=ph>.22&&ph<.78;
+ const u=day?(ph-.22)/.56:((ph+.22)%1)/.44,sx=S?cam.x+viewW()*(.12+.76*u):QX+22,sy=S?128-Math.sin(Math.PI*u)*(day?150:135):56,sun=[X(sx),Y(sy)];
+ let[top,mid,bot]=skyCols(L);const grey=mix3([96,112,128],[16,22,40],nt),dull=rain*.6;top=mix3(mix3(top,grey,dull),[196,212,226],win*.35*(1-nt));mid=mix3(mix3(mid,grey,dull),[214,226,234],win*.35*(1-nt));bot=mix3(mix3(bot,grey,dull*.8),[226,234,238],win*.3*(1-nt));
+ const at=wy=>{const g=clamp((wy+160)/(GY+160),0,1);return g<.62?mix3(top,mid,g/.62):mix3(mid,bot,(g-.62)/.38)},HZ=118,haze=at(HZ+60),lightC=mix3(mix3([255,246,224],[255,170,120],w),[150,170,230],nt),dim=1-.72*nt;
+ FXE.t=t;FXE.cam[0]=cam.x*k;FXE.cam[1]=cam.y*k;FXE.wind[0]=.03+.05*rain;FXE.emit.length=0;FXE.flares.length=0;
+ if(sky){const a=FXL.sky;a.c0=c01(at(cam.y));a.c1=c01(at(cam.y+(HZ-cam.y)*.4));a.c2=c01(at(cam.y+(HZ-cam.y)*.75));a.c3=c01(at(HZ+50));a.hor=Math.max(.05,Y(HZ));a.stars=nt*(1-rain);a.sun=sun;a.sunr=(day?13:11)*k;a.moon=day?0:1;a.sunc=day?c01(mix3([255,244,180],[255,196,120],w)):c01([243,241,226],clamp(nt*1.6,0,1));a.glowc=day?c01(mix3([255,236,160],[255,170,110],w),1-dull):c01([150,170,255],nt*.7);
+  const c=FXL.cl;c.hor=Y(HZ+4);c.cover=clamp(.5+.34*rain+.18*win,0,.9);c.dens=2+1.2*rain;c.alpha=.96;c.lit=c01(mix3(lightC,grey,dull),dim+.1);c.shade=c01(mix3(mix3([132,160,172],[128,92,124],w),[14,20,48],nt),1-.3*rain);c.haze=c01(haze);c.sun=[(sun[0]-.5)*1.4,.55,.5];
+  const sunV=[(sun[0]-.5)*1.6,.45+.5*(1-clamp(sun[1]/Math.max(.05,Y(HZ)),0,1)),.6],sc=c01(lightC,dim),amb=c01(at(40),.62),hz=c01(haze),snow=win>0?.42-.2*win:2;
+  for(const[m,base,amp,per,rock,tree,ha]of[[FXL.m1,118,108,560,[70,112,132],[40,92,88],.4],[FXL.m2,118,46,240,[62,116,92],[26,84,56],.16]]){m.base=Y(base);m.amp=amp*k;m.freq=1/(per*k);m.rock=c01(rock);m.tree=c01(tree);m.haze=hz;m.hazea=ha+.2*rain;m.sun=sunV;m.sunc=sc;m.amb=amb;m.snowl=snow+(m===FXL.m2?.25:0);m.snow=c01([236,242,250])}
+  const q=FXL.wa;q.hor=Y(118);q.cam=.05*cam.z;q.deep=c01(mix3(mix3([38,104,112],[120,84,96],w*.6),[8,20,44],nt));q.haze=hz;q.sun=sun;q.sunc=c01(lightC,dim);q.squash=1.1;
+  const r=FXL.ry,on=sy<118&&sun[1]>-.05?1:0;r.pos=sun;r.str=on*(day?.3*(.4+.6*d)+.25*w:.07*nt)*(1-.85*rain);r.col=c01(lightC);
+  if(on&&sun[0]>-.1&&sun[0]<1.1)FXE.flares.push([sun[0],sun[1],(day?.55+.3*w:.4*nt)*(1-rain),.34*cam.z,rgb3(lightC)])}
+ const mist=clamp(Math.max(w*(ph<.5?1:.5),rain*.6,win*.55,nt*.3),0,1),f=FXL.fog;if(sky&&mist>.03){f.y=Y(GY-36);f.h=24*k;f.soft=30*k;f.scale=1.5/(k*620);f.alpha=mist*.45;f.lit=c01(mix3(mix3([244,248,240],[255,214,170],w),[120,140,190],nt));f.shade=c01(mix3([150,176,170],[40,54,96],nt));f.glowc=c01(lightC,.6);f.light=sun}else{f.y=-9;f.h=0;f.soft=.0001;f.alpha=0}
+ if(S&&cam.y+viewH()>GY+20){let n=0;for(const o of S.nodes){if(n>5)break;if(!o.done||o.gone||o.rx<=20||!inView(o.x,o.y))continue;const yy=Y(o.y+o.ry*.55),xx=X(o.x);if(xx<-.1||xx>1.1||yy<0||yy>1.2)continue;FXE.emit.push([xx,yy,.5,o.ry*2.3*k]);if(FXE.flares.length<5&&cam.z>.45)FXE.flares.push([xx,Y(o.y+o.ry*.3),.1,.14*cam.z,'#ffc880']);n++}}
+ FXL.st.alpha=.17;FXL.du.alpha=.5-.25*nt;FXL.du.col=nt>.5?'#cfe0ff':'#fff0c4';
+ FX.resize(cv.width,cv.height);FX.update(performance.now(),FXS[sky?1:0],FXE);fxLive=FX.ok&&FX.level>0;fxSky=fxLive&&sky}
+function fxDraw(c,k,y1){c.save();c.setTransform(1,0,0,1,0,0);const ok=FX.draw(c,k,0,0,cv.width,cv.height,0,y1==null?1:clamp(y1,.02,1));c.restore();return ok}
+/* The soil, lit: clods and pebbles get relief from a slanting light (the paint's light and dark is read as height), then crystals and damp glints on top. Baked once with the rest of the dirt. */
+function soilFx(c,x0,w,seed){SOILFX=fxOn()?1:0;if(!SOILFX)return;const r=mulberry(seed*13+5),X1=x0+w,n=w*(H-GY)/1e6;
+ for(let i=0;i<900*n;i++){const x=x0+r()*w,y=GY+10+r()*(H-GY-20),q=5+r()*16,g=c.createRadialGradient(x,y,0,x,y,q),l=r()<.5;g.addColorStop(0,l?'rgba(255,214,160,.13)':'rgba(24,12,6,.15)');g.addColorStop(1,l?'rgba(255,214,160,0)':'rgba(24,12,6,0)');c.fillStyle=g;c.fillRect(x-q,y-q,q*2,q*2)}
+ const cvs=c.canvas,cw=cvs.width,ch=cvs.height,SH=1024,OV=10,tmp=document.createElement('canvas');c.save();c.setTransform(1,0,0,1,0,0);
+ for(let y=0;y<ch;y+=SH){const y0=Math.max(0,y-OV),hh=Math.min(ch,y+SH+OV)-y0,bh=Math.min(SH,ch-y);tmp.width=cw;tmp.height=hh;tmp.getContext('2d').drawImage(cvs,0,y0,cw,hh,0,0,cw,hh);
+  const o=FX.lit(tmp,{light:[-.55,-.65,.5],sun:'#ffe9c8',sky:'#c69a72',ground:'#4a2c1a',ambient:.82,power:1.05,rough:.78,rim:0,pillow:3,round:0,bump:1.5,flat:.3});if(!o){SOILFX=0;break}c.clearRect(0,y,cw,bh);c.drawImage(o,0,y-y0,cw,bh,0,y,cw,bh);FX.free(o)}
+ c.restore();tmp.width=tmp.height=0;if(!SOILFX)return;
+ for(let i=0;i<46*n;i++){const x=x0+r()*w,y=GY+120+r()*(H-GY-160),dp=(y-GY)/(H-GY),col=dp>.55&&r()<.5?['#c9a6ff','#8f6bd8']:r()<.4?['#ffe08a','#d9a034']:['#f4fbff','#a9c4d8'],m=3+(r()*4|0);
+  for(let j=0;j<m;j++){const a=-Math.PI/2+(r()-.5)*1.7,l=2.5+r()*4.5,px=x+(r()-.5)*6,py=y+(r()-.5)*3;c.fillStyle=col[1];c.beginPath();c.moveTo(px-1.3,py);c.lineTo(px+Math.cos(a)*l,py+Math.sin(a)*l);c.lineTo(px+1.3,py);c.closePath();c.fill();c.fillStyle=col[0];c.beginPath();c.moveTo(px-1.3,py);c.lineTo(px+Math.cos(a)*l,py+Math.sin(a)*l);c.lineTo(px-.1,py);c.closePath();c.fill()}
+  const g=c.createRadialGradient(x,y-2,0,x,y-2,11);g.addColorStop(0,'rgba(255,250,230,.2)');g.addColorStop(1,'rgba(255,250,230,0)');c.fillStyle=g;c.fillRect(x-11,y-13,22,22)}
+ c.fillStyle='rgba(255,240,214,.4)';for(let i=0;i<500*n;i++){const dp=r();c.fillRect(x0+r()*w,GY+20+dp*dp*(H-GY-30)+r()*40,.7+r()*.6,.7+r()*.6)}}
+
 function render(time){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);if(!surf)return;
  const z=cam.z*DPR;ctx.setTransform(z,0,0,z,-cam.x*z,-cam.y*z);const L=light();
  ctx.fillStyle='#3e7859';ctx.fillRect(-500,0,500,GY+4);ctx.fillRect(W,0,500,GY+4);ctx.fillStyle='#2a1b10';ctx.fillRect(-500,GY,500,H+200);ctx.fillRect(W,GY,500,H+200);ctx.fillRect(0,H,W,200);
  /* sky: the ground line is in the picture or below it. soil: some earth is. Whole layers out of the picture are not drawn */
- const cx1=cam.x+viewW(),sky=cam.y<GY+30,soil=cam.y+viewH()>Y0-2;
+ const cx1=cam.x+viewW(),sky=cam.y<GY+30,soil=cam.y+viewH()>Y0-2;fxFrame(time,L,sky);
  if(sky){ctx.drawImage(surf,0,0,W,GY+20);drawRays(ctx,time,L);drawHive(ctx,time)}
  if(soil){if(cam.x<NX0+2)ctx.drawImage(sideL,0,Y0,NX0,H-Y0);if(cx1>NX0+NWD-2)ctx.drawImage(sideR,NX0+NWD,Y0,W-NX0-NWD,H-Y0);if(cam.x<NX0+NWD+2&&cx1>NX0-2){ctx.drawImage(tun,NX0,Y0,NWD,H-Y0);ctx.drawImage(nest,NX0,Y0,NWD,H-Y0)}if(S)drawRivalNest(ctx)}
  if(sky){if(S){drawMound(ctx);drawDaughters(ctx,time)}ctx.drawImage(fgc,0,FG0,W,FGH)}
  const vx0=cam.x-30,vx1=cam.x+viewW()+30,vy0=cam.y-30,vy1=cam.y+viewH()+30,vis=(x,y)=>x>vx0&&x<vx1&&y>vy0&&y<vy1;
- if(S){if(sky)drawTrails(ctx);for(const it of S.items)if(vis(it.x,GY))drawItem(ctx,it);drawRooms(ctx);drawLamps(ctx,time);drawStore(ctx);drawBrood(ctx);const sp=SP();
+ if(S){if(sky)drawTrails(ctx);for(const it of S.items)if(vis(it.x,GY))drawItem(ctx,it);drawRooms(ctx);drawLamps(ctx,time);if(fxLive)fxDraw(ctx,'back');drawStore(ctx);drawBrood(ctx);const sp=SP();
   if(sky){drawRival(ctx);drawSeason(ctx)}drawFinds(ctx,time);drawAphids(ctx);drawWebs(ctx);drawPet(ctx);drawBossFx(ctx);const rsp=RSP();VIS.length=0;for(const a of S.ants)if(a.mode!=='away'&&a.kind!=='queen'&&vis(a.x,a.y))VIS.push(a);const kst=Math.max(1,Math.ceil(VIS.length/VCAP));if(kst>1){let j=0;for(const a of VIS)if(a.id%kst===0)VIS[j++]=a;VIS.length=j}{const m=ctx.getTransform();BASEM={a:m.a,b:m.b,c:m.c,d:m.d,e:m.e,f:m.f}}for(const a of VIS)drawAnt(ctx,a,a.team?rsp:a.sp?SPECIES[a.sp]:sp);BASEM=null;for(const a of S.ants)if(a.kind==='queen'&&vis(a.x,a.y))drawAnt(ctx,a,a.team?rsp:a.sp?SPECIES[a.sp]:sp);drawSigns(ctx);
   for(const p of S.preds)if(vis(p.x,GY)&&!p.under)({spider:drawSpider,beetle:drawBeetle,frog:drawFrog,mantis:drawMantis,centipede:drawCentipede,scorpion:drawScorpion,tarantula:drawTarantula,anteater:drawAnteater,ladybug:drawLadybug}[p.type]||drawSpider)(ctx,p)}
  if(sky)for(const l of DEC.leaves){ctx.save();ctx.translate(l.x,l.y);ctx.rotate(Math.sin(l.ph)*.8);ctx.fillStyle=l.item?'#5a9a3e':'#7da84a';ctx.beginPath();ctx.ellipse(0,0,4,1.8,0,0,TAU);ctx.fill();ctx.restore()}
@@ -1894,7 +1938,7 @@ let last=performance.now(),hudT=0,rafOn=false,dimT=0,dimF=0;const SHEET_EL=$('#s
 /* The loop stops itself while the app is in the background (no drawing, no music, no timers doing work) and restarts when it comes back */
 function wake(){if(rafOn||document.hidden)return;rafOn=true;last=performance.now();requestAnimationFrame(loop)}
 function loop(now){if(document.hidden&&!REC){rafOn=false;return}requestAnimationFrame(loop);const raw=(now-last)/1000,rdt=Math.min(.05,Math.max(0,raw));last=now;if(!REC&&!document.hidden)quality(raw);
- try{if(REC){if(REC.t0&&!document.hidden)recFrame(now);return}if(S&&started&&!paused&&!document.hidden){{const bm=S._boost>0&&S.phase!=='colony'?3:1,st=Math.min(S.speed,2),sd=rdt*S.speed/st;if(S._boost>0)S._boost-=rdt;for(let i=0;i<st*bm;i++)update(sd)}}if(!document.hidden){dimT+=rdt;/* a menu covers the paused game: draw the scenery behind it at half rate */if(!(paused&&started&&!SHEET_EL.hidden&&(dimF^=1))){updDecor(dimT);updCam(dimT);render(now/1000);if(PTN){ctx.setTransform(DPR,0,0,DPR,0,0);drawPt(ctx,1)}audioTick(dimT);dimT=0}}hudT-=rdt;musicTick();if(S&&started)achTick(rdt);else paradeTick(rdt);if(hudT<=0&&S&&started){hudT=.25;hud();followTick();dailyTick();pwrHud();sealHud();liftOverCard();tipsTick(.25);offerTick()}}catch(err){reportErr(err)}}
+ try{if(REC){if(REC.t0&&!document.hidden)recFrame(now);return}if(S&&started&&!paused&&!document.hidden){{const bm=S._boost>0&&S.phase!=='colony'?3:1,st=Math.min(S.speed,2),sd=rdt*S.speed/st;if(S._boost>0)S._boost-=rdt;for(let i=0;i<st*bm;i++)update(sd)}}if(!document.hidden){dimT+=rdt;/* a menu covers the paused game: draw the scenery behind it at half rate */if(!(paused&&started&&!SHEET_EL.hidden&&(dimF^=1))){updDecor(dimT);updCam(dimT);render(now/1000);if(FX&&S&&started&&!paused){FX.measure(now);if(SOILFX!==(fxOn()?1:0)){if((soilT+=dimT)>3){soilT=0;BARE.nest=BARE.l=BARE.r=0;rebuildNest();sctx.save();sctx.setTransform(1,0,0,1,0,0);sctx.clearRect(0,0,surf.width,surf.height);sctx.restore();paintSurface()}}else soilT=0}if(PTN){ctx.setTransform(DPR,0,0,DPR,0,0);drawPt(ctx,1)}audioTick(dimT);dimT=0}}hudT-=rdt;musicTick();if(S&&started)achTick(rdt);else paradeTick(rdt);if(hudT<=0&&S&&started){hudT=.25;hud();followTick();dailyTick();pwrHud();sealHud();liftOverCard();tipsTick(.25);offerTick()}}catch(err){reportErr(err)}}
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(REC){REC.cancel=1;try{REC.rec.stop()}catch(e){recEnd(false)}}save(true);hidAt=Date.now()}else{last=performance.now();/* a short trip out to share a win keeps the result menu open */if(hidAt&&S&&started&&!(sheetTag==='win'&&Date.now()-hidAt<6e5))catchUp((Date.now()-hidAt)/1000);hidAt=0;wake()}});
 addEventListener('pagehide',()=>save(true));addEventListener('pageshow',wake);setInterval(()=>{if(!document.hidden)save()},8000);
 addEventListener('resize',()=>{if(REC){REC.vw=innerWidth;REC.vh=innerHeight;return}resize()});
