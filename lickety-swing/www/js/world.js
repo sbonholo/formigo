@@ -42,9 +42,10 @@ class Scatter{constructor(sc,geo,mat,n,W,f,zones){this.W=W;this.zones=zones;this
  put(t){const o=this.o;o.position.set(t.x,t.y,t.z);o.rotation.set(t.rx||0,t.ry||0,t.rz||0);o.scale.setScalar(t.s);o.updateMatrix();o.matrix.toArray(t.M)}
  update(cx,L,R,time){const A=this.m.instanceMatrix.array,C=this.m.instanceColor.array,half=this.W/2;let n=0,sig='';const vis=this.vis??=[];vis.length=0;
   for(let i=0;i<this.k;i++){const t=this.it[i];let k=0;while(t.x<cx-half){t.x+=this.W;k=1}while(t.x>cx+half){t.x-=this.W;k=1}
+   if(k){this.put(t);t.v=(t.v||0)+1}
    if(this.zones&&!this.zones.includes(zoneAt(t.x)))continue;const r=-this.r*t.s;
    if(L.normal.x*t.x+L.normal.y*6+L.normal.z*t.z+L.constant<r||R.normal.x*t.x+R.normal.y*6+R.normal.z*t.z+R.constant<r)continue;
-   if(k||t.float){if(t.float){const u=time*1.1+t.z*3;t.y=.05+Math.sin(u)*.12*t.float;t.rz=Math.sin(u*.8+1)*.06*t.float}this.put(t);t.v=(t.v||0)+1}
+   if(t.float){const u=time*1.1+t.z*3;t.y=.05+Math.sin(u)*.12*t.float;t.rz=Math.sin(u*.8+1)*.06*t.float;this.put(t);t.v=(t.v||0)+1}
    vis.push(t);sig+=i+'.'+(t.v||0)+','}
   this.m.visible=vis.length>0;if(sig===this.sig)return;this.sig=sig;
   for(const t of vis){A.set(t.M,n*16);const c=t.c||_c1;C[n*3]=c.r;C[n*3+1]=c.g;C[n*3+2]=c.b;n++}this.m.count=n;this.m.instanceMatrix.needsUpdate=this.m.instanceColor.needsUpdate=true}}
