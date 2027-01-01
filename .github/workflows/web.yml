@@ -2,7 +2,7 @@ name: Publish web game and legal pages
 on:
   push:
     branches: [main]
-    paths: ["www/**", "tree-topper/legal/**", "sky-archer/legal/**", "santas-big-night/legal/**", "stud-rush/legal/**", "marombinha/legal/**", "zero-gravity-racing/legal/**", "catch-the-charm/legal/**", "route-9-zombies/legal/**", "loyal-and-loaded/www/privacy.html"]
+    paths: ["www/**", "tree-topper/legal/**", "sky-archer/legal/**", "santas-big-night/legal/**", "stud-rush/legal/**", "marombinha/legal/**", "zero-gravity-racing/legal/**", "catch-the-charm/legal/**", "route-9-zombies/legal/**", "toy-sort-town/legal/**", "loyal-and-loaded/www/privacy.html"]
   workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
@@ -46,6 +46,10 @@ jobs:
         run: |
           mkdir -p www/route-9-zombies
           cp route-9-zombies/legal/*.html www/route-9-zombies/
+      - name: Add Toy Sort Town legal pages (/toy-sort-town/)
+        run: |
+          mkdir -p www/toy-sort-town
+          cp toy-sort-town/legal/*.html www/toy-sort-town/
       - name: Add Stud Rush legal pages (/stud-rush/)
         run: |
           mkdir -p www/stud-rush
