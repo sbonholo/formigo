@@ -36,7 +36,7 @@ async function first() { /* somebody who has just won the first two archery leve
   ok(await a.page.locator('#isls .gi').count() === 3, 'three islands, each with a game behind it');
   await T.tap('#swordG'); await a.page.waitForTimeout(1500); await a.shot('2-first-start');
   ok(await a.ev('state') === 'battle' && await a.page.locator('#dashB').isVisible() && !(await a.page.locator('#jumpB').isVisible()), 'the Warrior island opens a battle with its own buttons'); ok(await a.page.locator('#bhint').isVisible(), 'the first hint shows');
-  const x0 = await a.ev('SF.P.x'); await T.down(1, 150, 250); await T.move(1, 190, 250); await a.page.waitForTimeout(500); await T.up(1); ok(await a.ev('SF.P.x') > x0 + 20, 'dragging moves the hero');
+  const x0 = await a.ev('SF.P.x'); await T.down(1, 150, 250); await T.move(1, 190, 250); for (let k = 0; k < 20 && await a.ev('SF.P.x') < x0 + 21; k++) await a.page.waitForTimeout(250); await T.up(1); ok(await a.ev('SF.P.x') > x0 + 20, 'dragging moves the hero');
   /* this machine draws about 5 frames a second: run the clock at the speed of a phone */
   await a.page.evaluate(() => { let p = performance.now(); setInterval(() => { const q = performance.now(); let n = Math.min(12, Math.round((q - p) / 16.7) - 2); p = q; while (n-- > 0) window.__ev("state==='battle'&&!paused?(SF.update(1/60),1):0"); }, 50); });
   await T.down(1, 150, 250); await T.move(1, 190, 250); await T.tap('#dashB'); ok(await a.ev('SF.P.dcd') > 0, 'the other thumb can tap Dash while one thumb moves him'); await T.up(1).catch(() => 0);
