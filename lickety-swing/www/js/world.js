@@ -140,7 +140,7 @@ export class World{
  update(cx,cam,fx,fy){
   this.sky.position.copy(cam.position);SKU.ox.value=cx*.0006;this.hills.position.x=Math.round(cx/2.6)*2.6;this.hills.material.uniforms.li.value=env.li*.36;const po=Math.min(1,Math.max(0,(1.25-cam.aspect)/.8));sunDir.set(.36-.2*po,.3+.05*po,-.9).normalize();
   this.water.position.x=cx;const w=this.water.material.uniforms;w.fx.value=fx;w.fy.value=fy;
-  this.hemi.color.copy(env.amb);this.hemi.groundColor.copy(env.shallow).multiplyScalar(.6);this.hemi.intensity=env.ai*.62;this.sun.color.copy(env.light);this.sun.intensity=env.li;
+  this.hemi.color.copy(env.amb);this.hemi.groundColor.copy(env.shallow).multiplyScalar(.6);this.hemi.intensity=env.ai*.62;this.sun.color.copy(env.light);this.sun.intensity=env.li*(this.sunK||1);
   this.sun.position.set(fx+12,30,16);this.sun.target.position.set(fx+3,5,0);
   this.mL.color.copy(env.leaf);this.mL2.color.copy(env.leaf2);this.mC.color.copy(env.leaf).lerp(env.leaf2,.4);this.mR.color.copy(env.leaf).lerp(env.shallow,.35);this.mFg.color.copy(env.leaf2).multiplyScalar(.45);
   this.mP.color.copy(env.leaf).lerp(_g,.35);this.mM.emissiveIntensity=.12+env.star*1.1;this.motes.material.uniforms.cx.value=cx;this.motes.material.uniforms.k.value=.4+env.star*.6;
