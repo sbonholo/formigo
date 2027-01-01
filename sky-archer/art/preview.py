@@ -30,7 +30,7 @@ about='''<div id="about" hidden><div class="card wide">
   <h3>Try any moment</h3><p>Each one starts with coins, upgrades, a sword and a dragon that fit.</p>
   <div class="jmp" id="jmp"></div>
   <h3>The islands</h3>
-  <ul class="lst"><li><b>Archer:</b> the game people know, bow only, all its worlds. Today\'s players go on at their own level.</li><li><b>Warrior:</b> Bladeborn. Steer, dash, spin. Five battles in each of six lands, the fifth is a boss. It never ends.</li><li><b>Dragon:</b> Hatchfire. Hatch an egg, eat, grow, fly. One boss per flight. It never ends.</li><li><b>Champions:</b> Knockfall\'s island duels. The island is there, the game is not in yet.</li></ul>
+  <ul class="lst"><li><b>Archer:</b> the game people know, bow only, all its worlds. Today\'s players go on at their own level.</li><li><b>Warrior:</b> Bladeborn. Steer, dash, spin. Five battles in each of six lands, the fifth is a boss. It never ends.</li><li><b>Dragon:</b> Hatchfire. Hatch an egg, eat, grow, fly. One boss per flight. It never ends.</li></ul>
   <h3>The Grand Quest</h3>
   <p>Sixty levels in six lands, with a story before each land. Each land has ten levels like these, and the dragon flies to the next one.</p>
   <div class="five">CELLS</div>
