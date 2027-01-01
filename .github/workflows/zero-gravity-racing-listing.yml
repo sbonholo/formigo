@@ -44,6 +44,12 @@ jobs:
             --platform ios --app_version "${{ inputs.app_version }}" --metadata_path fastlane/metadata --screenshots_path fastlane/screenshots \
             --skip_binary_upload true --overwrite_screenshots true --submit_for_review false \
             --run_precheck_before_submit false --force true
+      - name: Age answer (9+, ships throw space rocks)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: node tools/asc-age.mjs com.arborium.zerogravityracing
   google:
     if: ${{ inputs.store == 'both' || inputs.store == 'google' }}
     runs-on: ubuntu-latest
