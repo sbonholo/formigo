@@ -8,7 +8,7 @@ on:
       store:
         description: "Which store"
         type: choice
-        options: [both, apple, google, play-pictures]
+        options: [both, apple, google, play-pictures, play-line]
         default: both
       version_code:
         description: "Google: version code of the latest uploaded build (supply needs a release to attach to)"
@@ -70,7 +70,7 @@ jobs:
             --track internal --release_status draft --version_code "${{ inputs.version_code }}" \
             --skip_upload_images ${{ !inputs.google_images || !inputs.google_text }} --skip_upload_screenshots ${{ !inputs.google_images }}
   play-pictures:
-    if: ${{ inputs.store == 'play-pictures' }}
+    if: ${{ inputs.store == 'play-pictures' || inputs.store == 'play-line' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults: { run: { working-directory: arborium } }
@@ -78,4 +78,4 @@ jobs:
       - uses: actions/checkout@v5
       - name: Phone pictures only (google_send off shows, on sends)
         env: { PLAY_JSON: "${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}" }
-        run: node tools/store/play-pictures.mjs ${{ inputs.google_send && 'send' || 'show' }}
+        run: node tools/store/play-pictures.mjs ${{ !inputs.google_send && 'show' || inputs.store == 'play-line' && 'line' || 'send' }}
