@@ -1,13 +1,19 @@
 Trees in the store screenshots. Each is a real tree with its own recorded place, species, girth and height (Wikidata, CC0),
 shown with a photo of that same tree (Wikimedia Commons, CC0 or public domain). Trunk width = girth / pi. Read Jan 1, 2027.
+A second source was checked for each tree. Left out on purpose: the tulip tree of Nový Jičín (its records say 2.25 m and 3.29 m) and the Pi de Bofarull (died in 2021).
 
-Tulip tree (Liriodendron tulipifera), Liliovník v Novém Jičíně, Nový Jičín, CZ: girth 2.25 m, height 26 m. https://www.wikidata.org/wiki/Q19602344
-  Photo: Helena Dvořáková, CC0. https://commons.wikimedia.org/wiki/File:Liliovn%C3%ADk_Nov%C3%BD_Ji%C4%8D%C3%ADn.jpg
+Pōhutukawa (Metrosideros excelsa), Tree of Public Interest AIP11065948I, Jardim da Parada, Lisbon, PT: girth 4.9 m, height 15 m. https://www.wikidata.org/wiki/Q98444561
+  Check: Measured 1.3 m above the ground in 2015 by the Portuguese forest institute (ICNF), cited by Wikidata.
+  Photo: JnpoJuwan, CC0. https://commons.wikimedia.org/wiki/File:Metrosideros_excelsa_-_Jardim_da_Parada.jpg
 English oak (Quercus robur), Valdemarsegen, Guldborgsund, DK: girth 9.35 m, height 25 m. https://www.wikidata.org/wiki/Q21885983
+  Check: Danish Wikipedia gives the same girth and 25.4 m, measured in 1990; Dutch Wikipedia gives 9.54 m in 2006.
   Photo: Bjørn Klinke, CC0. https://commons.wikimedia.org/wiki/File:Valdemarsegen_2023.jpg
 Giant sequoia (Sequoiadendron giganteum), Sekvojovec v Chabaních, Břestek, CZ: girth 6.12 m, height 32 m. https://www.wikidata.org/wiki/Q12051342
+  Check: Czech register of protected trees, 2001. A book of about 2002 gives 5.90 m and 25 m.
   Photo: P.matel, Public domain. https://commons.wikimedia.org/wiki/File:Sequoiadendron_giganteus-Chabane.jpg
-Stone pine (Pinus pinea), Pi de Bofarull, Reus, ES: girth 4.28 m, height 20.5 m. https://www.wikidata.org/wiki/Q20986069
-  Photo: Magenri, CC0. https://commons.wikimedia.org/wiki/File:Pi_de_Bofarull.jpg
+Sweet chestnut (Castanea sativa), Chestnut tree of Melle, Melle, IT: girth 9.6 m, height 32 m. https://www.wikidata.org/wiki/Q55742305
+  Check: English and Italian Wikipedia give the same sizes.
+  Photo: Murray Nozick, CC0. https://commons.wikimedia.org/wiki/File:Castagno_monumentale_di_Melle.jpg
 Sycamore maple (Acer pseudoplatanus), Javor klen u Nového Sedla I., Srní, CZ: girth 3.8 m, height 22 m. https://www.wikidata.org/wiki/Q12024263
+  Check: Czech register of protected trees; Czech Wikipedia gives the same sizes, measured in 1991.
   Photo: Klokan1988, CC0. https://commons.wikimedia.org/wiki/File:Javor_klen_u_Nov%C3%A9ho_Sedla_I.jpg

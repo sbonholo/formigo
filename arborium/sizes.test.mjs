@@ -5,6 +5,10 @@ import { createRequire } from 'node:module'; import http from 'node:http'; impor
 import tutorial from './tutorial.test.mjs';
 const { chromium } = createRequire(path.resolve(process.argv[1]))('playwright'), out = path.resolve(process.argv[4]), root = path.join(path.dirname(fileURLToPath(import.meta.url)), 'www');
 fs.mkdirSync(out, { recursive: true }); let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; return c; };
+// sizes read from a map record: girth divided by pi, units respected, nothing guessed
+const { metres, trunkFromGirth } = await import('./www/js/carbon.js'), near = (a, b) => b === null ? a === null : Math.abs(a - b) < 0.06;
+for (const [t, cm] of [['3.14', 99.9], ['380', 121], ['380 cm', 121], ['4.9 m', 156], ['10 ft', 97], ['36', 11.5], ['0', null], ['big', null], ['', null], [undefined, null]]) { const v = trunkFromGirth(t); ok(near(v, cm) || Math.abs(v - cm) < 0.5, `map girth "${t}" gives a trunk of ${v === null ? 'nothing' : v.toFixed(0) + ' cm'}`); }
+for (const [t, m] of [['15', 15], ['25,4', 25.4], ['30 ft', 9.14], ["12'6\"", 3.81], ['800 cm', 8], ['0', null], ['400', null], ['10-12', null], ['tall', null]]) ok(near(metres(t, 1, 116), m), `map height "${t}" gives ${metres(t, 1, 116)?.toFixed(1) ?? 'nothing'}`);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
 // what 2.1.0 saved: no record of who gave a size
 const DAY = 864e5, old = (id, o) => ({ id, token: `ARB-0000-${id}`, owner: 'x', ownerName: 'Maya', lat: -22.96 + id.charCodeAt(3) / 1e4, lng: -43.22, accuracy: 6, place: 'Rua Jardim Botanico', speciesId: 'mango', common: 'Mango', sci: 'Mangifera indica', idSource: 'steward', confidence: null, health: '', co2Stored: 400, co2Year: 36.525, age: 40, rarity: 1, osmId: null, photoHash: 'a'.repeat(64), thumb: '', mintedAt: Date.now() - 20 * DAY, lastCollected: Date.now() - 10 * DAY, cloud: false, ...o });

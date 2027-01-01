@@ -1,21 +1,22 @@
 [
  {
-  "id": "tulip-tree",
-  "speciesId": "tulip-tree",
-  "common": "Tulip tree",
-  "sci": "Liriodendron tulipifera",
-  "name": "Liliovník v Novém Jičíně",
-  "wikidata": "https://www.wikidata.org/wiki/Q19602344",
-  "lat": 49.594961776,
-  "lng": 18.006832569,
-  "place": "Nový Jičín, CZ",
-  "girthM": 2.25,
-  "dbh": 72,
-  "height": 26,
-  "photo": "https://commons.wikimedia.org/wiki/File:Liliovn%C3%ADk_Nov%C3%BD_Ji%C4%8D%C3%ADn.jpg",
-  "file": "Liliovník Nový Jičín.jpg",
-  "by": "Helena Dvořáková",
-  "license": "CC0"
+  "id": "pohutukawa",
+  "speciesId": "pohutukawa",
+  "common": "Pōhutukawa",
+  "sci": "Metrosideros excelsa",
+  "name": "Tree of Public Interest AIP11065948I, Jardim da Parada",
+  "wikidata": "https://www.wikidata.org/wiki/Q98444561",
+  "lat": 38.717871,
+  "lng": -9.165412,
+  "place": "Lisbon, PT",
+  "girthM": 4.9,
+  "dbh": 156,
+  "height": 15,
+  "photo": "https://commons.wikimedia.org/wiki/File:Metrosideros_excelsa_-_Jardim_da_Parada.jpg",
+  "file": "Metrosideros excelsa - Jardim da Parada.jpg",
+  "by": "JnpoJuwan",
+  "license": "CC0",
+  "check": "Measured 1.3 m above the ground in 2015 by the Portuguese forest institute (ICNF), cited by Wikidata."
  },
  {
   "id": "oak",
@@ -33,7 +34,8 @@
   "photo": "https://commons.wikimedia.org/wiki/File:Valdemarsegen_2023.jpg",
   "file": "Valdemarsegen 2023.jpg",
   "by": "Bjørn Klinke",
-  "license": "CC0"
+  "license": "CC0",
+  "check": "Danish Wikipedia gives the same girth and 25.4 m, measured in 1990; Dutch Wikipedia gives 9.54 m in 2006."
  },
  {
   "id": "giant-sequoia",
@@ -51,25 +53,27 @@
   "photo": "https://commons.wikimedia.org/wiki/File:Sequoiadendron_giganteus-Chabane.jpg",
   "file": "Sequoiadendron giganteus-Chabane.jpg",
   "by": "P.matel",
-  "license": "Public domain"
+  "license": "Public domain",
+  "check": "Czech register of protected trees, 2001. A book of about 2002 gives 5.90 m and 25 m."
  },
  {
-  "id": "pine",
-  "speciesId": "pine",
-  "common": "Stone pine",
-  "sci": "Pinus pinea",
-  "name": "Pi de Bofarull",
-  "wikidata": "https://www.wikidata.org/wiki/Q20986069",
-  "lat": 41.14451,
-  "lng": 1.14447,
-  "place": "Reus, ES",
-  "girthM": 4.28,
-  "dbh": 136,
-  "height": 20.5,
-  "photo": "https://commons.wikimedia.org/wiki/File:Pi_de_Bofarull.jpg",
-  "file": "Pi de Bofarull.jpg",
-  "by": "Magenri",
-  "license": "CC0"
+  "id": "chestnut",
+  "speciesId": "chestnut",
+  "common": "Sweet chestnut",
+  "sci": "Castanea sativa",
+  "name": "Chestnut tree of Melle",
+  "wikidata": "https://www.wikidata.org/wiki/Q55742305",
+  "lat": 44.5625,
+  "lng": 7.297222,
+  "place": "Melle, IT",
+  "girthM": 9.6,
+  "dbh": 306,
+  "height": 32,
+  "photo": "https://commons.wikimedia.org/wiki/File:Castagno_monumentale_di_Melle.jpg",
+  "file": "Castagno monumentale di Melle.jpg",
+  "by": "Murray Nozick",
+  "license": "CC0",
+  "check": "English and Italian Wikipedia give the same sizes."
  },
  {
   "id": "maple",
@@ -87,6 +91,7 @@
   "photo": "https://commons.wikimedia.org/wiki/File:Javor_klen_u_Nov%C3%A9ho_Sedla_I.jpg",
   "file": "Javor klen u Nového Sedla I.jpg",
   "by": "Klokan1988",
-  "license": "CC0"
+  "license": "CC0",
+  "check": "Czech register of protected trees; Czech Wikipedia gives the same sizes, measured in 1991."
  }
 ]
