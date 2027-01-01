@@ -17,6 +17,7 @@
 html,body{height:100%;margin:0;background:var(--moss);color:var(--ink);font-family:var(--body);overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 #app{position:fixed;inset:0;overflow:hidden}
+#cv3{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}#cv3[hidden]{display:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #top{position:absolute;top:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));pointer-events:none}
 #hud,#hud2{display:flex;justify-content:center;gap:4px;pointer-events:auto;max-width:100%}#hud .chip{padding:0 7px;min-width:0;flex:0 1 auto}#hud2{width:100%;max-width:560px}
@@ -195,6 +196,7 @@ h1{margin:4px 0 8px;font:900 clamp(44px,11vw,84px)/.95 var(--display);letter-spa
 </g>
 </symbol></svg>
 <div id="app">
+  <canvas id="cv3" aria-hidden="true" hidden></canvas>
   <canvas id="cv" aria-label="Ant colony in the jungle. Drag to look around, pinch or scroll to zoom, tap the ground to drop a treat."></canvas>
   <div id="top" hidden>
     <div id="hud">
@@ -381,13 +383,15 @@ function routePts(ids){const pts=[];for(let i=0;i<ids.length-1;i++){const u=ids[
 function roomPt(n,s=1){const a=R()*TAU,d=Math.sqrt(R())*.7*s;return{x:n.x+Math.cos(a)*n.rx*d,y:n.y+n.ry*.2+Math.sin(a)*n.ry*d*.45}}
 
 /* ===== Carving ===== */
-function carveSide(x,y,r){if(!sideL)return;BARE[x<NX0?'l':'r']=0;const c=(x<NX0?sideL:sideR).getContext('2d');c.fillStyle='#1e120a';c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.save();c.globalCompositeOperation='lighten';const g=c.createRadialGradient(x,y-r*.2,0,x,y,r);g.addColorStop(0,'#62402a');g.addColorStop(.55,'#4a2e1c');g.addColorStop(1,'rgba(30,18,10,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.restore()}
-function carve(x,y,r){if(x<NX0+r||x>NX0+NWD-r){carveSide(x,y,r);if(x<NX0-r||x>NX0+NWD+r)return}BARE.nest=0;nctx.save();nctx.globalCompositeOperation='destination-out';nctx.beginPath();nctx.arc(x,y,r,0,TAU);nctx.fill();nctx.restore();
+function carveSide(x,y,r){if(!sideL||N3on)return;BARE[x<NX0?'l':'r']=0;const c=(x<NX0?sideL:sideR).getContext('2d');c.fillStyle='#1e120a';c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.save();c.globalCompositeOperation='lighten';const g=c.createRadialGradient(x,y-r*.2,0,x,y,r);g.addColorStop(0,'#62402a');g.addColorStop(.55,'#4a2e1c');g.addColorStop(1,'rgba(30,18,10,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.restore()}
+function carve(x,y,r){if(N3on){N3.dig(x,y,r);return}if(x<NX0+r||x>NX0+NWD-r){carveSide(x,y,r);if(x<NX0-r||x>NX0+NWD+r)return}BARE.nest=0;nctx.save();nctx.globalCompositeOperation='destination-out';nctx.beginPath();nctx.arc(x,y,r,0,TAU);nctx.fill();nctx.restore();
  tctx.save();tctx.globalCompositeOperation='lighten';const g=tctx.createRadialGradient(x,y-r*.3,0,x,y,r);g.addColorStop(0,'#5b3a22');g.addColorStop(.6,'#3c2615');g.addColorStop(1,'rgba(30,18,10,0)');tctx.fillStyle=g;tctx.beginPath();tctx.arc(x,y,r,0,TAU);tctx.fill();tctx.restore()}
 function carveEdge(e){const L=edgeLen(e),target=(e.done?1:e.p)*L;while(e.carved<target){e.carved=Math.min(target,e.carved+2.5);const p=edgePt(e,e.carved/L);carve(p.x,p.y,TUN)}}
 function chamberPts(n){if(n._p)return n._p;const r=mulberry(n.seed),K=Math.max(8,Math.round(n.rx*n.ry/7)),out=[];for(let i=0;i<K;i++){const d=Math.sqrt((i+1)/K),a=r()*TAU;out.push([n.x+Math.cos(a)*n.rx*d*.82,Math.min(n.y+Math.sin(a)*n.ry*d*.75,n.y+n.ry*.45),lerp(7.5,5.5,d)])}return n._p=out}
 function carveNode(n){const pts=chamberPts(n),k=Math.floor(n.grow*pts.length);while(n.carved<k){const p=pts[n.carved++];carve(p[0],p[1],p[2])}}
-function rebuildNest(){if(!BARE.nest){paintDirt(nctx,NX0,NWD,11,true);paintTun();BARE.nest=1}paintSides();if(!S)return;for(const e of S.edges){e.carved=0;carveEdge(e)}for(const n of S.nodes){n.carved=0;n._p=null;carveNode(n)}}
+/* The 3D nest (nest3d.js) draws the same colony. N3on: it is in use. Without it, or on phones that cannot, the flat picture stays */
+let N3=null,N3on=false,N3SNAP=false;
+function rebuildNest(){if(N3on){N3.clear();if(S)paintSides()}else{if(!BARE.nest){paintDirt(nctx,NX0,NWD,11,true);paintTun();BARE.nest=1}paintSides()}if(!S)return;for(const e of S.edges){e.carved=0;carveEdge(e)}for(const n of S.nodes){n.carved=0;n._p=null;carveNode(n)}}
 
 let DRC=new Map(),DRF=-1,INV=null,TGC=new Map(),VCAP=450;const doneRooms=t=>{if(DRF!==S.t){DRF=S.t;DRC.clear()}let r=DRC.get(t);if(!r){r=S.nodes.filter(n=>n.done&&n.type===t);DRC.set(t,r)}return r};
 function caps(){const c={pop:10,brood:10,food:25,queens:0};for(const n of S.nodes){if(!n.done)continue;switch(n.type){case'home':c.pop+=40;break;case'mega':c.pop+=1000;break;case'barracks':c.pop+=20;break;case'nursery':c.brood+=30;c.pop+=4;break;case'food':c.food+=60;c.pop+=4;break;case'queen':c.queens+=2;c.pop+=4;break;case'royal':c.queens+=8;c.pop+=10;break}}c.pop=Math.min(c.pop,5000);c.food=Math.round(c.food*(SP().store||1));return c}
@@ -401,12 +405,13 @@ function deepStuff(c,r,x0,w,deep){
  deeper(c,r,x0,w,deep);if(deep){c.font='600 9px system-ui,sans-serif';c.textAlign='left';for(let y=GY+100,cm=10;y<H-20;y+=100,cm+=10){c.fillStyle='rgba(245,232,205,.5)';c.fillRect(x0,y-.5,14,1);for(let k=20;k<100;k+=20)c.fillRect(x0,y-k-.5,6,1);c.fillText(cm+' cm',x0+17,y+3)}}}
 
 /* ===== Rival underground nest (painted into the side dirt panels) ===== */
-function paintSides(){const sl=sideL.getContext('2d'),sr=sideR.getContext('2d');sl.setTransform(1,0,0,1,0,-Y0);sr.setTransform(1,0,0,1,-(NX0+NWD),-Y0);if(!BARE.l){paintDirt(sl,0,NX0,21,false);BARE.l=1}if(!BARE.r){paintDirt(sr,NX0+NWD,W-NX0-NWD,33,false);BARE.r=1}
+function paintSides(){if(N3on){if(S&&S.rival&&S.rival.nest)carveRival(null,S.rival);if(S)for(const e of S.edges)if(e.tunnel&&NM.has(e.a)&&NM.has(e.b)){const L=edgeLen(e);for(let d=0;d<=e.carved;d+=2.5){const p=edgePt(e,d/L);N3.dig(p.x,p.y,TUN)}}return}const sl=sideL.getContext('2d'),sr=sideR.getContext('2d');sl.setTransform(1,0,0,1,0,-Y0);sr.setTransform(1,0,0,1,-(NX0+NWD),-Y0);if(!BARE.l){paintDirt(sl,0,NX0,21,false);BARE.l=1}if(!BARE.r){paintDirt(sr,NX0+NWD,W-NX0-NWD,33,false);BARE.r=1}
  const rv=S&&S.rival;if(rv&&rv.nest){const lft=rv.x<NX0;BARE[lft?'l':'r']=0;carveRival(lft?sl:sr,rv)}if(S)for(const e of S.edges)if(e.tunnel&&NM.has(e.a)&&NM.has(e.b)){const L=edgeLen(e);for(let d=0;d<=e.carved;d+=2.5){const p=edgePt(e,d/L);if(p.x<NX0+TUN||p.x>NX0+NWD-TUN)carveSide(p.x,p.y,TUN)}}}
 function rEdgePt(a,b,seed,t){const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,amp=((seed%7)-3)*1.6,w=Math.sin(t*Math.PI)*amp+Math.sin(t*Math.PI*3)*amp*.35;return{x:a.x+dx*t-dy/L*w,y:a.y+dy*t+dx/L*w}}
 function carveRival(c,rv){const N=rv.nest.nodes,circ=[];
  for(let i=1;i<N.length;i++){const n=N[i],p=N[n.p],L=dist(p.x,p.y,n.x,n.y);for(let d=0;d<=L;d+=2.5){const q=rEdgePt(p,n,n.seed,d/L);circ.push([q.x,q.y,TUN])}}
  for(const n of N){const r=mulberry(n.seed),K=Math.max(8,Math.round(n.rx*n.ry/7));for(let i=0;i<K;i++){const d=Math.sqrt((i+1)/K),a=r()*TAU;circ.push([n.x+Math.cos(a)*n.rx*d*.82,Math.min(n.y+Math.sin(a)*n.ry*d*.75,n.y+n.ry*.45),lerp(7.5,5.5,d)])}}
+ if(N3on){for(const[x,y,r]of circ)N3.dig(x,y,r);return}
  c.fillStyle='#1e120a';for(const[x,y,r]of circ){c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
  c.save();c.globalCompositeOperation='lighten';for(const[x,y,r]of circ){const g=c.createRadialGradient(x,y-r*.2,0,x,y,r);g.addColorStop(0,'#62402a');g.addColorStop(.55,'#4a2e1c');g.addColorStop(1,'rgba(30,18,10,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}c.restore()}
 
@@ -789,7 +794,7 @@ function updSeason(dt){if(S.phase!=='colony')return;S.daughters=S.daughters||[];
   if(a.life<4&&a.y>=gy){ALATES.splice(i,1);if(a.princess&&!a.team&&S.daughters.length<5&&R()<.35&&Math.abs(a.x-EX())>220&&!(S.rival&&S.rival.alive&&Math.abs(a.x-S.rival.x)<220)&&!S.daughters.some(d=>Math.abs(d.x-a.x)<120)&&a.x>40&&a.x<W-40){S.daughters.push({x:a.x,g:0,t:0,seed:(R()*1e6)|0});toast(tr('A princess landed and started a DAUGHTER COLONY! It will send you food.'),'good')}continue}}
  for(const d of S.daughters){d.g=Math.min(1,d.g+dt/90);d.t+=dt;if(d.t>60){d.t=0;const f=Math.round(3+d.g*6);S.food=Math.min(CAP.food,S.food+f);note('daughter',tr`Your daughter colonies sent you food!`,'good')}}}
 /* ===== Camera & rendering ===== */
-const cv=$('#cv'),ctx=cv.getContext('2d');let DPR=1,VW=1,VH=1;
+const cv3=$('#cv3'),cv=$('#cv'),ctx=cv.getContext('2d');let DPR=1,VW=1,VH=1;
 const cam={x:0,y:0,z:1,tx:null,ty:null};let camFree=false;
 const viewW=()=>VW/cam.z,viewH=()=>VH/cam.z,baseZ=()=>clamp(Math.min(VW/620,VH/520),VW<500&&VH>VW?.92:.7,1.7);
 function clampXY(x,y){const vw=viewW(),vh=viewH();return[vw>W+120?(W-vw)/2:clamp(x,0,W-vw),vh>H+120?(H-vh)/2:clamp(y,typeof started!=='undefined'&&started&&VH>VW*1.2?-Math.min(110,150/cam.z):0,H+40-vh)]}
@@ -1013,7 +1018,21 @@ function soilFx(c,x0,w,seed){SOILFX=fxOn()?1:0;if(!SOILFX)return;const r=mulberr
   const g=c.createRadialGradient(x,y-2,0,x,y-2,11);g.addColorStop(0,'rgba(255,250,230,.2)');g.addColorStop(1,'rgba(255,250,230,0)');c.fillStyle=g;c.fillRect(x-11,y-13,22,22)}
  c.fillStyle='rgba(255,240,214,.4)';for(let i=0;i<500*n;i++){const dp=r();c.fillRect(x0+r()*w,GY+20+dp*dp*(H-GY-30)+r()*40,.7+r()*.6,.7+r()*.6)}}
 
-function render(time){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);if(!surf)return;
+/* The picture with the 3D nest: three.js draws the world, and the flat canvas on top keeps the labels, sparks, weather and the animals that have no 3D shape yet */
+const N3P={spider:1,beetle:1,ladybug:1,tarantula:1};
+function render3(time){if(N3.w!==cv.width||N3.h!==cv.height){N3.w=cv.width;N3.h=cv.height;N3.size(VW,VH,DPR)}N3.frame(S,{x:cam.x,y:cam.y,w:viewW(),h:viewH()},light(),time);
+ if(REC||N3SNAP)ctx.drawImage(cv3,0,0,cv.width,cv.height);const z=cam.z*DPR;ctx.setTransform(z,0,0,z,-cam.x*z,-cam.y*z);const sky=cam.y<GY+30,vx0=cam.x-30,vx1=cam.x+viewW()+30;if(sky)drawHive(ctx,time);
+ if(S){if(sky)drawTrails(ctx);drawRivalNest(ctx);drawRooms(ctx);if(sky){drawRival(ctx);drawSeason(ctx);drawDaughters(ctx,time)}drawFinds(ctx,time);drawAphids(ctx);drawWebs(ctx);drawBossFx(ctx);drawSigns(ctx);
+  for(const p of S.preds)if(p.x>vx0&&p.x<vx1&&!p.under&&!N3P[p.type])({frog:drawFrog,mantis:drawMantis,centipede:drawCentipede,scorpion:drawScorpion,anteater:drawAnteater}[p.type]||drawSpider)(ctx,p)}
+ if(sky){for(const l of DEC.leaves){ctx.save();ctx.translate(l.x,l.y);ctx.rotate(Math.sin(l.ph)*.8);ctx.fillStyle=l.item?'#5a9a3e':'#7da84a';ctx.beginPath();ctx.ellipse(0,0,4,1.8,0,0,TAU);ctx.fill();ctx.restore()}for(const b of DEC.bfly)drawBfly(ctx,b);for(const b of DEC.birds)drawBird(ctx,b)}
+ drawFx(ctx);drawPt(ctx,0);if(S){const sp0=SP(),rs0=RSP();for(const a of ALATES)drawAntVec(ctx,a,a.team?rs0:sp0)}if(S&&S.bees)for(const b of S.bees)drawBee(ctx,b.x,b.y,b.ph,b.vx<0,1.5);if(S)drawRain(ctx,time);drawSnow(ctx,time);
+ const nt=clamp((.45-light())/.35,0,1);if(nt>0){const fs=glowSpr('230,255,140',6);for(const f of DEC.flies){const a=nt*(.5+.5*Math.sin(f.ph*3));if(a<.05||f.x<vx0||f.x>vx1)continue;ctx.globalAlpha=Math.min(1,a*1.8);ctx.drawImage(fs,f.x-6,f.y-6)}ctx.globalAlpha=1}}
+/* Turn the 3D nest on or off. Opened once the menu is up, so the first screen never waits for it */
+async function n3Set(on){if(!on){if(!N3on)return;N3on=false;cv3.hidden=true;initCanvases();rebuildNest();return}
+ if(N3on)return;try{if(!N3){const m=await import('./nest3d.js');const t=document.createElement('canvas').getContext('webgl2');if(!t)throw new Error('no webgl2');const x=t.getExtension('WEBGL_lose_context');x&&x.loseContext();
+   N3=m.create(cv3,{W,H,GY,QX,NX0,TREES,PALMS,NM,RIV,SPECIES,groundAt,SP,RSP,K:()=>K,cap:()=>VCAP,pet:()=>S&&S.pet&&!(S.pet.rest>0)?S.pet:null,low:lessFx()});cv3.addEventListener('webglcontextlost',e=>{e.preventDefault();N3on=false;N3=null;cv3.hidden=true;initCanvases();rebuildNest()})}
+  if(PREF.flat||REC)return;N3on=true;N3.w=0;rebuildNest();cv3.hidden=false;for(const c of[nest,tun,sideL,sideR]){c.width=c.height=1}BARE.nest=BARE.l=BARE.r=0}catch(e){console.error(e);N3on=false;cv3.hidden=true}}
+function render(time){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);if(!surf)return;if(N3on){render3(time);return}
  const z=cam.z*DPR;ctx.setTransform(z,0,0,z,-cam.x*z,-cam.y*z);const L=light();
  ctx.fillStyle='#3e7859';ctx.fillRect(-500,0,500,GY+4);ctx.fillRect(W,0,500,GY+4);ctx.fillStyle='#2a1b10';ctx.fillRect(-500,GY,500,H+200);ctx.fillRect(W,GY,500,H+200);ctx.fillRect(0,H,W,200);
  /* sky: the ground line is in the picture or below it. soil: some earth is. Whole layers out of the picture are not drawn */
@@ -1034,16 +1053,16 @@ function render(time){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,c
  drawSky(ctx,time,L)}
 
 function drawRival(c){const rv=S.rival;if(!rv||!rv.alive)return;const x=rv.x,y=groundAt(x)+1;if(x+170<cam.x||x-170>cam.x+viewW())return;const w=(26+Math.min(30,(K.rw+K.rs)*.6))*(rv.superC?1.6:1),h=7+w*.25;
- c.fillStyle=rv.hit>0?'#7a4030':'#5e3f2a';c.beginPath();c.moveTo(x-w,y+1);c.quadraticCurveTo(x-w*.4,y-h*1.2,x-5,y-h);c.lineTo(x+5,y-h);c.quadraticCurveTo(x+w*.4,y-h*1.2,x+w,y+1);c.closePath();c.fill();
- const r=mulberry(rv.level*7);c.fillStyle='#7a5638';c.beginPath();for(let i=0;i<50;i++){const t=r()*2-1,px=x+t*w*.9,py=y-(1-t*t)*h*r(),pr=.9+r()*.8;c.moveTo(px+pr,py);c.arc(px,py,pr,0,TAU)}c.fill();c.fillStyle='#1e120a';c.beginPath();c.ellipse(x,y-h*.95,4.5,2,0,0,TAU);c.fill();
+ if(!N3on){c.fillStyle=rv.hit>0?'#7a4030':'#5e3f2a';c.beginPath();c.moveTo(x-w,y+1);c.quadraticCurveTo(x-w*.4,y-h*1.2,x-5,y-h);c.lineTo(x+5,y-h);c.quadraticCurveTo(x+w*.4,y-h*1.2,x+w,y+1);c.closePath();c.fill();
+ const r=mulberry(rv.level*7);c.fillStyle='#7a5638';c.beginPath();for(let i=0;i<50;i++){const t=r()*2-1,px=x+t*w*.9,py=y-(1-t*t)*h*r(),pr=.9+r()*.8;c.moveTo(px+pr,py);c.arc(px,py,pr,0,TAU)}c.fill();c.fillStyle='#1e120a';c.beginPath();c.ellipse(x,y-h*.95,4.5,2,0,0,TAU);c.fill()}
  c.font='700 7px system-ui,sans-serif';c.textAlign='center';const label=rv.mega?tr`MEGA COLONY ${RSP().plural.toUpperCase()}`:rv.superC?tr`SUPER COLONY ${RSP().plural.toUpperCase()}`:tr`RIVAL ${RSP().plural.toUpperCase()}`;c.fillStyle='rgba(20,30,22,.75)';c.fillRect(x-(rv.superC?56:38),y-h-24,rv.superC?112:76,15);c.fillStyle='#ffd2c8';c.fillText(label,x,y-h-15);c.fillStyle='rgba(0,0,0,.5)';c.fillRect(x-30,y-h-13,60,3);c.fillStyle='#ec5b41';c.fillRect(x-30,y-h-13,60*clamp(rv.hp/rv.maxHp,0,1),3)}
 
 const RIVAL_LBL={queen:tr('RIVAL QUEEN ROOM'),nursery:tr('RIVAL NURSERY'),food:tr('RIVAL FOOD STORE'),home:tr('RIVAL BEDROOM'),barracks:tr('RIVAL BARRACKS')};
 function drawRivalNest(c){const rv=S.rival;if(!rv||!rv.alive||!rv.nest)return;const N=rv.nest.nodes,sp=RSP();c.font='600 6.5px system-ui,sans-serif';c.textAlign='center';
- for(const n of N){if(n.type==='entrance'||n.gone||n.x<cam.x-n.rx-40||n.x>cam.x+viewW()+n.rx+40||n.y<cam.y-n.ry-40||n.y>cam.y+viewH()+n.ry+40)continue;if(cam.z>.5){c.fillStyle='rgba(255,190,175,.7)';c.fillText(RIVAL_LBL[n.type],n.x,n.y-n.ry-4)}const r=mulberry(n.seed);
+ for(const n of N){if(n.type==='entrance'||n.gone||n.x<cam.x-n.rx-40||n.x>cam.x+viewW()+n.rx+40||n.y<cam.y-n.ry-40||n.y>cam.y+viewH()+n.ry+40)continue;if(cam.z>.5){c.fillStyle='rgba(255,190,175,.7)';c.fillText(RIVAL_LBL[n.type],n.x,n.y-n.ry-4)}if(N3on)continue;const r=mulberry(n.seed);
   if(n.type==='food'){const cnt=Math.min(40,(rv.food/2)|0),cols=Math.floor(n.rx*1.4/3.6);for(let i=0;i<cnt;i++){const row=(i/cols)|0,col=i%cols;c.fillStyle=['#d9b56e','#5ea046','#9a2f7a','#c08a4a'][i%4];c.beginPath();c.ellipse(n.x-(cols-1)*1.8+col*3.6+(row&1)*1.8,n.y+n.ry*.45-row*2.6,1.6,1.1,i,0,TAU);c.fill()}}
   if(n.type==='nursery'||n.type==='queen'){const cnt=n.type==='queen'?6:Math.min(18,4+(K.rw+K.rs)/3|0),cols=Math.max(3,Math.floor(n.rx*1.1/5.2));for(let i=0;i<cnt;i++){const row=(i/cols)|0,col=i%cols,x=n.x+(n.type==='queen'?-n.rx*.25:0)-(cols-1)*2.6+col*5.2+(row&1)*2.6,y=n.y+n.ry*.42-row*3.6,st=r();c.fillStyle=st<.35?'#fbf7ea':st<.7?'#f3e8cc':'#d9bf8c';c.beginPath();c.ellipse(x,y,st<.35?1.5:st<.7?2.4:3,st<.35?1.05:st<.7?1.7:1.7,0,0,TAU);c.fill()}}}
- for(const a of RIV.ants)if(a.kind!=='queen'&&inView(a.x,a.y))drawAnt(c,a,sp);for(const a of RIV.ants)if(a.kind==='queen'&&inView(a.x,a.y))drawAnt(c,a,sp)}
+ if(N3on)return;for(const a of RIV.ants)if(a.kind!=='queen'&&inView(a.x,a.y))drawAnt(c,a,sp);for(const a of RIV.ants)if(a.kind==='queen'&&inView(a.x,a.y))drawAnt(c,a,sp)}
 
 function drawBee(c,x,y,ph,flip,sc=1){c.save();c.translate(x,y);c.scale(flip?-sc:sc,sc);const f=Math.abs(Math.sin(ph))*3;c.fillStyle='rgba(235,245,255,.75)';c.beginPath();c.ellipse(-1,-3-f*.3,2.2,1+f*.4,-.4,0,TAU);c.fill();c.fillStyle='#f2c21a';c.beginPath();c.ellipse(0,0,3.6,2.4,0,0,TAU);c.fill();c.fillStyle='#1a1408';c.fillRect(-1.6,-2.3,1.1,4.6);c.fillRect(.6,-2.3,1.1,4.6);c.beginPath();c.arc(3.4,0,1.4,0,TAU);c.fill();c.beginPath();c.moveTo(-3.6,0);c.lineTo(-5.4,.4);c.lineTo(-3.6,.9);c.fill();c.restore()}
 function drawHive(c,t){const x=HIVE.x,y=HIVE.y;if(!inView(x,y))return;const angry=S&&S.bees&&S.bees.length,sh=angry?Math.sin(t*40)*1.2:0;c.strokeStyle='#4a3a2a';c.lineWidth=2.2;c.beginPath();c.moveTo(x-40,y-46);c.quadraticCurveTo(x-6,y-34,x,y-17);c.stroke();
@@ -1193,9 +1212,9 @@ const withLink=t=>t+' '+ShareKit.url;
 ShareKit.init({gate:true,title:'Formigo',url:'https://sbonholo.github.io/ArboriumApp/get/formigo/',lang:()=>LANG,toast:m=>toast(m,'',1),family:'"Baloo 2",system-ui,sans-serif',accent:'#f5be3c',accentInk:'#2b1a04',pillBg:'#173826',pillInk:'#f6efdc'});
 /* Paint the nest as it looks now into a W x H box */
 function nestShot(g,W,H){const saved={x:cam.x,y:cam.y,z:cam.z,tx:cam.tx,ty:cam.ty},fr=camFree;
- try{cam.z=clamp(Math.min(VW/620,VH/520),.7,1.7);centerOn(EX(),GY+90,true);render(performance.now()/1000);
+ try{cam.z=clamp(Math.min(VW/620,VH/520),.7,1.7);centerOn(EX(),GY+90,true);N3SNAP=true;render(performance.now()/1000);
   const sw=cv.width,sh=cv.height,s=Math.max(W/sw,H/sh);g.drawImage(cv,(W-sw*s)/2,(H-sh*s)/2,sw*s,sh*s)}
- finally{Object.assign(cam,saved);camFree=fr}}
+ finally{N3SNAP=false;Object.assign(cam,saved);camFree=fr}}
 /* Share a win: the result on a picture of the nest. The colony waits while the share sheet is open; result menus stay open under it */
 let SHW=null;const shwEnd=()=>{if(SHW){paused=SHW.was;SHW=null}};addEventListener('pointerdown',shwEnd,true);
 const bigIcon=k=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="300" height="300">'+IC[k]+'</svg>')});
@@ -1570,7 +1589,7 @@ function drawSnow(c,t){if(!S||!(S.winter>0))return;const x0=cam.x,x1=cam.x+viewW
  c.fillStyle=`rgba(245,250,255,${(.9*k).toFixed(2)})`;c.beginPath();c.moveTo(x0,GY+4);for(let x=x0-(x0%10);x<=x1+10;x+=10)c.lineTo(x,groundAt(x)-2-Math.sin(x*.07)*1.5);c.lineTo(x1+10,GY+4);c.closePath();c.fill()}
 
 /* ===== Settings ===== */
-const PREF={vibe:true,lowfx:false,big:false};try{let p=JSON.parse(localStorage.getItem('formigo-prefs')||'{}');if(!p||typeof p!=='object')p={};for(const k in PREF)if(typeof p[k]==='boolean')PREF[k]=p[k];if(p.lowfx==null&&matchMedia('(prefers-reduced-motion: reduce)').matches)PREF.lowfx=true}catch(e){}
+const PREF={vibe:true,lowfx:false,big:false,flat:false};try{let p=JSON.parse(localStorage.getItem('formigo-prefs')||'{}');if(!p||typeof p!=='object')p={};for(const k in PREF)if(typeof p[k]==='boolean')PREF[k]=p[k];if(p.lowfx==null&&matchMedia('(prefers-reduced-motion: reduce)').matches)PREF.lowfx=true}catch(e){}
 function setPref(k,v){PREF[k]=v;try{localStorage.setItem('formigo-prefs',JSON.stringify(PREF))}catch(e){}applyPrefs()}
 function applyPrefs(){document.documentElement.classList.toggle('bigtext',!!PREF.big);document.documentElement.classList.toggle('lowfx',!!PREF.lowfx)}
 function settingsSheet(){const back=S&&started?()=>paused=false:null;if(S&&started)paused=true;
@@ -1579,6 +1598,7 @@ function settingsSheet(){const back=S&&started?()=>paused=false:null;if(S&&start
   {ic:'sound',label:SND.on?tr('Sound effects: On'):tr('Sound effects: Off'),fn:()=>{setSound(!SND.on);settingsSheet()}},
   ...(navigator.vibrate?[{ic:'buzz',label:PREF.vibe?tr('Vibration: On'):tr('Vibration: Off'),sub:tr('Phones buzz a little during attacks'),fn:()=>{setPref('vibe',!PREF.vibe);settingsSheet()}}]:[]),
   {ic:'spark',label:PREF.lowfx?tr('Fewer effects: On'):tr('Fewer effects: Off'),sub:tr('Less snow, confetti and moving extras. Helps older phones too.'),fn:()=>{setPref('lowfx',!PREF.lowfx);settingsSheet()}},
+  {ic:'hill',label:PREF.flat?tr('3D nest: Off'):tr('3D nest: On'),sub:tr('Turn it off if the game feels slow'),fn:()=>{setPref('flat',!PREF.flat);n3Set(!PREF.flat);settingsSheet()}},
   {ic:'text',label:PREF.big?tr('Bigger text: On'):tr('Bigger text: Off'),sub:tr('Makes messages and menus easier to read'),fn:()=>{setPref('big',!PREF.big);settingsSheet()}},
   {ic:'globe',label:`${tr('Language')}: ${LANGS[LANG]}`,sub:tr('English, Português or Español'),fn:langSheet},
   ...(S&&started?[{ic:'save',label:tr('Save now'),sub:tr('Your colony also saves by itself'),fn:()=>{save.warned=0;if(save(true))toast(CLOUD?tr('Colony saved to your account!'):tr('Colony saved on this device!'),'good')}},
@@ -1999,7 +2019,7 @@ function pickLang(l){if(l===LANG)return;if(S&&SLOT){save(true);try{sessionStorag
 function langSheet(){paused=true;sheet(tr('Language'),'',Object.entries(LANGS).map(([k,v])=>({label:v,primary:k===LANG,fn:()=>pickLang(k)})),()=>paused=false)}
 $('#bShare').insertAdjacentHTML('afterbegin',ShareKit.ICON);$('#bShare').onclick=()=>ShareKit.share({text:tr('Come grow an ant colony in the jungle with me! Play Formigo.')});$('#bBook').onclick=antBook;$('#bSet').onclick=settingsSheet;$('#bHelp2').onclick=helpSheet;$('#bPower').onclick=usePower;$('#bSeal').onclick=sealNest;$('#bAch').onclick=achSheet;$('#bVisit').onclick=askVisit;$('#bLeave').onclick=leaveVisit;$('#bRecX').onclick=()=>{if(REC){REC.cancel=1;try{REC.rec.stop()}catch(e){recEnd(false)}}};$('#folX').onclick=()=>{FOLLOW=null;followTick()};$('#folR').onclick=renameQueen;
 function buildLangs(){const box=$('#langs');box.innerHTML='';for(const[k,v]of Object.entries(LANGS)){const b=document.createElement('button');b.lang=k;b.textContent=v;b.setAttribute('aria-pressed',k===LANG);b.onclick=()=>pickLang(k);box.appendChild(b)}}
-(function boot(){try{for(const el of document.querySelectorAll('[data-ic]'))el.innerHTML=icon(el.dataset.ic);applyPrefs();translateDOM(document.body);translateDOM(document.head);buildLangs();TUTN.isNew=TutorialKit.isNew(slots().length>0||!!meta().tutDone||!!meta().seen);initCanvases();resize();initDecor();rebuildNest();showStart();$('#start').hidden=false;setTimeout(()=>{if(!started)whatsNew()},700);let ro=null;try{ro=sessionStorage.getItem('formigo-reopen');sessionStorage.removeItem('formigo-reopen')}catch(e){}if(ro&&slots().some(x=>x.id===ro))openSlot(ro);else if(/[?&]visit=/.test(location.search))readVisit(location.search).then(d=>d?startVisit(d):toast(tr('That visit link does not work. Ask your friend for a new one.'),'bad'))}catch(e){reportErr(e)}rafOn=true;requestAnimationFrame(loop);initCloud()})();
+(function boot(){try{for(const el of document.querySelectorAll('[data-ic]'))el.innerHTML=icon(el.dataset.ic);applyPrefs();translateDOM(document.body);translateDOM(document.head);buildLangs();TUTN.isNew=TutorialKit.isNew(slots().length>0||!!meta().tutDone||!!meta().seen);initCanvases();resize();initDecor();rebuildNest();showStart();$('#start').hidden=false;if(!PREF.flat)setTimeout(()=>n3Set(true),60);setTimeout(()=>{if(!started)whatsNew()},700);let ro=null;try{ro=sessionStorage.getItem('formigo-reopen');sessionStorage.removeItem('formigo-reopen')}catch(e){}if(ro&&slots().some(x=>x.id===ro))openSlot(ro);else if(/[?&]visit=/.test(location.search))readVisit(location.search).then(d=>d?startVisit(d):toast(tr('That visit link does not work. Ask your friend for a new one.'),'bad'))}catch(e){reportErr(e)}rafOn=true;requestAnimationFrame(loop);initCloud()})();
 
 function questSheet(){if(campActive()){campSheet();return}if(evActive()){evSheet();return}sheet(tr('Challenges'),QUESTS.map((q,i)=>tr`${i<S.quest?tr('Done'):i===S.quest?tr('NOW'):tr('Later')} · ${q[0]} (+${q[2]} food)`).join('\n'),[{label:tr('Back to the colony'),primary:1}])}
 function rivalSheet(){const rv=S.rival,sol=S.ants.filter(a=>!a.team&&a.kind==='soldier');sheet(rv.mega?tr`MEGA COLONY of ${RSP().plural}`:rv.superC?tr`SUPER COLONY of ${RSP().plural}`:tr`Rival ${RSP().name} colony`,tr`${rv.mega?tr('The biggest colony in the jungle: 3,000 workers, 900 soldiers and 10 queens. Only 8% chance they become allies. '):rv.superC?tr('A gigantic, very powerful colony with 3 queens. Only 10% chance they become allies. '):''}Level ${rv.level} · ${(K.rw+(rv.resW|0)).toLocaleString()} workers · ${(K.rs+(rv.resS|0)).toLocaleString()} soldiers${rv.superC?tr` · ${rv.nest.nodes.length} rooms`:''} · nest health ${Math.round(rv.hp/rv.maxHp*100)}%. They raid your nest and steal food. Beat their nest to win all their food, or make friends.`,[{ic:'shield',label:tr('Send soldiers to attack'),sub:sol.length?tr`${sol.length} soldiers ready`:tr('You have no soldiers yet'),primary:1,fn:()=>{if(!sol.length)return toast(tr('No soldiers yet. Set Castes to Mix or Soldiers.'));for(const a of sol){a.rally='rival';if(a.state==='rest')a.t=0}toast(tr`${sol.length} soldiers are marching to the rival nest! They will go inside and attack the queen.`,'good')}},tunnelOK()?{ic:'pick',label:tr('Attack through the secret tunnel'),sub:tr('Soldiers sneak in underground and fight the rival queen'),fn:()=>{if(!sol.length)return toast(tr('No soldiers yet.'));for(const a of sol){a.rally='tunnel';if(a.state==='rest')a.t=0}toast(tr`${sol.length} soldiers are sneaking through the tunnel!`,'good')}}:{ic:'pick',label:tr('Dig a secret tunnel'),sub:tr('Workers dig underground all the way to the rival queen room'),fn:digTunnel},{ic:'heart',label:tr('Ask to be allies'),sub:tr`${Math.round(allyChance()*100)}% chance. If yes, their whole colony joins yours`,fn:askAlliance},{ic:'leaf',label:tr('Send a food gift (20 food)'),sub:S.rival&&S.rival.superC?tr('A colony this big does not care about gifts'):tr('Makes them more likely to be your allies'),fn:sendGift},{ic:'hill',label:tr('Call soldiers home'),fn:()=>{for(const a of S.ants)if(a.rally==='rival'||a.rally==='tunnel')a.rally=null;toast(tr('Soldiers are guarding the nest again.'))}},{label:tr('Not yet')}])}
