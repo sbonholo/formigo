@@ -81,7 +81,7 @@ function disc() {
     vertexShader: 'varying vec2 p; void main(){ p=vec2(position.x,-position.z); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `varying vec2 p; uniform vec3 uC; uniform float uTime,uP,uK,uMe,uA; void main(){ float r=length(p), w=max(fwidth(r),.0008), a=atan(p.x,p.y); float ed=mix(.055,.085,uMe)+uK*.05;
       float ins=smoothstep(1.-ed,1.-ed-w,r); float sw=.5+.5*sin(a*4.+log(r+.05)*9.+uTime*7.); vec4 c=vec4(mix(vec3(.05,.08,.2),vec3(.75,.88,1.),smoothstep(.72,1.,sw)*.55*r),ins*(.5-.3*r)*mix(.6,1.,uMe));
-      float rim=smoothstep(1.+w,1.,r)*smoothstep(1.-ed-w,1.-ed,r); float f=(a+3.14159)/6.28318; f=1.-f; float full=step(fract(f+.5),uP); vec3 rc=mix(mix(uC*.35+.05,vec3(1.),.55*(1.-uMe)*0.),uC,max(full,1.-uMe)); c=mix(c,vec4(rc+uK*.5,1.),rim*mix(mix(.55,1.,full),1.,1.-uMe));
+      float rim=smoothstep(1.+w,1.,r)*smoothstep(1.-ed-w,1.-ed,r); float f=(a+3.14159)/6.28318; f=1.-f; float full=step(fract(f+.5),uP); vec3 rc=mix(mix(uC*.35+.05,vec3(1.),.55*(1.-uMe)*0.),uC,max(full,1.-uMe)); c=mix(c,vec4(pow(rc,vec3(2.6))*1.5+uK*.3,1.),rim*mix(mix(.55,1.,full),1.,1.-uMe));
       float o=smoothstep(1.06,1.,r)*step(1.,r); c=mix(c,vec4(.06,.12,.25,1.),o*.35*(1.-rim)); if(c.a<.01) discard; gl_FragColor=vec4(c.rgb,c.a*uA);
       #include <colorspace_fragment>
       }` });

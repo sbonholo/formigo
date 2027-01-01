@@ -1,4 +1,4 @@
-// Plays, times the game on a real graphics chip, and takes the pictures. usage: node bench.mjs <old www> <new www> <out>
+// Plays, times the game on a real graphics chip, and takes the pictures. usage: node bench.mjs <old www> <new www> <out> 
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { chromium, webkit } from 'playwright-core';
 const [, , oldW, newW, out] = process.argv; fs.mkdirSync(out, { recursive: true });
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
