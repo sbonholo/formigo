@@ -103,7 +103,7 @@ void main(){
   if (uRay > 0.0){ vec3 r = texture2D(tRays, vUv).rgb * uRay * uSunTint; c += r / (1.0 + 2.6 * max(r.r, max(r.g, r.b))); vec3 at = texture2D(tRays, clamp(uSunUv, 0.01, 0.99)).rgb; float on = uRay * smoothstep(0.1, 0.6, max(at.r, max(at.g, at.b))); vec2 ax = vec2(0.5) - uSunUv;
     c += on * (oval(vUv, uSunUv + ax * 1.35, 0.075) * vec3(0.05, 0.11, 0.2) + oval(vUv, uSunUv + ax * 1.7, 0.13) * vec3(0.1, 0.06, 0.03) + oval(vUv, uSunUv + ax * 0.6, 0.035) * vec3(0.08, 0.14, 0.1)); c += on * vec3(0.5, 0.75, 1.2) * exp(-abs(vUv.y - uSunUv.y) * 190.0) * exp(-abs(vUv.x - uSunUv.x) * 2.4) * 0.5; }
   c = film(c * uExposure * (1.0 - e * 0.42)); float l = dot(c, vec3(0.25, 0.6, 0.15));
-  c = mix(vec3(l), c, 1.14 - 0.24 * uStorm); c += (vec3(0.012, 0.028, 0.05) * (1.0 - l) * (1.0 - l) - vec3(0.0, 0.004, 0.024) * l); // cool shadows, warm lights
+  c = mix(vec3(l), c, 1.25 - 0.3 * uStorm); c = mix(c, c * c * (3.0 - 2.0 * c), 0.16); c += (vec3(0.012, 0.028, 0.05) * (1.0 - l) * (1.0 - l) - vec3(0.0, 0.004, 0.024) * l); // cool shadows, warm lights
   c = clamp(c, 0.0, 1.0); gl_FragColor = vec4(mix(pow(c, vec3(0.41666)) * 1.055 - 0.055, c * 12.92, vec3(lessThanEqual(c, vec3(0.0031308)))) + (${DITHER} - 0.5) / 255.0, 1.0);
 }`;
 

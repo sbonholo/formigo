@@ -208,7 +208,7 @@ function near(x, z, S) { const out = [], c = v => Math.floor((v + HALF) / 6) + 5
 
 /* ---------- one tornado, one moment ---------- */
 function drive(e, dt) { // move towards (ax, az), slide along things that are too big, suck up the rest
-  const me = e.kind === 'me', sp = (8 + e.R * 2.4) * (me ? Math.max(G.dash > 2.6 ? 2.7 : G.dash > 0 ? 1.28 : 1, G.fast > 0 ? 1.55 : 1) : e.sp), k = 1 - Math.exp(-dt * (me && G.dash > 2.6 ? 14 : 7)); e.vx += (e.ax * sp - e.vx) * k; e.vz += (e.az * sp - e.vz) * k; e.x = clamp(e.x + e.vx * dt, -HALF + 1, HALF - 1); e.z = clamp(e.z + e.vz * dt, -HALF + 1, HALF - 1);
+  const me = e.kind === 'me', sp = (8 + e.R * 2.4) * (me ? Math.max(G.dash > 2.6 ? 2.7 : G.dash > 0 ? 1.15 : 1, G.fast > 0 ? 1.55 : 1) : e.sp), k = 1 - Math.exp(-dt * (me && G.dash > 2.6 ? 14 : 7)); e.vx += (e.ax * sp - e.vx) * k; e.vz += (e.az * sp - e.vz) * k; e.x = clamp(e.x + e.vx * dt, -HALF + 1, HALF - 1); e.z = clamp(e.z + e.vz * dt, -HALF + 1, HALF - 1);
   const S = reach(e), lim = canEat(e); let any = false;
   for (const it of near(e.x, e.z, S)) { const dx = it.x - e.x, dz = it.z - e.z; if (it.tier <= lim) { if (Math.hypot(dx, dz) + it.rad * 0.25 < S) { startEat(it, e); any = true; } continue; }
     if (me && G.hintT < 0 && !it.mv && Math.abs(dx) < it.hx && Math.abs(dz) < it.hz) { G.hintT = 7; pop('Too big! Reach size ' + it.tier, e.x, e.R * 2.2, e.z, 'big'); }

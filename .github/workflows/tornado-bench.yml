@@ -1,0 +1,30 @@
+# Plays and times Hungry Tornado on a real graphics chip (Mac). Test only: no secrets, nothing is published to any store.
+name: Tornado bench
+on:
+  push:
+    branches: [hungry-tornado]
+    paths: ["hungry-tornado/bench/**"]
+permissions: { contents: write }
+concurrency: { group: tornado-bench, cancel-in-progress: true }
+jobs:
+  bench:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { part: [time, shots, "play,webkit"] } }
+    steps:
+      - uses: actions/checkout@v5
+        with: { path: new }
+      - uses: actions/checkout@v5
+        with: { ref: 70bbcb3ce9df762b911f6031b5cd046dd64fd552, path: old, sparse-checkout: hungry-tornado/www }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - env: { ONLY: "${{ matrix.part }}" }
+        run: |
+          cd new/hungry-tornado/bench && npm init -y >/dev/null && npm i --no-save playwright-core >/dev/null
+          case "$ONLY" in *webkit*) npx playwright-core install webkit >/dev/null;; esac
+          node bench.mjs ../../../old/hungry-tornado/www ../www ../../../shots
+      - if: always()
+        env: { PART: "${{ matrix.part }}" }
+        run: |
+          mkdir -p shots && cd shots && git init -q -b s && git add -A && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q --allow-empty -m "Test pictures [skip ci]"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "s:tornado-shots-${PART%%,*}"
