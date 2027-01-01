@@ -30,7 +30,7 @@ async function run(size, width, height) {
     await p.goto(`http://127.0.0.1:${srv.address().port}/`, { waitUntil: 'load' }); await $('#intro').waitFor(); await p.waitForTimeout(1500);
     await p.evaluate(() => { document.querySelector('.slides').scrollLeft = 1e5; }); await p.waitForTimeout(600); await $('#steward-name').fill('John'); await tap('#onboard button[type="submit"]');
     await p.waitForFunction(() => document.querySelector('#splash').classList.contains('gone')); await p.waitForTimeout(1500);
-    await tap('#capture-btn'); await p.waitForFunction(() => { const b = document.querySelector('.shutter'); return b && !b.disabled; }); await p.waitForTimeout(600); await tap('.shutter'); await $('[data-mint]').first().waitFor(); await tap('[data-mint]');
+    await tap('#capture-btn'); await p.waitForFunction(() => { const b = document.querySelector('.shutter'); return b && !b.disabled; }); await p.waitForTimeout(600); await tap('.shutter'); await $('[data-mint]').first().waitFor(); await tap('[data-hug="45"]'); await tap('[data-tall="8"]'); await tap('[data-mint]');
     await p.waitForFunction(() => document.querySelector('.mint.revealed')); await p.waitForTimeout(1200); await p.evaluate(() => window.arboriumBack()); await p.waitForTimeout(600);
     await tap('#nav [data-go="me"]'); const was = await saved(); is(was.trees.length === 1 && was.profile.xp > 0 && was.profile.balance > 0, `John has a tree, ${was.profile.xp} XP and ${was.profile.balance} Leaves`);
     is(await title() === 'John' && await initial() === 'J', 'the You tab shows John'); await fits('the name with its Edit button'); await p.waitForTimeout(3500); await shot('1-you');

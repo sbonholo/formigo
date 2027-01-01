@@ -29,6 +29,9 @@ already taken on Google Play). The Android `namespace` and Java package stay `co
 - **Tutorial:** three welcome slides on the first visit (`openIntro` in `www/js/app.js`): find a tree, take its photo, come back
   for Leaves and give a name. The reasons for location and camera are on the first two, before the system asks. Again: You > How Arborium works.
   Browser test: `tutorial.test.mjs`.
+- **Nothing made up:** S's rule. A tree's size comes from the photo, its map record or the person, never a preset (`prefill` in `www/js/capture.js`,
+  `dbhFrom` / `heightFrom` on each tree); without both sizes there is no CO₂ and no card. Every figure is marked as an estimate. Growth and wood
+  density in `species.js` are our own typical figures and still need a published source. Store screenshots: see the warning in `tools/store/shots.mjs`.
 - **Steward name:** the only personal detail the app keeps. Edit on the You tab changes it on the profile and on every Tree Card
   (`renameSteward` in `www/js/game.js`). Browser test: `rename.test.mjs`.
 - **Android Back:** `MainActivity` asks `window.arboriumBack()`, which goes one slide back in the tutorial, closes the capture screen or an open card,

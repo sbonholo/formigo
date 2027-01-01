@@ -21,6 +21,8 @@ const PLAY = join(ROOT, 'fastlane/play/en-US/images');
 const UA = 'ArboriumStoreShots/1.0 (info@arborium.app)';
 const HOME = { lat: -22.9668, lng: -43.2242 }; // Jardim Botanico, Rio de Janeiro
 
+// DO NOT PUBLISH NEW PICTURES FROM THIS GROVE: the photos are real but the places, sizes and dates below are made up.
+// S's rule (Jan 1, 2027): nothing made up in Arborium. Replace it with real registered trees first.
 // Demo grove: species id, Commons searches (first public-domain match wins), trunk cm, height m, offset m, place.
 const GROVE = [
   { id: 'ipe', q: ['Handroanthus', 'Handroanthus chrysotrichus', 'Handroanthus impetiginosus', 'Handroanthus albus', 'ipê amarelo', 'ipê roxo', 'Tabebuia rosea', 'flowering tree'], dbh: 48, h: 14, dx: 40, dy: 30, place: 'Rua Jardim Botânico, Rio de Janeiro, BR' },
@@ -37,7 +39,7 @@ const DEVICES = [
 
 const CAPTIONS = [
   ['Every tree is a treasure', 'Find the trees around you on a living world map'],
-  ['Register real trees', 'Each tree can be registered once, by whoever finds it first'],
+  ['Register real trees', 'Photograph a tree and give its species, trunk and height'],
   ['A card for every tree', 'Turn it over to meet its spirit tree'],
   ['Grow your grove', 'Species, rarity and the CO₂ your trees hold'],
   ['Gather Leaves', 'Leaves grow as your trees pull carbon from the air'],

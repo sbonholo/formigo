@@ -1,12 +1,12 @@
 Arborium turns every walk into a treasure hunt for real trees.
 
-Photograph a tree, lock where it stands and register it to get its Tree Card: a one-of-a-kind collectible with the tree's photo, species, size, age and an estimate of the carbon it captures. Each tree can be registered only once, so the oak on your street or the fig in the park belongs to whoever finds it first.
+Photograph a tree, lock where it stands and register it to get its Tree Card: a collectible with the tree's photo and species, and estimates of its size, age and the carbon it captures. Each tree can be in your grove only once.
 
 FIND THE TREES AROUND YOU
 A glowing world map shows your grove and the trees already mapped by the OpenStreetMap community, still waiting for a steward.
 
 REGISTER REAL TREES
-Snap a photo, wait for the GPS lock and add what you know: species, trunk size (the hug test) and height. Arborium estimates how much CO₂ the tree holds and captures each year, using published forestry equations.
+Snap a photo, wait for the GPS lock and add what you know: species, trunk size (the hug test) and height. Arborium estimates how much CO₂ the tree holds and captures each year, using a published equation for the wood in a tree and typical growth figures.
 
 COLLECT TREE CARDS
 Every card has a rarity, its own ID and a generated spirit tree on the back. Rare species and old giants are the prize finds.
