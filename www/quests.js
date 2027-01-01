@@ -4,6 +4,7 @@
    Every quest uses the same garden, ants, touch controls and camera. To add one, write a class like Feast and list it in QUESTS. */
 import * as T from './three.module.min.js';
 import { sin, cos, PI, hypot, min, max, abs, atan2, floor, sqrt, TAU, clamp, lerp, sm, damp, angd, rng, R, rr, V, UP, U, C, merge, M4, ball, tube, dark, mixc, paint, antGeo, Swarm, canvas, skyPicture, dirtPicture, hills, Garden, Puffs, ringMesh, Sign, FOOD, beetleGeo, spiderGeo, ladybugGeo, nestGeo } from './art3d.js';
+const _m = new T.Matrix4(), _q = new T.Quaternion(), _q2 = new T.Quaternion(), _v = V(), _w = V(), _s = V();
 
 
 /* ===== The stage: one renderer, one camera, fingers, buttons and messages, shared by the quests ===== */
