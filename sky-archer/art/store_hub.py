@@ -3,8 +3,8 @@ python3 store_hub.py <folder with the raw jpgs> <lilita.ttf> <out>      (lilita.
 import sys, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 src, font, out = sys.argv[1:4]; os.makedirs(out, exist_ok=True)
-PICK = {'iphone69': {}, 'ipad13': {}, 'play': {}}  # a better try of a moving scene for one size, for example {'battle': 'battle3'}
-WORDS = [('home', 'Three games, one hero'), ('battle', 'Swing your sword'), ('dragon', 'Fly your own dragon'), ('archer', 'Pull back, aim and let go'), ('story', 'Take the Grand Quest'), ('volcano', 'Fight the big bosses'), ('ice', 'Bring your pets'), ('shop', 'Merge swords, build a squad')]
+# the test takes several tries of the moving scenes (battle1 to 4, dragon1 to 4): copy the best ones to <size>-battle, -dragon and -quest first
+WORDS = [('home', 'Three games, one hero'), ('battle', 'Swing your sword'), ('dragon', 'Fly your own dragon'), ('archer', 'Pull back, aim and let go'), ('quest', 'Take the Grand Quest'), ('volcano', 'Fight the big bosses'), ('ice', 'Bring your pets'), ('shop', 'Merge swords, build a squad')]
 SIZE = {'iphone69': (2868, 1320), 'ipad13': (2752, 2064), 'play': (1920, 1080)}
 def frame(raw, words, W, H):
     k = max(W / raw.width, H / raw.height); b = raw.resize((round(raw.width * k), round(raw.height * k)), Image.LANCZOS).crop((0, 0, W, H))
@@ -18,5 +18,5 @@ def frame(raw, words, W, H):
     f = ImageFont.truetype(font, int(H * .084)); q = H // 330; d.text((W / 2 + q, top / 2 + 2 * q), words, font=f, fill=(6, 4, 14), anchor='mm', stroke_width=q, stroke_fill=(6, 4, 14)); d.text((W / 2, top / 2), words, font=f, fill=(255, 240, 210), anchor='mm'); return im
 for n, (W, H) in SIZE.items():
     for i, (k, t) in enumerate(WORDS):
-        p = f'{src}/{n}-{PICK[n].get(k, k)}-after.jpg'
+        p = f'{src}/{n}-{k}-after.jpg'
         if os.path.exists(p): frame(Image.open(p).convert('RGB'), t, W, H).save(f'{out}/{n}-{i + 1}.jpg', quality=90)
