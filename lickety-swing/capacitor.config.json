@@ -1,0 +1,12 @@
+{
+  "appId": "com.arborium.licketyswing",
+  "appName": "Lickety Swing",
+  "webDir": "www",
+  "backgroundColor": "#5cc9df",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#5cc9df" },
+  "android": { "backgroundColor": "#5cc9df", "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 900, "launchAutoHide": true, "backgroundColor": "#5cc9df", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "StatusBar": { "overlaysWebView": true, "style": "LIGHT", "backgroundColor": "#00000000" }
+  }
+}
