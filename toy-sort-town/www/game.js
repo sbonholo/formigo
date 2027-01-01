@@ -205,6 +205,8 @@ const faces = {}; function portrait(t) {
 function photo(w, h) { const a = camera.aspect, k = [tAng, tR, tLook.clone(), tFocus], c = document.createElement('canvas'), r = S.renderer, pr = r.getPixelRatio(); c.width = w; c.height = h; r.setPixelRatio(1); r.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); tFocus = null; tLook.copy(cl); tR = 0; townCam(9, w / h); r.render(T, camera); c.getContext('2d').drawImage(r.domElement, 0, 0, w, h); [tAng, tR, , tFocus] = k; tLook.copy(k[2]); camera.aspect = a; r.setPixelRatio(pr); S.fit(); return c; }
 /* get the shelf ready while the town is on screen, so the first level opens without a hitch */
 function warmUp() { shelf.setDay(day(save.level)); town.lit(); const a = shelf.jar(), l = shelf.lid(WHITE); a.g.add(l, shelf.toy(0), shelf.toy(3)); shelf.board(3, 0); P.add(a.g); const off = () => { P.remove(a.g); a.rim.material.dispose(); a.glow.material.dispose(); l.userData.mat.dispose(); if (scene === T) shelf.clear(); }; (S.renderer.compileAsync ? S.renderer.compileAsync(P, camera) : Promise.resolve()).then(off, off); }
-boot(() => { hud(); loop(frame, ease3d); setTimeout(warmUp, 700); });
+/* the splash picture stays up until the town has been drawn */
+function curtain() { const b = $('#boot'); if (!b) return; if (tick < 2) return requestAnimationFrame(curtain); b.classList.add('off'); setTimeout(() => b.remove(), 500); }
+boot(() => { hud(); loop(frame, ease3d); curtain(); setTimeout(warmUp, 700); });
 window.ToyTown = { save, stage: S, on: (f) => extra.push(f), play, toTown, photo, portrait, tapJar, buildings: B, builtCount, goldCount, box: (i) => box(jars[i]), get jars() { return jars; }, get state() { return state; }, get ready() { return ready && !flying(); }, get sel() { return sel; }, get moves() { return count; }, get level() { return L; }, get stuck() { return stuck; }, get hint() { return hint; }, get quality() { return quality; }, snapshot };
 })();

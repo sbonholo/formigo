@@ -4,7 +4,7 @@ fs.cpSync(W, O, { recursive: true }); let h = fs.readFileSync(path.join(O, 'inde
 h = h.replace('<title>Toy Sort Town</title>', `<title>Toy Sort Town, new look</title>
 <meta name="claude:search" content="A playable 3D puzzle game. Tap glass jars on a wooden shelf to sort toys such as ducks, bears, rockets and robots until each jar holds one kind. Every level adds a building to a small toy town on an island. A colour sorting game, like ball sort or water sort.">`);
 h = h.replace('<script src="game.js"></script>\n', '').replace('<script src="share-kit.js"></script>\n<script src="tutorial-kit.js"></script>\n<script src="store.js"></script>', '<script src="start.js"></script>');
-fs.writeFileSync(path.join(O, 'index.html'), h);
+h = h.replace('<div id="boot"><img src="bear.webp" alt=""></div>\n', ''); fs.writeFileSync(path.join(O, 'index.html'), h);
 const s = path.join(O, 'store.js'); fs.writeFileSync(s, fs.readFileSync(s, 'utf8').replace(/<a href="' \+ PRIVACY \+ '"[^>]*>Privacy policy<\/a>/, ''));
 fs.writeFileSync(path.join(O, 'start.js'), `/* Only in the private preview: choose a level first, then load the game. */
 (function () {

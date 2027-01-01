@@ -89,3 +89,4 @@ body{--bg:#ffd9c2}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none;outline:4px solid #fff}}
 
 .sharekit-gate{background:#2a100899!important}.sharekit-gate>div{background:linear-gradient(#fffdf6,#fff1d8)!important;color:#4a2c22!important;border:7px solid #c98a52;border-radius:30px!important}.sharekit-gate button{background:#fff!important;color:#4a2c22!important;box-shadow:inset 0 0 0 2px #e0b887,0 4px 0 #c08a58!important}
+#boot{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#2fc9bd;transition:opacity .4s}#boot.off{opacity:0;pointer-events:none}#boot img{width:33vmax;height:33vmax;animation:hop .9s ease-in-out infinite alternate}@keyframes hop{to{transform:translateY(-5%) rotate(-3deg)}}@media(prefers-reduced-motion:reduce){#boot img{animation:none}}
