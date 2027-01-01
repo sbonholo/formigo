@@ -158,7 +158,7 @@ function stage({ fov = 45, near = 0.1, far = 600, shadows = true, exposure = 1.0
   S.fit = () => { S.w = innerWidth || 1; S.h = innerHeight || 1; renderer.setSize(S.w, S.h, false); camera.aspect = S.w / S.h; camera.updateProjectionMatrix(); if (S.onResize) S.onResize(S.w, S.h); };
   addEventListener('resize', S.fit); S.fit();
   let back = 0; // the phone can take the graphics away while the app sleeps: progress is saved, so a fresh start is the sure way back
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); clearTimeout(back); back = setTimeout(() => location.reload(), document.hidden ? 0 : 1500); });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); clearTimeout(back); back = setTimeout(() => { try { sessionStorage.setItem('toy-sort-town-ease', +(sessionStorage.getItem('toy-sort-town-ease') || 0) + 1); } catch (x) { /* ignore */ } location.reload(); }, document.hidden ? 0 : 1500); });
   return S;
 }
 function gradTex(stops, h = 256) {

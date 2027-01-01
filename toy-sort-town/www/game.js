@@ -207,6 +207,7 @@ function photo(w, h) { const a = camera.aspect, k = [tAng, tR, tLook.clone(), tF
 function warmUp() { shelf.setDay(day(save.level)); town.lit(); const a = shelf.jar(), l = shelf.lid(WHITE); a.g.add(l, shelf.toy(0), shelf.toy(3)); shelf.board(3, 0); P.add(a.g); const off = () => { P.remove(a.g); a.rim.material.dispose(); a.glow.material.dispose(); l.userData.mat.dispose(); if (scene === T) shelf.clear(); }; (S.renderer.compileAsync ? S.renderer.compileAsync(P, camera) : Promise.resolve()).then(off, off); }
 /* the splash picture stays up until the town has been drawn */
 function curtain() { const b = $('#boot'); if (!b) return; if (tick < 2) return requestAnimationFrame(curtain); b.classList.add('off'); setTimeout(() => b.remove(), 500); }
+try { for (let n = Math.min(3, +sessionStorage.getItem('toy-sort-town-ease') || 0); n > 0; n--) ease3d(); } catch (e) { /* a phone that lost the picture starts again with a lighter one */ }
 boot(() => { hud(); loop(frame, ease3d); curtain(); setTimeout(warmUp, 700); });
 window.ToyTown = { save, stage: S, on: (f) => extra.push(f), play, toTown, photo, portrait, tapJar, buildings: B, builtCount, goldCount, box: (i) => box(jars[i]), get jars() { return jars; }, get state() { return state; }, get ready() { return ready && !flying(); }, get sel() { return sel; }, get moves() { return count; }, get level() { return L; }, get stuck() { return stuck; }, get hint() { return hint; }, get quality() { return quality; }, snapshot };
 })();
