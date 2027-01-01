@@ -1,10 +1,10 @@
-/* Dragon flights: the journey between two sword lands. They come from Pedro's game Hatchfire: hatch tiny, eat everything, grow huge.
-   An egg waits behind the boss of level 10. The dragon that hatches carries the story on: he breathes fire on his own, the player
+/* Dragon: flights over the clouds, a game of its own on the home screen and the way from land to land in the Grand Quest. They come from Pedro's game Hatchfire: hatch tiny, eat everything, grow huge.
+   The first time there is an egg. The dragon that hatches from it is the same one in both games: he breathes fire on his own, the player
    steers him (drag anywhere) and picks the moment for Swoop (dive at foes and eat them) and Fury (a river of fire).
 
      const F=Flight(env,kit)     env is what the main game shares, the same one as in battle.js; kit is battle.js itself (sounds, bars, thumb)
-     F.at(L)                     is level L a flight?           F.info(L) where he flies to and who waits there
-     F.start(L)                  builds the flight              F.update(dt), F.draw(c)
+     F.nth(n)                    flight n of the Dragon game   F.at(L), F.info(L) is level L of the Grand Quest a flight, and which one
+     F.start(q)                  builds the flight that nth or info gave             F.update(dt), F.draw(c)
      F.swoop() F.fury()          the two buttons                F.fix(raw) a clean copy of the saved part (save.dr)
      F.feed()                    one level for the dragon, paid with the same coins as everything else
 
@@ -19,9 +19,8 @@ const NAME='Moss',FIRE='#ff8a1f',LVMAX=20;
 const STAGE=[{l:1,n:'Hatchling',s:1.05,r:12,m:22,z:1},{l:3,n:'Fledgling',s:1.45,r:14,m:30,z:1.03},{l:6,n:'Young dragon',s:.82,r:17,m:52,z:1.1},{l:10,n:'Great dragon',s:1.02,r:20,m:66,z:1.2},{l:15,n:'Sky legend',s:1.24,r:23,m:81,z:1.3}];
 const stage=l=>{let s=0;while(s<4&&l>=STAGE[s+1].l)s++;return s};
 
-/* ---------- which levels: the first one after a sword boss, from the second land on. Not the first level of a new world, and not The Wall ---------- */
-const at=L=>L>10&&L%10===1&&!(L>60&&L<=81)&&L!==111&&L!==141;
-function index(L){let n=0;for(let l=11;l<L;l+=10)if(at(l))n++;return n}
+/* ---------- which flight: in the Grand Quest the first level of every land after the first ---------- */
+const at=L=>L>10&&L%10===1;
 /* foes of each land. k picture, tk kind, then hp, speed, hit, food, body, size and how they think */
 const FOES={
  bat:{k:'bat',tk:'bat',hp:11,sp:84,d:7,xp:1,r:15,s:.84,ai:'chase'},vampire:{k:'vampire',tk:'bat',hp:18,sp:96,d:8,xp:1,r:16,s:.92,ai:'chase'},
@@ -41,9 +40,11 @@ const BOSS={
  ember:{n:'The Ember Dragon',hp:1000,r:54,dr:'red',s:1.25,c:'#ff7a2a',p:['breath','ring','charge','fan']},
  gold:{n:'The Golden Dragon',hp:1100,r:58,dr:'gold',s:1.35,c:'#ffd45a',p:['breath','charge','spiral','fan','charge']},
  queen:{n:'Queen Stinger',hp:1050,r:42,k:'queen',tk:'x',s:2.3,c:'#ffc43a',p:['fan','charge','call','ring'],call:'hornet'}};
-function info(L){const i=index(L),land=clamp(kit.info(L).land,1,5),w=WAY[land],b=i>5&&i%2===0?'queen':w.boss;return{L,i,land,W:kit.LANDS[land],way:w,boss:b,who:BOSS[b].n,name:kit.LANDS[land].n}}
+/* i how far along, land where he flies to, T the archery level it pays as much as */
+const mk=(i,land,o)=>{const w=WAY[land]||WAY[1],b=i>5&&i%4===2?'queen':w.boss;return Object.assign({i,land,W:kit.LANDS[land],way:w,boss:b,who:BOSS[b].n,name:kit.LANDS[land].n},o)};
+const nth=n=>mk(n-1,1+(n-1)%5,{n,T:8+(n-1)*4}),info=L=>mk((L-11)/10|0,Math.floor((L-1)/10)%6,{L,T:L});
 /* the saved part: lv his level, won flights won, ad how hard it is for this player, tut whether the hints are done */
-function fix(raw){const b=raw&&typeof raw==='object'?raw:{},n=(v,d,a,z)=>{v=+v;return Number.isFinite(v)?clamp(v,a,z):d};return{lv:Math.floor(n(b.lv,1,1,LVMAX)),won:Math.floor(n(b.won,0,0,1e6)),ad:n(b.ad,1,.6,2.6),tut:b.tut?1:0,hatched:b.hatched?1:0}}
+function fix(raw){const b=raw&&typeof raw==='object'?raw:{},n=(v,d,a,z)=>{v=+v;return Number.isFinite(v)?clamp(v,a,z):d};return{n:Math.floor(n(b.n,1,1,1e6)),lv:Math.floor(n(b.lv,1,1,LVMAX)),won:Math.floor(n(b.won,0,0,1e6)),ad:n(b.ad,1,.6,2.6),tut:b.tut?1:0,hatched:b.hatched?1:0}}
 const cost=()=>Math.round(250*Math.pow(1.27,env.save().dr.lv-1)/10)*10;
 function feed(){const S=env.save(),c=cost();if(S.dr.lv>=LVMAX||S.coins<c)return false;S.coins-=c;S.dr.lv++;snd('chomp');snd('level');return true}
 
@@ -57,12 +58,12 @@ let i=null,P=null,slowT=0,slowK=1,stop=0,fine=1,slowN=0,seenAt=0;
 const dmg=()=>10*(1+.13*(P.lv-1))*(1+.14*i.gs),rank=k=>i.pw[k]||0;
 const POW={twin:{n:'Twin fire',i:'fire'},orbit:{n:'Fire ring',i:'star'},bolt:{n:'Lightning',i:'bolt'},nova:{n:'Frost burst',i:'ice'},bite:{n:'Big bite',i:'dragonp'},heart:{n:'Big heart',i:'heart'}};
 const NEED=[9,17,27,1e9],LEN=()=>i.q.i?42:36;
-function start(L,opt){const S=env.save(),d=S.dr,q=info(L),s=stage(d.lv),first=!d.hatched;zoom=STAGE[s].z;slowT=stop=0;slowK=1;kit.release();
- const own=1+.19*Math.min(q.i,d.won);/* foes grow with the flights he has won, so a newborn dragon always starts easy */
- i={L,q,W:q.W,t:0,ft:0,time:0,phase:first?'hatch':'fly',foes:[],sh:[],es:[],gems:[],drops:[],fx:[],num:[],arcs:[],dying:[],isl:new Map(),boss:null,spawnT:1.2,swarmT:15,bigT:22,kills:0,eaten:0,coins:0,pay:env.pay(L),hm:own*d.ad,bm:own*Math.pow(d.ad,.35),dm:(1+.15*Math.min(q.i,d.won))*Math.sqrt(d.ad),gs:0,gx:0,pw:{},cd:{},gates:null,hint:'',tut:!d.tut||!!(opt&&opt.hints),ban:'',ban2:'',banT:0};
+function start(q,opt){const S=env.save(),d=S.dr,s=stage(d.lv),first=!d.hatched;zoom=STAGE[s].z;slowT=stop=0;slowK=1;kit.release();
+ const own=1+.19*Math.min(16,d.won);/* foes grow with the flights he has won, so a newborn dragon always starts easy */
+ i={q,W:q.W,t:0,ft:0,time:0,phase:first?'hatch':'fly',foes:[],sh:[],es:[],gems:[],drops:[],fx:[],num:[],arcs:[],dying:[],isl:new Map(),boss:null,spawnT:1.2,swarmT:15,bigT:22,kills:0,eaten:0,coins:0,pay:env.pay(q.T),hm:own*d.ad,bm:own*Math.pow(d.ad,.35),dm:(1+.15*Math.min(16,d.won))*Math.sqrt(d.ad),gs:0,gx:0,pw:{},cd:{},gates:null,hint:'',tut:!d.tut||!!(opt&&opt.hints),ban:'',ban2:'',banT:0};
  const max=Math.round(100*(1+.08*(d.lv-1)));P={lv:d.lv,st:s,x:30,y:first?36:-6,vx:0,vy:0,face:1,tilt:0,hp:max,max,sw:0,swcd:0,fury:0,beam:0,ba:0,inv:1.5,T:0,cast:0,fl:0,grow:0,sid:0,or:0,orb:[]};
  cam.x=first?0:60;cam.y=first?20:0;cam.sh=0;fit();FAR={};if(!first)say('To '+q.name+'!',q.who+' is on the way');env.hud()}
-function art(L){const q=info(L),s=new Set(['hero','icons','pets1','pets2','pets3','dr_green','dr_red',GFX.ISH[q.way.ty],'puff1_a','puff1_l','puff2_a','puff2_l','puff3_a','puff3_l']),b=BOSS[q.boss];if(b.dr)s.add('dr_'+b.dr);return[...s]}
+function art(q){const s=new Set(['hero','icons','pets1','pets2','pets3','dr_green','dr_red',GFX.ISH[q.way.ty],'puff1_a','puff1_l','puff2_a','puff2_l','puff3_a','puff3_l']),b=BOSS[q.boss];if(b.dr)s.add('dr_'+b.dr);return[...s]}
 const say=(a,b,hot)=>{i.ban=a;i.ban2=b||'';i.banT=2.3;i.banHot=!!hot};
 
 /* ---------- puffs, rings and numbers ---------- */
@@ -95,7 +96,7 @@ function gates(dt){const g=i.gates;if(!g)return;g.t+=dt;if(P.grow>0)return;let q
  i.gates=null;i.chosen=1;i.pw[q.k]=rank(q.k)+1;if(q.k==='heart'){P.max=Math.round(P.max*1.3);P.hp=P.max}P.inv=Math.max(P.inv,1);say(POW[q.k].n+(rank(q.k)>1?' 2':'')+'!','');i.banT=1.4;snd('level');ring(q.x,q.y,120,'#ffe27a',14,.5);burst(q.x,q.y,'#ffe27a',16,240,14,.6)}
 
 /* ---------- islands: made from the place he flies to, so they are always there again ---------- */
-function island(n){let q=i.isl.get(n);if(q)return q;const r=rng(n*7919+i.L*104729+17),w=[116,116,150,180][r()*4|0];q={i:n,x:n*ISL+r()*150,y:-150+r()*400,w,ty:i.q.way.ty,seed:r()*1e6|0,ph:r()*9,foe:null,dead:0};if(n===0){q.x=0;q.y=66;q.w=180;q.home=1}
+function island(n){let q=i.isl.get(n);if(q)return q;const r=rng(n*7919+(i.q.i+1)*104729+17),w=[116,116,150,180][r()*4|0];q={i:n,x:n*ISL+r()*150,y:-150+r()*400,w,ty:i.q.way.ty,seed:r()*1e6|0,ph:r()*9,foe:null,dead:0};if(n===0){q.x=0;q.y=66;q.w=180;q.home=1}
  else if(r()<.42)q.chest={o:0};else if(r()<.45){const m=5+(r()*3|0);for(let k=0;k<m;k++)drop('coin',0,0,.012),Object.assign(i.drops[i.drops.length-1],{x:q.x+ISL*.5+(k-m/2)*30,y:clamp(q.y-150-Math.sin(k/(m-1)*Math.PI)*60,TOP+20,LOW-20),vx:0,vy:0,t:9,st:1})}i.isl.set(n,q);return q}
 const iy=q=>q.y+Math.sin(T*.8+q.ph)*4;
 function freeIsland(){const c=Math.round(P.x/ISL),l=[];for(let n=c-2;n<=c+2;n++){const q=island(n);if(!q.home&&!q.foe&&Math.abs(q.x-P.x)<1000&&(Math.abs(q.x-cam.x)>VW/2-50||T-q.dead>9))l.push(q)}return l.length?pick(l):null}
@@ -225,7 +226,7 @@ function draw(ctx){if(!i)return;c=ctx;c.save();const tint=GFX.tint,px=GFX.px;GFX
  const lx=P.x+(i.phase==='hatch'?-34:clamp(P.vx*.22,-60,60)),hi=TOP-170+VH/2,lo=LOW+140-VH/2,ly=lo>hi?clamp(P.y+P.vy*.1,hi,lo):0;cam.x+=(lx-cam.x)*.09;cam.y+=(ly-cam.y)*.09;cam.sh*=.88;const s=cam.sh>.3?cam.sh:0,sx=R(-1,1)*s,sy=R(-1,1)*s,world=()=>c.setTransform(dpr*U,0,0,dpr*U,dpr*(cw/2+sx),dpr*(ch/2+sy)),tall=ch>cw;
  sky(cam.x,cam.y);world();GFX.px=dpr*U;
  /* far islands in the haze, two depths */
- for(const [f,z] of [[.16,.42],[.36,.72]]){const o=cam.x*f,g=VW<520?300:380;for(let n=Math.floor((o-VW/2-200)/g);n<=Math.ceil((o+VW/2+200)/g);n++){const h=rng(n*31+(z*1e3|0)+i.L*77),p=farPic(way.ty,h()*3|0,way.hz),x=n*g+h()*160-o,y=-150+h()*330-cam.y*f+Math.sin(T*.5+n)*4;if(p){const w=p.width*z*(.7+h()*.5);c.globalAlpha=f<.3?.9:1;c.drawImage(p,x-w/2,y,w,w*p.height/p.width)}}c.globalAlpha=1;if(f<.3)clouds(.24,tall?3:4,.62,.75,60,.13)}
+ for(const [f,z] of [[.16,.42],[.36,.72]]){const o=cam.x*f,g=VW<520?300:380;for(let n=Math.floor((o-VW/2-200)/g);n<=Math.ceil((o+VW/2+200)/g);n++){const h=rng(n*31+(z*1e3|0)+(i.q.i+1)*77),p=farPic(way.ty,h()*3|0,way.hz),x=n*g+h()*160-o,y=-150+h()*330-cam.y*f+Math.sin(T*.5+n)*4;if(p){const w=p.width*z*(.7+h()*.5);c.globalAlpha=f<.3?.9:1;c.drawImage(p,x-w/2,y,w,w*p.height/p.width)}}c.globalAlpha=1;if(f<.3)clouds(.24,tall?3:4,.62,.75,60,.13)}
  clouds(.55,tall?3:4,.9,.55,170,.57);c.translate(-cam.x,-cam.y);const L=cam.x-VW/2-60,Rr=cam.x+VW/2+60,Tp=cam.y-VH/2-60,Bt=cam.y+VH/2+60,vis=(o,m)=>o.x>L-(m||0)&&o.x<Rr+(m||0)&&o.y>Tp-(m||0)&&o.y<Bt+(m||0);
  for(const n of i.isl.values()){if(n.x<L-160||n.x>Rr+160)continue;const y=iy(n);GFX.island(c,n.x,y,n.w,n.ty,n.seed);if(n.chest)GFX.at(c,n.chest.o?'chest1':'chest0',n.x-n.w*.18,y+(n.chest.o?2:2+Math.sin(T*3+n.ph)*1.2),0,.72);if(n.home)home(n.x,y)}
  for(const g of i.gems)if(vis(g))c.drawImage(GEM(),g.x-8,g.y-10+Math.sin(T*4+g.t)*2,16,20);
@@ -259,4 +260,4 @@ function panel(){const v=env.view(),u=clamp(Math.min(cw/844,ch/390),.8,1.6),x=Ma
  if(i.boss){const o=i.boss,x0=(o.x-cam.x)*U,y0=(o.y-cam.y)*U,mx=cw/2-36,my=ch/2-60;if(Math.abs(x0)>mx||Math.abs(y0)>my+30){const k=Math.min(mx/Math.abs(x0||1),my/Math.abs(y0||1));c.save();c.translate(cw/2+x0*k,ch/2+y0*k);c.rotate(Math.atan2(y0,x0));const b=1+.12*Math.sin(T*8);c.scale(b,b);c.beginPath();c.moveTo(18,0);c.lineTo(-12,-14);c.lineTo(-5,0);c.lineTo(-12,14);c.closePath();c.lineWidth=5;c.strokeStyle='#1a0c38';c.stroke();c.fillStyle='#ff6a5a';c.fill();c.restore()}}
  kit.thumb(c,i.tut&&(i.moved||0)<1&&i.phase==='fly',T)}
 addEventListener('keydown',e=>{if(!env.on()||e.repeat)return;const k=e.key.toLowerCase();if(k===' ')swoop();else if(k==='e'||k==='k')fury()});
-return{at,info,index,fix,start,art,update,draw,swoop,fury,stage,cost,feed,drake(ctx,x,y,s,o){c=ctx;drake(x,y,s,o)},STAGE,BOSS,POW,NAME,LVMAX,get G(){return i},get P(){return P},cool(){return P?{swoop:clamp(P.swcd/(P.smax||1),0,1),fury:P.beam>0?0:1-P.fury/100}:{}}}};
+return{at,info,nth,fix,start,egg(ctx,x,y,a){ctx.save();ctx.translate(x,y);ctx.rotate(a||0);ctx.drawImage(EGG(),-17,-42,34,42.5);ctx.restore()},art,update,draw,swoop,fury,stage,cost,feed,drake(ctx,x,y,s,o){c=ctx;drake(x,y,s,o)},STAGE,BOSS,POW,NAME,LVMAX,get G(){return i},get P(){return P},cool(){return P?{swoop:clamp(P.swcd/(P.smax||1),0,1),fury:P.beam>0?0:1-P.fury/100}:{}}}};

@@ -1,15 +1,16 @@
-/* Sword fights: the levels between the archery ones, on solid ground. They come from Pedro's game Bladeborn, which grew out of
-   Sky Archer: same hero, same drawing kit (gfx.js), same enemies, plus a sword up close, three big moves and a squad.
+/* Warrior: sword fights on solid ground, a game of its own on the home screen and a part of the Grand Quest. They come from Pedro's game
+   Bladeborn, which grew out of Sky Archer: same hero, same drawing kit (gfx.js), same enemies, plus a sword up close, three big moves and a squad.
    The hero fights on his own. The player steers him (drag anywhere) and picks the moment for Dash, Spin and Rain.
 
      const B=Battle(env)         env is what the main game shares: see "env" at the bottom of this comment
-     B.at(L)                     is level L a sword fight?      B.info(L) where it is and who waits there
-     B.start(L)                  builds the fight               B.update(dt), B.draw(c)
+     B.nth(n)                    battle n of the Warrior game: five in each land, the fifth is its boss, and after six lands they come again, harder
+     B.at(L), B.info(L)          is level L of the Grand Quest a sword fight, and which one
+     B.start(q)                  builds the fight that nth or info gave       B.update(dt), B.draw(c)
      B.down/move/up(e)           a finger on the canvas         B.dash() B.spin() B.rain()
      B.fix(raw, level)           a clean copy of the saved part (save.bt), also for saves from before the sword fights
 
-   env: save() PS() view()->{w,h,dpr,sl,st} bow() pets() drawPet() A() (audio) font touch() on() hud(), toughness(L) and pay(L) of a
-   level, levelName(L), and what happens: coin(n) kill(enemy) won({clean}) lost() over(won) slow()
+   env: save() PS() view()->{w,h,dpr,sl,st} bow() pets() drawPet() A() (audio) font touch() on() hud(), toughness(T) and pay(T) of an
+   archery level, label(q), and what happens: coin(n) kill(enemy) won({clean}) lost() over(won) slow()
    Everything that draws uses the game's own pictures; the only new ones are art/props.webp (trees, grass, a castle) and art/swords.webp. */
 const Battle=env=>{
 'use strict';
@@ -63,26 +64,26 @@ const ALLY={
  SLOTC=[0,0,1000,5000,15000,40000],LVMAX=10;
 const allyPow=k=>1+.22*((env.save().bt.lv[k]||1)-1),allyCost=k=>{const l=env.save().bt.lv[k]||0;return l?Math.round((250+ALLY[k].cost*.35)*Math.pow(1.55,l-1)):ALLY[k].cost};
 
-/* ---------- which levels: in every world but The Wall (it already mixes bow and sword), two archery levels, two sword fights, one archery boss ---------- */
-const at=L=>L>0&&!(L>60&&L<=80)&&(L%5===3||L%5===4);
-/* how many sword fights come before level L */
-function index(L){const q=l=>{let n=Math.floor(l/5)*2;if(l%5===4)n++;return n};return L<=60?q(L):L<=80?24:24+q(L-80)}
-function info(L){const land=L<=60?Math.floor((L-1)/10):L<=110?4:L<=140?2:5,boss=L%10===9,i=index(L);return{L,land,W:LANDS[land],boss,step:boss?4:[0,1,2][[3,4,8].indexOf(L%10)],i,name:LANDS[land].n,who:boss?BOSS[LANDS[land].boss].n:''}}
+/* ---------- which fight. land 0 to 5, step 0 to 4 in that land (4 is the boss), lap how often the six lands are done, T the archery level it is as tough and pays as much as ---------- */
+const mk=(land,step,lap,o)=>Object.assign({land,step,lap,W:LANDS[land],boss:step===4,name:LANDS[land].n,who:step===4?BOSS[LANDS[land].boss].n:''},o);
+const nth=n=>{const j=n-1;return mk(Math.floor(j/5)%6,j%5,Math.floor(j/30),{n,waves:n<3?2:3,T:3+j*2})};
+/* the Grand Quest: of every five levels the third and the fourth, and the ninth of each ten is the boss of that land */
+const at=L=>L>0&&(L%5===3||L%5===4);
+const info=L=>mk(Math.floor((L-1)/10)%6,L%10===9?4:Math.max(0,[3,4,8].indexOf(L%10)),Math.floor((L-1)/60),{L,waves:L%10===9&&L>10?3:2,T:L});
 
 /* ---------- the saved part: save.bt ---------- */
 const num=(v,d,a,b)=>{v=+v;return Number.isFinite(v)?clamp(v,a,b):d};
-function fix(raw,level){const b=raw&&typeof raw==='object'?raw:{},o={sw:Array(7).fill(0),lv:{},team:{},slots:0,ad:1,bosses:[],won:0,tut:0};
+function fix(raw,level){const b=raw&&typeof raw==='object'?raw:{},o={n:Math.floor(num(b.n,1,1,1e6)),sw:Array(7).fill(0),lv:{},team:{},slots:0,ad:1,bosses:[],won:0,tut:0};
  for(let r=0;r<7;r++)o.sw[r]=Math.floor(num((b.sw||[])[r],0,0,999));
  for(const k in ALLY){const l=Math.floor(num((b.lv||{})[k],0,0,LVMAX));if(l)o.lv[k]=l}
  if(!o.lv.sq)o.lv.sq=1;
  o.slots=Math.floor(num(b.slots,1,1,5));let n=0;for(const k in ALLY){const t=Math.floor(num((b.team||{})[k],0,0,5));if(t&&o.lv[k]&&n<o.slots){o.team[k]=Math.min(t,o.slots-n);n+=o.team[k]}}
  if(!raw)o.team={sq:1};
  o.ad=num(b.ad,1,.6,3);o.won=Math.floor(num(b.won,0,0,1e6));o.tut=b.tut?1:0;o.bosses=Array.isArray(b.bosses)?LANDS.map(q=>q.boss).filter(k=>b.bosses.includes(k)):[];
- /* a save from before the sword fights gets the sword its level would have earned by now */
- if(!o.sw.some(v=>v)){const i=index(Math.max(1,level||1)),worth=i?1+found(i):1;o.sw[clamp(Math.floor(Math.log2(Math.max(1,worth))),0,5)]=1}
+ /* a save from before the sword fights: everybody starts with the plain sword, somebody who knows the sky well with the next one */
+ if(!o.sw.some(v=>v))o.sw[level>20?1:0]=1;
  return o}
 const dropRank=i=>Math.min(3,Math.floor(i/8));
-function found(i){let w=0;for(let j=0;j<i;j++)w+=Math.pow(2,dropRank(j));return w}
 const canMerge=()=>env.save().bt.sw.some((n,r)=>r<6&&n>1);
 
 /* ---------- sound: Pedro's sounds, played through the game's own audio ---------- */
@@ -125,27 +126,28 @@ function hero(){const sr=best(),b=env.bow();return body(0,'hero',{ai:'hero',look
 function helper(k,slot){const q=ALLY[k],p=allyPow(k),e=body(0,k,{ai:q.ai,look:q.look,pet:q.pet,wiz:q.wiz,s:q.s||.68,hp:q.hp*p*i.H/120,d:q.dm*p*i.S/9,sp:q.sp||135,shield:q.shield,bigs:q.big,taunt:q.taunt,hop:q.hop,pri:q.pri,reach:q.reach||30,wind:q.wind||.25,cdT:q.cd||1.05,slot,ally:1});if(q.ht)e.ht=q.ht;return e}
 function foe(k,look,x,z){const q=FOE[k],e=body(1,k,{ai:q.ai,hp:q.hp*i.hm,d:q.d*i.dm,sp:q.sp*R(.9,1.1),s:q.s||.68,r:q.r||14,reach:q.reach||32,wind:q.wind||.42,cdT:q.cd||1.5,armor:q.armor,shield:q.shield,bigs:q.big,hop:q.hop,fly:q.fly,tk:q.tk,coin:q.coin,x,z,
   look:q.ai==='melee'||q.ai==='bow'?look:null,pet:q.ai==='pet'||q.ai==='golem'?look:null,wiz:q.ai==='mage'?look:null});if(q.ht)e.ht=q.ht;if(e.fly)e.h=18;i.ents.push(e);return e}
-function start(L,opt){const q=info(L),S=env.save(),PS=env.PS(),bt=S.bt;fit();slowT=stop=0;slowK=1;stick=null;keys={};
- i={L,q,W:q.W,ents:[],A:[],E:[],sh:[],zones:[],fx:[],num:[],arcs:[],drops:[],dying:[],dec:[],kills:0,coins:0,wi:-1,phase:'walk',lock:0,wq:[],wt:0,t:0,boss:null,waves:L<10?2:3,minX:0,maxX:0,time:0,banT:0,hint:'',
+/* i.i is how many fights this hero has won, in either game: what he finds and how strong they are follow it */
+function start(q,opt){const S=env.save(),PS=env.PS(),bt=S.bt;fit();slowT=stop=0;slowK=1;stick=null;keys={};
+ i={q,i:bt.won,W:q.W,ents:[],A:[],E:[],sh:[],zones:[],fx:[],num:[],arcs:[],drops:[],dying:[],dec:[],kills:0,coins:0,wi:-1,phase:'walk',lock:0,wq:[],wt:0,t:0,boss:null,waves:q.waves,minX:0,maxX:0,time:0,banT:0,hint:'',
   S:PS.dmg*.4,H:PS.hp,end:0,tut:!bt.tut||(opt&&opt.hints)};
  i.cent=[440,980,1520].slice(0,i.waves);
  /* how tough: the archers of this level set the base, this player's own strength sets the scale, and the fights learn from wins and losses */
- {const hits=clamp(env.toughness(L)/(PS.dmg*3.2),.85,1.5),f=Math.min(q.i,60),hard=S.hard?1.5:1;i.hm=i.S/9*hits*(1+.05*f)*bt.ad*hard;i.dm=PS.hp/120*(1+.022*f)*Math.sqrt(bt.ad)*(S.hard?1.35:1);
-  if(q.i===0){i.hm*=.7;i.dm*=.6}else if(!q.boss&&q.i>3)i.dm*=1.3;else if(q.boss&&q.i>3)i.hm*=.9
-  i.pay=env.pay(L)*(q.boss?1.7:1);i.unit=i.pay*.5/(i.waves*(7+q.land*1.5))}
+ {const hits=clamp(env.toughness(q.T)/(PS.dmg*3.2),.85,1.5),f=Math.min(i.i,60),hard=S.hard?1.5:1;i.hm=i.S/9*hits*(1+.05*f)*bt.ad*hard;i.dm=PS.hp/120*(1+.022*f)*Math.sqrt(bt.ad)*(S.hard?1.35:1);
+  if(i.i===0){i.hm*=.7;i.dm*=.6}else if(!q.boss&&i.i>3)i.dm*=1.3;else if(q.boss&&i.i>3)i.hm*=.9
+  i.pay=env.pay(q.T)*(q.boss?1.7:1);i.unit=i.pay*.5/(i.waves*(7+q.land*1.5))}
  i.maxX=i.cent[0]+VW/2+60;P=hero();i.ents.push(P);i.squad=[];let n=0;
  for(const k in bt.team)for(let j=0;j<bt.team[k];j++){const e=helper(k,n++);e.x=P.x-40-(n>>1)*30;e.z=clamp(P.z+(n%2?1:-1)*(30+(n>>1)*10),10,ZD-10);i.squad.push(e);i.ents.push(e)}
  i.pets=env.pets().map((p,j)=>Object.assign(p,{px:P.x-20-j*26,pz:P.z+(j%2?34:-30),cd:1.5+j,hop:0}));
- cam.x=VW/2;cam.sh=0;cam.was=P.x;say((q.boss?'Boss fight: ':'Sword fight: ')+q.name,'Level '+env.levelName(L));return i}
+ cam.x=VW/2;cam.sh=0;cam.was=P.x;say((q.boss?'Boss fight: ':'Sword fight: ')+q.name,env.label(q));return i}
 /* sheets this fight shows */
-function art(L){const q=info(L),s=new Set(['hero','icons','foes','foes2','pets3','swords','props','wall','wz','puff1_a','puff1_l','puff2_a','puff2_l']),l=(k)=>{const f=GFX.F['pet_'+k+'_0'];if(f)s.add(f[0])};
+function art(q){const s=new Set(['hero','icons','foes','foes2','pets3','swords','props','wall','wz','puff1_a','puff1_l','puff2_a','puff2_l']),l=(k)=>{const f=GFX.F['pet_'+k+'_0'];if(f)s.add(f[0])};
  for(const e of q.W.e)if(FOE[e[0]].ai==='pet'||FOE[e[0]].ai==='golem')l(e[1]);if(q.boss&&q.W.boss==='frost')s.add('mo_frost');if(q.boss&&q.W.boss==='magma')s.add('mo_magma');if(q.boss&&q.W.boss==='dragon')s.add('dr_red');return[...s]}
 function say(a,b){i.ban=a;i.ban2=b||'';i.banT=2.3;i.banHot=!!i.boss||/boss/i.test(a+b)}
 
 /* waves */
 function wave(w){const last=w===i.waves-1,boss=last&&i.q.boss;i.wi=w;i.phase='fight';i.lock=i.cent[w];i.minX=i.lock-VW/2-60;i.maxX=i.lock+VW/2+115;i.wq=[];i.wt=0;
- let r=5.5+i.q.land*1.5+i.q.step+(w+3-i.waves)*1.6,t=.3,n=0;if(i.q.i===0)r=4+w*2;if(boss){r*=.4;i.wq.push({t:1.4,boss:1})}
- const pool=i.W.e.filter(e=>e[3]<=i.q.step||i.L>60);
+ let r=5.5+i.q.land*1.5+i.q.step+(w+3-i.waves)*1.6,t=.3,n=0;if(i.i===0)r=4+w*2;else r+=Math.min(4,i.q.lap*1.5);if(boss){r*=.4;i.wq.push({t:1.4,boss:1})}
+ const pool=i.W.e.filter(e=>e[3]<=i.q.step||i.q.lap>0);
  while(r>.4&&n<20){const fit=pool.filter(e=>FOE[e[0]].cost<=r+.6);if(!fit.length)break;let u=fit.reduce((a,e)=>a+e[2],0)*Math.random(),e=fit[0];for(const q of fit)if((u-=q[2])<=0){e=q;break}r-=FOE[e[0]].cost;i.wq.push({t,e});t+=n<4?.35:.9;n++}
  i.wq.sort((a,b)=>a.t-b.t);say(boss?i.q.who:last?'Last wave':'Wave '+(w+1),boss?'Boss!':'');snd(boss?'roar':'horn');
  for(const e of i.squad)if(e.dead){Object.assign(e,{dead:false,hp:e.max*.6,h:0,vh:0,air:0,stun:0,kx:0,st:'',tg:null,x:P.x-VW/2-R(20,60),z:R(20,ZD-20)});Object.assign(e.a,{dead:false,rot:0,deadT:0});i.dying=i.dying.filter(q=>q.e!==e);i.ents.push(e)}else e.hp=Math.min(e.max,e.hp+e.max*.25);env.hud()}
@@ -328,7 +330,7 @@ function hints(dt){if(!i.tut)return;const touch=env.touch();let h='';if((i.moved
 function win(){if(i.phase==='won')return;i.phase='won';i.end=2.3;P.won=1;P.inv=99;if(!calm()){slowT=1.2;slowK=.4}snd('win');say('Victory!',i.q.boss?i.q.who+' is beaten':i.q.name);for(const d of i.drops)if(d.k==='coin')pay(d.v);i.drops=[];
  const bt=env.save().bt,f=P.hp/P.max;bt.won++;bt.tut=1;bt.ad=clamp(bt.ad*(f>.7&&i.time<50?1.1:f>.5?1.05:f<.25?.96:1),.6,3);
  /* what the hero finds */
- const give=[];const n=i.q.i===0?1:Math.random()<.35?2:1;for(let j=0;j<n;j++)give.push(Math.min(5,dropRank(i.q.i)+(i.q.boss&&!j?1:0)));i.sold=0;if(bt.sw[6]){i.sold=give.reduce((a,r)=>a+Math.round(60*Math.pow(2,r)),0);i.loot=[]}else{for(const r of give)bt.sw[r]++;i.loot=give}
+ const give=[];const n=i.i===0?1:Math.random()<.35?2:1;for(let j=0;j<n;j++)give.push(Math.min(5,dropRank(i.i)+(i.q.boss&&!j?1:0)));i.sold=0;if(bt.sw[6]){i.sold=give.reduce((a,r)=>a+Math.round(60*Math.pow(2,r)),0);i.loot=[]}else{for(const r of give)bt.sw[r]++;i.loot=give}
  if(i.q.boss&&!bt.bosses.includes(i.W.boss))bt.bosses.push(i.W.boss);i.bonus=Math.round(i.pay*.6);env.coin(i.bonus+i.sold);i.coins+=i.bonus+i.sold;env.won({clean:!P.hurt});env.hud()}
 function lose(){i.phase='lost';i.end=1.6;if(!calm()){slowT=1.3;slowK=.3}snd('lose');const bt=env.save().bt;bt.ad=Math.max(.6,bt.ad*.84);env.lost()}
 function merge(r){const s=env.save().bt.sw;if(r>5||s[r]<2)return false;s[r]-=2;s[r+1]++;snd('merge',r);return true}
@@ -421,5 +423,5 @@ function thumb(ghost,T){
 addEventListener('keydown',e=>{if(!env.on())return;const k=e.key.toLowerCase();keys[k]=1;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(e.repeat||!env.fights())return;if(k===' ')dash();else if(k==='q'||k==='j')spin();else if(k==='e'||k==='k')rain()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});addEventListener('blur',()=>{keys={};stick=null});
 const lend=f=>(cx,...a)=>{c=cx;fit();f(...a)};
-return{at,info,index,fix,start,art,update,draw,pill:lend(pill),banner:lend(banner),thumb:lend(thumb),ball(cx,...a){c=cx;ball(...a)},vec(){steer();return mv},dash,spin,rain,down:pdown,move:pmove,up:pup,count,best,swordMul,canMerge,merge,mergeAll,allyCost,allyPow,snd,LANDS,BOSS,ALLY,SLOTC,LVMAX,RANK,RCOL,SWORD,SWORDD,
+return{at,info,nth,fix,start,art,update,draw,pill:lend(pill),banner:lend(banner),thumb:lend(thumb),ball(cx,...a){c=cx;ball(...a)},vec(){steer();return mv},dash,spin,rain,down:pdown,move:pmove,up:pup,count,best,swordMul,canMerge,merge,mergeAll,allyCost,allyPow,snd,LANDS,BOSS,ALLY,SLOTC,LVMAX,RANK,RCOL,SWORD,SWORDD,
  get G(){return i},get P(){return P},get stick(){return stick},set joy(v){stick=v},release(){stick=null;keys={}},cool(){return P?{dash:clamp(P.dcd/(P.dmax||1),0,1),spin:clamp(P.scd/(P.smax||1),0,1),rain:clamp(P.rcd/(P.rmax||1),0,1)}:{}}}};
