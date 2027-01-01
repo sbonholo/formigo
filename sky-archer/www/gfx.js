@@ -34,13 +34,14 @@ const BL=[21,21.5,20.5,24.5,21,21,21.5,23,22,22.5,22.5,24],BR=[0,1.5,5.5,2,5,2.5
 function arrow(c,x,y,ang,fl,cut){if(!has('arrow'))return false;c.save();c.translate(x,y);c.rotate(ang);
  if(cut){c.beginPath();c.rect(-40,-8,40-cut,16);c.clip()}
  spr(c,'arrow');const d=dyed('fletch',fl),f=F.fletch;if(d)c.drawImage(d,f[5],f[6],f[3]/f[7],f[4]/f[7]);c.restore();return true}
-/* o: T time, wind, ar armour level, look, sc scarf or cape on, fl arrow colour, bow index, glow bow glow, sword, shield, ready */
+/* o: T time, wind, ar armour level, look, sc scarf or cape on, fl arrow colour, bow index, glow bow glow, sword, shield, ready;
+   in the sword fights also sw (which sword), sglow and trail (its light and the colour of its swing) and a.spin (a roll) */
 function human(c,a,o){const L=o.look||'bandit',P=L+'_';if(!has(P+'head')||!has('arrow'))return false;
  const z=a.big,ko=a.dead,fl=a.flinch>0?a.flinch/.2:0,rec=a.rec>0?a.rec/.18:0,dr=a.draw||0,ph=a.off||0,T=o.T,AR=o.ar||0,px0=G.px;G.px=px0*z;
  const hero=o.player,plate=hero&&AR>=7&&L!=='knight',leather=hero&&AR>=1&&!plate&&L!=='knight',shin=hero&&AR>=5,brace=hero&&AR>=3?(AR>=7?'2':''):null,helm=hero&&AR>=9&&L!=='knight'&&L!=='viking';
  c.save();c.translate(a.x,a.y);
  if(!ko){const k=Math.max(.3,1+a.jy/150);c.save();if(a.rot)c.rotate(a.rot);soft(c,1.5*a.face*z,-a.jy+1.2*z,21*k*z,5.4*k*z,'#140a28',.62*k);c.restore()}
- if(ko){c.translate(0,-32*z);c.rotate(a.rot);const q=1-.25*Math.min(1,a.deadT);c.scale(q,q);c.translate(0,32*z)}else if(a.rot)c.rotate(a.rot);
+ if(ko){c.translate(0,-32*z);c.rotate(a.rot);const q=1-.25*Math.min(1,a.deadT);c.scale(q,q);c.translate(0,32*z)}else if(a.spin){c.translate(0,-30*z);c.rotate(a.spin);c.translate(0,30*z)}else if(a.rot)c.rotate(a.rot);
  c.scale(z*a.face,z);if(fl&&!ko){c.rotate(-.12*fl);c.scale(1+.04*fl,1-.04*fl)}
  const la=a.face===1?a.ang:Math.PI-a.ang,ca=Math.cos(la),sa=Math.sin(la),br=ko?0:Math.sin(T*2.2+ph),walk=a.walkT>0,wp=walk?a.walkT*11:0,air=a.jy<-1?Math.min(1,-a.jy/26):0,wl=cl((o.wind||0)*a.face/140,-1,1);
  const body=pass=>{
@@ -73,9 +74,10 @@ function human(c,a,o){const L=o.look||'bandit',P=L+'_';if(!has(P+'head')||!has('
   /* near arm: pulls the string, or swings the sword */
   let X,Y,ex,ey;const SX=-5,SY=-49.5;
   if(o.sword){const pr=a.swing>0?Math.min(1,a.swing/.3):0,th=a.swing>0?mix(-2.5,.75,sm(pr)):-1.05+Math.sin(T*3+ph)*.07;const R=17;X=SX+Math.cos(th)*R;Y=SY+Math.sin(th)*R+3;const j=joint(SX,SY,X,Y,13,13,1);ex=j.x;ey=j.y;
-   const sw=o.big?'sword2':'sword',sa2=th+(a.swing>0?mix(-.5,.55,sm(pr)):-.25);
-   if(pr>0&&pr<1&&!pass){c.save();c.globalCompositeOperation='lighter';c.translate(SX,SY+3);c.lineCap='butt';const t1=sa2+.02,L=1.7;for(let i=0;i<12;i++){const k=(i+1)/12;c.strokeStyle='rgba('+(200+55*k|0)+','+(215+35*k|0)+',255,'+(.5*k*k)+')';c.lineWidth=1+13*k;c.beginPath();c.arc(0,0,41-6*k,t1-L*(1-i/12),t1-L*(1-(i+1.03)/12));c.stroke()}c.restore()}
+   const sw=o.sw||(o.big?'sword2':'sword'),sa2=th+(a.swing>0?mix(-.5,.55,sm(pr)):-.25);
+   if(pr>0&&pr<1&&!pass){c.save();c.globalCompositeOperation='lighter';c.translate(SX,SY+3);c.lineCap='butt';const t1=sa2+.02,L=1.7;for(let i=0;i<12;i++){const k=(i+1)/12;c.strokeStyle='rgba('+(o.trail||(200+55*k|0)+','+(215+35*k|0)+',255')+','+(.5*k*k)+')';c.lineWidth=1+13*k;c.beginPath();c.arc(0,0,41-6*k,t1-L*(1-i/12),t1-L*(1-(i+1.03)/12));c.stroke()}c.restore()}
    if(o.big&&!pass)light(c,X+Math.cos(sa2)*20,Y+Math.sin(sa2)*20,30,'#ffcf3a',.6);
+   if(o.sglow&&!pass)light(c,X+Math.cos(sa2)*22,Y+Math.sin(sa2)*22,30,o.sglow,.55);
    at(c,sw,X,Y,sa2)}
   else{const q=sm(dr),vib=rec?-6*rec:0;X=hx-ca*(7+17*dr)+vib;Y=hyy-sa*(7+17*dr);if(!pass)a.hw=(a.hw||0)+((ko||(!a.nock&&dr<.05)?1:0)-(a.hw||0))*.24;const w=a.hw||0;X=mix(X,ko?-15:-7,w);Y=mix(Y,ko?-63:-27.5,w);
    ex=mix((SX+X)/2-3,X-15*ca,q);ey=mix((SY+Y)/2+8,Y-15*sa+1.5,q);if(w>.02){const j=joint(SX,SY,X,Y,13,13,ko?-1:1);ex=mix(ex,j.x,w);ey=mix(ey,j.y,w)}}

@@ -79,7 +79,7 @@ p{margin:0 0 12px;color:#dfe5ff}
 .buy:active{transform:translateY(2px);box-shadow:0 1px 0 #b3620c}
 .buy:disabled{background:#2c3a7c;color:#96a2d8;box-shadow:0 3px 0 #141d57;transform:none}
 .bal{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 16px 8px;flex:none}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0 16px 8px;flex:none}
 .tab{min-height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.1);color:var(--mut);font:800 14px var(--f)}
 .tab.on{background:#fff3c4;color:#3d2203}
 .mid{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
@@ -146,12 +146,26 @@ body.hasov #note{top:calc(4px + var(--st))}
 .spb.on{box-shadow:0 0 0 3px var(--sc),0 0 16px var(--sc);border-color:#fff}
 .spb:disabled{opacity:.5}
 
+/* ---- sword fights ---- */
+#dashB{right:max(14px,var(--sr));bottom:max(12px,calc(var(--sb) + 4px));width:78px;height:78px;font-size:13px}
+#bspinB{right:calc(max(14px,var(--sr)) + 92px);bottom:max(12px,calc(var(--sb) + 4px));width:66px;height:66px}
+#rainB{right:calc(max(14px,var(--sr)) + 10px);bottom:calc(max(12px,calc(var(--sb) + 4px)) + 92px);width:66px;height:66px}
+.bb i.cd{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(8,6,44,.74) calc(var(--p,0)*1turn),rgba(8,6,44,0) 0);pointer-events:none}
+.bb span{position:relative}
+#bhint{position:fixed;left:50%;bottom:max(14px,calc(var(--sb) + 6px));transform:translateX(-50%);z-index:5;pointer-events:none;max-width:min(440px,calc(100vw - 420px));text-align:center;padding:8px 16px;border-radius:16px;background:rgba(16,14,62,.84);border:2px solid rgba(255,220,140,.8);color:#fff8e8;font:16px/1.25 var(--t)}
+.path{display:flex;align-items:center;justify-content:center;gap:5px;margin:0;padding:3px 12px;border-radius:999px;background:rgba(10,8,50,.6);border:1.5px solid rgba(255,226,160,.45)}
+.path span{position:relative;display:flex;align-items:center;gap:1px;padding:0 5px 0 2px;border-radius:999px;font:12.5px/1 var(--t);color:#cdd6fb}
+.path span.on{background:#ffe9a8;color:#4a2103;padding:0 8px 0 4px}.path .pic{margin:-1px 0}
+.swp{display:flex;align-items:center;justify-content:center;width:54px;height:54px}.swp i{flex:none;transform:rotate(-38deg);background-repeat:no-repeat;filter:drop-shadow(0 2px 2px rgba(6,4,30,.45))}.swp.lk i{filter:grayscale(1) brightness(.35)}
+.rk{font:12px/1 var(--t);color:#160c38;background:var(--rc);border-radius:999px;padding:2px 8px;margin-left:7px;vertical-align:2px;white-space:nowrap}
+.tab{position:relative}.tab .dot{top:-3px;right:-2px}
+
 /* ---- short landscape phones ---- */
 @media(max-height:480px){
  h2{font-size:20px}
  .hd{padding:9px 14px 6px}.bdy{padding:2px 14px 8px}.ft{padding:8px 14px 13px}.tabs{padding:0 14px 6px}
  .btn{min-height:46px;font-size:15px}
- .mid{flex-direction:row}.mid .tabs{grid-template-columns:1fr;align-content:start;width:124px;padding:2px 0 8px 14px}
+ .mid{flex-direction:row}.mid .tabs{grid-template-columns:1fr;align-content:start;width:124px;padding:2px 0 8px 14px;gap:5px}
  #shS{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .split{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center}
  .split.sq{grid-template-columns:auto minmax(0,1fr)}
@@ -177,6 +191,7 @@ body.hasov #note{top:calc(4px + var(--st))}
  #swapB{right:calc(max(22px,var(--sr)) + 116px);bottom:max(20px,calc(var(--sb) + 8px))}
  #shieldB{right:calc(max(22px,var(--sr)) + 8px);bottom:calc(max(20px,calc(var(--sb) + 8px)) + 116px)}
  .walk{left:max(22px,var(--sl));bottom:max(20px,calc(var(--sb) + 8px));gap:16px}.walk .cb{width:92px;height:92px}.walk .ic{width:40px;height:40px}
+ #dashB{width:104px;height:104px;font-size:16px;right:max(22px,var(--sr));bottom:max(20px,calc(var(--sb) + 8px))}#bspinB{width:88px;height:88px;right:calc(max(22px,var(--sr)) + 122px);bottom:max(20px,calc(var(--sb) + 8px))}#rainB{width:88px;height:88px;right:calc(max(22px,var(--sr)) + 10px);bottom:calc(max(20px,calc(var(--sb) + 8px)) + 122px)}#bhint{font-size:22px;max-width:520px}.path{padding:6px 16px;gap:9px}.path span{font-size:17px}
  #spBar{gap:12px;bottom:max(16px,calc(var(--sb) + 6px))}.spb{width:72px;height:72px}.spb .ic{width:26px;height:26px}.spb i{font-size:12.5px}
  .card{max-width:580px;border-radius:24px}.card.wide{max-width:1020px}
  .hd{padding:18px 22px 12px}.bdy{padding:2px 22px 14px}.ft{padding:14px 22px 22px;gap:16px}.tabs{padding:0 22px 12px;gap:8px}
@@ -291,6 +306,7 @@ body.rm .btn.big:after,body.rm .logo{animation:none}body.rm .btn.big:after{displ
   </div>
   <div class="tmid">
     <button class="btn big" id="playB"><span id="playT">Play</span><small id="playS"></small></button>
+    <div class="path" id="pathS" aria-label="Your next levels"></div>
     <div class="chips">
       <button class="chip" id="dailyB"><i data-pic="chest" data-px="34"></i><span>Daily chest</span><small></small><i class="dot" hidden></i></button>
       <button class="chip" id="spinB"><i data-pic="wheel" data-px="34"></i><span>Prize wheel</span><small></small><i class="dot" hidden></i></button>
@@ -323,7 +339,9 @@ body.rm .btn.big:after,body.rm .logo{animation:none}body.rm .btn.big:after{displ
       <div><b>Sword</b><span class="tc">Tap Sword to swap, then tap the screen to swing.</span><span class="kb">Tap Sword or press Q to swap. Click to swing.</span></div>
       <div><b>Specials</b><span class="tc">Tap Fire, Ice, Zap or Bomb, then shoot.</span><span class="kb">Tap Fire, Ice, Zap or Bomb (or keys 1 to 4), then shoot.</span></div>
       <div><b>Co-op</b><span>Player 1 drags on the left half of the screen, Player 2 on the right half.</span></div>
-      <div><b>Shop</b><span>Upgrades, 12 bows, pets and gear between fights.</span></div>
+      <div><b>Sword fights</b><span class="tc">Drag anywhere to move. He fights on his own. Tap Dash to dodge, Spin and Rain for big hits.</span><span class="kb">Move with the arrow keys or WASD. He fights on his own. Space is Dash, Q is Spin, E is Rain.</span></div>
+      <div><b>Merging</b><span>Sword fights give you swords. Merge two that are the same into a stronger one.</span></div>
+      <div><b>Shop</b><span>Upgrades, swords, a squad, 12 bows, pets and gear between fights.</span></div>
       <div><b>Pause</b><span class="tc">Tap the pause button in the top corner.</span><span class="kb">Tap the pause button, or press P or Escape.</span></div>
     </div></div>
     <div class="ft"><button class="btn" id="learnB">Play the tutorial</button></div>
@@ -422,7 +440,7 @@ body.rm .btn.big:after,body.rm .logo{animation:none}body.rm .btn.big:after{displ
 <div class="ov" id="ovShop" hidden>
   <div class="card wide">
     <div class="hd"><div><h2 id="shT">Enemy down</h2><div class="mut" id="shS"></div></div><button class="shr" id="winShareB" hidden><span>Share<span class="xl"> my win</span></span></button><div class="pill coins"><i class="coin"></i><span id="shC">0</span></div></div>
-    <div class="mid"><div class="tabs" id="tabs"><button class="tab on" data-t="up">Upgrades</button><button class="tab" data-t="bow">Bows</button><button class="tab" data-t="pet">Pets</button><button class="tab" data-t="gear">Gear</button></div>
+    <div class="mid"><div class="tabs" id="tabs"><button class="tab on" data-t="up">Upgrades</button><button class="tab" data-t="fight">Swords<i class="dot" id="mergeD" hidden></i></button><button class="tab" data-t="bow">Bows</button><button class="tab" data-t="pet">Pets</button><button class="tab" data-t="gear">Gear</button></div>
     <div class="bdy"><div class="cols" id="ups"></div></div></div>
     <div class="ft"><button class="btn alt" id="shMenuB" style="flex:.6">Menu</button><button class="btn alt" id="shQ">Quests</button><button class="btn" id="nextB" style="flex:1.6">Next fight</button></div>
   </div>
@@ -452,6 +470,10 @@ body.rm .btn.big:after,body.rm .logo{animation:none}body.rm .btn.big:after{displ
 <button class="cb" id="shieldB" hidden aria-label="Shield (hold)"><i data-pic="shield" data-px="34"></i><span>Shield</span></button>
 <button class="cb" id="swapB" hidden aria-label="Swap bow and sword"><i data-pic="sword" data-px="34"></i><span>Sword</span></button>
 <button class="cb" id="jumpB" hidden aria-label="Jump"><i data-pic="jump" data-px="36"></i><span>Jump</span></button>
+<button class="cb bb" id="rainB" hidden aria-label="Arrow rain"><i data-pic="triple" data-px="36"></i><span>Rain</span><i class="cd"></i></button>
+<button class="cb bb" id="bspinB" hidden aria-label="Spin"><i data-pic="duel" data-px="36"></i><span>Spin</span><i class="cd"></i></button>
+<button class="cb bb" id="dashB" hidden aria-label="Dash"><i data-pic="speed" data-px="42"></i><span>Dash</span><i class="cd"></i></button>
+<div id="bhint" hidden></div>
 <div id="toast" hidden></div>
 <div id="note" hidden></div>
 
@@ -460,6 +482,7 @@ body.rm .btn.big:after,body.rm .logo{animation:none}body.rm .btn.big:after{displ
 <script src="art/art.js"></script>
 <script src="gfx.js"></script>
 <script src="gfx2d.js"></script>
+<script src="battle.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -473,7 +496,7 @@ const VMIN=540;/* wide phones zoom in until 540 world units of height are visibl
 
 /* ---------- save ---------- */
 const KEY='pedro-sky-archer-v1';
-const DEF={level:1,coins:0,best:1,up:{dmg:0,rate:0,pow:0,sight:0,armor:0,multi:0,crit:0,headdmg:0,pierce:0,regen:0,petpow:0,luck:0},bows:[0],bow:0,pets:[],party:[],sound:true,skin:'ranger',skins:['ranger'],gear:{},arrow:'normal',petxp:{},stats:{heads:0,kills:0,dailies:0},badges:[],daily:'',hard:false,records:{},evo:{},secretNext:false,dailyCh:'',reb:0,quests:[],qDone:0,merge:{},spin:'',nick:'',music:true,seen:{},coop:0,rm:null};
+const DEF={level:1,coins:0,best:1,up:{dmg:0,rate:0,pow:0,sight:0,armor:0,multi:0,crit:0,headdmg:0,pierce:0,regen:0,petpow:0,luck:0},bows:[0],bow:0,pets:[],party:[],sound:true,skin:'ranger',skins:['ranger'],gear:{},arrow:'normal',petxp:{},stats:{heads:0,kills:0,dailies:0},badges:[],daily:'',hard:false,records:{},evo:{},secretNext:false,dailyCh:'',reb:0,quests:[],qDone:0,merge:{},spin:'',nick:'',music:true,seen:{},coop:0,rm:null,bt:{sw:[1,0,0,0,0,0,0],lv:{sq:1},team:{sq:1},slots:1,ad:1,bosses:[],won:0,tut:0}};
 let save=JSON.parse(JSON.stringify(DEF));
 const SLOTS_N=5,AK=KEY+'-active',SK=i=>KEY+'-slot'+i;let slot=1;
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
@@ -487,7 +510,7 @@ function num(v,d,lo,hi){v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v
 /* every number that reaches the save is finite and in range (NaN would turn into null and break the next load) */
 function fixNums(){save.level=Math.floor(num(save.level,1,1,1e6));save.best=Math.max(save.level,Math.floor(num(save.best,1,1,1e6)));save.coins=Math.floor(num(save.coins,0,0,1e13));save.reb=Math.floor(num(save.reb,0,0,1e4));save.qDone=Math.floor(num(save.qDone,0,0,1e7));save.coop=Math.floor(num(save.coop,0,0,1e6));if(save.adapt!=null)save.adapt=num(save.adapt,1,.7,4);
  for(const u of UPS)save.up[u.k]=Math.floor(num(save.up[u.k],0,0,u.max));for(const k of ['heads','kills','dailies'])save.stats[k]=Math.floor(num(save.stats[k],0,0,1e9))}
-function load(){try{const raw=readActive();if(raw&&raw.level){save=Object.assign({},DEF,raw);save.up=Object.assign({},DEF.up,raw.up||{});save.bows=Array.isArray(raw.bows)&&raw.bows.length?[...raw.bows]:[0];save.pets=Array.isArray(raw.pets)?[...raw.pets]:[];if(!save.bows.includes(save.bow))save.bow=0;save.party=Array.isArray(raw.party)?raw.party.filter(k=>save.pets.includes(k)).slice(0,3):(raw.pet&&save.pets.includes(raw.pet)?[raw.pet]:[]);delete save.pet;save.records=Object.assign({},raw.records||{});save.evo=Object.assign({},raw.evo||{});save.merge=Object.assign({},raw.merge||{});save.seen=Object.assign({},raw.seen||{});save.quests=Array.isArray(raw.quests)?raw.quests.map(q=>Object.assign({},q)):[];save.gear=Object.assign({},raw.gear||{});save.petxp=Object.assign({},raw.petxp||{});save.stats=Object.assign({heads:0,kills:0,dailies:0},raw.stats||{});save.skins=Array.isArray(raw.skins)?[...raw.skins]:['ranger'];save.badges=Array.isArray(raw.badges)?[...raw.badges]:[];if(!save.skins.includes(save.skin))save.skin='ranger';save.bows=save.bows.filter(i=>Number.isInteger(i)&&i>=0&&i<BOWS.length);if(!save.bows.length)save.bows=[0];if(!save.bows.includes(save.bow))save.bow=save.bows[0];save.pets=save.pets.filter(k=>PETS.some(q=>q.k===k));save.party=save.party.filter(k=>save.pets.includes(k));fixNums()}}catch(e){try{backupBad(slot,localStorage.getItem(SK(slot)))}catch(_){}save=JSON.parse(JSON.stringify(DEF))}
+function load(){try{const raw=readActive();if(raw&&raw.level){save=Object.assign({},DEF,raw);save.up=Object.assign({},DEF.up,raw.up||{});save.bows=Array.isArray(raw.bows)&&raw.bows.length?[...raw.bows]:[0];save.pets=Array.isArray(raw.pets)?[...raw.pets]:[];if(!save.bows.includes(save.bow))save.bow=0;save.party=Array.isArray(raw.party)?raw.party.filter(k=>save.pets.includes(k)).slice(0,3):(raw.pet&&save.pets.includes(raw.pet)?[raw.pet]:[]);delete save.pet;save.records=Object.assign({},raw.records||{});save.evo=Object.assign({},raw.evo||{});save.merge=Object.assign({},raw.merge||{});save.seen=Object.assign({},raw.seen||{});save.quests=Array.isArray(raw.quests)?raw.quests.map(q=>Object.assign({},q)):[];save.gear=Object.assign({},raw.gear||{});save.petxp=Object.assign({},raw.petxp||{});save.stats=Object.assign({heads:0,kills:0,dailies:0},raw.stats||{});save.skins=Array.isArray(raw.skins)?[...raw.skins]:['ranger'];save.badges=Array.isArray(raw.badges)?[...raw.badges]:[];if(!save.skins.includes(save.skin))save.skin='ranger';save.bows=save.bows.filter(i=>Number.isInteger(i)&&i>=0&&i<BOWS.length);if(!save.bows.length)save.bows=[0];if(!save.bows.includes(save.bow))save.bow=save.bows[0];save.pets=save.pets.filter(k=>PETS.some(q=>q.k===k));save.party=save.party.filter(k=>save.pets.includes(k));save.bt=SF.fix(raw.bt,raw.level);fixNums()}}catch(e){try{backupBad(slot,localStorage.getItem(SK(slot)))}catch(_){}save=JSON.parse(JSON.stringify(DEF))}
  if(save.rm==null)save.rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function store(){try{fixNums()}catch(e){}save.lastSeen=Date.now();lsSet(SK(slot),save)}
 function offlineRate(){let r=0;for(const k of save.party){const q=PETS.find(x=>x.k===k);if(q)r+=(2+.5*save.best)*q.atk.f*(1+.1*(petLv(k)-1))*pm(k)*Math.sqrt(q.atk.n||1)}if(save.gear.ally)r*=1.5;return r*(1+.1*save.up.luck)*rbm()}
@@ -608,7 +631,10 @@ const BADGES=[
  {k:'rebirth',n:'Reborn',d:'Rebirth once',r:5000},
  {k:'quest10',n:'Quest Hero',d:'Finish 10 quests',r:3000},
  {k:'merge',n:'Stronger Together',d:'Combine two of the same pet',r:2000},
- {k:'coop',n:'Teamwork',d:'Win a co-op fight',r:500}];
+ {k:'coop',n:'Teamwork',d:'Win a co-op fight',r:500},
+ {k:'fight1',n:'Sword and Bow',d:'Win your first sword fight',r:150},
+ {k:'lands',n:'Six Lands',d:'Beat the boss of every sword land',r:8000},
+ {k:'divine',n:'Starbreaker',d:'Merge up to the Divine sword',r:6000}];
 function pst(up){const u=up||save.up,B=curBow(),pb={};for(const k of save.party){const q=PETS.find(x=>x.k===k);if(q)for(const s in q.b)pb[s]=(pb[s]||0)+q.b[s]*(1+.1*(petLv(k)-1))*pm(k)}pb.block=Math.min(.6,pb.block||0);const lp=1+.045*(Math.max(1,save.level)-1),rb=rbm();
  return{dmg:Math.round((22+6*u.dmg)*B.d*(1+(pb.dmg||0))*lp*rb),reload:1.45*Math.pow(.88,u.rate)*B.r*(1-(pb.rate||0)),speed:Math.round((720+45*u.pow)*B.s*(1+(pb.pow||0))),sight:(.32+.17*u.sight)*(1+(pb.sight||0)),hp:Math.round((100+20*u.armor)*(1+(pb.hp||0))*lp*rb),block:pb.block||0}}
 function est(L){const o=est0(L);if(save.hard){o.hp=Math.round(o.hp*1.6);o.dmg=Math.round(o.dmg*1.5);o.err*=.8;o.coins*=2}
@@ -715,7 +741,7 @@ const TH={
  portal:{g:['#0b0736','#2e1e74','#6040b0','#a888e8'],cl:['#b6a6ee','#5c4ca6'],hz:'#40308a',st:1,ink:'#140c44'},
  gold:{g:['#1c6070','#3ea8a6','#f4d688','#fff6c8'],sun:[.5,.4,38,'#fffce4','255,232,146'],cl:['#fffaE4','#e4bc74'],hz:'#62a8a6',st:.2,ink:'#1c5060'}};
 const GST=[0,.42,.8,1];
-function skyName(){if(world==='wall')return'wall';if(world==='volcano')return'volcano';if(world==='ice')return'ice';if(world==='castle')return'castle';if(world==='portal')return'portal';if(world==='duel')return'day';
+function skyName(){if(world==='battle')return SF.G.W.sky;if(world==='wall')return'wall';if(world==='volcano')return'volcano';if(world==='ice')return'ice';if(world==='castle')return'castle';if(world==='portal')return'portal';if(world==='duel')return'day';
  if(curMode==='secret')return'gold';if(curMode==='rush'){const t=RUSH[rushI];return t==='wizard'?'magic':t==='frost'?'ice':t==='dragon'||t==='monster'?'volcano':'storm'}
  if(night)return'night';if(ES.wiz)return'magic';if(ES.giant||ES.boss)return'storm';
  const L=curMode==='coop'?(save.coop||save.level):curMode==='challenge'?save.best:save.level;return['dawn','day','sunset','dusk'][((L-1)/5|0)%4]}
@@ -780,7 +806,8 @@ const tgts=[];let drag=null,bolts=[],rings=[],duel=null,night=false,chest=null,r
 function mkArcher(isl,off,face,pal,hp,big){return{isl,off,face,pal,hp,max:hp,big:big||1,ang:face===1?-.2:Math.PI+.2,tAng:0,draw:0,rl:0,nock:true,aiming:false,dead:false,deadT:0,rec:0,dx:0,dy:0,vx:0,vy:0,rot:0,vr:0,flinch:0,x:0,y:0,jy:0,jv:0}}
 function mkPets(){return save.party.map(k=>({d:PETS.find(x=>x.k===k),x:null,y:null,t:2+Math.random()*2,mode:'idle',tg:null,dm:0})).filter(q=>q.d)}
 
-function scene(){menuT=0;if(save.level>PL+WS){save.volcanoDone=true;save.portalDone=true;newFight()}else if(save.level>PL&&!save.portalDone)newPortal();else if(save.level>PL)newWall();else newFight()}
+/* play: the level itself. Without it, the picture behind the title. */
+function scene(play,hints){menuT=0;if(play&&!save.secretNext&&SF.at(save.level))newBattle(hints);else if(save.level>PL+WS){save.volcanoDone=true;save.portalDone=true;newFight()}else if(save.level>PL&&!save.portalDone)newPortal();else if(save.level>PL)newWall();else newFight()}
 function mkAlly(lava,wall){if(!save.gear.ally)return null;const ix=lava||0;if(!allyIsl[ix])allyIsl[ix]=makeIsland(96,3131,lava);const I={fx:.07,top:wall?190:215,w:96,ph:2.4,t:allyIsl[ix],still:wall?1:0};islands.push(I);const a=mkArcher(I,2,1,PAL.hero,1,1.15);a.kind='wizard';a.ally=1;a.cast=0;a.rl=2.5;return a}
 const RUSH=['boss','giant','wizard','dragon','monster','frost'],RUSHN=['Big Boss','Giant Boss','Big Wizard','Dragon','Magma Monster','Frost Giant'];
 const CH=[{k:'heads',n:'Headshots only',d:'Only headshots do damage.'},{k:'one',n:'One arrow',d:'No multi-shot and no power-ups.'},{k:'storm',n:'Storm',d:'Thick fog and a very strong wind.'},{k:'giant',n:'Giant day',d:'Beat a Giant Boss.'},{k:'fast',n:'Speed run',d:'Win in 40 seconds.'}];
@@ -858,6 +885,35 @@ function newWall(){mate=null;drag2=null;spCd={};spArm=null;ride=false;ally=null;
  wq=nw+(ES.mst?1:0);spawnT=1.2;gapT=0;pets=mkPets();ants=[];petShots=[];wind=0;ally=mkAlly(0,1);
  arrows=[];bolts=[];rings=[];texts=[];drag=null;
  banner=2.4;bannerTxt='The Wall: stage '+st+(ES.mst?': Sword Master':'');hud()}
+/* ---------- sword fights (battle.js): every third and fourth level, in every world but The Wall ---------- */
+const SF=Battle({save:()=>save,PS:()=>PS,A,sfx,font:FONT,touch:()=>document.body.classList.contains('touch'),on:()=>state==='battle'&&!paused,
+ view:()=>({w:cw,h:chh,dpr,sl:SL,st:ST}),bow:()=>({glow:curBow().glow,fl:heroPal().fl}),hud:()=>hud(),
+ toughness:L=>est0(L).hp,pay:L=>est0(L).coins*(1+.1*save.up.luck)*rbm()*(save.hard?2:1),levelName:L=>L>PL?placeTxt(L):String(L),
+ /* the same pets, with the power they have in the archery levels */
+ pets:()=>mkPets().map(q=>{const a=q.d.atk;return Object.assign(q,{ev:a.ev,n:a.n||1,col:a.col||'#fff3c0',r:a.r||4,fly:q.d.fly,dmg:Math.max(8+3*save.level,PS.dmg*.6)*Math.min(4,a.f)*.3*(1+.1*(petLv(q.d.k)-1))*pm(q.d.k)})}),
+ drawPet:(q,x,y)=>{c.save();c.translate(x,y-(q.fly?52+Math.sin(T*3+q.cd)*4:0));c.scale(.8*(q.face||1),.8);const p=GFX.px;GFX.px*=.8;if(q.d.fly)GFX.soft(c,0,(52+Math.sin(T*3+q.cd)*4)/.8,13,4,'#140a28',.35);drawPet(Object.assign({},q,{x:0,y:0,mode:q.move?'walk':'idle',tg:null}));GFX.px=p;c.restore()},
+ coin:n=>{save.coins+=n},
+ kill:e=>{save.stats.kills++;qAdd('kills');if(save.stats.kills>=200)award('kills200');if(e.boss)qAdd('boss')},
+ won:r=>{fightT=SF.G.time;save.level++;save.best=Math.max(save.best,save.level);WON=winInfo();qAdd('wins');award('fight1');if(save.bt.bosses.length>=SF.LANDS.length)award('lands');if(r.clean){qAdd('nohit');award('nohit')}if(save.level>=30)award('lvl30');for(const k of save.party)save.petxp[k]=(save.petxp[k]||0)+1;store()},
+ lost:()=>store(),
+ over:ok=>{if(!ok){state='over';$('lostS').textContent=placeTxt(save.level)+'. '+(SF.canMerge()?'You have two swords that are the same: merge them in the shop.':'Get stronger in the shop, or try again.');show('ovLost');return}
+  const G=SF.G,f=G.loot.length,same=f>1&&G.loot[0]===G.loot[1],nm=r=>SF.SWORD[r],an=n=>(/^[AEIOU]/.test(n)?'an ':'a ')+n;if(SF.canMerge()&&!save.seen.merge)tab='fight';
+  state='shop';openShop(G.q.boss?G.q.who+' is beaten!':'You won in '+G.q.name+'!',(f?'You found '+(same?'two '+nm(G.loot[0])+'s':G.loot.map(r=>an(nm(r))).join(' and '))+(save.seen.merge?'. ':'. Merge two that are the same! '):G.sold?'Swords sold for '+G.sold.toLocaleString()+' coins. ':'')+nextUp(save.level),nextBtn())}});
+function newBattle(hints){mate=null;drag=null;drag2=null;spArm=null;spCd={};ride=false;RIDE=null;ally=null;night=false;chest=null;rune=null;drops=[];buff={speed:0,triple:0};combo=0;fightT=0;curMode='';portal=null;WALL=null;wq=0;wind=0;weather='clear';gm=1;
+ PS=pst();ES=est(save.level);world='battle';if(!heroIsl)heroIsl=makeIsland(150,4242);const P={fx:.14,top:430,w:150,ph:0,t:heroIsl};islands=[P];player=mkArcher(P,-22,1,heroPal(),PS.hp,1);place(player);enemies=[];pets=mkPets();ants=[];petShots=[];arrows=[];bolts=[];rings=[];texts=[];booms=[];zaps=[];banner=0;fxc=0;
+ SF.start(save.level,{hints});hud()}
+/* a level in words: "Level 8", "Volcano stage 3" */
+function placeTxt(L){return L>PL+WS+VS+IS?'Sky Castle stage '+(L-PL-WS-VS-IS):L>PL+WS+VS?'Frost Peaks stage '+(L-PL-WS-VS):L>PL+WS?'Volcano stage '+(L-PL-WS):L>PL?'The Wall, stage '+(L-PL):'Level '+L}
+function nextUp(L){let t='';if(SF.at(L)){const q=SF.info(L);t=q.boss?', a sword fight with '+q.who.replace('The','the'):', a sword fight in '+q.name}
+ else if(L<=PL){const nx=est(L);t=', '+(nx.wiz?'the Big Wizard':nx.giant?'the Giant Boss':nx.n+' archer'+(nx.n>1?'s':'')+(nx.boss?' with a Big Boss':''))}
+ else{const k=(L>PL+WS+VS+IS?L-PL-WS-VS-IS:L>PL+WS+VS?L-PL-WS-VS:L-PL-WS);if(k%5===0)t=L>PL+WS+VS+IS?(k===IS?', with the Sky King':', with a Golden Dragon'):L>PL+WS+VS?(k===IS?', with the Frost King':', with a Frost Giant'):k===VS?', with the Magma Monster':', with a Dragon'}
+ return'Next up: '+placeTxt(L)+t+'.'}
+const nextBtn=()=>!save.secretNext&&SF.at(save.level)?'Sword fight':'Next fight';
+/* the next five levels as little pictures: bow, sword, or a crown for a boss */
+function pathUI(){let h='';for(let L=save.level;L<save.level+5;L++){const f=SF.at(L),n=L%5===0||(f&&L%10===9)?'crown':f?'duel':L>PL&&L<=PL+WS?'shield':'bow'+save.bow;h+='<span'+(L===save.level?' class="on"':'')+'>'+GFX.pic(n,26)+(L>PL+WS+VS+IS?L-PL-WS-VS-IS:L>PL+WS+VS?L-PL-WS-VS:L>PL+WS?L-PL-WS:L>PL?L-PL:L)+'</span>'}$('pathS').innerHTML=h}
+/* the three moves: the dark slice is the wait */
+function battleUI(){const q=SF.cool();for(const [id,k] of [['dashB','dash'],['bspinB','spin'],['rainB','rain']]){const v=(q[k]||0).toFixed(2),e=$(id).lastElementChild;if(e.v!==v){e.v=v;e.style.setProperty('--p',v)}}const h=SF.G?SF.G.hint:'',b=$('bhint');if(b.t!==h){b.t=h;b.textContent=h;b.hidden=!h}}
+for(const [id,f] of [['dashB',SF.dash],['bspinB',SF.spin],['rainB',SF.rain]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();A();if(state==='battle'&&!paused)f()});
 function spawnWarrior(){const Gr=islands[0],isM=ES.mst&&!enemies.some(q=>q.kind==='master')&&enemies.filter(q=>q.kind==='warrior').length>=1,e=mkArcher(Gr,WALL.fx*WW+44-Gr.fx*WW,-1,isM?PAL.master:PAL.warrior,ES.hp,isM?1.35:1);
  e.kind=isM?'master':'warrior';e.hp=e.max=Math.round(ES.hp*(isM?6:.6));e.atk=.6;e.swing=0;e.walkT=0;e.nock=false;e.mode='walk';e.cd=0;enemies.push(e);wq--;if(isM){banner=2;bannerTxt='The Sword Master is here!';e.mode='air';
   if(Math.random()<.5){e.off=Math.min(player.x+90,WALL.fx*WW-40)-islX(Gr);e.jy=-700;e.jv=0;e.air=true;e.avx=0}else{e.off=WALL.fx*WW+120-islX(Gr);e.jy=-(islTop(Gr)+4-WALL.top);e.hold=1.1}}hud()}
@@ -988,7 +1044,7 @@ function die(a,dir){
 const ACT=[],LIVE=q=>!q.dead,TXT=t=>t.t<1.3,RING=r=>r.t<.6,ZAP=z=>z.t<.35,ANT=a=>!a.dead||a.dt<3;
 function prune(a,f){let j=0;for(let i=0;i<a.length;i++){const v=a[i];if(f(v))a[j++]=v}a.length=j;return a}
 function update(dt){
- T+=dt;shake=Math.max(0,shake-dt*40);mountCast=Math.max(0,mountCast-dt);
+ T+=dt;if(state==='battle'){SF.update(dt);battleUI();return}shake=Math.max(0,shake-dt*40);mountCast=Math.max(0,mountCast-dt);
  if(ride&&RIDE){RIDE.top=340+Math.sin(T*1.3)*18;RIDE.fx=.17+Math.sin(T*.7)*.015}banner=Math.max(0,banner-dt);
  for(const p of dust){p.x+=(wind*.08+6)*p.z*dt;p.y+=(world==='volcano'?-30:world==='ice'?18:-3)*p.z*dt;if(p.y>WH+5)p.y=-5;if(p.y<-5)p.y=WH+5}
  ACT.length=0;ACT.push(player);if(mate)ACT.push(mate);for(const e of enemies)ACT.push(e);
@@ -1056,12 +1112,12 @@ function update(dt){
    else{const dx=tx-an.x,dy=ty-an.y,L=Math.hypot(dx,dy)||1;if(L<8)an.att=true;else{const v=Math.min(1,210*dt/L);an.x+=dx*v;an.y+=dy*v}}}
   prune(ants,ANT)}
  if(player.swing>0){const p0=player.swing;player.swing+=dt;
-  if(p0<.15&&player.swing>=.15)for(const e of enemies)if(!e.dead&&(e.kind==='warrior'||e.kind==='master')&&e.x-player.x>-8&&e.x-player.x<54){if(e.kind==='master'&&e.mode!=='combo'&&Math.random()<.3){pop(e.x,e.y-100,'Blocked!','#e3c46a');sfx('clang');continue}const d=Math.max(1,Math.round(PS.dmg*1.6*(.9+Math.random()*.2)));e.hp=Math.max(0,e.hp-d);e.flinch=.2;spark(e.x-4,e.y-40,1,-.3,12);pop(e.x,e.y-92,'-'+d,'#ffd36b');sfx('hit');shake=Math.max(shake,4);if(e.hp<=0)die(e,1)}
+  if(p0<.15&&player.swing>=.15)for(const e of enemies)if(!e.dead&&(e.kind==='warrior'||e.kind==='master')&&e.x-player.x>-8&&e.x-player.x<54){if(e.kind==='master'&&e.mode!=='combo'&&Math.random()<.3){pop(e.x,e.y-100,'Blocked!','#e3c46a');sfx('clang');continue}const d=Math.max(1,Math.round(PS.dmg*1.6*(1+.1*SF.best())*(.9+Math.random()*.2)));e.hp=Math.max(0,e.hp-d);e.flinch=.2;spark(e.x-4,e.y-40,1,-.3,12);pop(e.x,e.y-92,'-'+d,'#ffd36b');sfx('hit');shake=Math.max(shake,4);if(e.hp<=0)die(e,1)}
   if(player.swing>=.32)player.swing=0}
  for(const ps of petShots){const tg=ps.tg;if(tg.dead){ps.dead=true;continue}const dx=tg.x-ps.x,dy=tg.y-45*tg.big-ps.y,L=Math.hypot(dx,dy)||1;if(L<12){petHit(tg,ps.dm,ps.x,ps.y,ps.lbl);ps.dead=true}else{const v=Math.min(1,520*dt/L);ps.x+=dx*v;ps.y+=dy*v}}
  prune(petShots,LIVE);
  if(state==='dend'){endT-=dt;if(endT<=0){state='over';$('duelT').textContent='Player '+duel.win+' wins!';show('ovDuel')}}
- if(state==='won'||state==='lost'){endT-=dt;if(endT<=0){if(state==='won'&&curMode==='rush'){if(rushI+1<RUSH.length){rushI++;const hp=player.hp;newFight({rush:rushI,hp});state='fight';ctl();hud()}else{save.records.rushBest=RUSH.length;const bonus=5000+300*save.best;save.coins+=bonus;award('rush');store();state='over';msg('Boss Rush complete!','You beat all '+RUSH.length+' bosses. Bonus: +'+bonus.toLocaleString()+' coins.')}}else if(state==='won'&&curMode==='challenge'){const prize=3000+200*save.best;save.coins+=prize;save.dailyCh=new Date().toDateString();award('chal');store();state='over';msg('Challenge complete!','Daily Challenge done. +'+prize.toLocaleString()+' coins. Come back tomorrow for a new one.')}else if(state==='won'&&curMode==='coop'){state='shop';openShop('Team win!','Next up: Co-op level '+save.coop+'. Spend your coins.','Next fight')}else if(state==='won'&&save.level===PL+WS+VS+IS+1&&world==='ice'&&curMode===''&&!save.castleDone){state='portal';portal={off:40};walkDir=0;banner=3;bannerTxt='A portal to the Sky Castle!';sfx('warp');ctl();hud()}else if(state==='won'&&save.level===PL+WS+VS+1&&world==='volcano'&&curMode===''&&!save.iceDone){state='portal';portal={off:40};walkDir=0;banner=3;bannerTxt='A portal to the Frost Peaks!';sfx('warp');ctl();hud()}else if(state==='won'&&save.level===PL+1&&!save.portalDone&&world==='sky'){state='portal';portal={off:40};walkDir=0;banner=3;bannerTxt='The wizard opened a portal!';sfx('warp');ctl();hud()}else if(state==='won'&&save.level===PL+WS+1&&world==='wall'){state='portal';portal={off:player.x+90-islX(islands[0])};walkDir=0;banner=3;bannerTxt='A portal to the Volcano!';sfx('warp');ctl();hud()}else if(state==='won'){state='shop';{const nx=est(save.level);if(curMode==='secret')openShop('Secret Island cleared!','You got 3x coins. Next up: Level '+save.level+'.','Next fight');else if(save.level===PL+1&&!save.portalDone)openShop('Level '+PL+' beaten!','A portal is waiting on a flat floating island. Spend your coins first.','Go to the portal');else if(save.level>PL+WS+VS+IS){const cs=save.level-PL-WS-VS-IS,go2=()=>openShop(kingJust?'The Sky King is beaten!':'Stage cleared','Next up: Sky Castle stage '+cs+(cs===IS?', with the Sky King':cs%5===0?', with a Golden Dragon':'')+'.'+(save.kingDone?' You can Rebirth from the menu for +25% power forever.':'')+' Spend your coins.'+adaptTxt(nx),'Next fight');if(kingJust&&!save.seen.end){kingJust=false;state='story';openStory('end',()=>{state='shop';go2()})}else{kingJust=false;go2()}}else if(save.level>PL+WS+VS)openShop('Stage cleared','Next up: Frost Peaks stage '+(save.level-PL-WS-VS)+((save.level-PL-WS-VS)===IS?', with the Frost King':(save.level-PL-WS-VS)%5===0?', with a Frost Giant':'')+'. Spend your coins.'+adaptTxt(nx),'Next fight');else if(save.level>PL+WS)openShop('Stage cleared','Next up: Volcano stage '+(save.level-PL-WS)+((save.level-PL-WS)===VS?', with the Magma Monster':(save.level-PL-WS)%5===0?', with a Dragon':'')+'. Spend your coins.'+adaptTxt(nx),'Next fight');else if(save.level>PL)openShop('Wave cleared','Next up: The Wall, stage '+(save.level-PL)+((save.level-PL)%10===0?', with the Sword Master':'')+'. Spend your coins.'+adaptTxt(nx),'Next fight');else openShop(ES.n>1?'All archers down':'Enemy down',`Next up: Level ${save.level}, ${nx.wiz?'the Big Wizard':nx.giant?'the Giant Boss':nx.n+' archer'+(nx.n>1?'s':'')+(nx.boss?' with a Big Boss':'')}. Spend your coins.`+adaptTxt(nx)+(portalLeft()>=0?' '+portalMsg():''),'Next fight')}}else{state='over';adaptLose();store();if(curMode==='rush')save.records.rushBest=Math.max(save.records.rushBest||0,rushI);$('lostS').textContent=curMode==='rush'?'Boss Rush: you beat '+rushI+' of '+RUSH.length+' bosses. Try again!':curMode==='challenge'?'Daily Challenge failed. Try again!':curMode==='coop'?'Co-op level '+(save.coop||save.level)+'. Upgrade or try again together.':world==='castle'?'Sky Castle stage '+(save.level-PL-WS-VS-IS)+'. Upgrade or try again.':world==='ice'?'Frost Peaks stage '+(save.level-PL-WS-VS)+'. Upgrade or try again.':world==='volcano'?'Volcano stage '+(save.level-PL-WS)+'. Upgrade or try again.':world==='wall'?'The Wall, stage '+(save.level-PL)+'. Upgrade or try again.':'Level '+save.level+'. Upgrade or try again; the wind and the enemy rocks stay the same.';show('ovLost')}}}
+ if(state==='won'||state==='lost'){endT-=dt;if(endT<=0){if(state==='won'&&curMode==='rush'){if(rushI+1<RUSH.length){rushI++;const hp=player.hp;newFight({rush:rushI,hp});state='fight';ctl();hud()}else{save.records.rushBest=RUSH.length;const bonus=5000+300*save.best;save.coins+=bonus;award('rush');store();state='over';msg('Boss Rush complete!','You beat all '+RUSH.length+' bosses. Bonus: +'+bonus.toLocaleString()+' coins.')}}else if(state==='won'&&curMode==='challenge'){const prize=3000+200*save.best;save.coins+=prize;save.dailyCh=new Date().toDateString();award('chal');store();state='over';msg('Challenge complete!','Daily Challenge done. +'+prize.toLocaleString()+' coins. Come back tomorrow for a new one.')}else if(state==='won'&&curMode==='coop'){state='shop';openShop('Team win!','Next up: Co-op level '+save.coop+'. Spend your coins.','Next fight')}else if(state==='won'&&save.level===PL+WS+VS+IS+1&&world==='ice'&&curMode===''&&!save.castleDone){state='portal';portal={off:40};walkDir=0;banner=3;bannerTxt='A portal to the Sky Castle!';sfx('warp');ctl();hud()}else if(state==='won'&&save.level===PL+WS+VS+1&&world==='volcano'&&curMode===''&&!save.iceDone){state='portal';portal={off:40};walkDir=0;banner=3;bannerTxt='A portal to the Frost Peaks!';sfx('warp');ctl();hud()}else if(state==='won'&&save.level===PL+1&&!save.portalDone&&world==='sky'){state='portal';portal={off:40};walkDir=0;banner=3;bannerTxt='The wizard opened a portal!';sfx('warp');ctl();hud()}else if(state==='won'&&save.level===PL+WS+1&&world==='wall'){state='portal';portal={off:player.x+90-islX(islands[0])};walkDir=0;banner=3;bannerTxt='A portal to the Volcano!';sfx('warp');ctl();hud()}else if(state==='won'){state='shop';{const nx=est(save.level);if(curMode==='secret')openShop('Secret Island cleared!','You got 3x coins. '+nextUp(save.level),nextBtn());else if(SF.at(save.level))openShop(ES.n>1?'All archers down':'Enemy down',nextUp(save.level)+(save.bt.won?' Spend your coins.':' Your hero fights with a sword there!')+(portalLeft()>=0&&save.level%5===4?' '+portalMsg():''),nextBtn());else if(save.level===PL+1&&!save.portalDone)openShop('Level '+PL+' beaten!','A portal is waiting on a flat floating island. Spend your coins first.','Go to the portal');else if(save.level>PL+WS+VS+IS){const cs=save.level-PL-WS-VS-IS,go2=()=>openShop(kingJust?'The Sky King is beaten!':'Stage cleared','Next up: Sky Castle stage '+cs+(cs===IS?', with the Sky King':cs%5===0?', with a Golden Dragon':'')+'.'+(save.kingDone?' You can Rebirth from the menu for +25% power forever.':'')+' Spend your coins.'+adaptTxt(nx),'Next fight');if(kingJust&&!save.seen.end){kingJust=false;state='story';openStory('end',()=>{state='shop';go2()})}else{kingJust=false;go2()}}else if(save.level>PL+WS+VS)openShop('Stage cleared','Next up: Frost Peaks stage '+(save.level-PL-WS-VS)+((save.level-PL-WS-VS)===IS?', with the Frost King':(save.level-PL-WS-VS)%5===0?', with a Frost Giant':'')+'. Spend your coins.'+adaptTxt(nx),'Next fight');else if(save.level>PL+WS)openShop('Stage cleared','Next up: Volcano stage '+(save.level-PL-WS)+((save.level-PL-WS)===VS?', with the Magma Monster':(save.level-PL-WS)%5===0?', with a Dragon':'')+'. Spend your coins.'+adaptTxt(nx),'Next fight');else if(save.level>PL)openShop('Wave cleared','Next up: The Wall, stage '+(save.level-PL)+((save.level-PL)%10===0?', with the Sword Master':'')+'. Spend your coins.'+adaptTxt(nx),'Next fight');else openShop(ES.n>1?'All archers down':'Enemy down',`Next up: Level ${save.level}, ${nx.wiz?'the Big Wizard':nx.giant?'the Giant Boss':nx.n+' archer'+(nx.n>1?'s':'')+(nx.boss?' with a Big Boss':'')}. Spend your coins.`+adaptTxt(nx)+(portalLeft()>=0?' '+portalMsg():''),'Next fight')}}else{state='over';adaptLose();store();if(curMode==='rush')save.records.rushBest=Math.max(save.records.rushBest||0,rushI);$('lostS').textContent=curMode==='rush'?'Boss Rush: you beat '+rushI+' of '+RUSH.length+' bosses. Try again!':curMode==='challenge'?'Daily Challenge failed. Try again!':curMode==='coop'?'Co-op level '+(save.coop||save.level)+'. Upgrade or try again together.':world==='castle'?'Sky Castle stage '+(save.level-PL-WS-VS-IS)+'. Upgrade or try again.':world==='ice'?'Frost Peaks stage '+(save.level-PL-WS-VS)+'. Upgrade or try again.':world==='volcano'?'Volcano stage '+(save.level-PL-WS)+'. Upgrade or try again.':world==='wall'?'The Wall, stage '+(save.level-PL)+'. Upgrade or try again.':'Level '+save.level+'. Upgrade or try again; the wind and the enemy rocks stay the same.';show('ovLost')}}}
  for(const dp of drops){dp.t+=dt;if(dp.t<.8)dp.y-=20*dt;else if(!player.dead){const dx=player.x-dp.x,dy=player.y-40-dp.y,L=Math.hypot(dx,dy)||1;if(L<14){dp.dead=true;if(dp.k==='heart'){player.hp=Math.min(player.max,player.hp+player.max*.3);pop(player.x,player.y-100,'+Health','#7fe07a')}else if(dp.k==='speed'){buff.speed=8;pop(player.x,player.y-100,'Fast reload!','#ffd23a')}else{buff.triple=8;pop(player.x,player.y-100,'Triple arrows!','#7fe0ff')}sfx('coin')}else{const v=Math.min(1,420*dt/L);dp.x+=dx*v;dp.y+=dy*v}}}
  prune(drops,LIVE);
  if(state==='portal'&&WON&&!WON.asked&&$('note').hidden){WON.asked=1;ShareKit.offer({key:WON.big,text:WON.boss.slice(4)+' beaten!',button:'Share',onShare:shareWin})}
@@ -1242,12 +1298,12 @@ function newDuel(){mate=null;drag2=null;spArm=null;ride=false;ally=null;night=fa
  duel={turn:1,wait:false,wt:0,win:0};banner=2;bannerTxt='Player 1: your turn';hud()}
 function setL(id,t,sm){const e=$(id),a=e.querySelector('span'),b=e.querySelector('small');(a||e).textContent=t;if(b)b.textContent=sm||''}
 function dot(id,on){const d=$(id).querySelector('.dot');if(d)d.hidden=!on}
-function whereTxt(L){return L>PL+WS+VS+IS?'Sky Castle stage '+(L-PL-WS-VS-IS):L>PL+WS+VS?'Frost Peaks stage '+(L-PL-WS-VS):L>PL+WS?'Volcano stage '+(L-PL-WS):L>PL?(save.portalDone?'The Wall, stage '+(L-PL):'The portal'):'Level '+L+(portalLeft()>0?' (portal in '+portalLeft()+')':'')}
+function whereTxt(L){if(!save.secretNext&&SF.at(L))return placeTxt(L)+': sword fight';return L>PL+WS+VS+IS?'Sky Castle stage '+(L-PL-WS-VS-IS):L>PL+WS+VS?'Frost Peaks stage '+(L-PL-WS-VS):L>PL+WS?'Volcano stage '+(L-PL-WS):L>PL?(save.portalDone?'The Wall, stage '+(L-PL):'The portal'):'Level '+L+(portalLeft()>0?' (portal in '+portalLeft()+')':'')}
 function refreshStart(){const L=save.level,td=new Date().toDateString();
  $('tC').textContent=save.coins.toLocaleString();setL('slotB','Save slot '+slot,'change');
  {const o=$('offR');o.hidden=!save.party.length;o.textContent='While you are away, your pets earn about '+Math.round(offlineRate()*60).toLocaleString()+' coins per hour (up to 12 hours).'}
  const chD=save.dailyCh===td;$('chalB').disabled=chD;setL('chalB','Challenge',chD?'done today':todayCh().n);dot('chalB',!chD);
- $('playT').textContent=L>1||save.reb?'Continue':'Play';$('playS').textContent=whereTxt(L);
+ $('playT').textContent=L>1||save.reb?'Continue':'Play';$('playS').textContent=whereTxt(L);pathUI();
  const dD=save.daily===td;$('dailyB').disabled=dD;setL('dailyB','Daily chest',dD?'back tomorrow':'+'+(150+40*save.best).toLocaleString()+' coins');dot('dailyB',!dD);
  setL('badgesB','Badges',save.badges.length+' of '+BADGES.length);setL('recB','Records','best level '+save.best);setL('rushB','Boss Rush','best '+(save.records.rushBest||0)+' of '+RUSH.length);refreshExtra()}
 function renderBadges(){$('bdS').textContent=save.badges.length+' of '+BADGES.length+' earned. Each badge gives coins.';
@@ -1321,6 +1377,7 @@ let WON=null; /* the last win: words for the share and the picture */
 ShareKit.init({gate:true,title:'Sky Archer: Bow Battle',url:'https://sbonholo.github.io/ArboriumApp/get/sky-archer/',lang:'en',toast:m=>note(m),family:FONT,accent:'#ffcf4a',accentInk:'#3d2203',pillBg:'rgba(20,29,82,.96)',pillInk:'#fff8e8'});
 for(const id of ['shareB','winShareB','msgShareB'])$(id).insertAdjacentHTML('afterbegin',ShareKit.ICON);
 function winInfo(){const n=Math.max(1,Math.round(fightT)),secs=n+(n===1?' second':' seconds');
+ if(world==='battle'){const q=SF.G.q,at=placeTxt(q.L),sw=SF.SWORD[SF.best()];return{boss:q.who,title:q.boss?q.who+' is beaten!':'I won!',big:q.name,line:'Won in '+secs+' with the '+sw,text:q.boss?'I beat '+q.who.replace('The','the')+' in '+q.name+' in Sky Archer. Can you?':'I won the sword fight in '+q.name+' ('+at+') in Sky Archer in '+secs+'. Can you beat that?'}}
  if(curMode==='coop')return{title:'Team win!',big:'Co-op level '+(save.coop-1),line:'Won together in '+secs,text:'We won Co-op level '+(save.coop-1)+' together in Sky Archer. Try it with a friend!'};
  if(curMode==='secret')return{title:'I won!',big:'Secret Island',line:'Found it and cleared it in '+secs,text:'I found the Secret Island in Sky Archer and won. Can you find it?'};
  if(curMode==='rush')return{title:'Boss Rush complete!',big:RUSH.length+' of '+RUSH.length,line:'All the bosses, one after another',text:'I beat all '+RUSH.length+' bosses in a row in the Sky Archer Boss Rush. Can you?'};
@@ -1560,7 +1617,7 @@ const skyIm=()=>GFX.sky(skyName());
 const FOGC=()=>TC.sc==='volc'?'#b8786a':TC.moon||TC.st>.8?'#9aa8dc':TC.cl[0];
 const lookOf=p=>p.k==='hero'?'ranger':p.k||'bandit';
 /* which sheets this fight shows; the first frame waits for them (they load from the app itself, so this is a blink) */
-function artFor(){const q=new Set(['hero']);for(const i of islands)if(i.t)q.add(i.t.ground?'wall':i.w>400?'portal':GFX.ISH[i.t.ty]);if(world==='wall')q.add('wall');if(world==='portal'||state==='portal'||state==='warp')q.add('portal');
+function artFor(){const q=new Set(['hero','swords']);if(world==='battle')for(const n of SF.art(SF.G.L))q.add(n);for(const i of islands)if(i.t)q.add(i.t.ground?'wall':i.w>400?'portal':GFX.ISH[i.t.ty]);if(world==='wall')q.add('wall');if(world==='portal'||state==='portal'||state==='warp')q.add('portal');
  for(const a of [player,mate,ally].concat(enemies)){if(!a)continue;if(a.kind==='wizard')q.add('wz');else if(a.kind==='dragonB')q.add(a.V?'dr_gold':'dr_red');else if(a.kind==='monster')q.add(a.ice?'mo_frost':'mo_magma');else{const k=lookOf(a.pal);if(!HERO.includes(k))q.add(SHEET[k]||'foes')}}
  if(world==='wall')q.add('foes');if(ride)q.add('dr_sky');for(const p of pets){const f=GFX.F['pet_'+p.d.k+'_0'];if(f)q.add(f[0]);else if(p.d.boss)for(const n of {bossp:['foes'],giantp:['foes'],masterp:['foes'],wizardp:['wz'],kingp:['wz'],monsterp:['mo_magma'],frostp:['mo_frost'],dragonp:['dr_red']}[p.d.k]||[])q.add(n);if(p.d.k==='queen')q.add('pets3')}
  for(const n of ['puff1_a','puff1_l','puff2_a','puff2_l','puff3_a','puff3_l','mist_a','mist_l'])q.add(n);return[...q]}
@@ -1589,7 +1646,7 @@ function drawFar(swx,dt){if(!skyIm())return drawFar0(swx,dt);skyT+=dt;const drif
 function drawMist(swx){if(!skyIm())return drawMist0(swx);if(TC.sc==='hills'||TC.sc==='volc')return;const im=GFX.puff(9,TC.cl[0],TC.cl[1]);if(!im)return;const u=Math.min(cw,chh*1.6)/640,w=900*u,h=w*im.height/im.width*1.25,y=chh-h*.62+Math.sin(skyT*.6)*3*u;c.globalAlpha=.86;for(let x=-md(skyT*14+swx*1.3,w);x<cw;x+=w-1)c.drawImage(im,x,y,w,h);c.globalAlpha=1}
 function drawArrow(x,y,ang,fl,cut){if(!GFX.arrow(c,x,y,ang,fl,cut))drawArrow0(x,y,ang,fl,cut)}
 function drawHuman(a){const me=a===player||a.me,k=me?save.skin||'ranger':lookOf(a.pal),BW=me?curBow():a.boss?BOWS[11]:null;
- if(!GFX.human(c,a,{T,wind,player:me,look:k,ar:me?save.up.armor:0,bow:me?save.bow:a.boss?11:BOWK[k]||0,glow:BW?BW.glow:null,fl:a.pal.fl,sword:a.kind==='warrior'||a.kind==='master'||a.weapon==='sword',big:a.kind==='master',shield:a.kind==='warrior',ready:me&&a.draw>=.98&&(state==='fight'||state==='menu')}))drawHuman0(a)}
+ if(!GFX.human(c,a,{T,wind,player:me,look:k,ar:me?save.up.armor:0,bow:me?save.bow:a.boss?11:BOWK[k]||0,glow:BW?BW.glow:null,fl:a.pal.fl,sword:a.kind==='warrior'||a.kind==='master'||a.weapon==='sword',big:a.kind==='master',shield:a.kind==='warrior',sw:me?'sw'+SF.best():null,ready:me&&a.draw>=.98&&(state==='fight'||state==='menu')}))drawHuman0(a)}
 function drawDragon(a,V){V=V||DRC;const v=V===GOLDC?'gold':V===SKYC?'sky':'red';if(!GFX.dragon(c,a,{T,v,ph:a.off||0,fire:v==='sky'?'#6ab8ff':v==='gold'?'#ffd040':'#ff8a1f'}))drawDragon0(a,V)}
 function drawMonster(a){if(!GFX.monster(c,a,{T}))drawMonster0(a)}
 function drawWizard(a){if(!GFX.wizard(c,a,{T}))drawWizard0(a)}
@@ -1698,6 +1755,7 @@ function fxFrame(swx,swy){const sc=fxScene(),name=skyName(),sp=SUNP[name],P=picA
  FX.resize(cv.width,cv.height);FX.update(performance.now(),sc,e);return FX.ok&&FX.level>0}
 function fxAdd(){if(!fxLive)return;c.save();c.setTransform(dpr,0,0,dpr,0,0);FX.draw(c,'add',0,0,cw,chh);c.restore()}
 function draw(){
+ if(world==='battle'){if(artOK()){SF.draw(c);coinsDraw(FDT);return}paintSky();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.drawImage(bgC,0,0,cv.width,cv.height);return}
  const ok=artOK();paintSky();GFX.px=s*dpr;
  c.setTransform(dpr,0,0,dpr,0,0);c.globalAlpha=1;const rm=save.rm,sh=rm?0:shake,swx=rm?0:Math.sin(skyT*.13)*8*s,swy=rm?0:Math.cos(skyT*.17)*3*s;
  if(skyIm())c.drawImage(bgC,-cw*.02-swx*.06,-chh*.02-swy*.1,cw*1.04,chh*1.04);else c.drawImage(bgC,0,0,cw,chh);
@@ -1827,10 +1885,12 @@ function refreshExtra(){const qr=qReady();setL('questB','Quests',qr?qr+' ready t
  setL('spinB','Prize wheel',spinFree()?'free spin':'back tomorrow');dot('spinB',spinFree());
  setL('coopB','Co-op','level '+(save.coop||save.level));setL('duelB','2 Players','one device');reb2=false;
  const can=save.level>PL;$('rebB').disabled=!can;$('rebB').textContent=can?'Rebirth: start over with +25% power':'Rebirth (after level '+PL+')';
- $('rebS').textContent=(save.reb?'Rebirths: '+save.reb+' (+'+(25*save.reb)+'% damage, health and coins). ':'')+'Rebirth keeps your pets, bows, gear and skins. Level, coins and upgrades start over.';soundLbl()}
+ $('rebS').textContent=(save.reb?'Rebirths: '+save.reb+' (+'+(25*save.reb)+'% damage, health and coins). ':'')+'Rebirth keeps your pets, bows, swords, squad, gear and skins. Level, coins and upgrades start over.';soundLbl()}
 
 /* ---------- music ---------- */
 const MUS={sky:{root:57,sc:[0,2,3,5,7,8,10],bpm:92,prog:[0,5,2,6]},portal:{root:57,sc:[0,2,4,5,7,9,11],bpm:84,prog:[0,3,4,0]},duel:{root:57,sc:[0,2,3,5,7,8,10],bpm:100,prog:[0,5,6,4]},wall:{root:50,sc:[0,2,3,5,7,8,10],bpm:108,prog:[0,6,5,6],dr:1},volcano:{root:52,sc:[0,1,3,5,7,8,10],bpm:112,prog:[0,1,0,6],dr:1},ice:{root:60,sc:[0,2,4,6,7,9,11],bpm:78,prog:[0,4,5,3],bell:1},castle:{root:55,sc:[0,2,4,5,7,9,11],bpm:96,prog:[0,4,5,3],bell:1}};
+/* the sword lands, in order: faster, with drums */
+const BMUS=[{root:57,sc:[0,2,3,5,7,9,10],bpm:124,prog:[0,3,5,6],dr:1},{root:50,sc:[0,2,3,5,7,8,10],bpm:128,prog:[0,6,5,4],dr:1},{root:55,sc:[0,2,4,6,7,9,11],bpm:118,prog:[0,4,5,3],dr:1,bell:1},{root:49,sc:[0,1,3,5,7,8,10],bpm:120,prog:[0,1,0,6],dr:1},{root:47,sc:[0,1,3,5,7,8,10],bpm:134,prog:[0,1,5,4],dr:1},{root:55,sc:[0,2,4,5,7,9,11],bpm:128,prog:[0,4,5,3],dr:1}];
 let musG=null,musN=0,musStep=0;
 function mnote(f,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(musG);o.start(t);o.stop(t+d+.05)}
 function mkick(t){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g).connect(musG);o.start(t);o.stop(t+.16)}
@@ -1838,7 +1898,7 @@ function mhat(t){if(!nb)return;const s2=ac.createBufferSource(),f=ac.createBiqua
 function musTick(){if(!ac||ac.state!=='running'||!save.sound||save.music===false||paused||document.hidden||state==='story'){musN=0;return}
  if(!musG){musG=ac.createGain();musG.gain.value=.55;musG.connect(ac.destination)}
  const now=ac.currentTime;if(musN<now)musN=now+.05;
- const W=MUS[world]||MUS.sky,boss=state==='fight'&&(ES.boss||ES.giant||ES.wiz||ES.mon||ES.drag),sx=60/(W.bpm*(boss?1.12:1))/4;
+ const W=world==='battle'?BMUS[SF.G.q.land]:MUS[world]||MUS.sky,boss=state==='battle'?!!SF.G.boss:state==='fight'&&(ES.boss||ES.giant||ES.wiz||ES.mon||ES.drag),sx=60/(W.bpm*(boss?1.12:1))/4;
  const nt=k=>{const o=Math.floor(k/7),i=((k%7)+7)%7;return 440*Math.pow(2,(W.root+W.sc[i]+12*o-69)/12)};
  while(musN<now+.25){const st=musStep%64,deg=W.prog[Math.floor(st/16)];
   if(st%4===0)mnote(nt(deg)/2,musN,sx*3.5,'triangle',.08);
@@ -1896,12 +1956,12 @@ function paintStory(id,pg,sn){const g=$('stC').getContext('2d'),W=800,H=420,im=G
 /* ---------- input ---------- */
 function setAim(dd){dd=dd||drag;const dx=dd.cx-dd.sx,dy=dd.cy-dd.sy,len=Math.hypot(dx,dy);if(len<8){dd.pw=0;return}
  const cl=v=>{if(v>1.1)v=v<2.2?1.1:-1.5;if(v<-1.5)v=-1.5;return v};let a=Math.atan2(-dy,-dx);if(shooter().face===-1){let m=Math.PI-a;while(m>Math.PI)m-=2*Math.PI;while(m<=-Math.PI)m+=2*Math.PI;a=Math.PI-cl(m)}else a=cl(a);dd.ang=a;dd.pw=Math.min(1,len/130)}
-cv.addEventListener('pointerdown',e=>{if(state==='portal'&&!paused){walkDir=1;return}if(state!=='fight'||paused)return;if(world==='duel'&&duel.wait)return;if(player.shielding&&world!=='duel')return;if(player.weapon==='sword'&&world!=='duel'){A();if(!player.swing&&!player.dead){player.swing=.001;sfx('slash')}return}A();try{cv.setPointerCapture(e.pointerId)}catch(_){}const D={sx:e.clientX,sy:e.clientY,cx:e.clientX,cy:e.clientY,pw:0,ang:0,id:e.pointerId};if(mate&&!mate.dead&&(e.clientX>cw/2||player.dead)){drag2=D;return}if(player.dead)return;drag=D});
-cv.addEventListener('pointermove',e=>{if(drag2&&e.pointerId===drag2.id){drag2.cx=e.clientX;drag2.cy=e.clientY;setAim(drag2);return}if(!drag||(drag.id!=null&&e.pointerId!==drag.id))return;drag.cx=e.clientX;drag.cy=e.clientY;setAim()});
+cv.addEventListener('pointerdown',e=>{if(state==='battle'){if(!paused){A();if(SF.down(e))try{cv.setPointerCapture(e.pointerId)}catch(_){}}return}if(state==='portal'&&!paused){walkDir=1;return}if(state!=='fight'||paused)return;if(world==='duel'&&duel.wait)return;if(player.shielding&&world!=='duel')return;if(player.weapon==='sword'&&world!=='duel'){A();if(!player.swing&&!player.dead){player.swing=.001;sfx('slash')}return}A();try{cv.setPointerCapture(e.pointerId)}catch(_){}const D={sx:e.clientX,sy:e.clientY,cx:e.clientX,cy:e.clientY,pw:0,ang:0,id:e.pointerId};if(mate&&!mate.dead&&(e.clientX>cw/2||player.dead)){drag2=D;return}if(player.dead)return;drag=D});
+cv.addEventListener('pointermove',e=>{if(state==='battle'){SF.move(e);return}if(drag2&&e.pointerId===drag2.id){drag2.cx=e.clientX;drag2.cy=e.clientY;setAim(drag2);return}if(!drag||(drag.id!=null&&e.pointerId!==drag.id))return;drag.cx=e.clientX;drag.cy=e.clientY;setAim()});
 const release=()=>{if(!drag)return;if(world==='duel'){if(state==='fight'&&!paused&&drag.pw>.12&&!duel.wait){const SH=shooter();shoot(SH,drag.ang,PS.speed*(.35+.65*drag.pw),25);duel.wait=true;duel.wt=0;SH.draw=0}drag=null;return}if(player.shielding){drag=null;return}if(state==='fight'&&!paused&&!player.dead&&drag.pw>.12){if(player.rl<=0){const n=curMode==='challenge'&&chRule==='one'?1:1+save.up.multi+(buff.triple>0?2:0),mid=(n-1)/2;for(let i=0;i<n;i++)shoot(player,drag.ang+(i-mid)*.075,PS.speed*(.35+.65*drag.pw)*(1-Math.abs(i-mid)*.02),PS.dmg,i>0);if(spArm){const ar=arrows[arrows.length-n];if(ar){ar.sp=spArm;ar.tr=SPC[spArm];ar.fl=SPC[spArm]}const S=SP.find(q=>q.k===spArm);spCd[spArm]=S.cd;spArm=null;qAdd('sp');spUI(true)}player.rl=PS.reload*(buff.speed>0?.45:1);player.draw=0}else if(!reloadShown(player))pop(player.x,player.y-100,'Reloading','#dfe5ff')}drag=null};
 const release2=()=>{const d=drag2;drag2=null;if(!d||!mate||mate.dead||state!=='fight'||paused||d.pw<=.12)return;if(mate.rl<=0){const n=1+save.up.multi,mid=(n-1)/2;for(let i=0;i<n;i++)shoot(mate,d.ang+(i-mid)*.075,PS.speed*(.35+.65*d.pw)*(1-Math.abs(i-mid)*.02),PS.dmg,i>0);mate.rl=PS.reload;mate.draw=0}else if(!reloadShown(mate))pop(mate.x,mate.y-100,'Reloading','#9a938a')};
 function reloadShown(a){for(const t of texts)if(t.txt==='Reloading'&&t.t<.9&&Math.abs(t.x-a.x)<1)return true;return false}
-cv.addEventListener('pointerup',e=>{if(drag2&&e.pointerId===drag2.id){release2();return}if(state==='portal')walkDir=0;if(drag&&drag.id!=null&&e.pointerId!==drag.id)return;release()});cv.addEventListener('pointercancel',e=>{if(drag2&&e.pointerId===drag2.id)drag2=null;else drag=null});
+cv.addEventListener('pointerup',e=>{SF.up(e);if(drag2&&e.pointerId===drag2.id){release2();return}if(state==='portal')walkDir=0;if(drag&&drag.id!=null&&e.pointerId!==drag.id)return;release()});cv.addEventListener('pointercancel',e=>{SF.up(e);if(drag2&&e.pointerId===drag2.id)drag2=null;else drag=null});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 for(const ev of ['touchstart','touchmove'])cv.addEventListener(ev,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 for(const ev of ['gesturestart','gesturechange','dblclick'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
@@ -1923,15 +1983,30 @@ function sfx(k){try{if(k==='twang'){tone(260,120,.2,'triangle',.18);noise(.05,.1
 const OVS=['ovStart','ovShop','ovLost','ovPause','ovBadges','ovDuel','ovRec','ovMsg','ovSlots','ovOff','ovQuest','ovSpin','ovStory','ovHelp','ovSet'];
 let ovOpen=false,drawnIdle=false;
 function show(id){if(id)ShareKit.hide();for(const o of OVS)$(o).hidden=o!==id;ovOpen=!!id&&id!=='ovStart';drawnIdle=false;document.body.classList.toggle('hasov',!!id&&id!=='ovStart');ctl()}
-function ctl(){const vis=OVS.every(o=>$(o).hidden),F=state==='fight'&&world!=='duel';$('jumpB').hidden=!vis||!(F||state==='portal');$('walkC').hidden=!vis||!(state==='portal'||(F&&world==='wall'));$('swapB').hidden=!vis||!F;$('shieldB').hidden=!vis||!F||!save.gear.shield;{const sw=player&&player.weapon==='sword';setL('swapB',sw?'Bow':'Sword');setPic($('swapB').querySelector('i'),sw?'bow'+save.bow:'sword',34)}$('hud').classList.toggle('off',state==='menu');$('spBar').hidden=!vis||!F;spUI(true)}
-function hud(){$('hLv').innerHTML='';$('hLv').append(state==='portal'||state==='warp'?'Portal':world==='duel'?'2 Players':curMode==='coop'?'Co-op '+(save.coop||save.level):curMode==='rush'?'Boss Rush '+(rushI+1)+'/'+RUSH.length:curMode==='challenge'?'Daily Challenge':curMode==='secret'?'Secret Island':world==='castle'?'Sky Castle '+(save.level-PL-WS-VS-IS):world==='ice'?'Frost Peaks '+(save.level-PL-WS-VS):world==='volcano'?'Volcano '+(save.level-PL-WS):world==='wall'?'The Wall '+(save.level-PL):world==='portal'?'Portal':'Level '+save.level);{const nx=est(save.level);if(world==='sky'&&curMode===''&&(nx.boss||nx.giant||nx.wiz)){const t=document.createElement('span');t.className='tag';t.textContent=nx.wiz?'Wizard':nx.giant?'Giant Boss':'Boss';$('hLv').append(t)}
+function ctl(){const vis=OVS.every(o=>$(o).hidden),BT=vis&&state==='battle';for(const k of ['dashB','bspinB','rainB'])$(k).hidden=!BT;if(!BT)SF.release();$('bhint').hidden=!BT||!$('bhint').textContent;const F=state==='fight'&&world!=='duel';$('jumpB').hidden=!vis||!(F||state==='portal');$('walkC').hidden=!vis||!(state==='portal'||(F&&world==='wall'));$('swapB').hidden=!vis||!F;$('shieldB').hidden=!vis||!F||!save.gear.shield;{const sw=player&&player.weapon==='sword';setL('swapB',sw?'Bow':'Sword');setPic($('swapB').querySelector('i'),sw?'bow'+save.bow:'sword',34)}$('hud').classList.toggle('off',state==='menu');$('spBar').hidden=!vis||!F;spUI(true)}
+function hud(){if(world==='battle'){const G=SF.G,t=document.createElement('span'),n=SF.count();$('hLv').textContent=placeTxt(G.L);t.className='tag';t.textContent=G.q.boss?'Boss fight':'Sword fight';$('hLv').append(t);$('hE').textContent=G.phase==='won'?'':G.phase==='walk'?(G.wi<0?G.q.name:'Keep going!'):'Wave '+(G.wi+1)+' of '+G.waves+' \u00b7 '+n+' left';$('hW').hidden=true;return}
+ $('hLv').innerHTML='';$('hLv').append(state==='portal'||state==='warp'?'Portal':world==='duel'?'2 Players':curMode==='coop'?'Co-op '+(save.coop||save.level):curMode==='rush'?'Boss Rush '+(rushI+1)+'/'+RUSH.length:curMode==='challenge'?'Daily Challenge':curMode==='secret'?'Secret Island':world==='castle'?'Sky Castle '+(save.level-PL-WS-VS-IS):world==='ice'?'Frost Peaks '+(save.level-PL-WS-VS):world==='volcano'?'Volcano '+(save.level-PL-WS):world==='wall'?'The Wall '+(save.level-PL):world==='portal'?'Portal':'Level '+save.level);{const nx=est(save.level);if(world==='sky'&&curMode===''&&(nx.boss||nx.giant||nx.wiz)){const t=document.createElement('span');t.className='tag';t.textContent=nx.wiz?'Wizard':nx.giant?'Giant Boss':'Boss';$('hLv').append(t)}
  if(save.reb){const t=document.createElement('span');t.className='tag rtag';t.textContent='Rebirth '+save.reb;$('hLv').append(t)}
  {const n=portalLeft();if(world==='sky'&&curMode===''&&state!=='portal'&&state!=='warp'&&n>0){const t=document.createElement('span');t.className='tag ptag';t.textContent='Portal in '+n;$('hLv').append(t)}}}
  const left=enemies.filter(e=>!e.dead).length;$('hE').textContent=state==='menu'||world==='portal'?'':world==='duel'?(duel?'Player '+duel.turn+' turn':''):world==='wall'?'Enemies '+(left+wq):(enemies.some(e=>e.kind&&e.kind!=='p2')?'Enemies ':'Archers ')+left;const w=$('hW'),parts=[];if(Math.abs(wind)>1){const n=Math.min(3,Math.ceil(Math.abs(wind)/50));parts.push('Wind <b class="wa">'+(wind>0?'\u203a':'\u2039').repeat(n)+'</b>')}if(night)parts.push('Night');if(weather!=='clear')parts.push({rain:'Rain',fog:'Fog',snow:'Snow',ash:'Ash'}[weather]);w.hidden=!parts.length||state==='menu';w.innerHTML=parts.join(' \u00b7 ');if(combo>=3&&state==='fight')$('hE').textContent+=' \u00b7 Combo x'+combo}
 function openShop(title,sub,btn){$('winShareB').hidden=!WON;if(WON)WON.asked=1;$('shT').textContent=title;$('shS').textContent=sub;$('nextB').textContent=btn;renderShop();show('ovShop')}
-function renderShop(){$('shC').textContent=save.coins.toLocaleString();
+function swordPic(r,lk){const f=GFX.F['sw'+r],[W,H]=window.SKY_SIZE.swords,k=62/f[3];return'<div class="swp'+(lk?' lk':'')+'"><i style="width:62px;height:'+(f[4]*k).toFixed(1)+'px;background-image:url(art/swords.webp);background-size:'+(W*k).toFixed(1)+'px '+(H*k).toFixed(1)+'px;background-position:'+(-f[1]*k).toFixed(1)+'px '+(-f[2]*k).toFixed(1)+'px"></i></div>'}
+/* swords and squad: two swords that are the same make the next one */
+function fightTab(){const bt=save.bt,b=SF.best(),rk=r=>'<span class="rk" style="--rc:'+SF.RCOL[r]+'">'+SF.RANK[r]+'</span>';let h='<p class="sec">Swords: merge two that are the same</p>';
+ for(let r=6;r>=0;r--){const n=bt.sw[r];if(!n)continue;const ok=n>1&&r<6;h+='<div class="row pr">'+swordPic(r)+'<div><b>'+SF.SWORD[r]+(n>1?' x'+n:'')+'</b>'+rk(r)+'<div class="mut">'+(r===b?'Using it. '+SF.SWORDD[r]+(r?' Hits x'+SF.swordMul(r).toFixed(1)+'.':''):r<6?'Two make '+(/^[AEIOU]/.test(SF.SWORD[r+1])?'an ':'a ')+SF.SWORD[r+1]+'.':'')+'</div></div><button class="buy" data-sw="'+r+'"'+(ok?'':' disabled')+'>'+(ok?'Merge 2':r===b?'Using':'Need 2')+'</button></div>'}
+ if(b<6)h+='<div class="row pr">'+swordPic(b+1,1)+'<div><b>'+SF.SWORD[b+1]+'</b>'+rk(b+1)+'<div class="mut">'+SF.SWORDD[b+1]+' Made from two '+SF.SWORD[b]+'s. Win sword fights to find more.</div></div><span></span></div>';
+ let n=0;for(const k in bt.team)n+=bt.team[k];h+='<p class="sec">Squad: '+n+' of '+bt.slots+(bt.slots>1?' places':' place')+' used in sword fights</p>';
+ if(bt.slots<5){const cs=SF.SLOTC[bt.slots+1];h+='<div class="row pr">'+GFX.pic('medal',50)+'<div><b>One more place</b><div class="mut">Bring '+(bt.slots+1)+' helpers to your sword fights.</div></div><button class="buy" data-sl="1"'+(save.coins<cs?' disabled':'')+'>'+cs.toLocaleString()+' coins</button></div>'}
+ for(const k in SF.ALLY){const q=SF.ALLY[k],lv=bt.lv[k]||0,on=bt.team[k]||0,cs=SF.allyCost(k);h+='<div class="row pr">'+GFX.pic(q.ic,50,lv?'':'dimp')+'<div><b>'+q.n+(lv?'<span class="lvt">Lv '+lv+'</span>':'')+'</b><div class="mut">'+q.d+'</div>'+(lv&&lv<SF.LVMAX?'<button class="buy" style="margin-top:6px" data-tr="'+k+'"'+(save.coins<cs?' disabled':'')+'>Train: '+cs.toLocaleString()+'</button>':'')+'</div><button class="buy" data-al="'+k+'"'+((lv&&!on&&n>=bt.slots)||(!lv&&save.coins<cs)?' disabled':'')+'>'+(!lv?cs.toLocaleString()+' coins':on?'Remove':n>=bt.slots?'No place':'Bring')+'</button></div>'}
+ return h}
+function fightBuy(d){const bt=save.bt;if(d.sw!=null){const r=+d.sw;if(!SF.merge(r))return;save.seen.merge=1;note('You made '+(/^[AEIOU]/.test(SF.SWORD[r+1])?'an ':'a ')+SF.SWORD[r+1]+'!');if(r===5)award('divine')}
+ else if(d.sl){const cs=SF.SLOTC[bt.slots+1];if(bt.slots>=5||save.coins<cs)return;save.coins-=cs;bt.slots++;sfx('coin')}
+ else if(d.tr){const cs=SF.allyCost(d.tr);if(save.coins<cs||bt.lv[d.tr]>=SF.LVMAX)return;save.coins-=cs;bt.lv[d.tr]++;sfx('coin')}
+ else{const k=d.al;let n=0;for(const q in bt.team)n+=bt.team[q];if(!bt.lv[k]){const cs=SF.allyCost(k);if(save.coins<cs)return;save.coins-=cs;bt.lv[k]=1;if(n<bt.slots)bt.team[k]=1;else note(SF.ALLY[k].n+' is ready. Make a place for him in the squad.')}else if(bt.team[k])delete bt.team[k];else if(n<bt.slots)bt.team[k]=1;sfx('coin')}
+ store();renderShop()}
+function renderShop(){$('shC').textContent=save.coins.toLocaleString();$('mergeD').hidden=!SF.canMerge();
  let html='';
- if(tab==='up')html=UPS.map(u=>{const l=save.up[u.k],mx=l>=u.max,cs=cost(u);return '<div class="row pr">'+GFX.pic(UPIC[u.k]||'star',46)+'<div><b>'+u.name+'</b><div class="mut">'+(mx?'Max level':statLine(u.k))+'</div><div class="pips">'+Array.from({length:u.max},(_,i)=>'<i class="pip'+(i<l?' on':'')+'"></i>').join('')+'</div></div><button class="buy" data-k="'+u.k+'"'+(mx||save.coins<cs?' disabled':'')+'>'+(mx?'Max':cs+' coins')+'</button></div>'}).join('');
+ if(tab==='fight')html=fightTab();else if(tab==='up')html=UPS.map(u=>{const l=save.up[u.k],mx=l>=u.max,cs=cost(u);return '<div class="row pr">'+GFX.pic(UPIC[u.k]||'star',46)+'<div><b>'+u.name+'</b><div class="mut">'+(mx?'Max level':statLine(u.k))+'</div><div class="pips">'+Array.from({length:u.max},(_,i)=>'<i class="pip'+(i<l?' on':'')+'"></i>').join('')+'</div></div><button class="buy" data-k="'+u.k+'"'+(mx||save.coins<cs?' disabled':'')+'>'+(mx?'Max':cs+' coins')+'</button></div>'}).join('');
  else if(tab==='bow')html=BOWS.map((b,i)=>{const own=save.bows.includes(i),eq=save.bow===i,rl=b.r<1?', reloads '+Math.round((1-b.r)*100)+'% faster':b.r>1?', reloads '+Math.round((b.r-1)*100)+'% slower':'';
   return '<div class="row pr">'+GFX.pic('bow'+i,54,own?'':'dimp')+'<div><b>'+b.n+'</b><div class="mut">Damage ×'+b.d+', arrow speed ×'+b.s+rl+'</div></div><button class="buy" data-b="'+i+'"'+(eq||(!own&&save.coins<b.c)?' disabled':'')+'>'+(eq?'Equipped':own?'Equip':b.c.toLocaleString()+' coins')+'</button></div>'}).join('');
  else if(tab==='gear'){const own=k=>!!save.gear[k],row=(n,d,at,l,dis)=>'<div class="row pr">'+GFX.pic({normal:'arrow',fire:'fire',ice:'ice',shield:'shield',ally:'ally'}[at.split(':')[1]]||at.split(':')[1],50)+'<div><b>'+n+'</b><div class="mut">'+d+'</div></div><button class="buy" data-g="'+at+'"'+(dis?' disabled':'')+'>'+l+'</button></div>';
@@ -1950,6 +2025,7 @@ const UPIC={dmg:'duel',rate:'speed',pow:'bow1',sight:'target',armor:'shield',mul
 let tab='up';
 $('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;tab=t.dataset.t;renderShop()});
 $('ups').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||b.disabled)return;
+ if(tab==='fight'){fightBuy(b.dataset);return}
  if(b.dataset.merge){const q=PETS.find(x=>x.k===b.dataset.merge),cs=mcost(q);if(save.coins<cs||(save.merge[q.k]||0)>=3)return;save.coins-=cs;save.merge[q.k]=(save.merge[q.k]||0)+1;pets=mkPets();award('merge');note(q.n+' merged! Now '+(save.merge[q.k]+1)+'-star, '+(1+.5*save.merge[q.k])+'x power.');PS=pst();store();sfx('warp');renderShop();return}
  if(b.dataset.evo){if(save.coins<15000)return;save.coins-=15000;save.evo[b.dataset.evo]=true;pets=mkPets();award('evolve');note('Your pet evolved! It is now 1.5x stronger.');store();sfx('warp');renderShop();return}
  if(b.dataset.k){const u=UPS.find(x=>x.k===b.dataset.k),cs=cost(u);if(save.coins<cs||save.up[u.k]>=u.max)return;save.coins-=cs;save.up[u.k]++}
@@ -1971,7 +2047,7 @@ $('hardB').onclick=()=>{save.hard=!save.hard;store();refreshStart()};
 const startDuel=()=>{A();show(null);newDuel();state='fight';paused=false;ctl();hud()};
 $('duelB').onclick=startDuel;$('rematchB').onclick=startDuel;
 $('menuB').onclick=()=>{state='menu';scene();refreshStart();show('ovStart')};
-function go(){show(null);scene();state=world==='portal'?'portal':'fight';paused=false;tutStart();ctl();hud()}
+function go(hints){show(null);scene(1,hints===true);state=world==='battle'?'battle':world==='portal'?'portal':'fight';paused=false;if(state!=='battle')tutStart();ctl();hud()}
 /* play first, story after the first win: a new player goes straight into the tutorial fight */
 function begin(){A();if(!save.seen.start&&save.level===2&&!save.reb)openStory('start',go);else go()}
 $('playB').onclick=begin;
@@ -1995,14 +2071,14 @@ setInterval(()=>{if(!document.hidden)store()},20000);
 $('recB').onclick=()=>{renderRec();lbDevice();show('ovRec')};$('recClose').onclick=()=>{refreshStart();show('ovStart')};
 $('msgB').onclick=()=>{state='menu';scene();refreshStart();show('ovStart')};
 $('lostShopB').onclick=()=>{WON=null;openShop('Shop','Level '+save.level+'. Get stronger, then try again.','Try again')};
-function setPause(p){if(state!=='fight'&&state!=='portal')return;walkDir=0;paused=p;drag=null;show(p?'ovPause':null)}
+function setPause(p){if(state!=='fight'&&state!=='portal'&&state!=='battle')return;walkDir=0;paused=p;drag=null;show(p?'ovPause':null)}
 $('pauseB').onclick=()=>setPause(!paused);
 $('resumeB').onclick=()=>setPause(false);
 const toMenu=()=>{paused=false;walkDir=0;drag=null;drag2=null;state='menu';scene();refreshStart();show('ovStart')};
 $('pMenuB').onclick=$('shMenuB').onclick=$('lostMenuB').onclick=toMenu;
 let helpBack='ovStart';
 $('helpB').onclick=()=>{helpBack='ovStart';show('ovHelp')};$('pHelpB').onclick=()=>{helpBack='ovPause';show('ovHelp')};
-$('learnB').onclick=()=>{A();if(helpBack==='ovPause'&&world!=='duel')setPause(false);else go();tutStart(true)};
+$('learnB').onclick=()=>{A();if(helpBack==='ovPause'&&world!=='duel')setPause(false);else go(true);if(state==='battle')Object.assign(SF.G,{tut:true,moved:0,ht:0,used:0,big:0});else tutStart(true)};
 $('helpClose').onclick=()=>{if(helpBack==='ovStart')refreshStart();show(helpBack)};
 $('setB').onclick=()=>{reset2=false;$('resetB').textContent='Reset progress';refreshExtra();show('ovSet')};$('setClose').onclick=()=>{refreshStart();show('ovStart')};
 function soundLbl(){const on=v=>v?'on':'off';for(const id of ['soundB','sndB'])$(id).textContent='Sound: '+on(save.sound);for(const id of ['musP','musB'])$(id).textContent='Music: '+on(save.music!==false);$('rmB').textContent='Reduce motion: '+on(save.rm);$('hardB').textContent='Hard mode: '+(save.hard?'on (2x coins)':'off')}
@@ -2037,7 +2113,7 @@ function loop(ts){if(asleep)return;const dt=last?Math.min(.033,(ts-last)/1000||0
   const idle=paused||ovOpen;if(FX&&!idle)FX.measure(ts);if(!idle||!drawnIdle){draw();drawnIdle=idle}else if(shownC!==save.coins){shownC=save.coins;$('hC').textContent=shownC.toLocaleString()}musTick();if(state==='fight'&&(T*10|0)!==spUI.t){spUI.t=T*10|0;spUI()}}catch(e){if(!errd){errd=true;toast('Something went wrong. You can keep playing.')}}
  raf=requestAnimationFrame(loop)}
 /* app to the background: save, pause the fight, stop the loop and suspend audio. Back to the front: resume both, no time jump. */
-function sleep(){if(asleep)return;store();if((state==='fight'||state==='portal')&&!paused)setPause(true);walkDir=0;drag=null;drag2=null;if(player)player.shielding=false;
+function sleep(){if(asleep)return;store();if((state==='fight'||state==='portal'||state==='battle')&&!paused)setPause(true);walkDir=0;drag=null;drag2=null;if(player)player.shielding=false;
  asleep=true;cancelAnimationFrame(raf);try{if(ac&&ac.state==='running')ac.suspend()}catch(e){}}
 function wake(){if(!asleep||document.hidden)return;asleep=false;last=0;musN=0;try{if(ac&&save.sound&&ac.state!=='running')ac.resume()}catch(e){}
  if(state==='menu'){checkOffline();refreshStart()}cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
@@ -2048,7 +2124,7 @@ document.addEventListener('pause',sleep);document.addEventListener('resume',wake
 window.skyBack=()=>{if(TutorialKit.back())return true;
  const open=OVS.find(o=>!$(o).hidden);
  if(open&&open!=='ovStart'){const b={ovHelp:'helpClose',ovSet:'setClose',ovBadges:'bdClose',ovRec:'recClose',ovSlots:'slotClose',ovQuest:'qClose',ovSpin:'spClose',ovOff:'offB',ovStory:'stSkip',ovMsg:'msgB',ovDuel:'menuB',ovLost:'lostMenuB',ovShop:'shMenuB'}[open];if(b&&!$(b).disabled)$(b).click();return true}
- if((state==='fight'||state==='portal')&&!paused){setPause(true);return true}
+ if((state==='fight'||state==='portal'||state==='battle')&&!paused){setPause(true);return true}
  return state!=='menu'};
 
 function start(){load();fillQuests();resize();GFX.need(['icons'],()=>{if(ovOpen&&!$('ovShop').hidden)renderShop()});soundLbl();state='menu';scene();
