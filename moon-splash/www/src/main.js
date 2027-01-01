@@ -199,5 +199,5 @@ function tick(dt){time+=dt;stT+=dt;for(const q of tasks.slice())if((q.t-=dt)<=0)
   if(st!=='map'&&!window.__skip)R3.render(scene,cam)}
 let last=0,slowF=0,fr=0;
 function loop(t){if(window.__hold)return requestAnimationFrame(loop);requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;if(document.hidden)return;const dt=Math.min(.05,Math.max(.001,raw));tick(dt);{if(st==='play'&&raw<.3){fr++;if(raw>.0235)slowF++;if(fr>=90){if(slowF>45&&pr>1){pr=Math.max(1,pr-.35);size()}fr=slowF=0}}}}
-setSound(sv.sound);ttl();demo();requestAnimationFrame(loop);
+setSound(sv.sound);demo();ttl();$('tm').style.visibility='';requestAnimationFrame(loop);
 window.__ms={tick,get st(){return st},set st(v){st=v},get r(){return r},get S(){return S},get sv(){return sv},start,map,home,load,ev,cam,R3,total,step,results,ending,get D(){return D}};
