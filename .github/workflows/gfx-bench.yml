@@ -1,0 +1,22 @@
+# Times Zero Gravity Racing on a real graphics chip (Mac). Test only: no secrets, nothing is published.
+name: Graphics bench
+on:
+  push:
+    branches: [zgr-bench]
+    paths: ["scripts/gfx-bench/**"]
+permissions: { contents: read }
+jobs:
+  bench:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: { path: new }
+      - uses: actions/checkout@v5
+        with: { ref: zgr-pedro-pkg, path: old, sparse-checkout: zero-gravity-racing/www }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: cd new/scripts/gfx-bench && npm init -y >/dev/null && npm i --no-save playwright-core >/dev/null && node run.mjs ../../../old ../.. ../../../shots
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with: { name: shots, path: shots, retention-days: 7 }
