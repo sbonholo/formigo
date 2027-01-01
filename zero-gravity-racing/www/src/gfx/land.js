@@ -22,6 +22,9 @@ export function buildLand(renderer, td, q, theme, sunDir, skyCube) {
   for (let gz = 0; gz < GN; gz++) for (let gx = 0; gx < GN; gx++) {
     const x = x0 + gx * cell, z = z0 + gz * cell; let b = 1e12, y = 0, s = 0;
     for (let k = 0; k < samples.length; k += 4) { const dx = samples[k] - x, dz = samples[k + 2] - z, d = dx * dx + dz * dz; if (d < b) { b = d; y = samples[k + 1]; s = samples[k + 3]; } }
+    // Loops, steep drops and crossings: the lowest road close by decides how high the ground may come.
+    const reach = (Math.sqrt(b) + 48) ** 2;
+    for (let k = 0; k < samples.length; k += 4) { const dx = samples[k] - x, dz = samples[k + 2] - z; if (samples[k + 1] < y && dx * dx + dz * dz < reach) y = samples[k + 1]; }
     const o = gz * GN + gx; dist[o] = Math.sqrt(b); roadY[o] = y; roadS[o] = s;
   }
   const grid = (a, x, z) => {

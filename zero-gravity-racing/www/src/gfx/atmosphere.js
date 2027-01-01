@@ -11,7 +11,7 @@ const LIN = 'uniform float uNear, uFar; float lin(float z){ return uNear * uFar 
 
 const VOL_FRAG = /* glsl */ `
 precision highp sampler3D;
-uniform sampler2D tDepth; uniform sampler3D tCloud; uniform mat4 uInvP, uCamW; uniform vec3 uCam, uSun, uSunCol, uAmb; uniform float uTime, uFlash;
+uniform sampler2D tDepth; uniform sampler3D tCloud; uniform mat4 uInvP, uCamW; uniform vec3 uCam, uSun, uSunCol, uAmb; uniform float uTime, uFlash; uniform int uSteps;
 uniform mat4 uInv[${MAX_VOL}]; uniform vec4 uCol[${MAX_VOL}]; uniform vec4 uPar[${MAX_VOL}]; uniform int uCount;
 varying vec2 vUv; ${LIN}
 // uCol = colour and how dense; uPar = noise scale (1 / metres), rise speed, kind (0 cloud, 1 steam column), own light
@@ -48,9 +48,10 @@ void main(){
     float t0 = max((-b - disc) / a, 0.0), t1 = min((-b + disc) / a, tMax);
     if (t1 <= t0) continue;
     vec4 col = uCol[i], par = uPar[i];
-    float st = (t1 - t0) / float(STEPS), t = t0 + st * dither, k = col.a * st;
+    float st = (t1 - t0) / float(uSteps), t = t0 + st * dither, k = col.a * st;
     vec3 sl = mat3(uInv[i]) * uSun;
     for (int j = 0; j < STEPS; j++){
+      if (j >= uSteps) break;
       vec3 q = o + d * t, p = uCam + rd * t;
       float de = dens(q, p, par, 0.0);
       if (de > 0.002){
@@ -122,7 +123,7 @@ export class AirPass extends Pass {
     const near = { value: 1 }, far = { value: 1000 }, depth = { value: null };
     this.vol = mat(VOL_FRAG, {
       tDepth: depth, tCloud: { value: cloudTexture() }, uInvP: { value: new THREE.Matrix4() }, uCamW: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Vector3() },
-      uSun: { value: this.sunDir }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uAmb: { value: new THREE.Color(0.2, 0.25, 0.35) }, uTime: { value: 0 }, uFlash: { value: 0 },
+      uSun: { value: this.sunDir }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uAmb: { value: new THREE.Color(0.2, 0.25, 0.35) }, uTime: { value: 0 }, uFlash: { value: 0 }, uSteps: { value: steps },
       uInv: { value: Array.from({ length: N }, () => new THREE.Matrix4()) }, uCol: { value: Array.from({ length: N }, () => new THREE.Vector4()) }, uPar: { value: Array.from({ length: N }, () => new THREE.Vector4()) },
       uCount: { value: 0 }, uNear: near, uFar: far,
     }, { STEPS: steps, ...(shade ? { SHADE: 1 } : {}) });
@@ -227,18 +228,23 @@ export class LensPass extends Pass {
   dispose() { this.a.dispose(); this.b.dispose(); this.blur.dispose(); this.flare.dispose(); this.quad.dispose(); }
 }
 
-// Last step: film tone, screen colours, and the lens's colour fringes at the edges.
-export function finishMaterial(fringe) {
+// Film tone, screen colours, and the lens's colour fringes at the edges. Written out in full, because three.js only adds
+// tone and screen colours by itself when a material draws straight to the screen, and edge smoothing comes after this.
+export function finishMaterial(fringe, exposure) {
   return new THREE.ShaderMaterial({
-    uniforms: { tDiffuse: { value: null }, uFringe: { value: fringe } }, depthTest: false, depthWrite: false,
+    uniforms: { tDiffuse: { value: null }, uFringe: { value: fringe }, uExposure: { value: exposure } }, depthTest: false, depthWrite: false, toneMapped: false,
     vertexShader: VERT,
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float uFringe; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uFringe, uExposure; varying vec2 vUv;
+      vec3 film(vec3 c){ // ACES, the same curve three.js uses
+        c = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777) * (c * uExposure / 0.6);
+        c = (c * (c + 0.0245786) - 0.000090537) / (c * (0.983729 * c + 0.4329510) + 0.238081);
+        return clamp(mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602) * c, 0.0, 1.0);
+      }
       void main(){ vec2 d = vUv - 0.5; float e = dot(d, d); vec2 o = d * e * uFringe;
         vec3 c = texture2D(tDiffuse, vUv).rgb;
         if (uFringe > 0.0){ c.r = texture2D(tDiffuse, vUv - o).r; c.b = texture2D(tDiffuse, vUv + o).b; }
-        gl_FragColor = vec4(c * (1.0 - e * 0.34), 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
+        c = film(c * (1.0 - e * 0.34));
+        gl_FragColor = vec4(mix(pow(c, vec3(0.41666)) * 1.055 - 0.055, c * 12.92, vec3(lessThanEqual(c, vec3(0.0031308)))), 1.0);
       }`,
   });
 }

@@ -1,27 +1,31 @@
-Strap into an anti-gravity racing ship and race 9 rival pilots across 5 tracks in deep space!
+Strap into an anti-gravity racing ship and race 9 rival pilots through deep space!
 
-Zero Gravity Racing is a fast, pick-up-and-play space racer. Roads twist through asteroid fields, roll into full corkscrews, split around rock islands and cross themselves in a figure eight. Cross the line first to win.
+Zero Gravity Racing is a fast, pick-up-and-play space racer. Drive upside down through giant loops, fly over gaps in the road, dive into huge curves, and cross the line first.
 
-FIVE TRACKS
-- Asteroid Highway: giant rocks, a corkscrew and a split road
-- Nebula Rush: a long, fast run through pink and purple clouds
-- Black Hole Circuit: dark, tight and twisty, beside a black hole
-- Planetary Ring: a giant circle high above a ringed planet
-- Galaxy Storm: a figure eight under a blazing galaxy
+FIVE SPACE TRACKS
+- Asteroid Highway: a loop, two jumps and a 470 meter dive
+- Nebula Rush: two loops and three jumps through pink and purple clouds
+- Black Hole Circuit: a loop and a jump on a dark, twisty road beside a black hole
+- Planetary Ring: two loops and three jumps over the seas and forests of a ringed planet
+- Galaxy Storm: a figure eight with two loops and three jumps
+
+BUILD YOUR OWN TRACK
+- Draw a loop with your finger, add hills, corkscrews and obstacles, then race it
 
 FEEL THE SPEED
+- Loop-the-loops, neon tunnels, and backflips over every gap
 - Turbo boost, glowing boost pads and recharge strips
 - Drift through tight turns, then let go for a burst of speed
 - Barrel roll left or right to dodge rocks and rivals
-- Bloom lighting, engine trails, speed streaks and fireworks
 
 RACE YOUR WAY
-- Race on Easy, Normal or Hard against 9 AI pilots, from 1 to 10 laps
+- Single races on Easy, Normal, Hard, Extreme or Impossible, from 1 to 10 laps
 - Time Trial: chase your best lap, with split times at every checkpoint
 - Leaderboard of your best times on every track, saved on your device
 
 BUILD YOUR SHIP
-- 3 ship designs: Falcon, Manta and Dart
+- 5 ships, each one the fastest on its own track: Falcon the fighter, Manta the stealth wing, Dart the needle-nose racer, Rhino the armored heavyweight, and a UFO with an alien pilot
+- Win coins, upgrade your ship and throw asteroids at rivals
 - 8 paint colors and 5 engine glow colors
 
 SIMPLE CONTROLS
@@ -31,6 +35,6 @@ SIMPLE CONTROLS
 
 MADE FOR EVERYONE
 - Free. No ads, no purchases, no accounts
-- Plays offline. Nothing leaves your device
+- Plays offline. Nothing leaves your device unless you tap Share
 
 Ready? 3, 2, 1, GO!

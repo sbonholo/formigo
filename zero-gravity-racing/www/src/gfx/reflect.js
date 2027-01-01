@@ -10,13 +10,16 @@ export const rtUniforms = {
   uShipPaint: { value: Array.from({ length: RT_SHIPS }, () => new THREE.Vector3()) },
   uShipFire: { value: Array.from({ length: RT_SHIPS }, () => new THREE.Vector4()) }, // engine colour, flame length
   uShipDim: { value: Array.from({ length: RT_SHIPS }, () => new THREE.Vector2()) }, // engine offset, wing span
-  uShipN: { value: 0 }, uArch: { value: new THREE.Vector4(90, 180, 0, 0) }, uRtSun: { value: new THREE.Vector3(0, 1, 0) }, uRtAmt: { value: 1 },
+  uShipN: { value: 0 }, uArch: { value: new THREE.Vector4(90, 180, 0, 14) }, // first arch, spacing, how many, length of one pair of barrier blocks
+  uNoArch: { value: Array.from({ length: 4 }, () => new THREE.Vector2(1, 0)) }, // stretches round the jumps where no arch stands
+  uEdge: { value: new THREE.Vector3(1, 0.13, 0.025) }, // colour of the barriers and edge lights
+  uRtSun: { value: new THREE.Vector3(0, 1, 0) }, uRtAmt: { value: 1 },
 };
 
 const PARS = /* glsl */ `
 varying vec3 vWP; varying vec4 vTrk; varying vec4 vR; varying vec3 vN0;
 uniform mat4 uShipInv[${RT_SHIPS}]; uniform vec3 uShipPaint[${RT_SHIPS}]; uniform vec4 uShipFire[${RT_SHIPS}]; uniform vec2 uShipDim[${RT_SHIPS}];
-uniform int uShipN; uniform vec4 uArch; uniform vec3 uRtSun; uniform float uRtAmt;
+uniform int uShipN; uniform vec4 uArch; uniform vec2 uNoArch[4]; uniform vec3 uEdge; uniform vec3 uRtSun; uniform float uRtAmt;
 float band(float x, float c, float half_, float soft){ return smoothstep(half_ + soft, half_, abs(x - c)); }
 // Nearest approach of the ray to a segment along z: used for the soft light of a flame.
 float flameGlow(vec3 o, vec3 d, vec3 a, float len, float r){
@@ -57,36 +60,41 @@ vec4 traceShip(int i, vec3 wo, vec3 wd, float rough, inout float best){
 vec4 traceTrack(vec3 rd, float rough){
   vec3 R = normalize(vR.xyz), N = normalize(vN0), T = cross(N, R); // T points forward along the lap
   float rx = dot(rd, R), ry = max(dot(rd, N), 0.004), rz = dot(rd, T), d = vTrk.x, hw = vTrk.y, s = vTrk.z, k = vTrk.w;
+  float flat_ = 1.0 - smoothstep(0.004, 0.01, abs(vR.w)); // inside a loop the road bends too hard for long rays
   vec4 col = vec4(0.0); float best = 1e5;
   for (int i = 0; i < ${RT_SHIPS}; i++){ if (i >= uShipN) break; vec4 h = traceShip(i, vWP, rd, rough, best); col = mix(col, vec4(h.rgb, 1.0), h.a); }
-  // Side rail: a wall 1.1 m tall with a light strip on top. The road bends, so the ray is bent the other way.
+  // Side barrier: painted blocks about 1.25 m tall, a light line at the foot and a light rail on top. The road bends, so the ray is bent the other way.
   float side = rx > 0.0 ? 1.0 : -1.0, t = (hw - side * d) / max(abs(rx), 1e-4); t = max(t * 0.3, (hw - side * d + side * k * min(t * t, 3600.0) * 0.5 * rz * rz) / max(abs(rx), 1e-4));
-  float px = length(vViewPosition) * 0.004, y = t * ry, soft = 0.03 + px + rough * min(t, 40.0) * 0.25;
-  if (t < best && y < 1.3 + soft && t < 160.0){
-    vec3 glow = side > 0.0 ? vec3(0.2, 0.8, 3.2) : vec3(3.2, 0.24, 0.28);
-    float wall = smoothstep(1.15 + soft, 1.1 - soft, y), fade = 1.0 - smoothstep(70.0, 160.0, t);
-    vec3 c = vec3(0.016, 0.02, 0.032) + glow * band(y, 1.12, 0.07, soft) * 0.9 + glow * 0.05 * (1.0 - y);
-    float a = max(wall, band(y, 1.12, 0.07, soft)) * fade; col = mix(col, vec4(c, 1.0), a * (1.0 - col.a)); best = mix(best, t, a);
+  float px = length(vViewPosition) * 0.004, y = t * ry - vR.w * t * t * rz * rz * 0.5, soft = 0.03 + px + rough * min(t, 40.0) * 0.25;
+  if (t < best && y < 1.45 + soft && t < 160.0){
+    float wall = smoothstep(1.3 + soft, 1.24 - soft, y), fade = (1.0 - smoothstep(70.0, 160.0, t)) * smoothstep(-0.1 - soft, 0.0, y) * mix(1.0 - smoothstep(3.0, 12.0, t), 1.0, flat_); // below 0 the ray met the road again, as it does in a loop
+    float bl = fract((s + rz * t) / uArch.w), sb = 0.01 + soft * 0.1, white = smoothstep(0.5 - sb, 0.5 + sb, bl) * (1.0 - smoothstep(1.0 - sb, 1.0, bl)) + 1.0 - smoothstep(0.0, sb, bl);
+    vec3 c = mix(uEdge * 0.42, vec3(0.5), clamp(white, 0.0, 1.0)) * (0.5 + 0.4 * clamp(y, 0.0, 1.0)) + uEdge * (band(y, 0.02, 0.05, soft) * 2.0 + band(y, 1.3, 0.05, soft) * 1.4);
+    float a = max(wall, band(y, 1.3, 0.05, soft)) * fade; col = mix(col, vec4(c, 1.0), a * (1.0 - col.a)); best = mix(best, t, a);
   }
   // Light arches: the next one the ray will pass under.
   if (abs(rz) > 0.02 && uArch.y > 0.0){
     float u = (s - uArch.x) / uArch.y, m = rz > 0.0 ? ceil(u + 0.004) : floor(u - 0.004);
     float ta = (m * uArch.y + uArch.x - s) / rz;
-    if (ta > 0.0 && ta < best && ta < 260.0 && m >= 0.0 && m < uArch.z){
-      float x = d + rx * ta - k * ta * ta * 0.5, h = ry * ta - vR.w * ta * ta * 0.5, sf = 0.06 + px * 2.0 + rough * min(ta, 60.0) * 0.12, w = hw + 0.4;
+    float at = m * uArch.y + uArch.x; bool there = true; for (int i = 0; i < 4; i++) if (at > uNoArch[i].x && at < uNoArch[i].y) there = false;
+    if (there && ta > 0.0 && ta < best && ta < 260.0 && m >= 0.0 && m < uArch.z){
+      float x = d + rx * ta - k * ta * ta * 0.5, h = ry * ta - vR.w * ta * ta * 0.5, sf = 0.06 + px * 2.0 + rough * min(ta, 60.0) * 0.12, w = hw + 1.3;
       float beam = band(h, 9.05, 0.1, sf) * smoothstep(w, w - 1.5, abs(x)), post = band(abs(x), w, 0.12, sf) * smoothstep(9.4, 8.6, h);
-      vec3 g = vec3(2.1, 2.4, 2.9) * beam + (x > 0.0 ? vec3(0.2, 0.8, 3.6) : vec3(3.4, 0.2, 0.26)) * post;
+      vec3 g = vec3(2.1, 2.4, 2.9) * beam + uEdge * 2.8 * post;
       float solid = max(band(h, 9.5, 0.4, sf) * smoothstep(w + 0.4, w, abs(x)), band(abs(x), w + 0.4, 0.37, sf) * smoothstep(9.9, 9.5, h));
-      float fade = 1.0 - smoothstep(150.0, 260.0, ta), a = clamp(max(solid * 0.9, max(beam, post)), 0.0, 1.0) * fade;
+      float fade = flat_ * (1.0 - smoothstep(150.0, 260.0, ta)), a = clamp(max(solid * 0.9, max(beam, post)), 0.0, 1.0) * fade;
       col = mix(col, vec4(vec3(0.02, 0.026, 0.04) + g, 1.0), a * (1.0 - col.a));
     }
   }
   return col;
 }`;
 
-// Turns the deck's standard (PBR) material into polished, slightly worn metal that reflects by ray tracing.
+// Turns the deck's standard (PBR) material into polished, slightly worn metal that reflects by ray tracing. Whatever the
+// material already does to its shader (the baked sunlight, the speed streaks) is kept.
 export function polishedDeck(mat, detail) {
+  const before = mat.onBeforeCompile, key = mat.customProgramCacheKey();
   mat.onBeforeCompile = (sh) => {
+    before(sh);
     Object.assign(sh.uniforms, rtUniforms, { tWear: { value: detail } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 aTrk; attribute vec4 aSide; varying vec3 vWP; varying vec4 vTrk; varying vec4 vR; varying vec3 vN0;')
@@ -107,12 +115,13 @@ export function polishedDeck(mat, detail) {
         { vec3 wn = inverseTransformDirection(normal, viewMatrix), wv = normalize(vWP - cameraPosition);
           float nv = max(dot(wn, -wv), 0.0);
           vec3 rd = reflect(wv, wn), fr = material.specularColor + (1.0 - material.specularColor) * pow(1.0 - nv, 5.0);
+          reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(0.5)); // the sun and the engines glint, but never blind
           if (uRtAmt > 0.0){
             vec4 rt = traceTrack(rd, material.roughness);
             float keep = pow(1.0 - material.roughness, 1.4);
             reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, rt.rgb * fr * keep * 1.3, rt.a * uRtAmt);
           } }`);
   };
-  mat.customProgramCacheKey = () => 'polishedDeck';
+  mat.customProgramCacheKey = () => 'polishedDeck' + key;
   return mat;
 }
