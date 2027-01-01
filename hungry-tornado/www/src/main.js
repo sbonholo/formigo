@@ -335,7 +335,7 @@ function airAndWind(menu, D, R) {
   if (!menu && R > 9) { const k = clamp((R - 9) / 6, 0, 1), half = vw / vh * 0.38; for (let i = 0; i < 2; i++) { const go = ((vt * 0.012 + i * 0.47) % 1) * 2 - 1, x = camT.x + go * D * (half + 0.35), z = camT.z + D * [-0.5, -0.36][i]; air({ x, y: D * 0.3 + i * 2, z, kind: 0, w: D * (0.1 + i * 0.015), h: D * 0.06, thick: 1.5 * k, c0: '#cfdbea', c1: '#ffffff', seed: i * 0.31 }); } }
   grass.step(menu ? cam.position : camT, menu || D > 110 ? 0 : QUAL[qual].grass * clamp(D / 45, 0.8, 1.5), sun); swirl.step(Math.min(0.05, airAndWind.dt || 0.016), menu ? [{ ...all[0], show: 22 }] : all.filter(e => e === G.me || Math.abs(e.x - c.x) < D * 0.5 * vw / vh + 2 && Math.abs(e.z - c.z) < D * 0.42), calm ? 60 : QUAL[qual].bits, ground);
   view.fill(airList, cam); view.air.uniforms.uFlash.value = fl; view.air.uniforms.uHaze.value.copy(U.uSunC.value).multiplyScalar(1.1 * (1 - 0.75 * U.uStorm.value)); view.air.uniforms.uHazeH.value = W.map.haze[0]; view.air.uniforms.uHazeD.value = W.map.haze[1] * (menu ? 0.45 : 0.4);
-  view.mini = menu ? 0.15 : 0.95 * clamp(1 - (R - 1.5) / 7, 0, 1); view.last.uniforms.uFocus.value = camP.distanceTo(camT); view.exposure = mood.expo * (1 - 0.06 * U.uStorm.value);
+  view.mini = menu ? 0.15 : 0.95 * clamp(1 - (R - 1.5) / 7, 0, 1); view.last.uniforms.uFocus.value = camP.distanceTo(camT); view.exposure = (menu ? 1 : mood.expo) * (1 - 0.06 * U.uStorm.value);
 }
 
 /* ---------- HUD ---------- */
