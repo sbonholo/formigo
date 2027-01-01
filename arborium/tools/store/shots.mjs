@@ -136,11 +136,14 @@ async function raw(browser, dev, base, y4m) {
 
 // Said on every picture, so nobody takes the demonstration for a player's own find.
 const NOTE = 'Real trees. Places and sizes: Wikidata. Photos: Wikimedia Commons, CC0 or public domain.';
-function composeHTML(img, [w, h], [title, sub], fonts) {
+// The title fonts travel inside the page: loaded by address, the browser refuses them and falls back to a plain serif.
+const font = (n) => `data:font/woff2;base64,${readFileSync(join(ROOT, `www/fonts/${n}.woff2`)).toString('base64')}`;
+const fontsReady = async (page) => { const bad = await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((f) => f.status !== 'loaded').map((f) => f.family); }); if (bad.length) throw new Error(`fonts not loaded: ${bad}`); };
+function composeHTML(img, [w, h], [title, sub]) {
   const pad = Math.round(w * 0.07);
   const capH = Math.round(h * 0.17);
   return `<!doctype html><html><head><style>
-  @font-face{font-family:Fraunces;src:url(${fonts}/fraunces.woff2)}@font-face{font-family:Manrope;src:url(${fonts}/manrope.woff2)}
+  @font-face{font-family:Fraunces;src:url(${font('fraunces')})}@font-face{font-family:Manrope;src:url(${font('manrope')})}
   html,body{margin:0;width:${w}px;height:${h}px;overflow:hidden}
   body{background:radial-gradient(120% 70% at 50% 0%,#14553c 0%,#082219 45%,#030b08 100%);font-family:Manrope,sans-serif;color:#e8f5ee}
   .cap{height:${capH}px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:0 ${pad}px;box-sizing:border-box}
@@ -159,8 +162,8 @@ async function compose(browser, base) {
   for (let n = 1; n <= 6; n++) jobs.push({ src: `iphone69-${n}.png`, size: [1080, 1920], cap: CAPTIONS[n - 1], out: join(PLAY, 'phoneScreenshots', `${n}.png`) });
   for (const j of jobs) {
     await page.setViewportSize({ width: j.size[0], height: j.size[1] });
-    await page.setContent(composeHTML(`${base}raw/${j.src}`, j.size, j.cap, `${base}fonts`), { waitUntil: 'load' });
-    await page.evaluate(() => document.fonts.ready);
+    await page.setContent(composeHTML(`${base}raw/${j.src}`, j.size, j.cap), { waitUntil: 'load' });
+    await fontsReady(page);
     await page.screenshot({ path: j.out, type: 'png' });
     console.log('wrote', j.out.replace(ROOT + '/', ''));
   }
@@ -169,12 +172,12 @@ async function compose(browser, base) {
   await page.setContent(`<html><body style="margin:0"><img src="${base}img/icon-512.png" width="512" height="512"></body></html>`, { waitUntil: 'load' });
   await page.screenshot({ path: join(PLAY, 'icon.png') });
   await page.setViewportSize({ width: 1024, height: 500 });
-  await page.setContent(`<!doctype html><html><head><style>@font-face{font-family:Fraunces;src:url(${base}fonts/fraunces.woff2)}@font-face{font-family:Manrope;src:url(${base}fonts/manrope.woff2)}
+  await page.setContent(`<!doctype html><html><head><style>@font-face{font-family:Fraunces;src:url(${font('fraunces')})}@font-face{font-family:Manrope;src:url(${font('manrope')})}
     body{margin:0;width:1024px;height:500px;overflow:hidden;background:radial-gradient(90% 120% at 25% 40%,#14553c 0%,#082219 50%,#030b08 100%);display:flex;align-items:center;gap:44px;padding:0 70px;box-sizing:border-box;font-family:Manrope,sans-serif}
     img{width:340px;height:340px;margin-left:-20px;filter:drop-shadow(0 0 40px rgba(255,211,110,.18))}
     h1{font:500 104px/1 Fraunces,serif;color:#d8ffe8;margin:0;letter-spacing:-.01em}p{font-size:30px;line-height:1.3;color:#93b9a7;margin:18px 0 0}</style></head>
     <body><img src="${base}img/logo.webp"><div><h1>Arborium</h1><p>Every tree is a treasure.<br>Go and find yours.</p></div></body></html>`, { waitUntil: 'load' });
-  await page.evaluate(() => document.fonts.ready);
+  await fontsReady(page);
   await page.screenshot({ path: join(PLAY, 'featureGraphic.png') });
   await page.close();
 }
