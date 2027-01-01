@@ -626,7 +626,7 @@ const I18N_ROWS=[
 ['{0} new ants will hatch soon.','{0} formigas novas vão nascer logo.','Pronto nacerán {0} hormigas nuevas.'],
 ['Quests','Missões','Misiones'],
 ['Quest map','Mapa de missões','Mapa de misiones'],
-['Carry giant food, climb a flower and beat the beetle with your own ants. Then grow the nest they live in.','Carregue comida gigante, suba numa flor e vença o besouro com suas próprias formigas. Depois, faça crescer o formigueiro delas.','Lleva comida gigante, sube a una flor y vence al escarabajo con tus propias hormigas. Luego haz crecer su hormiguero.'],
+['Carry giant food, sail a leaf boat, dig for amber and stop the night thieves with your own ants. Then grow the nest they live in.','Carregue comida gigante, navegue num barco de folha, cave atrás de âmbar e pare os ladrões da noite com suas próprias formigas. Depois, faça crescer o formigueiro delas.','Lleva comida gigante, navega en un barco de hoja, cava en busca de ámbar y detén a los ladrones nocturnos con tus propias hormigas. Luego haz crecer su hormiguero.'],
 ['Map of the whole jungle. Tap or drag to move the camera.','Mapa da selva inteira. Toque ou arraste para mover a câmera.','Mapa de toda la selva. Toca o arrastra para mover la cámara.'],
 ['Steer left and right. Pick up the lost ants!','Guie para os lados. Pegue as formigas perdidas!','Guía a los lados. ¡Recoge a las hormigas perdidas!'],
 ['Splash! One ant swims to the shore.','Splash! Uma formiga nada até a margem.','¡Splash! Una hormiga nada a la orilla.'],
