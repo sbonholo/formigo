@@ -2,7 +2,7 @@ Trees in the store screenshots. Each is a real tree with its own recorded place,
 shown with a photo of that same tree (Wikimedia Commons, CC0 or public domain). Trunk width = girth / pi. Read Jan 1, 2027.
 A second source was checked for each tree. Left out on purpose: the tulip tree of Nový Jičín (its records say 2.25 m and 3.29 m) and the Pi de Bofarull (died in 2021).
 
-Pōhutukawa (Metrosideros excelsa), Tree of Public Interest AIP11065948I, Jardim da Parada, Lisbon, PT: girth 4.9 m, height 15 m. https://www.wikidata.org/wiki/Q98444561
+Pohutukawa (Metrosideros excelsa), Tree of Public Interest AIP11065948I, Jardim da Parada, Lisbon, PT: girth 4.9 m, height 15 m. https://www.wikidata.org/wiki/Q98444561
   Check: Measured 1.3 m above the ground in 2015 by the Portuguese forest institute (ICNF), cited by Wikidata.
   Photo: JnpoJuwan, CC0. https://commons.wikimedia.org/wiki/File:Metrosideros_excelsa_-_Jardim_da_Parada.jpg
 English oak (Quercus robur), Valdemarsegen, Guldborgsund, DK: girth 9.35 m, height 25 m. https://www.wikidata.org/wiki/Q21885983

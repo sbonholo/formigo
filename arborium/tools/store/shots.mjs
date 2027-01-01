@@ -100,8 +100,16 @@ async function raw(browser, dev, base, y4m) {
   await seed(page);
   await page.reload({ waitUntil: 'load' });
   await sleep(4500);
-  await page.click('#locate');
-  await sleep(9000); // fly in, tiles, mapped trees
+  let mapped = 0;
+  page.on('response', async (r) => { if (/overpass/.test(r.url()) && r.ok()) mapped += (await r.json().catch(() => null))?.elements?.length ?? 0; });
+  for (let i = 0; i < 8 && !mapped; i++) { // fly in, tiles, mapped trees; asked again when the public map service is busy
+    await page.click('#locate');
+    await sleep(9000);
+    if (!mapped) { await page.mouse.move(dev.vw / 2, dev.vh / 2); await page.mouse.wheel(0, i % 2 ? -60 : 60); await sleep(7000); }
+  }
+  console.log(`[${dev.key}] ${mapped} mapped trees`);
+  if (!mapped) throw new Error('the map service gave no trees');
+  await sleep(2500);
   await shot(1);
   // tree card, front and back
   await page.click('#nav [data-go="grove"]');
