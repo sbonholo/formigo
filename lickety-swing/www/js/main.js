@@ -187,7 +187,7 @@ function tickFrame(dt,raw=dt){
  if(state==='play'&&!dead){if(g>.0005)drawTrail(dt,fx,fy,s.fever>0?1.5:s.gold?1:s.mode==='air'?clamp(.15+s.flow*.12,0,1):.15,s.fever>0?fc:s.flow>2?0xffd23f:0xffffff);if(s.fever>0&&Math.random()<dt*50)burst(1,fx-.5,fy,0,fc,{sp:3,g:2,s:.6});else if(s.gold&&Math.random()<dt*60)burst(1,fx,fy,.3,0xffd23f,{sp:3,g:1,s:.4})}
  W.front.m.visible=state!=='title'&&state!=='shop';trail.visible=state==='play'&&!dead;parts(g+(state!=='play'?dt*.8:0));petals(Math.max(g,dt*.25),cp.x,fx,fy);
  frog.m.body.emissive.set(fc);frog.m.body.emissiveIntensity=lerp(frog.m.body.emissiveIntensity,s.fever>0?.45:0,dmp(8,dt));
- W.sunK=state==='title'||state==='shop'?.5:1;blendZone(zone,dmp(state==='title'?6:.9,dt),dt);music.heat=lerp(music.heat,s.fever>0?1:clamp(s.flow/8,0,.7),.05);
+ blendZone(zone,dmp(state==='title'?6:.9,dt),dt);music.heat=lerp(music.heat,s.fever>0?1:clamp(s.flow/8,0,.7),.05);
  // camera
  const por=clamp((1.25-asp)/.8,0,1);let tx,ty,tz,lx2,ly2,fv,kc=4.2;
  if(state==='title'){tx=fx+lerp(-1.2,1.1,por);ty=2.9;tz=lerp(9,11.6,por);lx2=fx+lerp(-2.6,.15,por);ly2=lerp(2,1.6,por);fv=44;kc=3}

@@ -17,7 +17,7 @@ export class Frog{
   this.root=new THREE.Group();this.tilt=new THREE.Group();this.yaw=new THREE.Group();this.sq=new THREE.Group();
   this.root.add(this.tilt);this.tilt.add(this.yaw);this.yaw.add(this.sq);this.yaw.rotation.y=.95;
   const P=o=>new THREE.MeshPhysicalMaterial({roughness:.34,clearcoat:.75,clearcoatRoughness:.25,...o});
-  this.m={body:P({}),belly:P({roughness:.5}),spot:P({}),tongue:P({roughness:.2,clearcoat:1,emissive:0,emissiveIntensity:0}),white:P({color:0xffffff,roughness:.15}),black:P({color:0x0d0f18,roughness:.08,clearcoat:1}),mouth:new THREE.MeshStandardMaterial({color:0x7a1230,roughness:.7}),cheek:P({color:0xff8a90,roughness:.6}),glint:new THREE.MeshBasicMaterial({color:0xffffff})};
+  this.m={body:P({emissiveIntensity:0}),belly:P({roughness:.5}),spot:P({}),tongue:P({roughness:.2,clearcoat:1,emissive:0,emissiveIntensity:0}),white:P({color:0xffffff,roughness:.15}),black:P({color:0x0d0f18,roughness:.08,clearcoat:1}),mouth:new THREE.MeshStandardMaterial({color:0x7a1230,roughness:.7}),cheek:P({color:0xff8a90,roughness:.6}),glint:new THREE.MeshBasicMaterial({color:0xffffff})};
   const m=this.m,b=this.sq;
   // fresnel rim so the frog pops from the background
   for(const k of['body','belly','spot']){const amt=k==='belly'?.25:1;m[k].onBeforeCompile=s=>{Object.assign(s.uniforms,FU);s.uniforms.ba={value:amt};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;');
