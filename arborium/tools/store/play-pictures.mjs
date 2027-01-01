@@ -1,5 +1,6 @@
 // The phone pictures of Arborium's Google Play listing, and nothing else (service account JSON in PLAY_JSON).
 //   node tools/store/play-pictures.mjs show   read only: what the store console holds, against the files here
+//   node tools/store/play-pictures.mjs line   corrects one untrue sentence of the description, sends it to review, reads it back
 //   node tools/store/play-pictures.mjs send   replaces the phone pictures, sends them to Google's review, reads them back
 import { createSign, createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -18,6 +19,17 @@ const print = (n, s) => { for (const l of s.text) console.log(`${n} TEXT ${l.lan
 const id = must(await call('POST', '/edits'), 'open edit').id; let before;
 try { before = await state(id); print('BEFORE', before); console.log(`FILES ${want.map((x) => x.slice(0, 12)).join(' ')}`);
   if (mode === 'show') { console.log('FULL ' + Buffer.from(before.text[0].fullDescription ?? '').toString('base64')); await call('DELETE', `/edits/${id}`); process.exit(0); }
+  if (mode === 'line') {
+    // Each phone keeps its own grove, so nobody owns a tree by finding it first.
+    const OLD = 'Each tree can be registered only once, so the oak on your street or the fig in the park belongs to whoever finds it first.', NEW = 'Each tree can be in your grove only once.';
+    const t = before.text.find((l) => l.language === L), full = t.fullDescription; if (before.text.length !== 1 || full.split(OLD).length !== 2) throw new Error('the old sentence is not there exactly once');
+    const fixed = full.replace(OLD, NEW); must(await call('PATCH', `/edits/${id}/listings/${L}`, JSON.stringify({ fullDescription: fixed }), 'application/json'), 'change the sentence');
+    const good = (s) => JSON.stringify({ ...s, text: 0 }) === JSON.stringify({ ...before, text: 0 }) && s.text.length === 1 && JSON.stringify({ ...s.text[0], fullDescription: full }) === JSON.stringify(t) && s.text[0].fullDescription === fixed;
+    if (!good(await state(id))) throw new Error('the draft holds more than that one change');
+    must(await call('POST', `/edits/${id}:commit`), 'commit'); console.log('COMMITTED, sent to review');
+    const e3 = must(await call('POST', '/edits'), 'read back').id, end = await state(e3); print('AFTER', end); await call('DELETE', `/edits/${e3}`);
+    console.log(good(end) ? 'RESULT only that sentence changed' : 'RESULT MISMATCH'); console.log('PARAGRAPH ' + end.text[0].fullDescription.split('\n').find((l) => l.includes(NEW))); process.exit(0);
+  }
   must(await call('DELETE', `/edits/${id}/listings/${L}/phoneScreenshots`), 'clear old pictures');
   for (const x of files) { const r = must(await call('POST', `/upload${root}/edits/${id}/listings/${L}/phoneScreenshots?uploadType=media`, x.b, 'image/png'), x.f); console.log(`uploaded ${x.f} ${r.image.sha256 === sha(x.b) ? 'same bytes' : 'DIFFERENT'}`); }
   const mid = await state(id), same = (a, b) => JSON.stringify(a) === JSON.stringify(b), rest = (s) => [s.text, s.tracks, TYPES.slice(1).map((t) => s.images[t])];
