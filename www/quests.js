@@ -5,6 +5,7 @@
 import * as T from './three.module.min.js';
 import { sin, cos, PI, hypot, min, max, abs, atan2, floor, sqrt, TAU, clamp, lerp, sm, damp, angd, rng, R, rr, V, UP, U, C, merge, M4, ball, tube, dark, mixc, paint, antGeo, Swarm, canvas, skyPicture, dirtPicture, hills, Garden, Puffs, ringMesh, Sign, FOOD, beetleGeo, spiderGeo, ladybugGeo, nestGeo } from './art3d.js';
 import { Boat, Dig, Raid, Gems } from './quests2.js';
+import { Mantis, Tarantula, Scorpion, Centipede, Anteater } from './bosses.js';
 const _m = new T.Matrix4(), _q = new T.Quaternion(), _q2 = new T.Quaternion(), _v = V(), _w = V(), _s = V();
 
 
@@ -66,13 +67,13 @@ class Field {
   constructor(st, o) {
     this.st = st; const s = st.scene; this.G = st.garden = new Garden(s, Object.assign({ low: st.o.low }, o)); this.o = o; this.h = this.G.h; this.hero = { p: V(o.start[0], 0, o.start[1]), v: V(), yaw: PI, ph: 0, amp: 0, y: 0, vy: 0, diz: 0, inv: 0 }; this.hero.p.y = this.h(o.start[0], o.start[1]); this.focus = this.hero.p.clone();
     this.heroM = new Swarm(s, antGeo(st.o.species, true, st.o.hat), 1); this.antM = new Swarm(s, antGeo(st.o.species), 44); this.ants = []; this.items = []; this.foes = []; this.solid = o.solid || []; this.aim = ringMesh('#ffe37a', .8, .95); s.add(this.aim); this.aim.visible = false; this.callR = ringMesh('#eaffb0', .9, .8); s.add(this.callR); this.callR.visible = false; this.callT = -1; this.sendT = 0; this.camOff = o.cam || [0, 16.5, 14];
-    for (let i = 0; i < st.o.squad; i++) this.hatch(o.start[0] + rr(-2, 2), o.start[1] + rr(1, 3), true);
+    for (let i = 0; i < st.o.squad; i++) this.hatch(o.start[0] + rr(-2, 2), o.start[1] + rr(1, 3), true); if (st.o.champs && !o.plain) { this.champM = new Swarm(s, antGeo({ body: '#f0a41c', dark: '#8a4a10', gaster: '#ffd24a' }, false, 'crown'), 3); this.ants.slice(0, 3).forEach(a => { a.champ = 1; a.pow = 4; a.s = 1.12; }); }
   }
   hatch(x, z, quiet) { if (this.ants.length >= 40) return; this.ants.push({ p: V(x, this.h(x, z), z), yaw: PI, ph: R() * 9, amp: 0, st: 'follow', i: this.ants.length, t: 0, job: null, s: rr(.72, .84), up: null, from: V(), to: V() }); if (!quiet) { this.st.fx.burst(V(x, this.h(x, z) + 1, z), 8, ['#fff3c4', '#ffd24a'], 3, 5, .5); this.st.sfx('hatch'); } }
   push(p, r) { for (const s of this.solid) { const dx = p.x - s[0], dz = p.z - s[1], d = hypot(dx, dz), m = s[2] + r; if (d < m && d > .001) { p.x += dx / d * (m - d); p.z += dz / d * (m - d); } } const e = .6, O = this.o.open; for (let k = 0; k < 3; k++) { const d = O(p.x, p.z); if (d >= r) break; const gx = O(p.x + e, p.z) - O(p.x - e, p.z), gz = O(p.x, p.z + e) - O(p.x, p.z - e), l = hypot(gx, gz) || 1; p.x += gx / l * (r - d); p.z += gz / l * (r - d); } }
   target() { // what SEND would throw at: the nearest useful thing in front of the scout
     const h = this.hero, fx = h.p.x + sin(h.yaw) * 3, fz = h.p.z + cos(h.yaw) * 3; let best = null, bd = 1e9; const see = (q, x, z, r, bias = 0) => { const d = hypot(x - h.p.x, z - h.p.z) - r; if (d > 11) return; const s = hypot(x - fx, z - fz) - r + bias; if (s < bd) { bd = s; best = q; } };
-    for (const f of this.foes) if (!f.dead && f.hit && !(f.cap && f.crew.length >= f.cap)) see(f, f.p.x, f.p.z, f.r, -2); for (const it of this.items) if (!it.done && !it.lock && it.crew.length < it.max) see(it, it.p.x, it.p.z, it.r, it.crew.length >= it.need ? 5 : 0); return best;
+    for (const f of this.foes) if (!f.dead && f.hit && !f.off && !(f.cap && f.crew.length >= f.cap)) see(f, f.p.x, f.p.z, f.r, -2); for (const it of this.items) if (!it.done && !it.lock && it.crew.length < it.max) see(it, it.p.x, it.p.z, it.r, it.crew.length >= it.need ? 5 : 0); return best;
   }
   common(dt) {
     const st = this.st, h = this.hero, m = h.diz > 0 || this.hold ? { x: 0, y: 0 } : st.move, sp = this.speed || 9.5, mv = hypot(m.x, m.y); h.diz = max(0, h.diz - dt); h.inv = max(0, h.inv - dt); h.v.x = damp(h.v.x, m.x * sp, 12, dt); h.v.z = damp(h.v.z, m.y * sp, 12, dt); if (h.kx) { h.p.x += h.kx * dt; h.p.z += h.kz * dt; h.kx *= Math.exp(-6 * dt); h.kz *= Math.exp(-6 * dt); if (abs(h.kx) + abs(h.kz) < .3) h.kx = h.kz = 0; } h.p.x += h.v.x * dt; h.p.z += h.v.z * dt; this.push(h.p, .9);
@@ -101,8 +102,8 @@ class Field {
   show(dt) {
     const h = this.hero, n = _w; const slope = (p, q, yaw, up) => { if (up) n.copy(up); else n.set(this.h(p.x - .6, p.z) - this.h(p.x + .6, p.z), 1.2, this.h(p.x, p.z - .6) - this.h(p.x, p.z + .6)).normalize(); _q2.setFromUnitVectors(UP, n); return q.setFromAxisAngle(UP, yaw).premultiply(_q2); };
     this.heroM.begin(); slope(h.p, _q, h.yaw + (h.diz > 0 ? sin(this.st.t * 20) * .3 : 0)); if (!(h.inv > 0 && h.diz <= 0 && floor(this.st.t * 12) % 2)) this.heroM.put(h.p, _q, 1.06, h.ph, h.amp, h.y > 0 ? .6 : 0); this.heroM.end();
-    this.antM.begin(); for (const a of this.ants) this.antM.put(a.p, slope(a.p, _q, a.yaw, a.up), a.s, a.ph, a.amp, a.lift); this.antM.end();
-    const w = innerWidth < innerHeight ? 1.16 : .92, f = this.focus, o = this.camOff; f.x = damp(f.x, h.p.x + h.v.x * .16, 5, dt); f.z = damp(f.z, h.p.z + h.v.z * .2 - 1, 5, dt); f.y = damp(f.y, this.h(h.p.x, h.p.z), 4, dt); const sh = this.shake = max(0, (this.shake || 0) - dt * 1.6), c = this.st.cam; c.position.set(f.x + o[0] * w + rr(-sh, sh), f.y + o[1] * w + rr(-sh, sh), f.z + o[2] * w); c.lookAt(f.x, f.y + .6, f.z - 1.6);
+    this.antM.begin(); if (this.champM) this.champM.begin(); for (const a of this.ants) (a.champ ? this.champM : this.antM).put(a.p, slope(a.p, _q, a.yaw, a.up), a.s, a.ph, a.amp, a.lift); this.antM.end(); if (this.champM) this.champM.end();
+    const w = innerWidth < innerHeight ? 1.16 : .92, f = this.focus, o = this.camOff; f.x = damp(f.x, h.p.x + h.v.x * .16, 5, dt); f.z = damp(f.z, h.p.z + h.v.z * .2 - 1, 5, dt); f.y = damp(f.y, this.h(h.p.x, h.p.z), 4, dt); const sh = this.shake = max(0, (this.shake || 0) - dt * 1.6), c = this.st.cam; c.position.set(f.x + o[0] * w + rr(-sh, sh), f.y + o[1] * w + rr(-sh, sh), f.z + o[2] * w); c.lookAt(f.x, f.y + .6, f.z - 1.6 - (this.o.ahead || 0));
   }
   idle(dt) { this.antsTick(dt); this.show(dt); }
   warm() { this.show(1); }
@@ -219,7 +220,7 @@ class Boss {
   warm() { this.look(0); this.f.warm(); }
 }
 
-const QUESTS = { feast: Feast, climb: Climb, boss: Boss, boat: Boat, dig: Dig, raid: Raid };
+const QUESTS = { feast: Feast, climb: Climb, boss: Boss, boat: Boat, dig: Dig, raid: Raid, mantis: Mantis, taran: Tarantula, scorp: Scorpion, centi: Centipede, anteater: Anteater };
 export const canPlay = () => { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch (e) { return false; } };
 export async function play(id, o) {
   const Q = QUESTS[id]; o = Object.assign({ tr: (s, ...v) => Array.isArray(s) ? s.reduce((a, x, i) => a + v[i - 1] + x) : s, squad: 6 }, o); o.squad = Q.squad(o.squad);
