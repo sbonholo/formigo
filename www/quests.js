@@ -60,7 +60,7 @@ class Stage {
   }
   draw() { const s = this.sun, f = this.q.focus; s.target.position.copy(f); s.position.set(f.x + 13, f.y + 34, f.z + 15); if (this.garden) this.garden.sky.position.set(f.x, 30, f.z); this.gl.render(this.scene, this.cam); }
   run() { return new Promise(res => { this.res = res; this.q.warm && this.q.warm(); this.draw(); requestAnimationFrame(() => this.$('.fade').style.opacity = 0); let last = performance.now(); const loop = n => { this.raf = requestAnimationFrame(loop); const raw = (n - last) / 1000; last = n; if (document.hidden) return; try { this.tick(min(.05, max(.001, raw))); this.draw(); } catch (e) { console.error(e); if (!this.bad) { this.bad = 1; this.say(this.tr('Oops, something glitched. Your colony keeps going.')); } }
-    if (raw < .25 && !this.pause) { this.slow = raw > .026 ? this.slow + raw : max(0, this.slow - raw); if (this.slow > 2.5 && this.dpr > .9) { this.slow = 0; this.dpr = max(.85, this.dpr - .3); this.resize(); if (this.dpr < 1.2) this.sun.shadow.mapSize.set(512, 512), this.sun.shadow.map && (this.sun.shadow.map.dispose(), this.sun.shadow.map = null); } } }; this.raf = requestAnimationFrame(loop); }); }
+    if (raw < .25 && !this.pause) { this.slow = raw > .026 ? this.slow + raw : max(0, this.slow - raw); if (this.slow > 2.5 && this.dpr > .9) { this.slow = 0; this.dpr = max(.85, this.dpr - .3); this.resize(); if (this.dpr < 1.2) this.sun.shadow.mapSize.set(512, 512), this.sun.shadow.map && (this.sun.shadow.map.dispose(), this.sun.shadow.map = null); this.draw(); } } }; this.raf = requestAnimationFrame(loop); }); }
 }
 
 /* ===== The scout and her ants, for the quests on the ground ===== */
