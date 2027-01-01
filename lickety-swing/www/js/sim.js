@@ -115,7 +115,7 @@ export function step(s,dt,hold){
     const vr=(s.vx*dx+s.vy*dy)/d; s.vx-=vr*dx/d; s.vy-=vr*dy/d;
     let v=Math.hypot(s.vx,s.vy)||1; if(v>T.vMax){s.vx*=T.vMax/v;s.vy*=T.vMax/v;v=T.vMax}
     s.swingAng+=Math.atan2(ox*dy-oy*dx,ox*dx+oy*dy);
-    if(Math.abs(s.swingAng)>6.28){s.swingAng=0;s.loops++;s.flow++;s.bestFlow=Math.max(s.bestFlow,s.flow);add(s,40*mult(s));say(s,'loop',{p:40*mult(s)})}
+    if(Math.abs(s.swingAng)>6.28){s.swingAng=0;a.loops=(a.loops||0)+1;if(a.loops<4){s.loops++;s.flow++;s.bestFlow=Math.max(s.bestFlow,s.flow);add(s,40*mult(s));say(s,'loop',{p:40*mult(s)})}} // three loops a flower: holding on for ever is no way to win
     const ang=Math.atan2(s.vy,s.vx); s.gold=s.vx>0&&ang>.33&&ang<1.02&&v>10&&s.x>a.x;
     if(a.kind==='brittle'&&a.hold>1.15){a.dead=true;say(s,'snap',{a});release(s,true)}
     else if(!hold)release(s);
