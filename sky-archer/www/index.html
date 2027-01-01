@@ -2007,8 +2007,8 @@ function sfx(k){try{if(k==='twang'){tone(260,120,.2,'triangle',.18);noise(.05,.1
 
 /* ---------- UI ---------- */
 const OVS=['ovStart','ovShop','ovLost','ovPause','ovBadges','ovDuel','ovRec','ovMsg','ovSlots','ovOff','ovQuest','ovSpin','ovStory','ovHelp','ovSet'];
-let ovOpen=false,drawnIdle=false;
-function show(id){if(id)ShareKit.hide();for(const o of OVS)$(o).hidden=o!==id;ovOpen=!!id&&id!=='ovStart';drawnIdle=false;document.body.classList.toggle('hasov',!!id&&id!=='ovStart');ctl()}
+let ovOpen=false,drawnIdle=false,shownAt=0;
+function show(id){shownAt=performance.now();if(id)ShareKit.hide();for(const o of OVS)$(o).hidden=o!==id;ovOpen=!!id&&id!=='ovStart';drawnIdle=false;document.body.classList.toggle('hasov',!!id&&id!=='ovStart');ctl()}
 function ctl(){const vis=OVS.every(o=>$(o).hidden),BT=vis&&state==='battle';document.body.classList.toggle('bat',BT);for(const w in BTNS)for(const [id] of BTNS[w])$(id).hidden=!BT||world!==w;if(!BT)SF.release();$('bhint').hidden=!BT||!$('bhint').textContent;const F=state==='fight'&&world!=='duel';$('jumpB').hidden=!vis||!(F||state==='portal');$('walkC').hidden=!vis||!(state==='portal'||(F&&world==='wall'));$('swapB').hidden=!vis||!F;$('shieldB').hidden=!vis||!F||!save.gear.shield;{const sw=player&&player.weapon==='sword';setL('swapB',sw?'Bow':'Sword');setPic($('swapB').querySelector('i'),sw?'bow'+save.bow:'sword',34)}$('hud').classList.toggle('off',state==='menu');$('spBar').hidden=!vis||!F;spUI(true)}
 function hud(){if(world==='flight'){const G=DF.G,t=document.createElement('span');$('hLv').textContent=placeTxt(G.L);t.className='tag';t.textContent='Dragon flight';$('hLv').append(t);$('hE').textContent=G.eaten?G.eaten+' eaten':'';$('hW').hidden=true;return}
  if(world==='battle'){const G=SF.G,t=document.createElement('span'),n=SF.count();$('hLv').textContent=placeTxt(G.L);t.className='tag';t.textContent=G.q.boss?'Boss fight':'Sword fight';$('hLv').append(t);$('hE').textContent=G.phase==='won'?'':G.phase==='walk'?(G.wi<0?G.q.name:'Keep going!'):'Wave '+(G.wi+1)+' of '+G.waves+' \u00b7 '+n+' left';$('hW').hidden=true;return}
@@ -2086,7 +2086,8 @@ const startRush=()=>{rushI=0;A();show(null);newFight({rush:0});state='fight';pau
 const startChallenge=()=>{A();show(null);newFight({ch:todayCh().k});state='fight';paused=false;ctl();hud()};
 const startCoop=()=>{A();if(!save.coop)save.coop=save.level;show(null);newFight({coop:1});state='fight';paused=false;ctl();hud()};
 const again=()=>{if(curMode==='coop')startCoop();else if(curMode==='rush')startRush();else if(curMode==='challenge')startChallenge();else begin()};
-$('nextB').onclick=again;$('retryB').onclick=again;
+/* the card opens where the thumb was tapping Dash or Swoop: that last tap must not start the next level */
+$('nextB').onclick=$('retryB').onclick=()=>{if(performance.now()-shownAt>500)again()};
 $('rushB').onclick=startRush;$('chalB').onclick=()=>{if(save.dailyCh!==new Date().toDateString())startChallenge()};
 function renderSlots(){let o='';for(let i=1;i<=SLOTS_N;i++){const d=i===slot?save:lsGet(SK(i)),has=!!(d&&d.level),desc=has?'Level '+(d.level|0)+', '+((d.coins|0).toLocaleString())+' coins, '+((d.pets||[]).length)+' pets':'Empty';
  o+='<div class="row"><div><b>Slot '+i+(i===slot?'<span class="lvt">Playing</span>':'')+'</b><div class="mut">'+desc+'</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+(i!==slot&&has?'<button class="buy" data-erase="'+i+'">Erase</button>':'')+'<button class="buy" data-slot="'+i+'"'+(i===slot?' disabled':'')+'>'+(i===slot?'Playing':has?'Load':'New game')+'</button></div></div>'}
