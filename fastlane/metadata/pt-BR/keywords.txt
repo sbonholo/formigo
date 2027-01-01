@@ -1,1 +1,1 @@
-formiga,formigas,colônia,simulador,ninho,rainha,selva,saúva,inseto,estratégia,fazenda
+formiga,formigas,colônia,simulador,rainha,selva,saúva,inseto,aventura,fazenda,estratégia,offline
