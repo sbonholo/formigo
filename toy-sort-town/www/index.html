@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Toy Sort Town</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="fade"></div>
+<div class="ui" id="ui">
+  <div class="row" id="top"><span class="chip" id="lvl"></span><span class="chip" id="coins"></span><span class="sp"></span><button class="btn ico alt" id="btn-town" aria-label="My town" hidden></button><span id="snd"></span></div>
+  <div id="home-top"><div class="logo">Toy Sort<br>Town</div><p class="sub">Sort the toys. Build your town.</p></div>
+  <div class="sp"></div>
+  <div id="home">
+    <p class="sub" id="built"></p>
+    <div class="row c"><button class="btn big green" id="btn-play">Play</button></div>
+    <div class="row c" id="home-btns"><button class="btn alt" id="btn-share">Share</button><button class="btn alt" id="btn-info">How to play</button></div>
+  </div>
+  <div id="tools" class="row c" hidden>
+    <button class="btn ico alt" id="btn-undo" aria-label="Undo"></button><button class="btn ico alt" id="btn-reset" aria-label="Start this level again"></button><button class="btn purple" id="btn-hint">Hint</button><button class="btn blue" id="btn-jar">+ Jar</button>
+  </div>
+</div>
+<script src="three.js"></script>
+<script src="kit.js"></script>
+<script src="solver.js"></script>
+<script src="levels.js"></script>
+<script src="models.js"></script>
+<script src="game.js"></script>
+<script src="share-kit.js"></script>
+<script src="tutorial-kit.js"></script>
+<script src="store.js"></script>
+</body>
+</html>
