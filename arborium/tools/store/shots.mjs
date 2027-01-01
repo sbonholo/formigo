@@ -183,7 +183,8 @@ for (const t of GROVE) writeFileSync(join(SITE, 'demo', `${t.id}.jpg`), await co
 
 // Camera feed for the capture screen: the first tree's photo, portrait, as a fake video (whole tree in frame).
 const y4m = join(TMP, 'camera.y4m');
-execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-loop', '1', '-i', join(SITE, 'demo', `${HOME.id}.jpg`), '-vf', 'scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920', '-t', '2', '-r', '15', '-pix_fmt', 'yuv420p', y4m]);
+// Landscape, as the app asks the camera for it: the upright screen then shows the middle, with the tree from top to bottom.
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-loop', '1', '-i', join(SITE, 'demo', `${HOME.id}.jpg`), '-filter_complex', '[0]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,boxblur=30[b];[0]scale=-2:1080[f];[b][f]overlay=(W-w)/2:0', '-t', '2', '-r', '15', '-pix_fmt', 'yuv420p', y4m]);
 
 const server = await serve(SITE, 8787);
 const base = 'http://127.0.0.1:8787/';

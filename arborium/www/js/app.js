@@ -589,7 +589,7 @@ async function boot() {
       if (!state.trees.length && me) {
         guide();
         if (!guideId) hint('No mapped trees here yet. <b>Any tree you can see counts</b>: walk up and capture it.', 9000);
-      } else if (n) hint(`<b>${fmtInt(n)} mapped trees</b> around here are waiting for a steward.`);
+      } else if (n) hint(n === 1 ? '<b>1 mapped tree</b> around here is waiting for a steward.' : `<b>${fmtInt(n)} mapped trees</b> around here are waiting for a steward.`);
     },
     onReady: () => setTrees(state.trees),
   });
