@@ -54,7 +54,19 @@ ${o.gloss ? `float sp=dot(nv,normalize(vec3(.35,.85,.45)+vv*.55));outgoingLight+
 }
 
 /* ===== Ants ===== */
-function antGeo(sp, leaf) {
+/* Hats for the scout and the queen (Dress up). y = top of the head, z = its middle, k = size */
+const HATS = ['crown', 'flower', 'acorn', 'party', 'straw', 'toadstool'];
+function hatParts(id, y, z, k = 1) {
+  const p = [], B = (X, Y, Z, a, b, c, col, o) => p.push(ball(X * k, y + Y * k, z + Z * k, a * k, b * k, c * k, col, o)), C0 = (Y, r1, r0, h, col, s = 14) => p.push({ g: new T.CylinderGeometry(r1 * k, r0 * k, h * k, s, 1), m: M4(0, y + Y * k, z), c: col });
+  if (id === 'crown') { C0(.1, .3, .27, .22, '#ffc83a'); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; p.push(tube([cos(a) * .27 * k, y + .18 * k, z + sin(a) * .27 * k], [cos(a) * .34 * k, y + .48 * k, z + sin(a) * .34 * k], .09 * k, .015, '#ffd95e', { s: 5 })); B(cos(a) * .34, .5, sin(a) * .34, .05, .05, .05, i % 2 ? '#ff5a7a' : '#5ad0ff', { w: 6, h: 5 }); } }
+  if (id === 'flower') { for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; B(cos(a) * .3, .12, sin(a) * .3, .22, .05, .14, '#ff8fc0', { ry: -a, w: 8, h: 5 }); } B(0, .15, 0, .15, .1, .15, '#ffd95e', { w: 8, h: 6 }); }
+  if (id === 'acorn') { B(0, .02, 0, .42, .26, .42, (x, y, z) => sin(atan2(z, x) * 9 + y * 14) * sin(atan2(z, x) * 9 - y * 14) > 0 ? '#7a4f2a' : '#a8763f', { w: 18, h: 10 }); p.push(tube([0, y + .22 * k, z], [.06 * k, y + .46 * k, z - .04 * k], .05 * k, .04 * k, '#6a4422', { s: 6 })); }
+  if (id === 'party') { p.push({ g: new T.CylinderGeometry(.015 * k, .29 * k, .66 * k, 16, 6), m: M4(0, y + .34 * k, z, -.1), c: (x, Y) => ((Y / k * 7 + 20) % 2) < 1 ? '#ff5a7a' : '#5ad0ff' }); B(0, .7, -.07, .1, .1, .1, '#fff3a0', { w: 8, h: 6 }); }
+  if (id === 'straw') { C0(.04, .6, .62, .04, '#e9c46a', 20); B(0, .1, 0, .34, .26, .34, '#f0d080', { w: 16, h: 8 }); C0(.1, .345, .35, .08, '#e5484d', 18); }
+  if (id === 'toadstool') { p.push({ g: new T.SphereGeometry(.5 * k, 18, 8, 0, TAU, 0, PI / 2), m: M4(0, y + .02 * k, z, 0, 0, 0, 1, .82, 1), c: '#e0402c' }); for (const [a, e] of [[0, 1.3], [1.2, .5], [2.5, .7], [3.8, .45], [5, .75]]) B(cos(a) * cos(e) * .48, .03 + sin(e) * .4, sin(a) * cos(e) * .48, .09, .06, .09, '#fff6e0', { w: 7, h: 5 }); }
+  return p;
+}
+function antGeo(sp, leaf, hat) {
   const b = sp.body, d = sp.dark, g = sp.gaster || sp.body, p = [], lg = mixc(d, b, .25);
   p.push(ball(0, .62, -.98, .46, .42, .62, (x, y, z) => mixc(g, d, .5 + .5 * sin(z * 9 + 1) > .78 ? .55 : .05), { w: 16, h: 14 }), ball(0, .58, -.34, .13, .17, .15, d, { w: 8, h: 6 }), ball(0, .6, .1, .27, .27, .42, b), ball(0, .74, .8, .4, .36, .4, b, { w: 16, h: 12 }));
   for (const s of [-1, 1]) {
@@ -70,6 +82,7 @@ function antGeo(sp, leaf) {
     p.push(tube([0, .86, -.05], [0, 1.25, -.5], .05, .04, '#3f7a2e'));
     for (let i = 0; i < 1; i++) { const gl = new T.SphereGeometry(1, 12, 8); p.push({ g: gl, m: M4(0, 1.5, -.72, -.85, 0, 0, .46, .06, .72), c: (x, y, z) => abs(x) < .1 ? '#d8f29a' : abs(((z * 3 + abs(x) * 2) % 1 + 1) % 1) < .18 ? '#b5df62' : '#7cc43a' }); }
   }
+  if (hat) p.push(...hatParts(hat, 1.06, .8, 1.06));
   return merge(p);
 }
 const _m = new T.Matrix4(), _q = new T.Quaternion(), _q2 = new T.Quaternion(), _v = V(), _w = V(), _s = V();
@@ -103,16 +116,17 @@ class Garden {
   /* open(x,z) -> how far a point is inside the play area (below 0 = outside). road(x,z) -> 0..1 bare earth */
   constructor(scene, o) {
     this.o = o; const S = o.size || 130, SX = this.SX = o.sx || S, SZ = this.SZ = o.sz || S, seg = o.low ? 70 : 120, g = new T.PlaneGeometry(SX, SZ, Math.round(seg * sqrt(SX / SZ)), Math.round(seg * sqrt(SZ / SX))).rotateX(-PI / 2).translate(o.cx || 0, 0, o.cz || 0), P = g.attributes.position, col = new Float32Array(P.count * 3), a = new T.Color(), b = new T.Color();
-    this.h = (x, z) => hills(x, z) * (1 - .75 * o.road(x, z)) + 2.2 * sm(0, -14, o.open(x, z));
+    this.h = (x, z) => hills(x, z) * (1 - .75 * o.road(x, z)) + 2.2 * sm(0, -14, o.open(x, z)) + (o.bed ? o.bed(x, z) : 0);
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i); P.setY(i, this.h(x, z)); const n = .5 + .5 * sin(x * .31 + sin(z * .2) * 2) * cos(z * .27 + x * .1), rd = o.road(x, z); a.set('#5f8f34').lerp(b.set('#9cc455'), n); a.lerp(b.set('#5a4a2c'), sm(.55, .95, .5 + .5 * sin(x * .17 + 2) * cos(z * .13 + x * .05)) * .45); a.lerp(b.set('#b9855230'.slice(0, 7)), rd * .95); a.lerp(b.set('#3c6a2c'), sm(-1, -10, o.open(x, z)) * .8); if (o.tint) o.tint(a, x, z, b); a.toArray(col, i * 3); }
     g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals(); const F = this.F = flora(), tx = F.flT.clone(); tx.needsUpdate = true; tx.repeat.set(SX / 9, SZ / 9); tx.anisotropy = 4;
     const ground = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true, map: tx })); ground.receiveShadow = true; scene.add(ground);
     const sky = new T.Mesh(new T.CylinderGeometry(150, 150, 190, 40, 1, true), new T.MeshBasicMaterial({ map: skyPicture(), side: T.BackSide, fog: false, depthWrite: false })); sky.position.set(o.cx || 0, 30, o.cz || 0); sky.renderOrder = -1; scene.add(sky); this.sky = sky; scene.background = new T.Color('#58b6c6');
     this.grass(scene); this.trees(scene); this.bits(scene);
   }
+  slices(list, f) { if (this.SZ <= 200) { f(list, false); return; } const m = new Map(); for (const q of list) { const k = floor(q[1] / 48); if (!m.has(k)) m.set(k, []); m.get(k).push(q); } for (const l of m.values()) f(l, true); }
   place(n, seed, f, tries = 30) { const r = rng(seed), o = this.o, Sx = this.SX * .94, Sz = this.SZ * .94, out = []; n = Math.round(n * (o.more || 1)); for (let i = 0; i < n; i++) for (let k = 0; k < tries; k++) { const x = (r() - .5) * Sx + (o.cx || 0), z = (r() - .5) * Sz + (o.cz || 0), d = o.open(x, z); if (!f(d, r, x, z)) continue; out.push([x, z, d, r()]); break; } return out; }
   grass(scene) {
-    const k = this.o.low ? .5 : 1, O = this.o, { tuft, fern, broad } = this.F, low = (x, z) => O.front && O.front(x, z); const put = (geo, list, mat, f) => { if (!list.length) return; const im = new T.InstancedMesh(geo, mat, list.length), r = rng(list.length + 5); list.forEach(([x, z, d, q], i) => { const [w, h, c] = f(d, q, r, low(x, z)); im.setMatrixAt(i, M4(x, this.h(x, z) - .08, z, 0, r() * TAU, (r() - .5) * .2, w, h, w)); im.setColorAt(i, C.set(c)); }); im.receiveShadow = true; im.frustumCulled = false; scene.add(im); };
+    const k = this.o.low ? .5 : 1, O = this.o, { tuft, fern, broad } = this.F, low = (x, z) => O.front && O.front(x, z); const put = (geo, all, mat, f) => this.slices(all, (list, cull) => { if (!list.length) return; const im = new T.InstancedMesh(geo, mat, list.length), r = rng(list.length + 5); list.forEach(([x, z, d, q], i) => { const [w, h, c] = f(d, q, r, low(x, z)); im.setMatrixAt(i, M4(x, this.h(x, z) - .08, z, 0, r() * TAU, (r() - .5) * .2, w, h, w)); im.setColorAt(i, C.set(c)); }); im.receiveShadow = true; if (cull) { im.computeBoundingSphere(); im.boundingSphere.radius += 3; } else im.frustumCulled = false; scene.add(im); });
     const G = ['#ffffff', '#e2f2bc', '#cfe6a4', '#fff6bc'], sp = this.place(620 * k | 0, 21, (d, r) => d < -.2 && r() < sm(-36, -1, d) + .05).concat(this.place(210 * k | 0, 22, (d, r, x, z) => d > .4 && O.road(x, z) < .15 && r() < .55));
     put(tuft, sp, paint({ double: 1, wind: 1, rim: 0, cut: 1 }), (d, q, r, f) => { const t = d > 0 ? .8 + q * 1 : f ? .9 + q * .9 : 2.2 + q * 3.2 + min(2.4, -d * .1); return [d > 0 ? 1.5 + q : 2.6 + q * 2.4, t, G[q * 4 | 0]]; });
     put(fern, this.place(64 * k | 0, 23, (d, r, x, z) => d < -1.2 && d > -30 && !low(x, z)), paint({ double: 1, wind: 1, rim: 0, cut: 1 }), (d, q) => [3.4 + q * 2.6 + min(3, -d * .12), 3 + q * 2.4 + min(3, -d * .12), ['#ffffff', '#d6efc4', '#eaffcf'][q * 3 | 0]]);
@@ -125,7 +139,7 @@ class Garden {
     if (L.length) { const m = new T.InstancedMesh(crown, paint({ double: 1, rim: 0 }), L.length); L.forEach(([x, y, z, s], k) => { m.setMatrixAt(k, M4(x, y, z, 0, r() * TAU, 0, s, s * .8, s)); m.setColorAt(k, C.set(['#ffffff', '#cfe8bc', '#b0d8a8'][k % 3])); }); m.frustumCulled = false; scene.add(m); }
   }
   bits(scene) {
-    const add = (parts, list, scl, o = {}) => { if (this.o.front) list = list.filter(([x, z]) => !this.o.front(x, z)); if (!list.length) return; const im = new T.InstancedMesh(merge(parts), paint(o.mat || {}), list.length), r = rng(list.length + 9); list.forEach(([x, z, d, q], i) => { const s = scl(d, q); im.setMatrixAt(i, M4(x, this.h(x, z) + (o.y || 0) * s, z, o.tilt ? (r() - .5) * o.tilt : 0, r() * TAU, o.tilt ? (r() - .5) * o.tilt : 0, s)); }); im.castShadow = !o.flat; im.receiveShadow = true; scene.add(im); return im; };
+    const add = (parts, all, scl, o = {}) => { if (this.o.front) all = all.filter(([x, z]) => !this.o.front(x, z)); const geo = merge(parts), mat = paint(o.mat || {}); this.slices(all, list => { if (!list.length) return; const im = new T.InstancedMesh(geo, mat, list.length), r = rng(list.length + 9); list.forEach(([x, z, d, q], i) => { const s = scl(d, q); im.setMatrixAt(i, M4(x, this.h(x, z) + (o.y || 0) * s, z, o.tilt ? (r() - .5) * o.tilt : 0, r() * TAU, o.tilt ? (r() - .5) * o.tilt : 0, s)); }); im.castShadow = !o.flat; im.receiveShadow = true; scene.add(im); }); };
     const k = this.o.low ? .6 : 1, N = n => n * k | 0, out = d => d < -1, O = this.o;
     const shroom = (c1, c2) => [tube([0, -.2, 0], [0, 1.5, 0], .34, .26, '#f6e7cb', { s: 10 }), { g: new T.SphereGeometry(1, 18, 8, 0, TAU, 0, PI / 2), m: M4(0, 1.35, 0, 0, 0, 0, 1.15, .95, 1.15), c: c1 }, { g: new T.CircleGeometry(1.12, 18).rotateX(PI / 2), m: M4(0, 1.37, 0), c: '#f1dcb4' }, ...[[0, 1, 0], [.62, .74, .2], [-.3, .74, .62], [-.6, .7, -.35], [.25, .74, -.66], [.1, .8, .55]].map(([a, b, c]) => ball(a * 1.05, 1.35 + b * .93, c * 1.05, .17, .09, .17, c2, { w: 8, h: 5 }))];
     add(shroom('#e0492f', '#fff4dc'), this.place(N(26), 31, (d, r) => d < -.5 && d > -12), (d, q) => 1 + q * 2.2, { tilt: .2 });
@@ -201,4 +215,4 @@ function flora() { // made once, then shared
   return FLORA = { tuft, fern, broad, palm, crown, vine, cap, bloom, trunk, flT, bark, sway };
 }
 
-export { sin, cos, PI, hypot, min, max, abs, atan2, floor, sqrt, TAU, clamp, lerp, sm, damp, angd, rng, R, rr, V, UP, U, C, merge, M4, ball, tube, dark, mixc, paint, antGeo, Swarm, canvas, skyPicture, dirtPicture, hills, Garden, Puffs, ringMesh, Sign, FOOD, beetleGeo, spiderGeo, ladybugGeo, nestGeo, tex, leafBlade, join, sway, flora };
+export { sin, cos, PI, hypot, min, max, abs, atan2, floor, sqrt, TAU, clamp, lerp, sm, damp, angd, rng, R, rr, V, UP, U, C, merge, M4, ball, tube, dark, mixc, paint, antGeo, Swarm, canvas, skyPicture, dirtPicture, hills, Garden, Puffs, ringMesh, Sign, FOOD, beetleGeo, spiderGeo, ladybugGeo, nestGeo, HATS, hatParts, tex, leafBlade, join, sway, flora };

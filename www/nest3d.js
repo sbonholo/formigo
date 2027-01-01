@@ -2,7 +2,7 @@
    The flat plane of the game is the cut face of the soil (z = 0). Behind it lie carved tunnels and rooms, the forest floor and the trees.
    create(canvas, game) -> { dig, clear, size, frame, free }. game gives the numbers and helpers of index.html. */
 import * as T from './three.module.min.js';
-import { U, C, V, merge, M4, ball, tube, mixc, rng, clamp, lerp, sm, paint, canvas, FOOD, beetleGeo, spiderGeo, ladybugGeo, flora, leafBlade, join, tex, sin, cos, PI, TAU, hypot, min, max, abs, sqrt, atan2 } from './art3d.js';
+import { U, C, V, merge, M4, ball, tube, mixc, rng, clamp, lerp, sm, paint, canvas, FOOD, beetleGeo, spiderGeo, ladybugGeo, flora, hatParts, leafBlade, join, tex, sin, cos, PI, TAU, hypot, min, max, abs, sqrt, atan2 } from './art3d.js';
 
 const FOV = 26, LIFT = .42; /* LIFT: the eye sits this far above the middle of the picture, so the floors of the rooms show */
 const LAMPS = 10, LC = { queen: '#ffcf5a', royal: '#ffcf5a', nursery: '#ff8fbb', food: '#9fe05a', home: '#8ea6ff', mega: '#8ea6ff', barracks: '#ff7a50', cave: '#6ff0e0' };
@@ -56,9 +56,28 @@ void main(){vec2 p0=vec2(vP.x,-vP.y);float g=gnd(p0.x);if(p0.y<g-.2)discard;
  #include <colorspace_fragment>
 }`;
 
+/* A wall of soil that can be dug: the nest uses it, and so does the amber quest. stamps takes [x, y, rx, ry, depth, 1 = room or 0 = tunnel] */
+export function makeSoil(gl, o) {
+  const { W, H, GY, low } = o;
+  /* ---- The dug picture: every bite the ants take is stamped here by the graphics chip ---- */
+  const BX = { x: 0, y: GY - 20, w: W, h: H - GY + 20 }, RS = min(low ? .5 : .75, 4096 / BX.h), half = gl.extensions.has('EXT_color_buffer_float') || gl.extensions.has('EXT_color_buffer_half_float');
+  const rt = new T.WebGLRenderTarget(Math.round(BX.w * RS), Math.round(BX.h * RS), { type: half ? T.HalfFloatType : T.UnsignedByteType, format: half ? T.RedFormat : T.RGBAFormat, depthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false });
+  const sCam = new T.OrthographicCamera(BX.x, BX.x + BX.w, -BX.y, -(BX.y + BX.h), -1, 1), sScene = new T.Scene(), SN = 512, sGeo = new T.InstancedBufferGeometry(), sA = new T.InstancedBufferAttribute(new Float32Array(SN * 4), 4), sB = new T.InstancedBufferAttribute(new Float32Array(SN * 2), 2); sA.setUsage(T.DynamicDrawUsage); sB.setUsage(T.DynamicDrawUsage);
+  sGeo.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); sGeo.setIndex([0, 1, 2, 0, 2, 3]); sGeo.setAttribute('a', sA); sGeo.setAttribute('b', sB);
+  const sMat = new T.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneFactor, toneMapped: false, vertexShader: 'attribute vec4 a;attribute vec2 b;varying vec2 q;varying vec2 k;void main(){q=position.xy*1.42;k=b;gl_Position=projectionMatrix*vec4(a.x+q.x*a.z,-(a.y-q.y*a.w),0.,1.);}', fragmentShader: `varying vec2 q;varying vec2 k;void main(){float r=dot(q,q);float v=k.y>0.?(r<1.?1.+(1.-r)*k.x:0.):max(0.,1.-.5*r);gl_FragColor=vec4(v${half ? '' : '*.5'},0.,0.,1.);}` });
+  const sMesh = new T.Mesh(sGeo, sMat); sMesh.frustumCulled = false; sScene.add(sMesh); const stamps = [], grown = new Map(); let wipe = true;
+  const flush = () => { if (!wipe && !stamps.length) return; gl.setRenderTarget(rt); const tm = gl.toneMapping; gl.toneMapping = T.NoToneMapping; gl.autoClear = false; if (wipe) { const c = new T.Color(); gl.getClearColor(c); const a = gl.getClearAlpha(); gl.setClearColor(0, 0); gl.clear(true, false, false); gl.setClearColor(c, a); wipe = false; } while (stamps.length) { const l = stamps.splice(0, SN); l.forEach((s, i) => { sA.setXYZW(i, s[0], s[1], s[2], s[3]); sB.setXY(i, s[4], s[5]); }); sA.needsUpdate = sB.needsUpdate = true; sGeo.instanceCount = l.length; gl.render(sScene, sCam); } gl.setRenderTarget(null); gl.autoClear = true; gl.toneMapping = tm; };
+
+  /* ---- The soil ---- */
+  const nz = noiseTile(), su = { tDig: { value: rt.texture }, tN: { value: nz }, uBox: { value: new T.Vector4(BX.x, BX.y, BX.w, BX.h) }, uEye: { value: V() }, uSun: { value: (o.sun || V(-.55, .72, .62)).clone().normalize() }, uKey: { value: new T.Color() }, uAmb: { value: new T.Color() }, uWarm: { value: new T.Color('#7a4a22') }, uVP: { value: new T.Matrix4() }, uLamp: { value: Array.from({ length: LAMPS }, () => new T.Vector4()) }, uLampC: { value: Array.from({ length: LAMPS }, () => new T.Color()) }, uH: { value: H }, uGY: { value: GY }, uT: U.time, uWet: { value: 0 } };
+  const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(new Float32Array(12), 3)); sg.setIndex([0, 1, 2, 0, 2, 3]); const soilM = new T.ShaderMaterial({ uniforms: su, vertexShader: SOIL_V, fragmentShader: half ? SOIL_F : SOIL_F.replace('vec2(u.x,1.-u.y)).r', 'vec2(u.x,1.-u.y)).r*2.') }), soil = new T.Mesh(sg, soilM); soil.frustumCulled = false;
+
+  return { su, stamps, flush, mesh: soil, grown, clear() { stamps.length = 0; wipe = true; grown.clear(); }, free() { rt.dispose(); nz.dispose(); } };
+}
+
 /* Many copies of one shape in one draw call, filled again every frame */
 const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _p = V(), _s = V(), _x = V(), _y = V(), _z = V(), _c = new T.Color();
-class Pool {
+export class Pool {
   constructor(scene, geo, mat, cap, o = {}) { const m = this.m = new T.InstancedMesh(geo, mat, cap); this.cap = cap; m.frustumCulled = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.setColorAt(0, _c.set('#fff')); m.instanceColor.setUsage(T.DynamicDrawUsage); m.renderOrder = o.order || 0; if (o.anim) { this.an = new T.InstancedBufferAttribute(new Float32Array(cap * 4), 4); this.an.setUsage(T.DynamicDrawUsage); geo.setAttribute('anim', this.an); } m.count = 0; this.n = 0; scene.add(m); }
   put(x, y, z, sx, sy, sz, col, rx = 0, ry = 0, rz = 0) { if (this.n >= this.cap) return; _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz)); this.mat(_m, col); }
   mat(m, col, a, b, c) { if (this.n >= this.cap) return; this.m.setMatrixAt(this.n, m); const k = col && col.isColor ? col : _c.set(col || '#fff'); if (this.boost !== undefined && this.boost !== 1) k === _c ? k.multiplyScalar(this.boost) : 0; this.m.setColorAt(this.n, k); if (this.an) this.an.setXYZW(this.n, a || 0, b || 0, c || 0, 0); this.n++; }
@@ -66,7 +85,7 @@ class Pool {
 }
 
 /* A small ant seen from above or from the side: lighter than the quest ant, with the stripes and big heads of the game */
-function smallAnt(sp, kind) {
+export function smallAnt(sp, kind, hat) {
   const b = sp.body, d = sp.dark, g = sp.gaster || sp.body, sol = kind === 'soldier', qn = kind === 'queen', p = [], lg = mixc(d, b, .35), hs = sol ? 1 + (sp.soldierHead - 1) * .62 : qn ? 1.12 : 1, gs = qn ? 1.85 : 1, hd = sol && sp.soldierHeadCol || b, hz = .78 + .36 * (hs - 1);
   p.push(ball(0, .62, -.62 - .5 * gs, .5 * sqrt(gs) * (qn ? 1.06 : 1), .46 * sqrt(gs), .62 * gs, (x, y, z) => mixc(g, d, sin(z * (qn ? 13 : 9) + 1) > .5 ? (qn ? .75 : .5) : .04), { w: 14, h: qn ? 16 : 12 }), ball(0, .6, -.34, .14, .18, .16, d, { w: 6, h: 5 }), ball(0, .62, .1, qn ? .36 : .27, qn ? .36 : .27, qn ? .52 : .42, b, { w: 10, h: 7 }), ball(0, .7, hz, .4 * hs, .34 * hs, .4 * hs, hd, { w: 12, h: 8 }));
   for (const s of [-1, 1]) {
@@ -74,6 +93,7 @@ function smallAnt(sp, kind) {
     const j = (sol ? .5 * hs : .34) * (sp.jaw || 1); p.push(tube([s * .2 * hs, .58, hz + .3 * hs], [s * .26 * hs, .54, hz + .36 * hs + j * .6], .075 * (sol ? 1.5 : 1), .055, d, { s: 5 }), tube([s * .26 * hs, .54, hz + .36 * hs + j * .6], [s * .06, .52, hz + .36 * hs + j], .055, .015, d, { s: 4 }));
     [[.34, .8, .95, 0], [.08, 1.02, .05, PI], [-.14, .9, -.9, 0]].forEach(([z, kx, fz, ph]) => { const a = ph + (s > 0 ? PI : 0), w = qn ? 1.12 : 1, hip = [s * .2, .56, z], knee = [s * kx * .72 * w, .98, z + (fz - z) * .45], foot = [s * kx * 1.2 * w, .02, z + (fz - z) * 1.05]; p.push(tube(hip, knee, .09, .07, lg, { s: 4, leg: [a, .02, .45] }), tube(knee, foot, .07, .04, d, { s: 4, leg: [a, .45, 1] })); });
   }
+  if (hat) p.push(...hatParts(hat, .68 + .34 * hs, hz, hs));
   return merge(p);
 }
 
@@ -83,18 +103,7 @@ export function create(cv, G) {
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 1, 1, 4000), fog = scene.fog = new T.Fog('#9fd3bd', 800, 1900); cam.matrixAutoUpdate = false; cam.matrixWorldAutoUpdate = false;
   const hemi = new T.HemisphereLight('#e6fbff', '#5b6b35', 2), sun = new T.DirectionalLight('#fff0cf', 3); sun.position.set(-.55, .72, .62); scene.add(hemi, sun);
 
-  /* ---- The dug picture: every bite the ants take is stamped here by the graphics chip ---- */
-  const BX = { x: 0, y: GY - 20, w: W, h: H - GY + 20 }, RS = min(low ? .5 : .75, 4096 / BX.h), half = gl.extensions.has('EXT_color_buffer_float') || gl.extensions.has('EXT_color_buffer_half_float');
-  const rt = new T.WebGLRenderTarget(Math.round(BX.w * RS), Math.round(BX.h * RS), { type: half ? T.HalfFloatType : T.UnsignedByteType, format: half ? T.RedFormat : T.RGBAFormat, depthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false });
-  const sCam = new T.OrthographicCamera(BX.x, BX.x + BX.w, -BX.y, -(BX.y + BX.h), -1, 1), sScene = new T.Scene(), SN = 512, sGeo = new T.InstancedBufferGeometry(), sA = new T.InstancedBufferAttribute(new Float32Array(SN * 4), 4), sB = new T.InstancedBufferAttribute(new Float32Array(SN * 2), 2); sA.setUsage(T.DynamicDrawUsage); sB.setUsage(T.DynamicDrawUsage);
-  sGeo.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); sGeo.setIndex([0, 1, 2, 0, 2, 3]); sGeo.setAttribute('a', sA); sGeo.setAttribute('b', sB);
-  const sMat = new T.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneFactor, toneMapped: false, vertexShader: 'attribute vec4 a;attribute vec2 b;varying vec2 q;varying vec2 k;void main(){q=position.xy*1.42;k=b;gl_Position=projectionMatrix*vec4(a.x+q.x*a.z,-(a.y-q.y*a.w),0.,1.);}', fragmentShader: `varying vec2 q;varying vec2 k;void main(){float r=dot(q,q);float v=k.y>0.?(r<1.?1.+(1.-r)*k.x:0.):max(0.,1.-.5*r);gl_FragColor=vec4(v${half ? '' : '*.5'},0.,0.,1.);}` });
-  const sMesh = new T.Mesh(sGeo, sMat); sMesh.frustumCulled = false; sScene.add(sMesh); let stamps = [], wipe = true; const grown = new Map();
-  const flush = () => { if (!wipe && !stamps.length) return; gl.setRenderTarget(rt); const tm = gl.toneMapping; gl.toneMapping = T.NoToneMapping; gl.autoClear = false; if (wipe) { const c = new T.Color(); gl.getClearColor(c); const a = gl.getClearAlpha(); gl.setClearColor(0, 0); gl.clear(true, false, false); gl.setClearColor(c, a); wipe = false; } while (stamps.length) { const l = stamps.splice(0, SN); l.forEach((s, i) => { sA.setXYZW(i, s[0], s[1], s[2], s[3]); sB.setXY(i, s[4], s[5]); }); sA.needsUpdate = sB.needsUpdate = true; sGeo.instanceCount = l.length; gl.render(sScene, sCam); } gl.setRenderTarget(null); gl.autoClear = true; gl.toneMapping = tm; };
-
-  /* ---- The soil ---- */
-  const nz = noiseTile(), su = { tDig: { value: rt.texture }, tN: { value: nz }, uBox: { value: new T.Vector4(BX.x, BX.y, BX.w, BX.h) }, uEye: { value: V() }, uSun: { value: sun.position.clone().normalize() }, uKey: { value: new T.Color() }, uAmb: { value: new T.Color() }, uWarm: { value: new T.Color('#7a4a22') }, uVP: { value: new T.Matrix4() }, uLamp: { value: Array.from({ length: LAMPS }, () => new T.Vector4()) }, uLampC: { value: Array.from({ length: LAMPS }, () => new T.Color()) }, uH: { value: H }, uGY: { value: GY }, uT: U.time, uWet: { value: 0 } };
-  const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(new Float32Array(12), 3)); sg.setIndex([0, 1, 2, 0, 2, 3]); const soilM = new T.ShaderMaterial({ uniforms: su, vertexShader: SOIL_V, fragmentShader: half ? SOIL_F : SOIL_F.replace('vec2(u.x,1.-u.y)).r', 'vec2(u.x,1.-u.y)).r*2.') }), soil = new T.Mesh(sg, soilM); soil.frustumCulled = false; scene.add(soil);
+  const soilK = makeSoil(gl, { W, H, GY, low, sun: sun.position }), { su, stamps, flush, mesh: soil, grown } = soilK, sg = soil.geometry; scene.add(soil);
 
   const { tuft, fern, broad, palm, crown, vine, cap, bloom, trunk, flT, bark, sway } = flora();
   /* ---- The forest: everything stands on the strip of ground behind the cut ---- */
@@ -140,7 +149,7 @@ export function create(cv, G) {
   const wing = new Pool(scene, merge([-1, 1].flatMap(s => [ball(s * .55, 1.05, -1, .3, .02, 1.15, '#ffffff', { ry: s * -.38, w: 8, h: 3 }), ball(s * .5, 1, -.5, .24, .02, .8, '#ffffff', { ry: s * -.75, w: 8, h: 3 })])), new T.MeshLambertMaterial({ vertexColors: true, color: '#dff2ff', transparent: true, opacity: .5, side: T.DoubleSide, depthWrite: false }), 60, { order: 4 });
   const bugs = { beetle: new Pool(scene, beetleGeo(), paint({ legs: 1, gloss: .5 }), 6, { anim: 1 }), spider: new Pool(scene, spiderGeo(), paint({ legs: 1, gloss: .3 }), 6, { anim: 1 }), ladybug: new Pool(scene, ladybugGeo(), paint({ legs: 1, gloss: .6 }), 6, { anim: 1 }) }; bugs.tarantula = bugs.spider;
   const antM = paint({ legs: 1, gloss: .45, rim: .22 }), teams = [{}, {}], KIND = k => k === 'soldier' ? 'soldier' : k === 'queen' ? 'queen' : 'worker';
-  const antPool = (team, kind, sp) => { const t = teams[team], key = sp.body + sp.dark + (sp.gaster || '') + kind, k = KIND(kind); let p = t[k]; if (p && p.key !== key) { scene.remove(p.m); p.m.geometry.dispose(); p.m.dispose(); p = null; } if (!p) { p = t[k] = new Pool(scene, smallAnt(sp, k), antM, k === 'queen' ? 24 : k === 'soldier' ? 260 : 620, { anim: 1 }); p.key = key; } return p; };
+  const antPool = (team, kind, sp) => { const t = teams[team], k = KIND(kind), hat = k === 'queen' && !team && G.hat ? G.hat() : '', key = sp.body + sp.dark + (sp.gaster || '') + k + hat; let p = t[k]; if (p && p.key !== key) { scene.remove(p.m); p.m.geometry.dispose(); p.m.dispose(); p = null; } if (!p) { p = t[k] = new Pool(scene, smallAnt(sp, k, hat), antM, k === 'queen' ? 24 : k === 'soldier' ? 260 : 620, { anim: 1 }); p.key = key; } return p; };
   let under = 1; const lit = new T.Color(); const ANT = 3.05, hurt = new T.Color('#ff9a7a'), white = new T.Color('#ffffff'), seen = new Map(); let tick = 0;
   function ant(a, sp, team, S) {
     const k = KIND(a.kind), pool = antPool(team, k, sp), s = ANT * a.size * (k === 'queen' ? .9 : 1), air = a.air || 0; let m = seen.get(a); if (!m) seen.set(a, m = { b: a.mode === 'nest' ? 1 : 0, x: a.x, y: a.y, z: a.mode === 'nest' ? -6 : -5, mv: 0, n: 0 }); m.n = tick;
@@ -177,7 +186,7 @@ export function create(cv, G) {
   const ray = V(); let vw = 1, vh = 1;
   return {
     gl, scene, cam,
-    dig(x, y, rad) { stamps.push([x, y, rad, rad, 0, 0]); }, clear() { stamps = []; wipe = true; grown.clear(); },
+    dig(x, y, rad) { stamps.push([x, y, rad, rad, 0, 0]); }, clear() { soilK.clear(); },
     size(w, h, dpr) { vw = w; vh = h; gl.setPixelRatio(dpr); gl.setSize(w, h, false); },
     frame(S, view, L, time) { // view: {x,y,w,h} the part of the world in the picture
       tick++; U.time.value = time % 3600; const d = view.h / (2 * Math.tan(FOV * PI / 360)), ex = view.x + view.w / 2, top = -view.y, bot = -(view.y + view.h), ey = (top + bot) / 2 + LIFT * d * (view.h > view.w ? .78 : 1), n = d * .4, k = n / d;
@@ -198,6 +207,6 @@ export function create(cv, G) {
       for (const p of [pill, leaf, cube, berry, sh, glow, shade, wing, bugs.beetle, bugs.spider, bugs.ladybug]) p.end(); for (const t of teams) for (const k in t) t[k].end();
       flush(); gl.info.reset(); gl.render(scene, cam);
     },
-    free() { scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; if (m) { if (m.map) m.map.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); }); rt.dispose(); nz.dispose(); gl.dispose(); }
+    free() { scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; if (m) { if (m.map) m.map.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); }); soilK.free(); gl.dispose(); }
   };
 }
