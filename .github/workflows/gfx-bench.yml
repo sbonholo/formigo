@@ -16,7 +16,7 @@ jobs:
         with: { ref: zgr-pedro-pkg, path: old, sparse-checkout: zero-gravity-racing/www }
       - uses: actions/setup-node@v5
         with: { node-version: 24 }
-      - run: cd new/scripts/gfx-bench && npm init -y >/dev/null && npm i --no-save playwright-core >/dev/null && node run.mjs ../../../old ../.. ../../../shots
+      - run: cd new/scripts/gfx-bench && npm init -y >/dev/null && npm i --no-save playwright-core >/dev/null && node store.mjs ../../zero-gravity-racing/www ../../../shots
       - if: always()
         uses: actions/upload-artifact@v5
         with: { name: shots, path: shots, retention-days: 7 }
