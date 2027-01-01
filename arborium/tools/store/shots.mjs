@@ -1,7 +1,7 @@
 // Store screenshots for Arborium, made from the real app.
 // Runs on a GitHub runner (needs the map tiles and OpenStreetMap services online):
-//   1. downloads public-domain / CC0 tree photos from Wikimedia Commons,
-//   2. serves arborium/www, seeds a demo grove around Rio's Jardim Botanico through the app's own
+//   1. downloads the CC0 / public-domain photos of the recorded trees in trees.json from Wikimedia Commons,
+//   2. serves arborium/www, registers those trees through the app's own
 //      mint function, and captures six screens per device (iPhone 6.9", iPad 13"),
 //   3. composes captioned store images and the Google Play icon and feature graphic.
 // Output: fastlane/screenshots/en-US (Apple) and fastlane/play/en-US/images (Google).
@@ -19,18 +19,11 @@ const RAW = join(TMP, 'raw');
 const APPLE = join(ROOT, 'fastlane/screenshots/en-US');
 const PLAY = join(ROOT, 'fastlane/play/en-US/images');
 const UA = 'ArboriumStoreShots/1.0 (info@arborium.app)';
-const HOME = { lat: -22.9668, lng: -43.2242 }; // Jardim Botanico, Rio de Janeiro
 
-// DO NOT PUBLISH NEW PICTURES FROM THIS GROVE: the photos are real but the places, sizes and dates below are made up.
-// S's rule (Jan 1, 2027): nothing made up in Arborium. Replace it with real registered trees first.
-// Demo grove: species id, Commons searches (first public-domain match wins), trunk cm, height m, offset m, place.
-const GROVE = [
-  { id: 'ipe', q: ['Handroanthus', 'Handroanthus chrysotrichus', 'Handroanthus impetiginosus', 'Handroanthus albus', 'ipê amarelo', 'ipê roxo', 'Tabebuia rosea', 'flowering tree'], dbh: 48, h: 14, dx: 40, dy: 30, place: 'Rua Jardim Botânico, Rio de Janeiro, BR' },
-  { id: 'jacaranda', q: ['Jacaranda mimosifolia', 'Jacaranda tree', 'Jacaranda', 'jacarandá', 'purple flowering tree'], dbh: 56, h: 13, dx: -120, dy: 90, place: 'Rua Pacheco Leão, Rio de Janeiro, BR' },
-  { id: 'flamboyant', q: ['Delonix regia', 'Flamboyant tree', 'Delonix', 'flamboyant', 'royal poinciana', 'red flowering tree'], dbh: 72, h: 11, dx: 160, dy: -60, place: 'Rua Jardim Botânico, Rio de Janeiro, BR' },
-  { id: 'fig', q: ['Ficus macrophylla', 'Ficus benghalensis', 'Ficus tree', 'Banyan tree', 'fig tree', 'big tree park'], dbh: 150, h: 22, dx: -60, dy: -150, place: 'Parque Lage, Rio de Janeiro, BR' },
-  { id: 'royal-palm', q: ['Roystonea oleracea', 'Roystonea regia', 'Royal palm', 'Roystonea', 'palm tree', 'palms garden'], dbh: 52, h: 26, dx: 220, dy: 140, place: 'Aleia Barbosa Rodrigues, Rio de Janeiro, BR' },
-];
+// The grove: five real trees with their own recorded place, species and size, and a free photo of each (trees.json).
+// S's rule: nothing made up in Arborium. Add a tree only with a public record of it.
+const GROVE = JSON.parse(readFileSync(join(ROOT, 'tools/store/trees.json'), 'utf8'));
+const HOME = GROVE[0]; // the map and the camera pictures are taken where the first tree stands
 
 const DEVICES = [
   { key: 'iphone69', vw: 440, vh: 956, dpr: 3, out: [1320, 2868] },
@@ -38,45 +31,26 @@ const DEVICES = [
 ];
 
 const CAPTIONS = [
-  ['Every tree is a treasure', 'Find the trees around you on a living world map'],
+  ['Every tree is a treasure', 'Find the mapped trees around you'],
   ['Register real trees', 'Photograph a tree and give its species, trunk and height'],
   ['A card for every tree', 'Turn it over to meet its spirit tree'],
-  ['Grow your grove', 'Species, rarity and the CO₂ your trees hold'],
-  ['Gather Leaves', 'Leaves grow as your trees pull carbon from the air'],
+  ['Grow your grove', 'Every size, age and carbon figure is an estimate'],
+  ['Gather Leaves', 'One for each kilogram of CO₂ your trees are estimated to capture'],
   ['Snap it, lock it, keep it', 'Photograph the tree and lock where it stands'],
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const metersToDeg = (dx, dy) => ({ lat: HOME.lat + dy / 111320, lng: HOME.lng + dx / (111320 * Math.cos((HOME.lat * Math.PI) / 180)) });
 
-async function commonsPhoto(queries) {
-  for (const q of queries) {
-    const url = 'https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({
-      action: 'query', format: 'json', generator: 'search', gsrsearch: q, gsrnamespace: '6', gsrlimit: '50',
-      prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiurlwidth: '1440',
-    });
-    const rsp = await fetch(url, { headers: { 'User-Agent': UA, 'Api-User-Agent': UA } });
-    const text = await rsp.text();
-    let j = {};
-    try { j = JSON.parse(text); } catch { console.log(`commons ${q}: HTTP ${rsp.status} ${text.slice(0, 200)}`); continue; }
-    const pages = Object.values(j.query?.pages ?? {}).sort((a, b) => a.index - b.index);
-    const lics = pages.map((p) => p.imageinfo?.[0]?.extmetadata?.LicenseShortName?.value ?? '?');
-    console.log(`commons ${q}: HTTP ${rsp.status}, ${pages.length} files, licenses: ${[...new Set(lics)].join(', ')}${j.error ? ' error ' + JSON.stringify(j.error) : ''}`);
-    for (const p of pages) {
-      const ii = p.imageinfo?.[0];
-      const lic = ii?.extmetadata?.LicenseShortName?.value ?? '';
-      if (!ii || !/^(public domain|cc0|pd\b|pd-)/i.test(lic)) continue;
-      const why = !/\.jpe?g$/i.test(p.title) ? 'not jpeg'
-        : Math.min(ii.width, ii.height) < 700 ? `small ${ii.width}x${ii.height}`
-        : /illustrat|plate|drawing|herbar|engrav|flora |botanical|specimen|seed|fruit|flower close|leaf|leaves|bark|map|stamp|book|page/i.test(p.title) ? 'not a whole-tree photo'
-        : '';
-      console.log(`  candidate ${p.title} (${lic}, ${ii.width}x${ii.height})${why ? ' skipped: ' + why : ' TAKEN'}`);
-      if (why) continue;
-      const img = Buffer.from(await (await fetch(ii.thumburl || ii.url, { headers: { 'User-Agent': UA } })).arrayBuffer());
-      return { img, title: p.title, license: lic, url: ii.descriptionurl };
-    }
-  }
-  throw new Error(`no public-domain photo for ${queries[0]}`);
+// The photo of that very tree, checked again for its license before use.
+async function commonsPhoto(t) {
+  const url = 'https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({ action: 'query', format: 'json', titles: `File:${t.file}`, prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '1440' });
+  const j = await (await fetch(url, { headers: { 'User-Agent': UA, 'Api-User-Agent': UA } })).json();
+  const ii = Object.values(j.query?.pages ?? {})[0]?.imageinfo?.[0], lic = ii?.extmetadata?.LicenseShortName?.value ?? '';
+  if (!/^(cc0|public domain)/i.test(lic)) throw new Error(`${t.file}: license is "${lic}"`);
+  const r = await fetch(ii.thumburl || ii.url, { headers: { 'User-Agent': UA } });
+  if (!r.ok) throw new Error(`${t.file}: HTTP ${r.status}`);
+  console.log(`photo ${t.file} (${lic})`);
+  return Buffer.from(await r.arrayBuffer());
 }
 
 function serve(dir, port) {
@@ -93,27 +67,19 @@ function serve(dir, port) {
   });
 }
 
+// Registers the trees through the app's own function. Nothing is back-dated, so the dates and Leaves are the real ones of the run.
 async function seed(page) {
-  await page.evaluate(async ({ grove, home }) => {
+  await page.evaluate(async (grove) => {
     const g = await import('/js/game.js');
-    const { store } = await import('/js/store.js');
-    const DAY = 864e5;
-    let i = 0;
-    for (const t of grove) {
+    for (const t of [...grove].reverse()) {
       const blob = await (await fetch(`/demo/${t.id}.jpg`)).blob();
       const bmp = await createImageBitmap(blob);
       const draw = (w) => { const c = document.createElement('canvas'); const s = w / Math.max(bmp.width, bmp.height); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return c; };
-      const full = draw(1440);
-      const photo = await new Promise((r) => full.toBlob(r, 'image/jpeg', 0.86));
-      const lat = home.lat + t.dy / 111320, lng = home.lng + t.dx / (111320 * Math.cos((home.lat * Math.PI) / 180));
-      const { tree } = await g.mint({ speciesId: t.id, lat, lng, accuracy: 4 + i, place: t.place, idSource: 'steward', dbh: t.dbh, height: t.h, photoHash: await g.sha256Hex(photo), thumb: draw(420).toDataURL('image/jpeg', 0.8), photo });
-      // A grove that has been cared for a while: registered over the last weeks.
-      tree.mintedAt -= (24 - i * 4) * DAY;
-      tree.lastCollected = Date.now() - (3 + i) * DAY;
-      await store.putTree(tree);
-      i++;
+      const photo = await new Promise((r) => draw(1440).toBlob(r, 'image/jpeg', 0.86));
+      // osmId: the position comes from a record, so the card shows no phone accuracy
+      await g.mint({ speciesId: t.speciesId, common: t.common, sci: t.sci, lat: t.lat, lng: t.lng, accuracy: 0, osmId: t.wikidata, place: t.place, idSource: 'steward', dbh: t.dbh, height: t.height, dbhFrom: 'steward', heightFrom: 'steward', photoHash: await g.sha256Hex(photo), thumb: draw(420).toDataURL('image/jpeg', 0.8), photo });
     }
-  }, { grove: GROVE.map(({ id, dbh, h, dx, dy, place }) => ({ id, dbh, h, dx, dy, place })), home: HOME });
+  }, GROVE);
 }
 
 async function raw(browser, dev, base, y4m) {
@@ -126,7 +92,9 @@ async function raw(browser, dev, base, y4m) {
   const shot = async (n) => { await page.screenshot({ path: join(RAW, `${dev.key}-${n}.png`) }); console.log(`raw ${dev.key}-${n}`); };
   await page.goto(base, { waitUntil: 'load' });
   await page.waitForSelector('#onboard:not([hidden])', { timeout: 20000 });
-  await page.fill('#steward-name', 'Maya');
+  await page.evaluate(() => { document.querySelector('.slides').scrollLeft = 1e5; });
+  await sleep(700);
+  await page.fill('#steward-name', 'Arborium');
   await page.click('#onboard button');
   await sleep(1500);
   await seed(page);
@@ -158,6 +126,8 @@ async function raw(browser, dev, base, y4m) {
   await ctx.close();
 }
 
+// Said on every picture, so nobody takes the demonstration for a player's own find.
+const NOTE = 'Real trees. Places and sizes: Wikidata. Photos: Wikimedia Commons, CC0 or public domain.';
 function composeHTML(img, [w, h], [title, sub], fonts) {
   const pad = Math.round(w * 0.07);
   const capH = Math.round(h * 0.17);
@@ -169,7 +139,8 @@ function composeHTML(img, [w, h], [title, sub], fonts) {
   h1{font:500 ${Math.round(w * 0.075)}px/1.05 Fraunces,serif;margin:0;color:#d8ffe8;letter-spacing:-.01em}
   p{margin:${Math.round(w * 0.016)}px 0 0;font-size:${Math.round(w * 0.034)}px;line-height:1.3;color:#93b9a7}
   .shot{position:absolute;left:50%;top:${capH + Math.round(h * 0.03)}px;transform:translateX(-50%);height:${h - capH - Math.round(h * 0.03) - pad}px;border-radius:${Math.round(w * 0.05)}px;box-shadow:0 0 0 ${Math.max(2, Math.round(w * 0.004))}px rgba(125,255,185,.35),0 ${Math.round(w * 0.03)}px ${Math.round(w * 0.09)}px rgba(0,0,0,.6)}
-  </style></head><body><div class="cap"><h1>${title}</h1><p>${sub}</p></div><img class="shot" src="${img}"></body></html>`;
+    .note{position:absolute;left:0;right:0;bottom:${Math.round(pad * 0.34)}px;margin:0;text-align:center;font-size:${Math.round(w * 0.02)}px}
+  </style></head><body><div class="cap"><h1>${title}</h1><p>${sub}</p></div><img class="shot" src="${img}"><p class="note">${NOTE}</p></body></html>`;
 }
 
 async function compose(browser, base) {
@@ -208,18 +179,11 @@ mkdirSync(join(PLAY, 'phoneScreenshots'), { recursive: true });
 cpSync(join(ROOT, 'www'), SITE, { recursive: true });
 cpSync(RAW, join(SITE, 'raw'), { recursive: true });
 
-const credits = [];
-for (const t of GROVE) {
-  const p = await commonsPhoto(t.q);
-  writeFileSync(join(SITE, 'demo', `${t.id}.jpg`), p.img);
-  credits.push(`${t.id}: ${p.title} (${p.license}) ${p.url}`);
-  console.log('photo', t.id, '<-', p.title, p.license);
-}
-writeFileSync(join(ROOT, 'fastlane/screenshot-photos.txt'), `Tree photos used in the store screenshots (Wikimedia Commons, public domain or CC0):\n${credits.join('\n')}\n`);
+for (const t of GROVE) writeFileSync(join(SITE, 'demo', `${t.id}.jpg`), await commonsPhoto(t)); // credits: fastlane/screenshot-photos.txt
 
-// Camera feed for the capture screen: the royal palm photo, portrait, as a fake video (whole tree in frame).
+// Camera feed for the capture screen: the first tree's photo, portrait, as a fake video (whole tree in frame).
 const y4m = join(TMP, 'camera.y4m');
-execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-loop', '1', '-i', join(SITE, 'demo', 'royal-palm.jpg'), '-vf', 'scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920', '-t', '2', '-r', '15', '-pix_fmt', 'yuv420p', y4m]);
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-loop', '1', '-i', join(SITE, 'demo', `${HOME.id}.jpg`), '-vf', 'scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920', '-t', '2', '-r', '15', '-pix_fmt', 'yuv420p', y4m]);
 
 const server = await serve(SITE, 8787);
 const base = 'http://127.0.0.1:8787/';

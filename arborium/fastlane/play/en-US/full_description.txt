@@ -6,10 +6,10 @@ FIND THE TREES AROUND YOU
 A glowing world map shows your grove and the trees already mapped by the OpenStreetMap community, still waiting for a steward.
 
 REGISTER REAL TREES
-Snap a photo, wait for the GPS lock and add what you know: species, trunk size (the hug test) and height. Arborium estimates how much CO₂ the tree holds and captures each year, using a published equation for the wood in a tree and typical growth figures.
+Snap a photo, wait for the GPS lock and add what you know: species, trunk size (the hug test) and height. Arborium estimates how much CO₂ the tree holds and captures each year, using published figures for wood and growth.
 
 COLLECT TREE CARDS
-Every card has a rarity, its own ID and a generated spirit tree on the back. Rare species and old giants are the prize finds.
+Every card has a rarity, its own ID and a generated spirit tree on the back. Notable kinds of tree and big old giants score highest.
 
 GATHER LEAVES
 Leaves grow on your trees every second: one Leaf for each kilogram of CO₂ your trees are estimated to capture. Gather them, climb eight steward ranks and grow your grove.

@@ -1,6 +1,13 @@
-Tree photos used in the store screenshots (Wikimedia Commons, public domain or CC0):
-ipe: File:Golden Trumpet Tree.jpg (CC0) https://commons.wikimedia.org/wiki/File:Golden_Trumpet_Tree.jpg
-jacaranda: File:Jacaranda1212.jpg (Public domain) https://commons.wikimedia.org/wiki/File:Jacaranda1212.jpg
-flamboyant: File:Delonix regia Sunbury Street Geebung P1130397.jpg (CC0) https://commons.wikimedia.org/wiki/File:Delonix_regia_Sunbury_Street_Geebung_P1130397.jpg
-fig: File:Ficus Macrophylla - The domain - Sydney 2022 a.jpg (CC0) https://commons.wikimedia.org/wiki/File:Ficus_Macrophylla_-_The_domain_-_Sydney_2022_a.jpg
-royal-palm: File:079 Roystonea oleracea in Bermuda.jpg (Public domain) https://commons.wikimedia.org/wiki/File:079_Roystonea_oleracea_in_Bermuda.jpg
+Trees in the store screenshots. Each is a real tree with its own recorded place, species, girth and height (Wikidata, CC0),
+shown with a photo of that same tree (Wikimedia Commons, CC0 or public domain). Trunk width = girth / pi. Read Jan 1, 2027.
+
+Tulip tree (Liriodendron tulipifera), Liliovník v Novém Jičíně, Nový Jičín, CZ: girth 2.25 m, height 26 m. https://www.wikidata.org/wiki/Q19602344
+  Photo: Helena Dvořáková, CC0. https://commons.wikimedia.org/wiki/File:Liliovn%C3%ADk_Nov%C3%BD_Ji%C4%8D%C3%ADn.jpg
+English oak (Quercus robur), Valdemarsegen, Guldborgsund, DK: girth 9.35 m, height 25 m. https://www.wikidata.org/wiki/Q21885983
+  Photo: Bjørn Klinke, CC0. https://commons.wikimedia.org/wiki/File:Valdemarsegen_2023.jpg
+Giant sequoia (Sequoiadendron giganteum), Sekvojovec v Chabaních, Břestek, CZ: girth 6.12 m, height 32 m. https://www.wikidata.org/wiki/Q12051342
+  Photo: P.matel, Public domain. https://commons.wikimedia.org/wiki/File:Sequoiadendron_giganteus-Chabane.jpg
+Stone pine (Pinus pinea), Pi de Bofarull, Reus, ES: girth 4.28 m, height 20.5 m. https://www.wikidata.org/wiki/Q20986069
+  Photo: Magenri, CC0. https://commons.wikimedia.org/wiki/File:Pi_de_Bofarull.jpg
+Sycamore maple (Acer pseudoplatanus), Javor klen u Nového Sedla I., Srní, CZ: girth 3.8 m, height 22 m. https://www.wikidata.org/wiki/Q12024263
+  Photo: Klokan1988, CC0. https://commons.wikimedia.org/wiki/File:Javor_klen_u_Nov%C3%A9ho_Sedla_I.jpg
