@@ -21,3 +21,4 @@ for (const [name, w, h, d] of [['iphone69', 956, 440, 3], ['ipad13', 1376, 1032,
   await c.close();
 }
 await b.close(); process.exit(0);
+// saved to the zgr-shots branch

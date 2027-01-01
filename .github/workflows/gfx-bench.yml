@@ -4,7 +4,7 @@ on:
   push:
     branches: [zgr-bench]
     paths: ["scripts/gfx-bench/**"]
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   bench:
     runs-on: macos-latest
@@ -20,3 +20,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v5
         with: { name: shots, path: shots, retention-days: 7 }
+      - if: always()
+        run: |
+          cd shots && git init -q -b zgr-shots && git add -A && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "Store pictures, test only [skip ci]"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" zgr-shots
