@@ -1,8 +1,8 @@
 # Lickety Swing: store answers (proposal, nothing sent yet)
 
 Free, no ads, no purchases, no account, no data, offline. Support: info@arborium.app. Apple: Games > Casual (second: Family).
-Google: Game > Casual. SKU `licketyswing`. Privacy and support pages: `legal/`, to be published by `web.yml` at
-https://sbonholo.github.io/formigo/lickety-swing/ once the owner says yes.
+Google: Game > Casual. SKU `licketyswing`. Privacy and support pages: `legal/`, published by `web.yml` at
+https://sbonholo.github.io/formigo/lickety-swing/ (privacy.html, support.html). Share page: ArboriumApp `tools/get-pages.py`, coming soon until launch.
 
 What the game shows: bees bump the frog (three bumps end the run), a cartoon fish gulps it when it falls in the pond, and
 during Super Slurp the frog bounces bees away. Cartoon animals only, no people, no blood, no weapons, nobody is hurt or dies on
