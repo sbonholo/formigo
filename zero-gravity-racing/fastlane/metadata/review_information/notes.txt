@@ -1,6 +1,6 @@
 About the app (answers to the usual Guideline 2.1 questions)
 
-Purpose and audience: Zero Gravity Racing is a casual anti-gravity racing game for players of all ages. The player races a spaceship around space tracks against 9 computer-controlled ships. Players can throw a space rock at a rival ship, which slows it down for a moment. Crashes and hits are cartoon sparks only; nobody is hurt.
+Purpose and audience: Zero Gravity Racing is a casual anti-gravity racing game for players aged 9 and up. The player races a spaceship around space tracks against 9 computer-controlled ships. Players can throw a space rock at a rival ship, which slows it down for a moment. Crashes and hits are cartoon sparks only; nobody is hurt.
 
 Setup and access: No account, sign-in or setup. Launch the app and tap Race. Steer with the on-screen left and right buttons; gas, brake, turbo, drift and barrel-roll buttons are on screen. Track, opponents and laps are chosen on the main menu. Time Trial, Leaderboard (this device only), Track Builder, Ship (designs, colors and upgrades bought with coins won in races; coins are never sold), Settings and How to Play are on the main menu. Progress saves on the device. The game is landscape only.
 
