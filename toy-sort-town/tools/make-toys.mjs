@@ -24,7 +24,8 @@ const R = 0.43, f = [{ f: sph(R), c: 0xe8352f, m: [0.4, 0, 0.6, 7], cell: 0.045 
   bear() { // plush: real fur is grown on these in the game
     const B = 0xbd7a45, L = 0xf8dfb6, head = blend(0.06, at(ell(0.355, 0.32, 0.3), 0, -0.02, 0), mirX(at(ell(0.15, 0.13, 0.15), 0.16, -0.16, 0.1)));
     return [[{ f: head, c: B, m: PLUSH }, { f: mirX(at(carve(0.05, ell(0.135, 0.135, 0.085), at(sph(0.1), 0, 0, 0.12)), 0.27, 0.27, -0.02)), c: B, m: PLUSH, cell: 0.028 }, { f: mirX(at(ell(0.085, 0.085, 0.04), 0.27, 0.268, 0.03)), c: L, m: SHORT, cell: 0.024 }, { f: at(ell(0.17, 0.125, 0.12), 0, -0.115, 0.262), c: L, m: SHORT, cell: 0.026 },
-      { f: at(blend(0.03, ell(0.08, 0.052, 0.045), at(ell(0.035, 0.045, 0.035), 0, -0.025, 0)), 0, -0.04, 0.395), c: INK, m: [0.25, 0, 1, 0], cell: 0.014 }, { f: uni(line([[0, -0.08, 0.41], [0, -0.135, 0.408]], 0.013), mirX(line([[0, -0.135, 0.408], [0.04, -0.165, 0.398], [0.08, -0.15, 0.384]], 0.013))), c: INK, m: [0.8, 0, 0, 0], cell: 0.0125 }, ...eye(-0.14, 0.065, 0.298, 0.055), ...eye(0.14, 0.065, 0.298, 0.055),
+      { f: at(blend(0.03, ell(0.08, 0.052, 0.045), at(ell(0.035, 0.045, 0.035), 0, -0.025, 0)), 0, -0.04, 0.395), c: INK, m: [0.25, 0, 1, 0], cell: 0.014 }, ...(process.env.ICON ? [ // on the icon the bear laughs
+        { f: cut(at(ell(0.1, 0.092, 0.06), 0, -0.118, 0.352), (x, y) => y + 0.118), c: 0x6b1a24, m: [0.5, 0, 0.3, 0], cell: 0.012 }, { f: at(ell(0.058, 0.036, 0.03), 0, -0.186, 0.392), c: 0xff7d86, m: [0.5, 0, 0.6, 0], cell: 0.012 }, ...[-1, 1].flatMap((k) => [...eye(k * 0.145, 0.075, 0.292, 0.074), { f: at(sph(0.013), k * 0.145 + 0.024, 0.05, 0.362), c: WHITE, m: [0.3, 0, 0, 5], cell: 0.008, thin: 1 }])] : [{ f: uni(line([[0, -0.08, 0.41], [0, -0.135, 0.408]], 0.013), mirX(line([[0, -0.135, 0.408], [0.04, -0.165, 0.398], [0.08, -0.15, 0.384]], 0.013))), c: INK, m: [0.8, 0, 0, 0], cell: 0.0125 }, ...eye(-0.14, 0.065, 0.298, 0.055), ...eye(0.14, 0.065, 0.298, 0.055)]),
       { f: uni(mirX(at(rz(ell(0.115, 0.062, 0.05), -0.32), 0.11, -0.345, 0.25)), at(ell(0.042, 0.05, 0.05), 0, -0.335, 0.28)), c: 0xe8453c, m: [0.7, 0, 0.1, 0], cell: 0.022 }], { turn: (p) => tilt(p, -0.04, -0.14) }];
   },
   star() { // pearly cushion star with a sleepy smile
@@ -60,8 +61,10 @@ function tintN(a, b, t) { const c = tint(a, b, t); return (Math.round(c[0]) << 1
 function tilt([x, y, z], a, b) { const x2 = x * Math.cos(b) + z * Math.sin(b), z2 = -x * Math.sin(b) + z * Math.cos(b); return [x2, y * Math.cos(a) - z2 * Math.sin(a), y * Math.sin(a) + z2 * Math.cos(a)]; } // turn round, then nod
 function tiltZ([x, y, z], a) { return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), z]; }
 const names = Object.keys(TOYS);
-if (!isMainThread) parentPort.postMessage(build(...TOYS[workerData]()));
+const fine = +process.env.DETAIL || 1; // DETAIL=0.45 with OUT=<file> makes finer toys for the icon
+const make = (n) => { const [parts, o = {}] = TOYS[n](); return build(parts.map((p) => ({ ...p, cell: (p.cell || o.cell || 0.036) * fine })), { ...o, err: (o.err || 0.0022) * fine * fine }); };
+if (!isMainThread) parentPort.postMessage(make(workerData));
 else {
   const out = {}, jobs = [...names]; await Promise.all(Array.from({ length: os.cpus().length }, async () => { while (jobs.length) { const n = jobs.shift(); out[n] = await new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: n }); w.on('message', ok); w.on('error', no); }); } }));
-  for (const n of names) console.log(n.padEnd(8), out[n].P.length, 'points', out[n].I.length / 3, 'triangles'); const b = pack(names.map((n) => out[n])); fs.writeFileSync(new URL('../www/toys.js', import.meta.url), `/* Made by tools/make-toys.mjs: ${names.join(', ')}. */\nwindow.TOY_MESH='${b.toString('base64')}';\n`); console.log((b.length / 1024) | 0, 'KB');
+  for (const n of names) console.log(n.padEnd(8), out[n].P.length, 'points', out[n].I.length / 3, 'triangles'); const b = pack(names.map((n) => out[n])); fs.writeFileSync(process.env.OUT || new URL('../www/toys.js', import.meta.url), `/* Made by tools/make-toys.mjs: ${names.join(', ')}. */\nwindow.TOY_MESH='${b.toString('base64')}';\n`); console.log((b.length / 1024) | 0, 'KB');
 }

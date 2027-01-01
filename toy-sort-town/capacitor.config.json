@@ -1,0 +1,12 @@
+{
+  "appId": "com.arborium.toysorttown",
+  "appName": "Toy Sort Town",
+  "webDir": "www",
+  "backgroundColor": "#2fc9bd",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#2fc9bd" },
+  "android": { "backgroundColor": "#2fc9bd", "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 900, "launchAutoHide": true, "backgroundColor": "#2fc9bd", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "StatusBar": { "overlaysWebView": true, "style": "LIGHT", "backgroundColor": "#00000000" }
+  }
+}
