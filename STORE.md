@@ -27,51 +27,63 @@ Support e-mail: info@arborium.app
 
 ## Listing text
 
+The files in `fastlane/metadata` and `fastlane/play` are what the stores get; this is a copy (version 2.0.0).
+
 ### English (US)
 - **Name (30):** Formigo: Ant Colony
-- **Subtitle (30, Apple):** Grow a jungle ant kingdom
-- **Short description (80, Google):** Raise a queen, dig a nest and grow your ant colony across six wild jungles.
-- **Keywords (100, Apple):** ant,ants,colony,simulator,nest,queen,jungle,insect,idle,strategy,leafcutter,farm,bug,builder
+- **Subtitle (30, Apple):** Quests, bosses and a 3D nest
+- **Short description (80, Google):** Lead your ants on 16 quests, beat six giant bosses and grow a 3D jungle nest.
+- **Keywords (100, Apple):** ant,ants,colony,simulator,queen,jungle,insect,adventure,bug,leafcutter,farm,strategy,offline,idle
 - **Description:**
-  Formigo starts with one queen and a patch of jungle floor. Dig her first room, raise her first workers and grow a colony of thousands.
+  Lead your ants on sixteen 3D quests, beat six giant bosses, and grow the nest they all live in.
 
-  Six jungles, six bosses. Each jungle has its own goal and a boss at the end, from a rhino beetle to a giant tarantula. Earn up to three stars per jungle, and when you win, a princess flies on to found the next colony.
+  CARRY, CLIMB, SAIL AND FLY
+  Send your ants to lift a strawberry bigger than all of them. Climb the sky flower and float home. Steer a leaf boat, dig for amber, ride a dragonfly over the lake, sneak across a spider's web and race ladybugs for the honey. Every quest plays differently.
 
-  Eight real ant species. Leafcutters, fire ants, carpenter ants, army ants, bullet ants, weaver ants, honeypot ants and trap-jaw ants each play differently.
+  SIX JUNGLES, SIX BOSSES
+  The Giant Rhino Beetle, the Mantis Queen, the Great Tarantula, the Scorpion King, the Thousand-Leg Terror and the Great Anteater. Watch the red marks, hop over the shock waves, and send everybody when the boss gets dizzy.
 
-  Build your nest your way. Queen rooms, nurseries, food stores, barracks and secret tunnels.
+  A NEST THAT GROWS WITH YOU
+  Quests bring home food, eggs and friends. Dig bedrooms, nurseries, food stores and barracks in a 3D nest, and watch your ants work in their glowing rooms. More ants open bigger quests.
 
-  Free play and Survival. Build with no rules, or play a mode where your queen can die.
+  GEMS AND HATS
+  Find blue gems in the quests and pick hats for your scout and your queen. Gems are only found by playing. They are never sold.
 
-  A jungle that feels alive. The sun, the moon and the stars cross the sky, glowing mushrooms light up your rooms, and a marimba tune plays while your ants work. Big moments end in confetti.
+  THE CLASSIC GAME IS STILL HERE
+  The Jungle Map, Free play and Survival are all in the menu, with eight real ant species that each play differently. Your old colonies open as before.
 
-  Play in English, Portuguese or Spanish. No ads, no accounts, no data collected. Your colonies save on your device.
+  Play in English, Portuguese or Spanish, even with no internet. No ads, no accounts, no purchases, no data collected. Your colonies save on your device.
 
 ### Português (Brasil)
 - **Nome (30):** Formigo: Colônia de Formigas
-- **Subtítulo (30, Apple):** Crie seu reino de formigas
-- **Descrição curta (80, Google):** Crie uma rainha, cave o ninho e faça sua colônia crescer em seis selvas.
-- **Palavras-chave (100, Apple):** formiga,formigas,colônia,simulador,ninho,rainha,selva,saúva,inseto,estratégia,fazenda
+- **Subtítulo (30, Apple):** Missões, chefões e ninho 3D
+- **Palavras-chave (100, Apple):** formiga,formigas,colônia,simulador,rainha,selva,saúva,inseto,aventura,fazenda,estratégia,offline
 - **Descrição:**
-  O Formigo começa com uma rainha e um pedacinho de chão da selva. Cave a primeira câmara, crie as primeiras operárias e faça a colônia chegar a milhares.
+  Leve suas formigas em dezesseis missões 3D, vença seis chefões gigantes e faça crescer o ninho onde todas moram.
 
-  Seis selvas, seis chefões. Cada selva tem seu objetivo e um chefão no final, do besouro-rinoceronte à tarântula gigante. Ganhe até três estrelas por selva, e quando vencer, uma princesa voa para fundar a próxima colônia.
+  CARREGUE, ESCALE, NAVEGUE E VOE
+  Mande as formigas levantarem um morango maior que todas elas. Escale a flor do céu e volte flutuando para casa. Guie um barco de folha, cave em busca de âmbar, voe de libélula sobre o lago, atravesse a teia da aranha sem acordar ninguém e corra de joaninha até o mel. Cada missão se joga de um jeito.
 
-  Oito espécies reais: saúvas, lava-pés, carpinteiras, formigas-de-correição, tocandiras, tecelãs, formigas-pote-de-mel e formigas-mandíbula-de-armadilha, cada uma com seu jeito de jogar.
+  SEIS SELVAS, SEIS CHEFÕES
+  O Besouro-Rinoceronte Gigante, a Rainha Louva-a-deus, a Grande Tarântula, o Rei Escorpião, o Terror das Mil Patas e o Grande Tamanduá. Fique de olho nas marcas vermelhas, pule as ondas de choque e mande todo mundo quando o chefão ficar tonto.
 
-  Monte o ninho do seu jeito: câmara da rainha, berçário, despensa, quartel e túneis secretos.
+  UM NINHO QUE CRESCE COM VOCÊ
+  As missões trazem comida, ovos e amigas para casa. Cave dormitórios, berçários, depósitos de comida e quartéis num ninho 3D e veja suas formigas trabalhando nas salas que brilham. Com mais formigas, missões maiores se abrem.
 
-  Modo livre e Sobrevivência: construa sem regras ou jogue no modo em que sua rainha pode morrer.
+  GEMAS E CHAPÉUS
+  Ache gemas azuis nas missões e escolha chapéus para sua exploradora e sua rainha. As gemas só se ganham jogando. Nunca são vendidas.
 
-  Uma selva cheia de vida. O sol, a lua e as estrelas cruzam o céu, cogumelos brilhantes iluminam as salas e uma musiquinha de marimba toca enquanto as formigas trabalham. Os grandes momentos terminam em confete.
+  O JOGO CLÁSSICO CONTINUA AQUI
+  O Mapa da Selva, o Modo livre e a Sobrevivência estão no menu, com oito espécies reais de formigas, cada uma com seu jeito de jogar. Suas colônias antigas abrem como antes.
 
-  Jogue em português, inglês ou espanhol. Sem anúncios, sem contas, nenhum dado coletado. Suas colônias ficam salvas no aparelho.
+  Jogue em português, inglês ou espanhol, mesmo sem internet. Sem anúncios, sem contas, sem compras, nenhum dado coletado. Suas colônias ficam salvas no aparelho.
 
 ## Questionnaire answers (general audience, not Kids / Families)
 
 - **Apple age rating:** Cartoon or fantasy violence: *Infrequent/Mild*. Everything else: *None*. Expected 9+. Made for Kids: **No**.
 - **Google content rating (IARC):** Category Game. Violence: cartoon creatures fighting, no blood. No user interaction, no sharing of location, no purchases. Expected Everyone / PEGI 7.
 - **Google target audience:** 9 and up (ages 9-12 and older). No ads, accounts or data, and sharing asks a grown-up first, as Google's Families rules want.
+- **Checked for 2.0.0:** the quests add cartoon scuffles (ants climb on a dizzy beetle, mantis, tarantula, scorpion, centipede and anteater; rival ants are knocked off). Nobody bleeds or dies, tired ants get up again, and every boss walks away. Same kind and same mildness as before, so the answers above do not change. Gems are only earned by playing and hats have fixed prices: no purchases, no chance boxes.
 - **Apple App Privacy:** Data Not Collected.
 - **Google Data safety:** No data collected, no data shared.
 - **Ads:** No. **In-app purchases:** No. **Category:** Games > Simulation (secondary Strategy).
@@ -79,7 +91,31 @@ Support e-mail: info@arborium.app
 
 ## Screenshots
 
-`store/screenshots/` holds generated captures (iPhone 6.9", iPad 13", Android phone). Retake after art changes with `python3 scripts/screenshots.py` (needs Chrome and Python Playwright).
+Made from the real game by the small robot in `scripts/f2-test/store.mjs`, in GitHub's own Chrome: run "Tutorial test" with `scripts/f2-test/s-<iphone69|ipad13|play>-<en|pt>-<a|b>.test.mjs` (and `s-feature-en-a`) on the branch to picture, then copy the files into `fastlane/screenshots` and `fastlane/play`. `scripts/store_shots.py` and `scripts/store_compose.py` made the 1.x set.
+
+## Version 2.0.0: "What's New" text
+
+**English**
+
+Formigo 2 is the biggest update yet.
+
+- Sixteen new 3D quests in six jungles: carry a giant strawberry, sail a leaf boat, fly a dragonfly, race ladybugs and more.
+- Six giant bosses, from the Rhino Beetle to the Great Anteater.
+- A new 3D nest, with carved soil and glowing rooms.
+- Find blue gems and dress up your scout and your queen in hats.
+
+Your old colonies are still here, and so are Free play and Survival.
+
+**Português (Brasil)**
+
+O Formigo 2 é a maior atualização até hoje.
+
+- Dezesseis missões 3D em seis selvas: carregue um morango gigante, navegue num barco de folha, voe de libélula, corra de joaninha e muito mais.
+- Seis chefões gigantes, do Besouro-Rinoceronte ao Grande Tamanduá.
+- Ninho novo em 3D, com terra esculpida e salas que brilham.
+- Ache gemas azuis e escolha chapéus para sua exploradora e sua rainha.
+
+Suas colônias antigas continuam aqui, e também o Modo livre e a Sobrevivência.
 
 ## Version 1.4.0: "What's New" text
 
