@@ -14,7 +14,7 @@ const R = 0.43, f = [{ f: sph(R), c: 0xe8352f, m: [0.4, 0, 0.6, 7], cell: 0.045 
   block() { // painted wooden letter block
     const s = 0.355, A = (k) => { const g = line([[-0.13, -0.15, 0], [0, 0.16, 0], [0.13, -0.15, 0]], 0.036), b = cap([-0.075, -0.045, 0], [0.075, -0.045, 0], 0.032), h = at(uni(g, b), 0, 0, 0.335); return k ? ry(h, (k * PI) / 2) : h; };
     const pit = [0, 1, 2, 3].map((k) => ry(at(box(0.255, 0.255, 0.03, 0.03), 0, 0, 0.36), (k * PI) / 2)); pit.push(rx(at(box(0.255, 0.255, 0.03, 0.03), 0, 0, 0.36), -PI / 2));
-    return [[{ f: sub(box(s, s, s, 0.07), ...pit), c: 0x1f6df0, m: PAINT, cell: 0.038 }, { f: box(0.325, 0.325, 0.325, 0.02), c: 0x8cc4ff, m: PAINT, cell: 0.06 }, { f: uni(A(0), A(1), A(2), A(3)), c: CREAM, m: PAINT, cell: 0.02 }, { f: at(rx(tor(0.12, 0.034), PI / 2), 0, 0.335, 0), c: CREAM, m: PAINT, cell: 0.022 }], { turn: (p) => tilt(p, 0.2, -0.42) }];
+    return [[{ f: sub(box(s, s, s, 0.07), ...pit), c: 0x1f6df0, m: PAINT, cell: 0.038 }, { f: box(0.338, 0.338, 0.338, 0.06), c: 0xfff0cf, m: PAINT, cell: 0.05 }, { f: uni(A(0), A(1), A(2), A(3)), c: 0x1f6df0, m: PAINT, cell: 0.02 }, { f: at(rx(tor(0.12, 0.034), PI / 2), 0, 0.335, 0), c: 0x1f6df0, m: PAINT, cell: 0.022 }], { turn: (p) => tilt(p, 0.2, -0.42) }];
   },
   duck() {
     const body = blend(0.12, at(ell(0.37, 0.25, 0.28), -0.03, -0.17, 0), at(rz(ell(0.17, 0.1, 0.13), 0.75), -0.35, -0.02, 0), at(ell(0.17, 0.16, 0.17), 0.13, -0.02, 0)), head = at(sph(0.235), 0.13, 0.195, 0), tuft = at(rz(ell(0.045, 0.085, 0.04), 0.5), 0.08, 0.43, 0);

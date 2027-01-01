@@ -5,7 +5,7 @@ const { THREE, Look, TOY_MESH } = window;
 const THEMES = {
   morning: { a: 0xe9cfae, b: 0xc99f78, light: 0xfff3d2, lit: 1, wood: 0xd3a06a, sun: 0xfff0d8, sunPower: 2.9, env: { floor: 0x9a6a44, wall: 0xd9c9c0, top: 0xfff6ec, sun: 0xfff8ec, fill: 0xcfe4ff, power: 9 }, envPower: 0.88, shade: 0x6b3518, shadeK: 0.36, lit2: 0xffffff, warm: 0xffb873, bulbs: 0 },
   sunset: { a: 0xe3a58f, b: 0x9a5f86, light: 0xffe0b4, lit: 1.1, wood: 0xc07a48, sun: 0xffd9a8, sunPower: 3.0, env: { floor: 0x6a3550, wall: 0xc08a98, top: 0xffd0b8, sun: 0xffe2b8, fill: 0xd6b0ff, power: 9 }, envPower: 0.85, shade: 0x3a1030, shadeK: 0.42, lit2: 0xfff0dc, warm: 0xffa060, bulbs: 0 },
-  evening: { a: 0x35478a, b: 0x1d2552, light: 0x9fb6ff, lit: 0.8, wood: 0x9a6340, sun: 0xffe6c4, sunPower: 2.7, env: { floor: 0x2a2038, wall: 0x565c92, top: 0x5f74c0, sun: 0xfff0d2, fill: 0x9ab8ff, power: 8 }, envPower: 0.95, shade: 0x05060f, shadeK: 0.5, lit2: 0xfff6e2, warm: 0xffb060, bulbs: 1 },
+  evening: { a: 0x8793a6, b: 0x3d485c, light: 0xd6e2ff, lit: 0.7, wood: 0x9a6340, sun: 0xffe6c4, sunPower: 2.7, env: { floor: 0x2a2038, wall: 0x565c92, top: 0x5f74c0, sun: 0xfff0d2, fill: 0x9ab8ff, power: 8 }, envPower: 0.95, shade: 0x05060f, shadeK: 0.5, lit2: 0xfff6e2, warm: 0xffb060, bulbs: 1 },
 };
 const meshes = Look.unpack(TOY_MESH), GIFT = 9, BEAR = 3;
 class Shelf {

@@ -50,6 +50,10 @@ function sky() {
   const o = new THREE.Mesh(new THREE.SphereGeometry(150, 32, 20), m); o.frustumCulled = false; o.renderOrder = -10; return o;
 }
 
+/* the lighthouse beam: bright at the lamp, gone before it ends, soft at the sides */
+const BEAM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  vertexShader: 'varying float vT;varying vec3 vN,vV;void main(){vT=position.x/9.;vec4 p=modelViewMatrix*vec4(position,1.);vN=normalMatrix*normal;vV=-p.xyz;gl_Position=projectionMatrix*p;}',
+  fragmentShader: 'varying float vT;varying vec3 vN,vV;void main(){float s=abs(dot(normalize(vN),normalize(vV))),a=pow(max(0.,1.-vT),2.2)*smoothstep(0.,.75,s)*.62;gl_FragColor=vec4(vec3(1.,.86,.6)*a,a);}' });
 class Town {
   constructor(renderer, scene) {
     this.r = renderer; this.scene = scene; this.mat = Look.toyMaterial(); this.built = []; this.spins = []; this.bobs = []; this.smokes = []; this.golds = []; this.beams = []; this.riders = []; this.t = 0; this.fx = new Burst(scene, 260, G.ico(0.5, 0)); this.smoke = new Burst(scene, 60, G.sph(0.5, 10, 8), { transparent: true, opacity: 0.75 });
@@ -86,7 +90,7 @@ class Town {
     if (o.spin) { const [n, x, y, z, v] = o.spin, s = this.one(n, x, y, z); g.add(s); this.spins.push([s, v]); g.userData.top = Math.max(g.userData.top, y + 0.9); } if (o.bob) { const b = this.one(...o.bob); g.add(b); this.bobs.push([b, o.bob[2], 0.05]); g.userData.top = 3.2; }
     if (o.wheel) { const s = new THREE.Group(); s.position.set(0, 2.3, 0); s.add(this.one('wheel')); g.add(s); const C = [0xff5a5f, 0xffc53a, 0x3ddc97, 0x4cc9f0, 0xb388ff, 0xff8fab, 0xff9f4a, 0x6fd06a], k = new THREE.InstancedMesh(geo('cabin'), this.mat, 8); C.forEach((c, j) => k.setColorAt(j, new THREE.Color(c))); k.castShadow = true; k.frustumCulled = false; k.position.copy(s.position); g.add(k); this.wheel = { s, k }; g.userData.top = 4.1; }
     if (o.ducks) [[0.35, -0.1, 0.5], [-0.35, 0.3, 2.6]].forEach(([x, z, a], j) => { const h = new THREE.Group(), d = upright(new THREE.Mesh(ToyShelf.meshes[2], this.mat), 0.06, -0.62); d.castShadow = true; h.add(d); h.scale.setScalar(0.5); h.position.set(x, 0.25, z); h.rotation.y = a; g.add(h); this.bobs.push([h, 0.25, 0.02]); });
-    if (o.smoke) this.smokes.push([g, new THREE.Vector3(...o.smoke)]); if (o.beam) { const c = new THREE.Mesh(new THREE.ConeGeometry(1.1, 7, 24, 1, true).translate(0, -3.5, 0).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); c.position.y = o.beam; c.visible = DAY[this.day].night > 0.5; g.add(c); this.beams.push(c); this.spins.push([c, 0.7, 'y']); }
+    if (o.smoke) this.smokes.push([g, new THREE.Vector3(...o.smoke)]); if (o.beam) { const c = new THREE.Mesh(new THREE.ConeGeometry(1.25, 9, 32, 12, true).translate(0, -4.5, 0).rotateZ(Math.PI / 2), BEAM); c.position.y = o.beam; c.visible = DAY[this.day].night > 0.5; g.add(c); this.beams.push(c); this.spins.push([c, 0.7, 'y']); }
     const [x, z, a] = SLOT[i]; g.position.set(x, 0, z); g.rotation.y = a; g.scale.setScalar(i ? 1.1 : 1.2); this.scene.add(g); this.light(this.lampAt.length + i, x + Math.sin(a || 0) * 0.95, z + Math.cos(a || 0) * 0.95, 1.25); this.built[i] = g; return g;
   }
   gold(i) { const m = this.one('star'); m.position.y = this.built[i].userData.top + 0.55; this.built[i].add(m); this.golds.push(m); return m; }
