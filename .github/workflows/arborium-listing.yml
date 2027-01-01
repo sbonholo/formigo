@@ -18,7 +18,7 @@ on:
         type: boolean
         default: true
       google_text:
-        description: "Google: also upload title and descriptions"
+        description: "Google: also upload title, descriptions, icon and feature graphic (off sends the phone pictures alone)"
         type: boolean
         default: true
       google_send:
@@ -68,4 +68,4 @@ jobs:
             --metadata_path fastlane/play --skip_upload_apk true --skip_upload_aab true \
             --skip_upload_changelogs true --sync_image_upload true --changes_not_sent_for_review ${{ !inputs.google_send }} --skip_upload_metadata ${{ !inputs.google_text }} \
             --track internal --release_status draft --version_code "${{ inputs.version_code }}" \
-            --skip_upload_images ${{ !inputs.google_images }} --skip_upload_screenshots ${{ !inputs.google_images }}
+            --skip_upload_images ${{ !inputs.google_images || !inputs.google_text }} --skip_upload_screenshots ${{ !inputs.google_images }}
