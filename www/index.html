@@ -450,7 +450,7 @@ const storeRoom=()=>pickRoom('food');
 function nurseryRoom(){const rs=doneRooms('nursery');if(!rs.length)return pickRoom('queen');let best=rs[0],bc=1e9;for(const n of rs){const c=S.brood.filter(b=>b.room===n.id).length;if(c<bc){bc=c;best=n}}return best.id}
 function nearPred(x,r){if(S.preds.length)return S.preds.find(p=>Math.abs(p.x-x)<r+p.r)}
 function nearAnt(x,r,f){let best=null,bd=r;for(const b of S.ants){if(b.mode!=='surface'||!f(b))continue;const d=Math.abs(b.x-x);if(d<bd){bd=d;best=b}}return best}
-function foodVal(k){return(EVX()&&EVX().food||1)*({seed:2,leaf:2*SP().leaf,berry:2,insect:3,feast:3,sugar:2,big:6*SP().expo,meal:1,honey:4}[k]||0)}
+function foodVal(k){return(EVX()&&EVX().food||1)*({seed:2,leaf:2*SP().leaf,berry:2,insect:3,feast:3,sugar:2,big:6*SP().expo,meal:1,honey:4,fruit:3}[k]||0)}
 
 /* ===== Workers ===== */
 const TC={t:-1};function feedQueens(){if(!S||S.phase!=='colony'){toast(tr('Wait until your first workers hatch.'));return}const qs=S.ants.filter(q=>!q.team&&q.kind==='queen'&&q.state==='queen');if(!qs.length){toast(tr('No queens in the nest yet.'));return}
@@ -555,7 +555,7 @@ function eclose(b){sfx('hatch');S.stats.born=(S.stats.born|0)+1;const n=NM.get(b
 /* ===== Food, enemies, events ===== */
 function spawnItem(kind,x){if(!kind){const r=R();kind=r<.4?'leaf':r<.7?'seed':r<.9?'berry':'insect'}
  if(kind==='leaf'&&x==null){const T=TREES[(R()*TREES.length)|0];DEC.leaves.push({x:T.x+rr(-90,90),y:rr(40,140),ph:R()*TAU,item:true});return}
- x=x??clamp(R()<.7?EX()+(R()<.5?-1:1)*rr(50,300):rr(30,W-30),25,W-25);const amt={seed:4,leaf:3,berry:6,insect:8,sugar:10,feast:16,honey:20}[kind];S.items.push({x,kind,amt,max:amt,rot:R()*TAU})}
+ x=x??clamp(R()<.7?EX()+(R()<.5?-1:1)*rr(50,300):rr(30,W-30),25,W-25);const amt={seed:4,leaf:3,berry:6,insect:8,sugar:10,feast:16,honey:20,fruit:16}[kind];S.items.push({x,kind,amt,max:amt,rot:R()*TAU})}
 function spawnPred(type){const P=PRED[type],side=R()<.5?-1:1,p={type,x:clamp(EX()+side*rr(380,620),20,W-20),side,hp:P.hp*(1+K.n/150)*(1+Math.floor(S.t/DAY)*.04),armor:P.armor||1,r:P.r,ph:0,life:P.boss?rr(70,90):rr(40,60),dir:-side,t:2,tongue:0,hit:0,air:0};p.maxHp=p.hp;
  if(type==='frog')p.home=clamp(EX()+(R()<.5?-1:1)*rr(110,230),40,W-40);S.preds.push(p);if(P.boss)sfx('boss');toast(P.boss?tr`BOSS! ${P.name} is coming! It is super strong. Get all your soldiers ready!`:tr`${P.name} is coming! Tap it to send your soldiers.`,'bad')}
 function updPred(p,dt){const P=PRED[p.type];p.hit=Math.max(0,p.hit-dt);p.life-=dt;
@@ -873,6 +873,7 @@ function drawItem(c,it){const y=groundAt(it.x)-2,f=.5+.5*it.amt/it.max;c.save();
  case'leaf':c.rotate(it.rot*.2);c.fillStyle='#4f9a3e';c.beginPath();c.ellipse(0,-1,7*f,3.4*f,.2,0,TAU);c.fill();c.strokeStyle='#2c6326';c.lineWidth=.6;c.beginPath();c.moveTo(-7*f,-1);c.lineTo(7*f,-1);c.stroke();break;
  case'berry':for(let i=0;i<it.amt;i++){c.fillStyle=i%2?'#7b2463':'#9a2f7a';c.beginPath();c.arc((i%3-1)*3,-(i/3|0)*2.6-1,1.9,0,TAU);c.fill()}break;
  case'insect':case'feast':{const s=it.kind==='feast'?1.8*f+.4:f+.3;c.strokeStyle='#2a1a10';c.lineWidth=.8;for(let i=-1;i<=1;i++)for(const sd of[-1,1]){c.beginPath();c.moveTo(i*3*s,0);c.lineTo(i*4*s,sd*5*s);c.stroke()}c.fillStyle='#4a3020';c.beginPath();c.ellipse(0,0,6*s,3.5*s,0,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.15)';c.beginPath();c.ellipse(-s,-1.2*s,3*s,s,0,0,TAU);c.fill();break}
+ case'fruit':{const s=3+4.5*f;c.rotate(it.rot*.12);c.fillStyle='#d92a34';c.beginPath();c.moveTo(0,s*.2);c.bezierCurveTo(-s*1.5,-s*.4,-s*1.1,-s*1.9,0,-s*1.5);c.bezierCurveTo(s*1.1,-s*1.9,s*1.5,-s*.4,0,s*.2);c.fill();c.fillStyle='#ffe08a';for(let i=0;i<7;i++){c.beginPath();c.arc((i%3-1)*s*.45+(i>5?s*.2:0),-s*.35-(i/3|0)*s*.45,.45,0,TAU);c.fill()}c.fillStyle='#58ad3f';c.beginPath();c.ellipse(0,-s*1.55,s*.6,s*.18,0,0,TAU);c.fill();break}
  case'honey':{const s=2.2+2*f;for(let k=0;k<5;k++){const hx=(k%3-1)*s*1.6,hy=-s-(k>2?s*1.4:0);c.fillStyle=k%2?'#e0a12a':'#f2c04a';c.beginPath();for(let j=0;j<6;j++){const an=j*Math.PI/3;c.lineTo(hx+Math.cos(an)*s,hy+Math.sin(an)*s)}c.closePath();c.fill()}break}
  case'sugar':{const s=2.5+2.5*f;c.fillStyle='#fdfbf3';c.strokeStyle='#cfc7b0';c.lineWidth=.5;c.fillRect(-s,-s*1.6,s*2,s*1.6);c.strokeRect(-s,-s*1.6,s*2,s*1.6);break}}c.restore()}
 /* The entrance mound is painted once per size into a small sprite (it has up to 90 pebbles) and reused every frame */
@@ -1967,7 +1968,7 @@ const f2Open=q=>{const s=f2State().stars,i=F2Q.indexOf(q);return(i===0||s[F2Q[i-
 function f2Chip(){const q=f2Next();if(!q)return tr('Jungle 1 is complete! More jungles are coming.');const n=K.w+K.s;return n<q.need?tr`Grow to ${q.need} ants for the beetle · ${n}/${q.need}`:tr`Next quest: ${q.name}`}
 /* A new colony that is ready to play: the founding days run by in a blink */
 function f2Colony(){SLOT='f2';const l=slots().filter(x=>x.id!=='f2');l.push({id:'f2',name:tr('Jungle quests'),sp:selSp,day:1,ants:1,queens:1,at:Date.now(),mode:'f2'});setSlots(l);newGame(selSp);S.mode='f2';S.offline=1;const t0=performance.now();
- try{for(let i=0;i<9000&&performance.now()-t0<3500&&(S.phase!=='colony'||K.w<6);i++){if(S.phase==='colony')S.food=Math.max(S.food,8);update(.05)}}finally{S.offline=0}S.preds.length=0;S.raid=null;S.nextPred=220;S.nextVisitor=400;S.evT=300;S.offerT=900;S.flyT=900;if(S.rival)S.rival.raidT=900;S.t=DAY*.34;S.food=Math.min(CAP.food,12);recount()}
+ try{for(let i=0;i<9000&&performance.now()-t0<3500&&(S.phase!=='colony'||K.w<8||!doneRooms('home').length);i++){if(S.phase==='colony')S.food=Math.max(S.food,8);update(.05)}}finally{S.offline=0}S.preds.length=0;S.raid=null;S.nextPred=220;S.nextVisitor=400;S.evT=300;S.offerT=900;S.flyT=900;if(S.rival)S.rival.raidT=900;S.t=DAY*.34;S.food=Math.min(CAP.food,12);recount()}
 function f2Load(){const d=load('f2');if(!d)return false;SLOT='f2';try{restore(d);S.mode='f2';return true}catch(e){console.error(e);S=null;SLOT=null;return false}}
 function f2Home(){begin();camFree=true;centerOn(EX(),GY+(VH>VW?120:60),true)}
 function f2Play(){if(!spOpen(selSp))selSp='leafcutter';if(!f2Load()){f2Colony();f2Home();save(true);f2Go(F2Q[0]);return}f2Home();f2Map()}
@@ -1979,9 +1980,9 @@ async function f2Go(q){if(F2.out)return;F2.out=true;paused=true;let r=null;try{F
  F2.out=false;last=performance.now();paused=false;if(!r){sheet(tr('The quest could not open'),tr('This device could not start the 3D part. Your nest still works.'),[{label:tr('Back to the nest'),primary:1}]);return}
  if(r.won){const d=f2State();d.stars[q.id]=Math.max(d.stars[q.id]|0,r.stars|0);f2Set(d);f2Reward(q,r)}camFree=true;centerOn(EX(),GY+(VH>VW?60:30),true);cam.z=baseZ()*1.15;clampCam();save(true);hud();const n=f2Next();$('#bQuests').classList.toggle('hint',!!n&&f2Open(n))}
 /* Food from a quest lies by the entrance, and the workers really carry it in. Eggs arrive nearly ready to hatch */
-function f2Reward(q,r){const x=EX();let food=r.food|0,i=0;while(food>0&&i<5){const side=i%2?1:-1;spawnItem(q.id==='climb'?'honey':'feast',x+side*(34+i*13));const it=S.items[S.items.length-1];it.amt=Math.min(it.max,food);food-=it.amt;i++}
+function f2Reward(q,r){const x=EX();let food=r.food|0,i=0;while(food>0&&i<5){const side=i%2?1:-1;spawnItem(q.id==='climb'?'honey':q.id==='feast'?'fruit':'feast',x+side*(34+i*13));const it=S.items[S.items.length-1];it.amt=Math.min(it.max,food);food-=it.amt;i++}
  const room=nurseryRoom(),add=(n,c)=>{for(let k=0;k<n;k++)S.brood.push({id:S.bid++,stage:'pupa',t:Math.max(0,PUPA-5-k*1.6),fed:2,need:1,caste:c,room})};add(r.babies|0,'worker');add(r.soldiers|0,'soldier');
- party(q.id==='boss'?tr('Sunny Clearing is safe!'):tr('Your ants are bringing it in!'),tr`${r.babies|0} new ants will hatch soon.`,q.id==='boss'?'trophy':'star',40)}
+ partyStop();party(q.id==='boss'?tr('Sunny Clearing is safe!'):tr('Your ants are bringing it in!'),tr`${r.babies|0} new ants will hatch soon.`,q.id==='boss'?'trophy':'star',40)}
 
 /* ===== Loop ===== */
 let last=performance.now(),hudT=0,rafOn=false,dimT=0,dimF=0;const SHEET_EL=$('#sheet');
