@@ -938,7 +938,7 @@ function gift(){const k=save.game;if(!hasGift(k))return;if(save.gift.d!==today()
 /* one tap on an island plays that game, at the level where they left it */
 function enter(k){A();if(save.game!==k)tab=GAMES[k].tab;save.game=k;store();begin()}
 $('isls').innerHTML=Object.keys(GAMES).filter(k=>k!=='quest').map(k=>'<button class="gi" id="'+(GAMES[k].id||k+'G')+'" data-g="'+k+'"><span class="gp"><b>'+GAMES[k].n+'</b><small></small><i class="gift" hidden></i></span></button>').join('');
-function homeUI(){const a=giftAmt().toLocaleString();for(const b of document.querySelectorAll('[data-g]')){const k=b.dataset.g,G=GAMES[k];b.classList.toggle('on',save.game===k);b.querySelector('small').textContent=G.where();const g=b.querySelector('.gift');g.hidden=!hasGift(k);g.innerHTML='<i class="coin"></i>+'+a}
+function homeUI(){const a=giftAmt().toLocaleString();for(const b of document.querySelectorAll('#ovStart [data-g]')){const k=b.dataset.g,G=GAMES[k];b.classList.toggle('on',save.game===k);b.querySelector('small').textContent=G.where();const g=b.querySelector('.gift');g.hidden=!hasGift(k);g.innerHTML='<i class="coin"></i>+'+a}
  /* the next five levels of the quest as little pictures: bow, sword, dragon, or a crown for a boss */
  let h='';for(let L=save.gq.l;L<save.gq.l+5;L++){const k=GAMES.quest.kind(L);h+='<span'+(L===save.gq.l?' class="on"':'')+'>'+GFX.pic(L%5===0||L%10===9?'crown':{sword:'duel',dragon:'dragon',archer:'target'}[k],26)+L+'</span>'}$('pathS').innerHTML=h}
 /* ---------- the two games that came after the bow. Both play while state is 'battle'; world says which one it is: 'battle' (battle.js) or 'flight' (flight.js) ---------- */
@@ -2140,7 +2140,7 @@ $('menuB').onclick=()=>{state='menu';scene();refreshStart();show('ovStart')};
 function go(hints){show(null);scene(1,hints===true);state=world==='battle'||world==='flight'?'battle':world==='portal'?'portal':'fight';paused=false;if(state!=='battle')tutStart();ctl();hud()}
 /* play first, story after the first win: a new player goes straight into the tutorial fight */
 function begin(){A();if(save.game==='archer'&&!save.seen.start&&save.level===2&&!save.reb)openStory('start',go);else if(save.game==='quest'&&save.gq.ch<Math.ceil(save.gq.l/10)&&save.gq.l<=61)openStory('q'+Math.ceil(save.gq.l/10),()=>{save.gq.ch=Math.ceil(save.gq.l/10);store();go()});else go()}
-for(const b of document.querySelectorAll('[data-g]'))b.onclick=()=>enter(b.dataset.g);
+for(const b of document.querySelectorAll('#ovStart [data-g]'))b.onclick=()=>enter(b.dataset.g);
 const startRush=()=>{rushI=0;A();show(null);newFight({rush:0});state='fight';paused=false;ctl();hud()};
 const startChallenge=()=>{A();show(null);newFight({ch:todayCh().k});state='fight';paused=false;ctl();hud()};
 const startCoop=()=>{A();if(!save.coop)save.coop=save.level;show(null);newFight({coop:1});state='fight';paused=false;ctl();hud()};
