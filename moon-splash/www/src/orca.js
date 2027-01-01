@@ -6,7 +6,7 @@ const prof=u=>{ // tail 0 -> nose 1
   let i=0;while(u>pts[i+1][0])i++;const p0=pts[Math.max(0,i-1)][1],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)][1],t=(u-p1[0])/(p2[0]-p1[0]);
   return .5*(2*p1[1]+(p2[1]-p0)*t+(2*p0-5*p1[1]+4*p2[1]-p3)*t*t+(3*p1[1]-p0-3*p2[1]+p3)*t*t*t)};
 const X=u=>-3.3+u*5.7;
-export function paint(sk){const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d'),W=1024,H=512; // v: 0 = back, .5 = belly, wraps
+export function paint(sk,k=1){const c=document.createElement('canvas');c.width=1024*k;c.height=512*k;const x=c.getContext('2d'),W=1024,H=512;x.scale(k,k); // v: 0 = back, .5 = belly, wraps
   x.fillStyle=sk.back;x.fillRect(0,0,W,H);
   if(sk.stars){const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#5a1fae');g.addColorStop(.5,'#2a1766');g.addColorStop(1,'#1f3fa8');x.fillStyle=g;x.fillRect(0,0,W,H)}
   const both=f=>{f(1);x.save();x.translate(0,H);x.scale(1,-1);f(-1);x.restore()};
@@ -18,7 +18,7 @@ export function paint(sk){const c=document.createElement('canvas');c.width=1024;
     if(sk.gills){x.strokeStyle='#3c5160';x.lineWidth=5;for(let i=0;i<4;i++){x.beginPath();x.moveTo(W*(.62+i*.018),H*.2);x.lineTo(W*(.61+i*.018),H*.29);x.stroke()}}
     if(sk.stars){x.fillStyle='#fff';for(let i=0;i<70;i++){x.beginPath();x.arc((i*197)%W,(i*83)%(H/2),1.5+(i%4),0,7);x.fill()}}
     x.fillStyle='rgba(255,110,130,.55)';x.beginPath();x.ellipse(W*.862,H*.292,W*.02,H*.026,0,0,7);x.fill();
-    x.strokeStyle='#3a2440';x.lineWidth=5;x.lineCap='round';x.beginPath();x.moveTo(W*.885,H*.285);x.bezierCurveTo(W*.915,H*.345,W*.95,H*.33,W*.99,H*.315);x.stroke()});
+    if(sk.plain)return;x.strokeStyle='#3a2440';x.lineWidth=5;x.lineCap='round';x.beginPath();x.moveTo(W*.885,H*.285);x.bezierCurveTo(W*.915,H*.345,W*.95,H*.33,W*.99,H*.315);x.stroke()});
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.wrapT=T.RepeatWrapping;return t}
 function fin(pts,th,mat){const s=new T.Shape();s.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++){const p=pts[i];p.length===4?s.quadraticCurveTo(...p):s.lineTo(...p)}const g=new T.ExtrudeGeometry(s,{depth:th*.3,bevelEnabled:true,bevelSize:th*.55,bevelThickness:th*.5,bevelSegments:3,curveSegments:10});g.translate(0,0,-th*.15);return new T.Mesh(g,mat)}
 export function makeOrca(){

@@ -1,0 +1,12 @@
+{
+  "appId": "com.arborium.moonsplash",
+  "appName": "Moon Splash",
+  "webDir": "www",
+  "backgroundColor": "#2a1b70",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#2a1b70" },
+  "android": { "backgroundColor": "#2a1b70", "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 900, "launchAutoHide": true, "backgroundColor": "#2a1b70", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "StatusBar": { "overlaysWebView": true, "style": "LIGHT", "backgroundColor": "#00000000" }
+  }
+}
