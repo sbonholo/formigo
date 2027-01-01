@@ -2,7 +2,7 @@
 import {serve,open,launch,skip,draw,shot,www,ok,done} from './lib.mjs';
 const [dev,w,h,d,which]=JSON.parse(process.env.PART),b=await launch(),url=await serve(www);
 //      place, frog, words, Super Slurp
-const SHOTS=[[1,'lick','Hold to stick.\nLet go to fly!',0],[5,'berry','8 places\nto discover',0],[2,'lick','Land golden\njumps in a row',0],[7,'bubble','Super Slurp!\nBash the bees',1],[4,'mango','How far\ncan you go?',0],[6,'wiz','One finger is\nall you need',0],['shop','lick','8 frogs\nto unlock',0]];
+const SHOTS=[[0,'lick','Hold to stick.\nLet go to fly!',0],[5,'berry','8 places\nto discover',0],[2,'lick','Land golden\njumps in a row',0],[7,'bubble','Super Slurp!\nBash the bees',1],[4,'mango','How far\ncan you go?',0],[6,'wiz','One finger is\nall you need',0],['shop','lick','8 frogs\nto unlock',0]];
 for(const n of which){const [z,frog,words,slurp]=SHOTS[n-1];
  const p=await open(b,url,{vp:[w,h],dpr:d,tier:0,seed:4242+n*77,ls:{'lickety-swing.tutorial':'1','lickety-swing-v1':{coins:1840,best:3120,skin:frog,own:['lick','berry','mango','bubble','wiz','king']}}});
  const scale=s=>p.evaluate(s=>{__lick.G.scale=s;dispatchEvent(new Event('resize'))},s);await scale(.15);
@@ -13,6 +13,6 @@ for(const n of which){const [z,frog,words,slurp]=SHOTS[n-1];
   const keep=()=>p.evaluate(()=>{const s=__lick.s;s.hp=3;s.y=Math.max(s.y,4)});for(let k=0;k<12;k++){await keep();await skip(p,12)}
   if(slurp)await p.evaluate(()=>{__lick.s.fever=6});
   // a good moment: swinging on a golden tongue, flies ahead, the visitors of this place in view
-  const got=await p.evaluate(slurp=>{const G=__lick.G,r=G.render;G.render=()=>{};let g=0;for(let i=0;i<700&&!g;i++){const s=__lick.s;s.hp=3;s.y=Math.max(s.y,3.5);if(slurp)s.fever=Math.max(s.fever,3);__lick.tick(1/60);g=i>60&&s.mode==='swing'&&(s.gold||slurp)&&s.y>6&&s.y<12&&s.flies.filter(f=>f.x>s.x+1&&f.x<s.x+12).length>3&&(!slurp||s.bees.some(b=>b.x>s.x+2&&b.x<s.x+10))}G.render=r;return[!!g,__lick.s.dist|0]},slurp);console.log('place',z,'good moment',...got)}
+  const got=await p.evaluate(slurp=>{const G=__lick.G,r=G.render;G.render=()=>{};let g=0;for(let i=0;i<700&&!g;i++){const s=__lick.s;s.hp=3;s.y=Math.max(s.y,3.5);if(slurp)s.fever=Math.max(s.fever,3);__lick.tick(1/60);g=i>60&&s.mode==='swing'&&(s.gold||slurp)&&s.vx>7&&s.y>6&&s.y<12&&s.flies.filter(f=>f.x>s.x+1&&f.x<s.x+12).length>3&&(!slurp||s.bees.some(b=>b.x>s.x+2&&b.x<s.x+10))}G.render=r;return[!!g,__lick.s.dist|0]},slurp);console.log('place',z,'good moment',...got)}
  await scale(1);await draw(p,2,.004);await p.waitForTimeout(600);await shot(p,`${dev}-${n}`,{q:84});ok(true,`${dev} ${n}`);await p.context().close()}
 await b.close();done();
