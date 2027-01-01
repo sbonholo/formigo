@@ -1,0 +1,13 @@
+About the app (answers to the usual Guideline 2.1 questions)
+
+Purpose and audience: Toy Sort Town is a calm sorting puzzle for players of all ages. The player moves toys between glass jars until each jar holds one kind. Each finished level adds a building to a small toy town.
+
+Setup and access: No account, sign-in or setup. Launch the app and tap Play. A three-step tutorial runs on the first level. Progress saves on the device. iPhone plays upright, iPad any way up.
+
+External services: None. The game runs fully offline. No servers, authentication, analytics, ads, payment processors, AI services or third-party SDKs. No in-app purchases. No data collected.
+
+Sharing and links: The Share button and the privacy policy link ask a grown-up to answer a sum first.
+
+Regional differences: None. The app works the same in every region.
+
+Other: No user-generated content and no accounts, so account deletion and content reporting do not apply. Coins are earned by playing only; nothing can be bought or cashed out.
