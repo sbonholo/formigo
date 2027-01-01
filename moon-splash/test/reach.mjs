@@ -1,0 +1,5 @@
+// Hundreds of random players: how often is each pearl, friend and challenge reached by luck? node test/reach.mjs id[,id] [runs]
+import {STAGES,makeStage} from '../www/src/stages.js';import {newRun,step,respawn} from '../www/src/sim.js';
+const ids=(process.argv[2]||'all').split(','),N=+(process.argv[3]||200);for(const d of STAGES){if(d.boss||ids[0]!=='all'&&!ids.includes(d.id))continue;const P=[0,0,0],F={};let mis=0,all=0;const b=N;
+ for(let k=0;k<N;k++){const S=makeStage(d.i);S.seed=k*31+1;const l=k%4;const r=newRun(S,{tail:l,splash:l,kick:l,magnet:l,heart:0});let s=k*977+13,h=false,n=0,g=0;const R=()=>(s=s*16807%2147483647)/2147483647,st=.3+R()*1.2;while(!r.win&&r.t<200){if(r.over)respawn(S,r);if(--n<=0){h=!h;n=(h?.2+R()*st*1.4:.2+R()*st*1.4)*60}step(S,r,h,1/60,(e,o)=>{if(e==='pearl'){P[o.n]++;g|=1<<o.n}if(e==='friend')F[o.i.x|0]=(F[o.i.x|0]||0)+1})}mis+=d.m.f(r)?1:0;all+=g===7?1:0}
+ console.log(d.id,d.n,'pearls',P.join('/'),'of',N,'| all three',all,'| mission',mis,Object.keys(F).length?'| friends '+Object.entries(F).map(e=>e.join(':')).join(' '):'')}
