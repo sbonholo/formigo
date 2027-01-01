@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a1040">
+<title>Chompwing</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Chompwing game"></canvas>
+<div id="hurt"></div>
+<div id="play" hidden>
+ <div id="xpw"><div id="xp"></div></div>
+ <div class="hud" id="top"><div id="hpw"><div id="hpg"></div><div id="hp"></div><div id="hpt"></div></div>
+  <div id="mid"><div id="rn"></div><div id="rb"><i></i></div></div>
+  <div class="pill" id="cn"></div><button class="rnd" id="bpa" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
+ <div id="slots"></div><div id="combo"></div>
+ <button class="act" id="bfu" aria-label="Fury"></button><button class="act" id="bsw" aria-label="Swoop"></button>
+</div>
+<div id="hint" hidden></div><div id="ban"><h2></h2><p></p></div>
+<div class="scr" id="home" hidden></div><div class="scr dim" id="pg" hidden></div>
+<div class="scr dim ctr" id="lvl" hidden></div><div class="scr dim ctr" id="pau" hidden></div><div class="scr dim ctr" id="end" hidden></div><div class="scr dim ctr" id="hatch" style="overflow:hidden" hidden></div>
+<div id="load"><div>Warming the egg</div><i><b></b></i></div>
+<div id="toast" role="status" hidden></div>
+
+<script src="atlas.js"></script>
+<script src="gfx.js"></script>
+<script src="data.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
