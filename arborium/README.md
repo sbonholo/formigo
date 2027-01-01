@@ -29,6 +29,8 @@ already taken on Google Play). The Android `namespace` and Java package stay `co
 - **Tutorial:** three welcome slides on the first visit (`openIntro` in `www/js/app.js`): find a tree, take its photo, come back
   for Leaves and give a name. The reasons for location and camera are on the first two, before the system asks. Again: You > How Arborium works.
   Browser test: `tutorial.test.mjs`.
+- **Steward name:** the only personal detail the app keeps. Edit on the You tab changes it on the profile and on every Tree Card
+  (`renameSteward` in `www/js/game.js`). Browser test: `rename.test.mjs`.
 - **Android Back:** `MainActivity` asks `window.arboriumBack()`, which goes one slide back in the tutorial, closes the capture screen or an open card,
   then returns to the map; on the map the app goes to the background.
 - Sharing: `www/js/share.js` opens the system share sheet (Share and Filesystem plugins) from the welcome screen, the map,

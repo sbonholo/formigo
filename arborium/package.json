@@ -1,6 +1,6 @@
 {
   "name": "arborium",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Arborium: capture real trees, become their steward, gather Leaves (iOS, Android)",
   "private": true,
   "scripts": {
