@@ -11,6 +11,7 @@ const SURF = {}; const set = (k, l) => l.split(' ').forEach(c => { SURF['#' + c]
 set(K.LEAF, '4ba34c 5ab553 3f9345 2f7d4d 38905a 43a268 57b551 3f9d4a'); set(K.WOOD, '80553a a5794c 8f653d b87940 d8a565 c99a62 8d6231 b88448 a2703c c08b52 b07c45 7b5531 9a6b3f c98f55 e6bb7c 8d5a2b a46c36 b98950 8a5c2e bd8c53 d4a76f d9b25d e7c574');
 set(K.ROOF, 'b34a3c'); set(K.BRICK, 'b5573f 9a5b48'); set(K.METAL, '4b5563 36475a 3a424f c6ced6 6b7683 c9d0d8 4c5563 7d8793 2f3640 36475a'); set(K.WALL, 'f3e6cf e9e2d4 fff7ee fff3e4 fff4e2 fff8ea fdf6ec ece4d6 f6f1e7 8b7f74 d8d3c8 e5e0d5 4b5a6b 3f4d5e f4efe6 d8cdb8 fffaf0 f1dfc3 a59c91 cfc7ba'); set(K.ROCK, '8e949c a4a9ae 6d5548'); set(K.SAND, 'e3bd76 edcb88 eed08c e9cc8a f8dcaa f3d49e'); set(K.GRASS, '7cc35a 74bd52 86c95f 6cb552 5fae4d'); set(K.ASPHALT, '59606c 6b727e'); set(K.PAVE, 'cdc6b9 cfc6b8 e2dccf f1ece2 f4efe4 ead9b0 c79a62');
 set(K.PAINT, 'ffc21f'); const PAINTED = { car: K.PAINT, bus: K.PAINT, van: K.PAINT, truck: K.PAINT, scooter: K.PAINT, taxi: K.PAINT, jetski: K.PAINT, yacht: K.PAINT, tug: K.PAINT, fisher: K.PAINT, rowboat: K.WOOD, tree: K.LEAF, house: K.WALL, shop: K.BRICK, apt: K.WALL, tower: K.WALL, tower2: K.WALL, sky1: K.WALL, hotel: K.WALL };
+const BEND = new Set(['tree', 'pine', 'palm', 'bush', 'flower']); // these lean with the wind
 // toy colours turned down to natural ones
 const NAT = { '#4ba34c': '#4a7a33', '#5ab553': '#5b8a3a', '#3f9345': '#3e6b2e', '#2f7d4d': '#2c5236', '#38905a': '#35603d', '#43a268': '#3f6f45', '#57b551': '#5f8f3c', '#3f9d4a': '#4a7a35', '#7cc35a': '#6f9140', '#74bd52': '#64883a', '#86c95f': '#749646', '#6cb552': '#5f8038', '#5fae4d': '#55762f', '#59606c': '#6c6d70', '#6b727e': '#747577', '#b34a3c': '#7d3f33', '#b5573f': '#96503c', '#d9d3c7': '#b5b0a5', '#cdc6b9': '#aaa59a', '#cfc6b8': '#b3ac9e', '#e2dccf': '#b9b3a7', '#f1ece2': '#c9c4b9', '#f4efe4': '#cbc6bb', '#ead9b0': '#c2ad85', '#c79a62': '#9c7a52', '#ffd76a': '#d9b252', '#f8dcaa': '#e6cfa2', '#f3d49e': '#dcc394', '#80553a': '#5d4632', '#a5794c': '#86694a', '#8f653d': '#745839', '#e9e2d4': '#d3ccbe', '#fff7ee': '#efe8dc', '#fff3e4': '#ebe1d1', '#8e949c': '#7d7f80', '#a4a9ae': '#8f9190', '#c99a62': '#a5835a', '#bd8c53': '#977650', '#d4a76f': '#b29168', '#ffc21f': '#e0a718', '#dd3f39': '#b8342e', '#e8483d': '#c23f35', '#5b86b5': '#5d7387', '#4a739f': '#4b6175', '#3f6ea3': '#3b5468', '#355f8f': '#33495b', '#74818f': '#69727a', '#2f6fd0': '#2a55a0' };
 
@@ -20,7 +21,7 @@ export class B {
     const r = o.r || [0, 0, 0], s = o.s || [1, 1, 1];
     _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(r[0], r[1], r[2])), _s.set(s[0], s[1], s[2]));
     geo.applyMatrix4(_m);
-    this.parts.push({ geo, color, mat: o.mat, paint: o.paint ? 1 : 0 });
+    this.parts.push({ geo, color, mat: o.mat, paint: o.paint ? 1 : 0, fine: o.fine, keep: o.keep, two: o.two });
     return this;
   }
   // y is the bottom for boxes and cylinders, the centre for spheres
@@ -48,16 +49,17 @@ export class B {
     }
     return this;
   }
-  build(ao = 0.3, type = '') {
-    let nv = 0, ni = 0;
-    for (const p of this.parts) { p.mat ??= p.paint ? PAINTED[type] ?? 0 : SURF[p.color] ?? 0; p.color = NAT[p.color] || p.color; if (p.mat === K.LEAF && p.geo.type !== 'BoxGeometry') crumple(p.geo); }
+  build(ao = 0.3, type = '', o = {}) {
+    let nv = 0, ni = 0; if (o.far) this.parts = this.parts.filter((p) => !p.fine); // far = the simpler copy for things small on the screen
+    for (const p of this.parts.slice()) if (p.two) { const g = p.geo.clone(), I = g.index.array; for (let i = 0; i < I.length; i += 3) { const t = I[i]; I[i] = I[i + 1]; I[i + 1] = t; } const N = g.attributes.normal.array; for (let i = 0; i < N.length; i++) N[i] *= -1; this.parts.push({ ...p, geo: g, two: 0 }); } // thin leaves are seen from both sides
+    for (const p of this.parts) { p.mat ??= p.paint ? PAINTED[type] ?? 0 : SURF[p.color] ?? 0; p.color = NAT[p.color] || p.color; if (p.mat === K.LEAF && p.geo.type !== 'BoxGeometry' && !p.keep) crumple(p.geo); }
     for (const p of this.parts) { nv += p.geo.attributes.position.count; ni += p.geo.index ? p.geo.index.count : p.geo.attributes.position.count; }
     const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 3), am = new Float32Array(nv * 2), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
     let v = 0, k = 0;
     for (const p of this.parts) {
       const P = p.geo.attributes.position, N = p.geo.attributes.normal; _c.set(p.color);
       pos.set(P.array, v * 3); nor.set(N.array, v * 3);
-      for (let i = 0; i < P.count; i++) { col[(v + i) * 3] = _c.r; col[(v + i) * 3 + 1] = _c.g; col[(v + i) * 3 + 2] = _c.b; am[(v + i) * 2] = p.mat; am[(v + i) * 2 + 1] = p.paint; }
+      for (let i = 0; i < P.count; i++) { col[(v + i) * 3] = _c.r; col[(v + i) * 3 + 1] = _c.g; col[(v + i) * 3 + 2] = _c.b; am[(v + i) * 2] = p.mat; am[(v + i) * 2 + 1] = p.paint + (BEND.has(type) ? 2 : 0); }
       if (p.geo.index) for (let i = 0; i < p.geo.index.count; i++) idx[k++] = p.geo.index.array[i] + v; else for (let i = 0; i < P.count; i++) idx[k++] = i + v;
       v += P.count; p.geo.dispose();
     }

@@ -129,7 +129,7 @@ export class Tornado {
   }
   // s: {x,y,z,R,vx,vz,p growth 0..1, eating, happy, scared, menu, yaw, ghost, hide, k, S circle, gy ground height, a how solid}
   update(dt, s) {
-    const { R } = s, t = U.uTime.value; const body = this.toon ? this.g : this.r; body.visible = !s.hide; this.disc.visible = !s.hide && !s.menu; if (s.hide) return;
+    const { R } = s, t = U.uTime.value; const body = this.toon ? this.g : this.r; body.visible = !s.hide; this.at = s; this.disc.visible = !s.hide && !s.menu; if (s.hide) return;
     this.sv += (-this.sq * 190 - this.sv * 13) * dt; this.sq = clamp(this.sq + this.sv * dt, -0.3, 0.36); this.kick *= Math.exp(-dt * 6);
     const L = Math.max(1, R * 0.35), f = Math.min(1, dt * 8), sq = this.sq * (this.toon ? 1 : 0.5), k = R * (this.toon ? (s.menu ? 0.95 : 0.64) : 1) * (s.k ?? 1); body.position.set(s.x, s.y, s.z); body.scale.set(k * (1 - sq * 0.45), k * (1 + sq * 0.8), k * (1 - sq * 0.45));
     body.rotation.x = lerp(body.rotation.x, s.menu ? 0 : -0.15 + clamp(s.vz * 0.012 / L, -0.2, 0.2), f); body.rotation.z = lerp(body.rotation.z, s.menu ? 0 : clamp(-s.vx * 0.018 / L, -0.26, 0.26), f);

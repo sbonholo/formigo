@@ -1,5 +1,6 @@
 import * as THREE from './three.js';
 import { B, TYPES } from './models.js';
+import './town.js';
 import { stdMat, floatMat, waterMat, K } from './materials.js';
 
 export const TILE = 18, N = 18, HALF = TILE * N / 2;
@@ -57,9 +58,9 @@ function waterGeo() { // top grid plus a skirt that hangs down the sides
 
 /* ---------- maps ---------- */
 export const MAPS = {
-  city: { name: 'City', verb: 'city', seed: 11, start: [7, 9], sun: [-0.62, 0.66, 0.42], sunC: '#ffe9c8', sunI: 4.0, sky: ['#2c62a8', '#8fb8dc', '#d9e4ea', '#8a8f8c'], hemi: ['#c4d4e8', '#8a8072', 1.7], fog: '#c3d2dc' },
-  beach: { name: 'Beach', verb: 'beach', seed: 23, start: [0, 27], sun: [0.66, 0.5, 0.36], sunC: '#ffd9a2', sunI: 4.0, sky: ['#2a6cae', '#94c2da', '#f2e3c4', '#7f9aa0'], hemi: ['#c8d6ea', '#ad9670', 1.6], fog: '#d6dcd6', shoreZ: 63, water: -1.0 },
-  ocean: { name: 'Ocean', verb: 'ocean', seed: 37, start: [0, 0], sun: [-0.72, 0.42, -0.34], sunC: '#ffcf9c', sunI: 3.8, sky: ['#34557f', '#a9a9b4', '#f0cf9f', '#5b7180'], hemi: ['#d2d8e4', '#54707f', 1.7], fog: '#cfc0b0', water: 0 },
+  city: { name: 'City', verb: 'city', seed: 11, start: [7, 9], sun: [-0.66, 0.56, 0.44], sunC: '#ffd9a0', sunI: 5.2, sky: ['#1f5cb0', '#7fb4e6', '#ffe3bd', '#a79f92'], hemi: ['#a9c6f0', '#8a7560', 1.25], fog: '#c9d3da', wet: 0.5, dust: ['#8d7a62', '#f0e2c8'], haze: [40, 0.0011], expo: 1.0 },
+  beach: { name: 'Beach', verb: 'beach', seed: 23, start: [0, 27], sun: [0.7, 0.42, 0.34], sunC: '#ffd093', sunI: 4.8, sky: ['#1c6cc0', '#7cc3e6', '#ffe6bb', '#9fb0a8'], hemi: ['#a8caf2', '#b08d5c', 1.15], fog: '#dcdccf', shoreZ: 63, water: -1.0, dust: ['#c79f68', '#fbe6bd'], haze: [26, 0.0006], expo: 0.95, sea: { size: 46, wind: 5.2, dir: [0.25, -0.97], fetch: 30000, gain: 0.62, tall: 0.6, chop: 1.5 } },
+  ocean: { name: 'Ocean', verb: 'ocean', seed: 37, start: [0, 0], sun: [-0.66, 0.36, -0.52], sunC: '#ffc486', sunI: 4.6, sky: ['#2b5f9e', '#9fb6cc', '#ffcf94', '#6d7f88'], hemi: ['#aecbee', '#3f6478', 1.3], fog: '#d3bfa8', water: 0, dust: ['#5d93a8', '#eefaff'], haze: [26, 0.0006], expo: 1.0, sea: { size: 62, wind: 6.4, dir: [0.8, 0.6], fetch: 60000, gain: 0.85, tall: 1.0, chop: 1.4 } },
 };
 
 export class World {
@@ -195,10 +196,11 @@ export class World {
   finish() {
     const c = new THREE.Color(), water = this.map.water; this.meshes = []; let slots = this.items.length;
     this.col = new Float32Array(this.items.length * 3); for (const it of this.items) { c.set(it.color); this.col.set([c.r, c.g, c.b], it.id * 3); it.slot = it.id; }
-    const mk = (geo, mat, list, role, o = {}) => { const m = new THREE.InstancedMesh(geo, mat, list.length); m.frustumCulled = false; m.castShadow = !!o.cast; m.receiveShadow = true; m.count = 0; m.list = list; m.role = role; m.big = o.big ?? 99; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (o.color) { m.setColorAt(0, c); m.instanceColor.array.fill(1); m.tint = o.color === 2; } this.group.add(m); this.meshes.push(m); for (const p of list) p.mesh = m; return m; };
+    const mk = (geo, mat, list, role, o = {}) => { const m = new THREE.InstancedMesh(geo, mat, list.length); m.frustumCulled = false; m.castShadow = !!o.cast; m.receiveShadow = true; m.count = 0; m.list = list; m.role = role; m.big = o.big ?? 99; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (o.color) { m.setColorAt(0, c); m.instanceColor.array.fill(1); m.tint = o.color === 2; } this.group.add(m); this.meshes.push(m); m.near = geo; for (const p of list) p.mesh = m; return m; };
     for (const [type, list] of this.pending) {
       const T = TYPES[type], fl = water !== undefined && list.some(i => i.y === water && i.type !== 'pier');
-      // the same model can stand on land and float at sea, so split those
+      // the same model can stand on land and float at sea, so split those; then each version of the look gets its own mesh
+      if (T.look) { if (!T.looks) T.looks = T.look.map((f) => { const g = f().build(0.3, type); g.far = f().build(0.3, type, { far: 1 }); return g; }); const sets = T.looks.map(() => []); for (const it of list) { const v = (Math.imul(it.id + 7, 2654435761) >>> 8) % T.looks.length; it.geo = T.looks[v]; sets[v].push(it); } sets.forEach((L, v) => { if (L.length) mk(T.looks[v], stdMat(), L, 'item', { cast: true, color: 2, big: Math.max(T.hx, T.hz, T.h) }); }); continue; }
       const groups = fl ? [list.filter(i => i.y === water), list.filter(i => i.y !== water)] : [[], list];
       groups.forEach((L, k) => { if (L.length) mk(T.geo, k ? stdMat() : floatMat(), L, 'item', { cast: true, color: 2, big: Math.max(T.hx, T.hz, T.h) }); });
     }
@@ -214,6 +216,8 @@ export class World {
     this.byTier = Array(11).fill(0); for (const it of this.items) this.byTier[it.tier] += it.val;
     this.occ = null;
   }
+  /* colour of the bare ground, for the picture that reflections are traced through */
+  under = (x, z) => this.key === 'ocean' ? [20, 70, 84] : this.key === 'beach' ? (z > 64 ? [40, 110, 112] : z > -72 ? [205, 190, 160] : z > -90 ? [160, 138, 108] : z > -108 ? [120, 120, 122] : [110, 128, 72]) : ((((x + HALF) % 36) + 36) % 36 - 18) ** 2 > 169 || ((((z + HALF) % 36) + 36) % 36 - 18) ** 2 > 169 ? [112, 112, 116] : [140, 140, 124];
   getTile(x, z) { return this.tileAt.get(Math.floor((x + HALF) / TILE) * 100 + Math.floor((z + HALF) / TILE)); }
   /* the world outside the map, all the way to the horizon */
   around(wm) {
@@ -225,6 +229,7 @@ export class World {
     if (k === 'ocean') { sea.push([-FAR, FAR, -FAR, -H2], [-FAR, FAR, H2, FAR], [-FAR, -H2, -H2, H2], [H2, FAR, -H2, H2]); }
     if (g.parts.length) { const m = new THREE.Mesh(g.build(0), stdMat(true)); m.receiveShadow = true; this.group.add(m); this.own = [m.geometry]; } else this.own = [];
     for (const [a, b, c, d] of sea) { const pg = new THREE.PlaneGeometry(b - a, d - c, Math.min(120, Math.ceil((b - a) / 14)), Math.min(120, Math.ceil((d - c) / 14))); pg.rotateX(-PI / 2); const m = new THREE.Mesh(pg, wm); m.position.set((a + b) / 2, this.map.water - 0.02, (c + d) / 2); m.receiveShadow = true; this.group.add(m); this.own.push(pg); }
+    this.town = spots.filter(([x, z]) => Math.abs(x) < 200 && Math.abs(z) < 200).map(([x, z, w, h, d]) => [x, z, w, h, d, [0.38, 0.33, 0.28]]);
     if (spots.length) { const bg = q().box(1, 1, 1, 0, 0, 0, '#ffffff', { paint: 1, mat: K.FACADE }).build(0), m = new THREE.InstancedMesh(bg, stdMat(), spots.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), c = new THREE.Color(); spots.forEach(([x, z, w, h, d], i) => { M.compose(new THREE.Vector3(x, 0.1, z), Q, new THREE.Vector3(w, h, d)); m.setMatrixAt(i, M); m.setColorAt(i, c.set(this.pick([...PAL.wall, ...PAL.tower, '#96503c', '#8a5a48']))); }); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; this.group.add(m); this.own.push(bg); }
     // trees around the edge
     if (k !== 'ocean') { const T = TYPES.tree; T.geo ??= T.m().build(0.3, 'tree'); const L = []; for (let i = 0; i < 900 && L.length < 420; i++) { const a = R() * 6.283, r = H2 + 6 + R() * R() * 330, x = Math.cos(a) * r * 1.2, z = Math.sin(a) * r * 1.2; if ((Math.abs(x) < H2 + 3 && Math.abs(z) < H2 + 3) || (k === 'beach' && z > -112)) continue; if (spots.some(s => Math.abs(s[0] - x) < s[2] / 2 + 2 && Math.abs(s[1] - z) < s[4] / 2 + 2)) continue; if (k === 'city') { const f = v => (((v + H2) % 36) + 36) % 36; if (f(x) < 6 || f(x) > 30 || f(z) < 6 || f(z) > 30) continue; } L.push([x, z]); } const m = new THREE.InstancedMesh(T.geo, stdMat(), L.length), M = new THREE.Matrix4(), c = new THREE.Color(); L.forEach(([x, z], i) => { const s = this.rr(0.9, 1.5); m.setMatrixAt(i, M.makeScale(s, s, s).setPosition(x, 0.1, z)); m.setColorAt(i, c.set(this.pick(PAL.tree))); }); m.frustumCulled = false; this.group.add(m); }
