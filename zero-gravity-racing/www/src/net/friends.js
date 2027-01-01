@@ -6,10 +6,14 @@
 //   all players:  { look: [design, paint, engine], ph: 'lobby' | 'race' | 'done', r: race number,
 //                   x: distance raced (m), d: across the road (m), a: nose angle, sl: slide, st: steer,
 //                   sp: speed (m/s), f: flags (1 boost, 2 drift, 4 pad, 8 hit), dd: barrel roll -1/0/1,
-//                   lap, fin: finish time (s) or null }
-//   the host also: { h: 1, cfg: { track, laps }, go: { n, track, laps, order: [peer, ...] } }
+//                   lap, fin: finish time (s) or null,
+//                   pn: number of the newest pause this player knows of, pr: the pause this player agreed to end,
+//                   pf: the pause this player ended without waiting for everyone }
+//   the host also: { h: 1, cfg: { track, laps, name }, go: { n, track, laps, order: [peer, ...], d: built track or null } }
 // A new `go.n` from the host starts a race for every player listed in `order` (the grid, front to back).
 // Nothing here is trusted: every field is checked before the game uses it.
+
+import { DESIGNS } from '../ships/ship.js';
 
 export const MAX_PLAYERS = 10;
 const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no I, O, 0 or 1, which are easy to mix up
@@ -86,7 +90,18 @@ export class Friends {
     const out = {};
     let any = false;
     for (const k in patch) if (JSON.stringify(this.mine[k]) !== JSON.stringify(patch[k])) { out[k] = patch[k]; this.mine[k] = patch[k]; any = true; }
-    if (any) this.room.presence(out).catch(() => { /* dropped: the next update carries the whole state */ });
+    if (any) {
+      const room = this.room;
+      room.presence(out).catch(() => { // dropped: forget it was sent, and send what is still missing a moment later
+        for (const k in out) if (this.mine[k] === out[k]) delete this.mine[k];
+        setTimeout(() => {
+          if (this.room !== room) return;
+          const again = {};
+          for (const k in out) if (!(k in this.mine)) again[k] = out[k];
+          this.send(again);
+        }, 600);
+      });
+    }
   }
 
   // ----- who is here -----
@@ -100,22 +115,23 @@ export class Friends {
   }
   config() {
     const h = this.hostPeer(), c = h && h.presence && h.presence.cfg;
-    return c && typeof c === 'object' ? { track: String(c.track || ''), laps: num(c.laps, 1, 10, 3) } : null;
+    return c && typeof c === 'object' ? { track: String(c.track || '').slice(0, 24), laps: num(c.laps, 1, 10, 3), name: typeof c.name === 'string' ? c.name.slice(0, 20) : '' } : null;
   }
   // The host's current race order, if any: { n, track, laps, order }.
   goOrder() {
     const h = this.hostPeer(), g = h && h.presence && h.presence.go;
     if (!g || typeof g !== 'object' || !Array.isArray(g.order)) return null;
-    return { n: num(g.n, 0, 1e9), track: String(g.track || ''), laps: num(g.laps, 1, 10, 3), order: g.order.filter((x) => typeof x === 'string').slice(0, MAX_PLAYERS) };
+    return { n: num(g.n, 0, 1e9), track: String(g.track || '').slice(0, 24), laps: num(g.laps, 1, 10, 3), order: g.order.filter((x) => typeof x === 'string').slice(0, MAX_PLAYERS), d: g.d && typeof g.d === 'object' ? g.d : null };
   }
 
   // Host: start a race for the players here now (first 10, host first).
-  start(track, laps) {
+  // d: the packed design of a track the host built (friends do not have it), or null.
+  start(track, laps, d) {
     if (!this.host || !this.room) return null;
     const me = this.me();
     if (!me) return null;
     const order = [me.peer, ...this.others().map((p) => p.peer)].slice(0, MAX_PLAYERS);
-    const go = { n: Date.now() % 1e9, track, laps, order };
+    const go = { n: Date.now() % 1e9, track, laps, order, d: d || null };
     this.send({ go });
     return go;
   }
@@ -125,10 +141,15 @@ export class Friends {
     const s = p.presence || {};
     const look = Array.isArray(s.look) ? s.look : [];
     return {
-      look: { design: num(look[0], 0, 2) | 0, paint: num(look[1], 0, 7) | 0, engine: num(look[2], 0, 4) | 0 },
+      look: { design: num(look[0], 0, DESIGNS.length - 1) | 0, paint: num(look[1], 0, 7) | 0, engine: num(look[2], 0, 4) | 0 },
       ph: s.ph === 'race' || s.ph === 'done' ? s.ph : 'lobby', r: num(s.r, 0, 1e9),
       x: num(s.x, -500, 2e6), d: num(s.d, -30, 30), a: num(s.a, -1.6, 1.6), sl: num(s.sl, -1, 1), st: num(s.st, -1, 1),
       sp: num(s.sp, 0, 400), f: num(s.f, 0, 15) | 0, dd: num(s.dd, -1, 1) | 0, lap: num(s.lap, 0, 20) | 0,
+      h: num(s.y, -80, 60), au: num(s.au, 0, 1), tk: num(s.tk, -1, 1) | 0,
+      pn: num(s.pn, 0, 1e6) | 0, pr: num(s.pr, 0, 1e6) | 0, pf: num(s.pf, 0, 1e6) | 0,
+      // th: this player's newest thrown asteroid [number, distance, across, speed, target player]. hb: who hit them last [number, player].
+      th: Array.isArray(s.th) ? { n: num(s.th[0], 0, 1e6) | 0, x: num(s.th[1], -500, 2e6), d: num(s.th[2], -30, 30), v: num(s.th[3], 0, 500), to: String(s.th[4] || '') } : null,
+      hb: Array.isArray(s.hb) ? { n: num(s.hb[0], 0, 1e6) | 0, by: String(s.hb[1] || '') } : null,
       fin: typeof s.fin === 'number' && isFinite(s.fin) && s.fin > 0 ? s.fin : null,
     };
   }
