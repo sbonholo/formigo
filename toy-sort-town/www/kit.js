@@ -34,6 +34,7 @@ function stepTweens(dt) {
     if (k >= 1) { tweens.splice(tweens.indexOf(w), 1); w.res(); }
   }
 }
+const moving = () => tweens.length > 0;
 const clearTweens = () => { tweens.length = 0; };
 
 // ---------- save ----------
@@ -237,5 +238,5 @@ class Burst {
 }
 const CONFETTI = [0xff5a5f, 0xffc93c, 0x3ddc97, 0x4cc9f0, 0xb388ff, 0xff8fab];
 
-window.Kit = { $, clamp, lerp, rand, pick, damp, fmt, rng, ease, tween, wait, stepTweens, clearTweens, store, boot, el, toast, oops, floatText, toScreen, modal, I, coin, beep, noise, chord, sfx, soundBtn, loop, stage, gradTex, dotTex, lights, G, bake, vmat, model, mat, mesh, Burst, CONFETTI };
+window.Kit = { $, clamp, lerp, rand, pick, damp, fmt, rng, ease, tween, wait, stepTweens, clearTweens, moving, store, boot, el, toast, oops, floatText, toScreen, modal, I, coin, beep, noise, chord, sfx, soundBtn, loop, stage, gradTex, dotTex, lights, G, bake, vmat, model, mat, mesh, Burst, CONFETTI };
 })();

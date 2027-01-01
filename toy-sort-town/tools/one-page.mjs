@@ -1,0 +1,3 @@
+// Everything in one file, for trying the game in a browser: node tools/one-page.mjs <out.html>
+import fs from 'fs'; const W = new URL('../www/', import.meta.url), rd = (f, e) => fs.readFileSync(new URL(f, W), e); let h = rd('index.html', 'utf8');
+const css = rd('style.css', 'utf8').replace(/url\((fonts\/[^)]+)\)/g, (_, f) => `url(data:font/woff2;base64,${rd(f, 'base64')})`); h = h.replace('<link rel="stylesheet" href="style.css">', () => `<style>${css}</style>`).replace(/<script src="([^"]+)"><\/script>/g, (_, f) => `<script>${rd(f, 'utf8').replace(/<\/script/g, '<\\/script')}</script>`); fs.writeFileSync(process.argv[2], h); console.log((h.length / 1048576).toFixed(1) + ' MB');
