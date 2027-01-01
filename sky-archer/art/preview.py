@@ -67,6 +67,6 @@ from PIL import Image
 P=out+'/pics'
 if not os.path.isdir(P): os.makedirs(P)
 d=sys.argv[2]
-for k,f in dict(b2='1-title-before',a4='4-title-8-after',a1='2-first-2-after',a5='5-boss-king-after',a2='9-hatch-2-after',a3='10-31-choose-after',a8='10-51-boss-after',a6='5-boss-frost-after',a9='9-story-3-after',a7='6-quest-30-after').items():
+for k,f in dict(b2='1-title-before',a4='8-title-wide-after',a1='2-first-2-after',a5='5-boss-king-after',a2='9-hatch-2-after',a3='10-31-choose-after',a8='10-51-boss-after',a6='5-boss-frost-after',a9='9-story-3-after',a7='6-quest-30-after').items():
     i=Image.open(f'{d}/{f}.jpg').convert('RGB');i.thumbnail((1000,1000));i.save(f'{P}/{k}.jpg',quality=84)
 print(sum(len(f) for _,_,f in os.walk(out)),'files',round(sum(os.path.getsize(os.path.join(a,x)) for a,_,f in os.walk(out) for x in f)/1e6,1),'MB')
