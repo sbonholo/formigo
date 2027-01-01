@@ -2087,7 +2087,7 @@ const startChallenge=()=>{A();show(null);newFight({ch:todayCh().k});state='fight
 const startCoop=()=>{A();if(!save.coop)save.coop=save.level;show(null);newFight({coop:1});state='fight';paused=false;ctl();hud()};
 const again=()=>{if(curMode==='coop')startCoop();else if(curMode==='rush')startRush();else if(curMode==='challenge')startChallenge();else begin()};
 /* the card opens where the thumb was tapping Dash or Swoop: that last tap must not start the next level */
-$('nextB').onclick=$('retryB').onclick=()=>{if(performance.now()-shownAt>500)again()};
+$('nextB').onclick=$('retryB').onclick=()=>{if((world!=='battle'&&world!=='flight')||performance.now()-shownAt>500)again()};
 $('rushB').onclick=startRush;$('chalB').onclick=()=>{if(save.dailyCh!==new Date().toDateString())startChallenge()};
 function renderSlots(){let o='';for(let i=1;i<=SLOTS_N;i++){const d=i===slot?save:lsGet(SK(i)),has=!!(d&&d.level),desc=has?'Level '+(d.level|0)+', '+((d.coins|0).toLocaleString())+' coins, '+((d.pets||[]).length)+' pets':'Empty';
  o+='<div class="row"><div><b>Slot '+i+(i===slot?'<span class="lvt">Playing</span>':'')+'</b><div class="mut">'+desc+'</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+(i!==slot&&has?'<button class="buy" data-erase="'+i+'">Erase</button>':'')+'<button class="buy" data-slot="'+i+'"'+(i===slot?' disabled':'')+'>'+(i===slot?'Playing':has?'Load':'New game')+'</button></div></div>'}
