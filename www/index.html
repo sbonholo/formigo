@@ -835,7 +835,9 @@ function drawCarry(c,k,u){switch(k){
  case'seed':c.fillStyle='#d8b06a';c.beginPath();c.ellipse(0,0,1.5*u,1*u,0,0,TAU);c.fill();break;
  case'berry':c.fillStyle='#8a2a6a';c.beginPath();c.arc(0,0,1.4*u,0,TAU);c.fill();break;
  case'insect':case'feast':c.fillStyle='#5a3b26';c.beginPath();c.ellipse(.5*u,0,1.9*u,1.2*u,0,0,TAU);c.fill();break;
+ case'fruit':c.fillStyle='#d92a34';c.beginPath();c.arc(0,0,1.9*u,0,TAU);c.fill();c.fillStyle='#ffe08a';c.fillRect(-.5*u,-.6*u,.4*u,.4*u);c.fillRect(.4*u,.2*u,.4*u,.4*u);break;
  case'honey':c.fillStyle='#e8a92a';for(let i=0;i<3;i++){c.beginPath();c.arc((i-1)*1.2*u,0,.9*u,0,TAU);c.fill()}break;
+ case'fruit':c.fillStyle='#d92a34';c.beginPath();c.arc(.4*u,0,1.9*u,0,TAU);c.fill();c.fillStyle='#ffe08a';c.fillRect(-.3*u,-.9*u,.5*u,.5*u);c.fillRect(.7*u,.2*u,.5*u,.5*u);break;
  case'sugar':c.fillStyle='#fffaf0';c.fillRect(-1.2*u,-1.2*u,2.4*u,2.4*u);break;
  case'dirt':c.fillStyle='#8a5a38';c.beginPath();c.arc(0,0,1.3*u,0,TAU);c.fill();break;
  case'meal':c.fillStyle='rgba(240,190,90,.95)';c.beginPath();c.arc(0,0,1.1*u,0,TAU);c.fill();break;
@@ -1586,7 +1588,7 @@ function settingsSheet(){const back=S&&started?()=>paused=false:null;if(S&&start
 /* ===== One-time tips that introduce each system the first time it matters ===== */
 function oneTip(k,msg){const m=meta();m.seen=m.seen||{};if(m.seen[k])return false;m.seen[k]=1;setMeta(m);toast(msg,'tip');return true}
 let tipT=0;function tipsTick(dt){if(!S||S.visit||S.phase!=='colony'||S.offline||TutorialKit.active()||!$('#sheet').hidden)return;tipT-=dt;if(tipT>0)return;tipT=4;const d=dayNow();
- if(!(S.pwrCd>0)&&K.w>=8&&oneTip('power',tr`Your special power is ready: ${tr(POWERS[S.sp].name)}. Tap the round button to use it.`))return;
+ if(!(S.mode==='f2'&&f2Next())&&!(S.pwrCd>0)&&K.w>=8&&oneTip('power',tr`Your special power is ready: ${tr(POWERS[S.sp].name)}. Tap the round button to use it.`))return;
  if(d>=3&&S.finds&&S.finds.some(f=>!f.found)&&oneTip('finds',tr('See the little sparkles in the soil? Dig a room there to find treasure.')))return;
  if(S.aphids&&d>=2&&oneTip('aphids',tr('Those green bugs on the plants are aphids. They make honeydew, a sweet food for your ants.')))return;
  if(S.mode==='survival'&&d>=3&&oneTip('survival',tr('In Survival, a great raid comes every few days. Keep plenty of soldiers.')))return}
