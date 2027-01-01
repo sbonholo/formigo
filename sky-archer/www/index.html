@@ -175,6 +175,8 @@ body.hasov #note{top:calc(4px + var(--st))}
 body.bat #note{top:auto;bottom:calc(66px + var(--sb))}
 
 /* ---- short landscape phones ---- */
+/* in between a phone and a tablet: the story picture leaves room for its buttons */
+@media(min-height:481px) and (max-height:700px) and (min-width:700px){#stC{max-height:calc(100vh - 250px - var(--st) - var(--sb));width:auto;max-width:100%;margin:0 auto}}
 @media(max-height:480px){
  h2{font-size:20px}
  .hd{padding:9px 14px 6px}.bdy{padding:2px 14px 8px}.ft{padding:8px 14px 13px}.tabs{padding:0 14px 6px}
