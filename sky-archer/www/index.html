@@ -115,7 +115,7 @@ body.hasov #note{top:calc(4px + var(--st))}
 .gi b{font:400 21px/1 var(--t);letter-spacing:.02em}.gi small{font:700 12px/1.15 var(--f);color:#ffe7a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .gi.on .gp{text-shadow:0 1px 0 rgba(255,250,210,.65);color:#4a2103;border-color:#fff3c0;background:linear-gradient(#fff2a8,#ffc93e 42%,#ff9d1e 58%,#ffb63a);box-shadow:inset 0 2px 0 rgba(255,255,255,.75),0 4px 0 #7a3606,0 8px 16px rgba(4,2,30,.45)}.gi.on small{color:#6a3206}
 .gift{position:absolute;display:flex;align-items:center;gap:3px;padding:2px 8px 2px 4px;border-radius:999px;background:#fff3c4;border:2px solid #b3620c;color:#3d2203;font:400 13px/1 var(--t);text-shadow:none;white-space:nowrap}.gift .coin{width:15px;height:15px}
-.gift[hidden]{display:none}.gi .gift{right:-4px;top:-14px}.gq .gift{right:10px;top:-11px}
+.gift[hidden]{display:none}.gi .gp .gift{right:-5px;top:-13px}.gq .gift{position:static;flex:none}
 .gi.soon{filter:saturate(.55)}.gi.soon .gp{opacity:.85}
 .qrow{display:flex;gap:8px;width:100%;max-width:1240px}.qrow .chip{flex:0 0 92px}
 .gq{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;gap:9px;padding:4px 12px 4px 8px;border-radius:18px;border:2px solid rgba(255,226,160,.9);background:linear-gradient(#a05af0,#6a30c8 50%,#4a1e98);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 #260c5a,0 8px 14px rgba(4,2,30,.35);text-shadow:0 1px 2px #1a0640;text-align:left}
@@ -181,7 +181,7 @@ body.bat #note{top:auto;bottom:calc(66px + var(--sb))}
  .hd{padding:9px 14px 6px}.bdy{padding:2px 14px 8px}.ft{padding:8px 14px 13px}.tabs{padding:0 14px 6px}
  .btn{min-height:46px;font-size:15px}
  .mid{flex-direction:row}.mid .tabs{grid-template-columns:1fr;align-content:start;width:124px;padding:2px 0 6px 14px;gap:5px;display:flex;flex-direction:column;min-height:0}.mid .tab{flex:0 1 44px;min-height:0;width:100%}
- .path{padding:0 8px}.ov.title{gap:6px;grid-template-rows:auto minmax(0,1fr) auto auto auto}.logo{width:clamp(200px,30vw,330px)}#offR{display:none}.chip{min-height:50px}
+ .path{padding:0 8px}.ov.title{gap:6px;grid-template-rows:auto minmax(0,1fr) auto auto auto}.logo{width:clamp(170px,27vw,330px)}.tl .shr{position:static}.isls{min-height:0}.chip span{white-space:nowrap}#offR{display:none}.chip{min-height:50px}
  #shS{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .split{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center}
  .split.sq{grid-template-columns:auto minmax(0,1fr)}
@@ -192,7 +192,7 @@ body.bat #note{top:auto;bottom:calc(66px + var(--sb))}
  .tile{min-height:56px}
  .pill{min-height:32px;font-size:13px}.lv{font-size:15px}
 }
-@media(max-width:760px){.qrow .chip{flex-basis:76px;font-size:12.5px}.gq .path span:nth-child(n+4){display:none}.gi b{font-size:18px}}
+@media(max-width:760px){.qrow .chip{flex-basis:76px;font-size:12.5px}.gq .path span:nth-child(n+4){display:none}.gq .path{gap:2px;padding:0 4px}.gq .pic{margin-left:-4px}.gqt b{font-size:18px}.gi b{font-size:18px}}
 @media(max-width:620px){
  .ttop{grid-template-columns:1fr 1fr}
  .logo{grid-column:1/-1;grid-row:2;justify-self:center;width:min(100%,420px)}
@@ -325,7 +325,7 @@ body.rm .btn.big:after,body.rm .logo{animation:none}body.rm .btn.big:after{displ
   </div>
   <div class="isls" id="isls"></div>
   <div class="qrow">
-    <button class="gq" id="questG" data-g="quest"><i data-pic="scroll" data-px="46"></i><span class="gqt"><b>Grand Quest</b><small></small></span><span class="path" id="pathS" aria-hidden="true"></span><i class="gift" hidden></i></button>
+    <button class="gq" id="questG" data-g="quest"><i data-pic="scroll" data-px="46"></i><span class="gqt"><b>Grand Quest</b><small></small></span><i class="gift" hidden></i><span class="path" id="pathS" aria-hidden="true"></span></button>
     <button class="chip" id="dailyB"><i data-pic="chest" data-px="34"></i><span>Daily chest</span><small></small><i class="dot" hidden></i></button>
     <button class="chip" id="spinB"><i data-pic="wheel" data-px="34"></i><span>Prize wheel</span><small></small><i class="dot" hidden></i></button>
     <button class="chip" id="questB"><i data-pic="star" data-px="34"></i><span>Missions</span><small></small><i class="dot" hidden></i></button>
@@ -920,7 +920,7 @@ const top=()=>Math.max(save.best,save.bt.n*2-1,save.dr.n*4-3,save.gq.l),low=w=>w
 const GAMES={
  archer:{n:'Archer',id:'playB',tab:'up',where:()=>whereTxt(save.level),tag:()=>'Level '+save.level,play:()=>scene(1)},
  sword:{n:'Warrior',tab:'fight',where:()=>'Battle '+save.bt.n+', '+SF.nth(save.bt.n).name,tag:()=>'Battle '+save.bt.n,play:h=>newBattle(SF.nth(save.bt.n),h),up(){save.bt.n++},
-  next(){const q=SF.nth(save.bt.n);return'Next up: battle '+q.n+(q.boss?', '+low(q.who):q.step?'':', a new land: '+q.name)+'.'},btn:()=>SF.nth(save.bt.n).boss?'Boss battle':'Next battle'},
+  next(){const q=SF.nth(save.bt.n);return'Next up: battle '+q.n+(q.boss?', '+low(q.who):q.step?' in '+q.name:', a new land: '+q.name)+'.'},btn:()=>SF.nth(save.bt.n).boss?'Boss battle':'Next battle'},
  dragon:{n:'Dragon',tab:'pet',where:()=>save.dr.hatched?'Flight '+save.dr.n+', '+DF.nth(save.dr.n).name:'Open the egg',tag:()=>'Flight '+save.dr.n,play:h=>newFlight(DF.nth(save.dr.n),h),up(){save.dr.n++},
   next(){const q=DF.nth(save.dr.n);return'Next up: flight '+q.n+' to '+q.name+', past '+low(q.who)+'.'},btn:()=>'Next flight'},
  /* the Grand Quest: ten levels in each of the six lands. Two with the bow, two battles, a boss with the bow, and so on; the dragon flies from land to land */
@@ -938,7 +938,7 @@ const today=()=>new Date().toDateString(),giftAmt=()=>Math.round((40+15*top())/5
 function gift(){const k=save.game;if(!hasGift(k))return;if(save.gift.d!==today())save.gift={d:today(),g:[]};const a=giftAmt();save.gift.g.push(k);save.coins+=a;setTimeout(()=>{sfx('coin');note('First win today, '+GAMES[k].n+': +'+a.toLocaleString()+' coins')},900)}
 /* one tap on an island plays that game, at the level where they left it */
 function enter(k){if(!GAMES[k]){sfx('coin');note('This island is still being built');return}A();if(save.game!==k)tab=GAMES[k].tab;save.game=k;store();begin()}
-$('isls').innerHTML=Object.keys(GAMES).filter(k=>k!=='quest').map(k=>'<button class="gi" id="'+(GAMES[k].id||k+'G')+'" data-g="'+k+'"><span class="gp"><b>'+GAMES[k].n+'</b><small></small></span><i class="gift" hidden></i></button>').join('')+SOON.map(q=>'<button class="gi soon" id="'+q.k+'G" data-g="'+q.k+'"><span class="gp"><b>'+q.n+'</b><small>'+q.d+'</small></span></button>').join('');
+$('isls').innerHTML=Object.keys(GAMES).filter(k=>k!=='quest').map(k=>'<button class="gi" id="'+(GAMES[k].id||k+'G')+'" data-g="'+k+'"><span class="gp"><b>'+GAMES[k].n+'</b><small></small><i class="gift" hidden></i></span></button>').join('')+SOON.map(q=>'<button class="gi soon" id="'+q.k+'G" data-g="'+q.k+'"><span class="gp"><b>'+q.n+'</b><small>'+q.d+'</small></span></button>').join('');
 function homeUI(){const a=giftAmt().toLocaleString();for(const b of document.querySelectorAll('[data-g]')){const k=b.dataset.g,G=GAMES[k];if(!G)continue;b.classList.toggle('on',save.game===k);b.querySelector('small').textContent=G.where();const g=b.querySelector('.gift');g.hidden=!hasGift(k);g.innerHTML='<i class="coin"></i>+'+a}
  /* the next five levels of the quest as little pictures: bow, sword, dragon, or a crown for a boss */
  let h='';for(let L=save.gq.l;L<save.gq.l+5;L++){const k=GAMES.quest.kind(L);h+='<span'+(L===save.gq.l?' class="on"':'')+'>'+GFX.pic(L%5===0||L%10===9?'crown':{sword:'duel',dragon:'dragon',archer:'target'}[k],26)+L+'</span>'}$('pathS').innerHTML=h}
@@ -946,7 +946,7 @@ function homeUI(){const a=giftAmt().toLocaleString();for(const b of document.que
 const MORE={save:()=>save,PS:()=>PS,A,sfx,font:FONT,touch:()=>document.body.classList.contains('touch'),on:()=>state==='battle'&&!paused,fights:()=>world==='battle',
  view:()=>({w:cw,h:chh,dpr,sl:SL,st:ST}),bow:()=>({i:save.bow,glow:curBow().glow,fl:heroPal().fl}),hud:()=>hud(),
  /* a boss level of the archery would make a jump here. Pay never falls far behind what this player earns in the other games */
- toughness:L=>est0(L%5?L:L-1).hp,pay:L=>{L=Math.max(L,Math.round(top()*.6));return est0(L%5?L:L-1).coins*(1+.1*save.up.luck)*rbm()*(save.hard?2:1)},label:q=>GAMES[save.game].where(),
+ toughness:L=>est0(L%5?L:L-1).hp,pay:L=>{L=Math.max(L,Math.round(top()*.6));return est0(L%5?L:L-1).coins*(1+.1*save.up.luck)*rbm()*(save.hard?2:1)},label:q=>GAMES[save.game].tag()+(q.boss?': boss of '+q.name:''),
  /* the same pets, with the power they have in the archery levels */
  pets:()=>mkPets().map(q=>{const a=q.d.atk;return Object.assign(q,{ev:a.ev,n:a.n||1,col:a.col||'#fff3c0',r:a.r||4,fly:q.d.fly,dmg:Math.max(8+3*save.level,PS.dmg*.6)*Math.min(4,a.f)*.3*(1+.1*(petLv(q.d.k)-1))*pm(q.d.k)})}),
  drawPet:(q,x,y)=>{c.save();c.translate(x,y-(q.fly?52+Math.sin(T*3+q.cd)*4:0));c.scale(.8*(q.face||1),.8);const p=GFX.px;GFX.px*=.8;if(q.d.fly)GFX.soft(c,0,(52+Math.sin(T*3+q.cd)*4)/.8,13,4,'#140a28',.35);drawPet(Object.assign({},q,{x:0,y:0,mode:q.move?'walk':'idle',tg:null}));GFX.px=p;c.restore()},
@@ -1771,10 +1771,10 @@ const ISLE={
   const fp=pets.find(q=>q.d.fly),gp=pets.find(q=>!q.d.fly);if(fp)PK(fp,-42,-38+Math.sin(t*2)*3,.62);GFX.light(c,10,-44,60,'#ffe9b8',.35);GFX.island(c,0,-4,128,0,4242);if(gp)PK(gp,-42,3,.7);MH.x=-2;MH.y=1;MH.big=1.12;MH.pal=heroPal();drawArcher(MH);
   for(const x of [-26,30])GFX.at(c,'tuft',x,4.5,Math.sin(t*1.6+x)*.04,.9);
   if(MA.on>0){MA.on-=FDT;const k=.7-MA.on;c.globalAlpha=Math.min(1,MA.on*4);drawArrow(24+k*150,-62-k*64+k*k*40,-.36+k*.3,MH.pal.fl);c.globalAlpha=1}},
- sword(t){GFX.light(c,-6,-40,64,'#ffd0a0',.3);GFX.island(c,0,-4,128,0,77);const cy=t%2.2;MW.swing=cy<.42?cy+.001:0;MF.flinch=cy>.16&&cy<.36?.36-cy:0;MF.pal=PAL.bandit;MF.kind='warrior';MF.x=32;MF.y=2;MF.big=.86;drawArcher(MF);MW.y=2;MW.big=1.14;MW.pal=heroPal();drawArcher(MW);GFX.at(c,'tuft',-48,4,Math.sin(t*1.6)*.04,.9)},
+ sword(t){GFX.light(c,-6,-40,64,'#ffd0a0',.3);GFX.island(c,0,-4,128,0,77);/* he lifts the sword, strikes, and stands with the blade low */const cy=t%2.6;MW.swing=cy<.45?0:Math.min(.3,cy-.449);MF.flinch=cy>.6&&cy<.8?.8-cy:0;MF.pal=PAL.bandit;MF.kind='warrior';MF.x=32;MF.y=2;MF.big=.86;drawArcher(MF);MW.y=2;MW.big=1.14;MW.pal=heroPal();drawArcher(MW);GFX.at(c,'tuft',-48,4,Math.sin(t*1.6)*.04,.9)},
  dragon(t){const s=DF.stage(save.dr.lv),fly=Math.sin(t*1.9)*4;GFX.light(c,0,-38,74,save.dr.hatched?'#b8ff9a':'#d8ff9a',.4);GFX.island(c,0,-4,128,1,11);
   if(save.dr.hatched)DF.drake(c,0,(s<2?-34:-42)+fly,s,{T:t,face:1,k:s<2?1.7:.78,cast:t%5>4.2?.2:0});else{c.save();c.scale(1.35,1.35);DF.egg(c,0,3,t%3<.5?Math.sin(t*40)*.09:0);c.restore()}},
- duel(t){GFX.light(c,0,-36,64,'#dcd0ff',.3);GFX.island(c,0,-4,128,3,5);GFX.at(c,'ic_crown',0,-78+Math.sin(t*1.7)*3,0,.4);c.globalAlpha=.9;for(const [x,f,p] of [[-27,1,'p2'],[27,-1,'gold']]){MF.pal=PAL[p];MF.kind='warrior';MF.flinch=0;MF.x=x;MF.y=2;MF.big=.95;MF.face=f;drawArcher(MF)}MF.face=-1;c.globalAlpha=1}};
+ duel(t){GFX.light(c,0,-36,64,'#dcd0ff',.3);GFX.island(c,0,-4,128,3,5);GFX.at(c,'ic_crown',0,-82+Math.sin(t*1.7)*3,0,.16);c.globalAlpha=.9;for(const [x,f,p] of [[-27,1,'p2'],[27,-1,'gold']]){MF.pal=PAL[p];MF.kind='warrior';MF.flinch=0;MF.x=x;MF.y=2;MF.big=.95;MF.face=f;MF.ang=f>0?-.2:Math.PI+.2;MF.swing=f>0?.3:0;drawArcher(MF)}MF.face=-1;MF.swing=0;MF.ang=Math.PI+.2;c.globalAlpha=1}};
 function drawMenu(swx,swy){const t=menuT,bs=$('isls').children;
  for(let j=0;j<bs.length;j++){const b=bs[j],r=b.getBoundingClientRect(),g=b.dataset.g;if(!r.width||r.bottom<0||r.top>chh)continue;const ph=b.lastElementChild,pl=b.firstElementChild.offsetHeight,on=b.classList.contains('on'),z=Math.min((r.width+6)/136,(r.height-pl*.5)/122,2.6),y=r.bottom-pl-z*9+(save.rm?0:Math.sin(t*.9+j*1.7)*3*z);
   c.save();c.translate(r.left+r.width/2-swx*.4,y-swy*.4);if(on)GFX.light(c,0,-38*z,(96+5*Math.sin(t*3))*z,'#ffdf8a',.5);c.scale(z,z);GFX.px=z*dpr;ISLE[g](t+j*.6);c.restore()}
@@ -2072,7 +2072,7 @@ let ovOpen=false,drawnIdle=false,shownAt=0;
 function show(id){shownAt=performance.now();if(id)ShareKit.hide();for(const o of OVS)$(o).hidden=o!==id;ovOpen=!!id&&id!=='ovStart';drawnIdle=false;document.body.classList.toggle('hasov',!!id&&id!=='ovStart');ctl()}
 function ctl(){const vis=OVS.every(o=>$(o).hidden),BT=vis&&state==='battle';document.body.classList.toggle('bat',BT);for(const w in BTNS)for(const [id] of BTNS[w])$(id).hidden=!BT||world!==w;if(!BT)SF.release();$('bhint').hidden=!BT||!$('bhint').textContent;const F=state==='fight'&&world!=='duel';$('jumpB').hidden=!vis||!(F||state==='portal');$('walkC').hidden=!vis||!(state==='portal'||(F&&world==='wall'));$('swapB').hidden=!vis||!F;$('shieldB').hidden=!vis||!F||!save.gear.shield;{const sw=player&&player.weapon==='sword';setL('swapB',sw?'Bow':'Sword');setPic($('swapB').querySelector('i'),sw?'bow'+save.bow:'sword',34)}$('hud').classList.toggle('off',state==='menu');$('spBar').hidden=!vis||!F;spUI(true)}
 function hud(){if(world==='flight'){const G=DF.G,t=document.createElement('span');$('hLv').textContent=GAMES[save.game].tag();t.className='tag';t.textContent=G.q.name;$('hLv').append(t);$('hE').textContent=G.eaten?G.eaten+' eaten':'';$('hW').hidden=true;return}
- if(world==='battle'){const G=SF.G,t=document.createElement('span'),n=SF.count();$('hLv').textContent=GAMES[save.game].tag();t.className='tag';t.textContent=G.q.boss?'Boss':G.q.name;$('hLv').append(t);$('hE').textContent=G.phase==='won'?'':G.phase==='walk'?(G.wi<0?G.q.name:'Keep going!'):'Wave '+(G.wi+1)+' of '+G.waves+' \u00b7 '+n+' left';$('hW').hidden=true;return}
+ if(world==='battle'){const G=SF.G,t=document.createElement('span'),n=SF.count();$('hLv').textContent=GAMES[save.game].tag();t.className='tag';t.textContent=G.q.boss?'Boss':G.q.name;$('hLv').append(t);$('hE').textContent=G.phase==='won'?'':G.phase==='walk'?(G.wi<0?'':'Keep going!'):'Wave '+(G.wi+1)+' of '+G.waves+' \u00b7 '+n+' left';$('hW').hidden=true;return}
  $('hLv').innerHTML='';$('hLv').append(state==='portal'||state==='warp'?'Portal':world==='duel'?'2 Players':curMode==='coop'?'Co-op '+(save.coop||save.level):curMode==='rush'?'Boss Rush '+(rushI+1)+'/'+RUSH.length:curMode==='challenge'?'Daily Challenge':curMode==='quest'?GAMES.quest.tag():curMode==='secret'?'Secret Island':world==='castle'?'Sky Castle '+(save.level-PL-WS-VS-IS):world==='ice'?'Frost Peaks '+(save.level-PL-WS-VS):world==='volcano'?'Volcano '+(save.level-PL-WS):world==='wall'?'The Wall '+(save.level-PL):world==='portal'?'Portal':'Level '+save.level);{const nx=est(save.level);if(world==='sky'&&curMode===''&&(nx.boss||nx.giant||nx.wiz)){const t=document.createElement('span');t.className='tag';t.textContent=nx.wiz?'Wizard':nx.giant?'Giant Boss':'Boss';$('hLv').append(t)}
  if(save.reb){const t=document.createElement('span');t.className='tag rtag';t.textContent='Rebirth '+save.reb;$('hLv').append(t)}
  {const n=portalLeft();if(world==='sky'&&curMode===''&&state!=='portal'&&state!=='warp'&&n>0){const t=document.createElement('span');t.className='tag ptag';t.textContent='Portal in '+n;$('hLv').append(t)}}}

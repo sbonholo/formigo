@@ -9,7 +9,7 @@ def r(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:80]); s=s.replace(a,b)
 t=re.search(r'<title>.*?</title>',s).group(0)
-r(t,'<title>Sky Archer with swords and a dragon</title>\n<meta name="claude:search" content="A test copy of the arcade game Sky Archer that mixes archery levels with sword fights and dragon flights. Players pull a bow on floating islands, steer a hero who fights with sword and bow, and fly a dragon that hatches from an egg, eats its enemies and grows. Cartoon look, made for a phone held sideways. Includes a level plan and before and after pictures.">')
+r(t,'<title>Sky Archer, a home for every game</title>\n<meta name="claude:search" content="A test copy of the arcade game Sky Archer as a home for several games. Each floating island is a game: Archer with the bow, Warrior with sword battles, Dragon with flights on a dragon that hatches from an egg and grows. A Grand Quest goes through all of them. One hero and one purse. Cartoon look, made for a phone held sideways. Includes a list of what is in, level jumps, and before and after pictures.">')
 css='''<style>
 #abB{pointer-events:auto;justify-self:start}
 #about{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top,0px)) 12px;background:rgba(6,4,30,.84)}
@@ -25,22 +25,23 @@ css='''<style>
 r('</head>',css)
 r('<div class="tl"><div class="pill coins"><i class="coin"></i><span id="tC">0</span></div><button class="shr" id="shareB">Share</button></div>','<div class="tl"><div class="pill coins"><i class="coin"></i><span id="tC">0</span></div><button class="shr" id="abB">What\'s new</button><button class="shr" id="shareB" style="display:none">Share</button></div>')
 about='''<div id="about" hidden><div class="card wide">
- <div class="hd"><div><h2>Bow, sword and dragon</h2><div class="mut">Test copy. It keeps its own progress and touches nothing in the store app.</div></div><button class="x" id="abX" aria-label="Close"></button></div>
+ <div class="hd"><div><h2>Pick a game, or play the quest</h2><div class="mut">Test copy. It keeps its own progress and touches nothing in the store app.</div></div><button class="x" id="abX" aria-label="Close"></button></div>
  <div class="bdy">
-  <h3>Try a level</h3><p>Each one starts with coins, upgrades and a sword that fit that level.</p>
+  <h3>Try any moment</h3><p>Each one starts with coins, upgrades, a sword and a dragon that fit.</p>
   <div class="jmp" id="jmp"></div>
-  <h3>How the levels take turns</h3>
+  <h3>The islands</h3>
+  <ul class="lst"><li><b>Archer:</b> the game people know, bow only, all its worlds. Today\'s players go on at their own level.</li><li><b>Warrior:</b> Bladeborn. Steer, dash, spin. Five battles in each of six lands, the fifth is a boss. It never ends.</li><li><b>Dragon:</b> Hatchfire. Hatch an egg, eat, grow, fly. One boss per flight. It never ends.</li><li><b>Champions:</b> Knockfall\'s island duels. The island is there, the game is not in yet.</li></ul>
+  <h3>The Grand Quest</h3>
+  <p>Sixty levels in six lands, with a story before each land. Each land has ten levels like these, and the dragon flies to the next one.</p>
   <div class="five">CELLS</div>
-  <p>Levels 1 and 2 are archery, so new players learn the bow first. The first sword fight is level 3. Behind the boss of level 10 waits an egg, and level 11 is the first dragon flight. From there on, most sets of ten levels look like the row above. Archery stays the most frequent. The Wall (61 to 80) stays as it was.</p>
-  <ul class="lst"><li><b>1 to 10:</b> Greenwood, the Bandit King, the egg</li><li><b>11 to 20:</b> past Old Fang to Autumn Pass, the Iron Shogun</li><li><b>21 to 30:</b> past the Ice Dragon to Frostfang, the Frost Giant</li><li><b>31 to 40:</b> past the Night Reaper to Witchmoor, the Night Wizard</li><li><b>41 to 50:</b> past the Ember Dragon to Emberfall, the Magma Titan</li><li><b>51 to 60:</b> past the Golden Dragon to the Golden Citadel, the Dragon King</li></ul>
+  <h3>What connects them</h3>
+  <p>One hero with one look, and one purse. Coins from any game pay for everything. The sword, the squad and the dragon are the same on their island and in the quest. The first win of the day on each island pays a little extra.</p>
   <h3>Before and after</h3>
   <div class="ba">PICS</div>
-  <h3>One archer, one purse</h3>
-  <p>The same coins pay for everything. Bow, armor, pets and looks count in archery and in the sword fights. Fights give swords: merge two that are the same into a stronger one. The dragon grows one level with each flight, and coins feed him too, in the shop under Pets. From level 6 of his the archer rides on his back.</p>
  </div></div></div>
 <div id="toast" hidden></div>'''
-pics=[('b1','Before: level 3, archers again'),('a1','After: level 3, the first sword fight'),('a2','Level 11: the egg hatches'),('a3','Level 31: his archer rides him now'),('a7','Dragon fury'),('a8','Past the Golden Dragon, level 51'),('a5','Level 9: the Bandit King'),('a6','Level 29: the Frost Giant'),('b2','Before: the title'),('a4','After: the title shows the next five levels')]
-cells=[('d','dragon',11,'Dragon'),('','target',12,'Bow'),('f','duel',13,'Sword'),('f','duel',14,'Sword'),('b','crown',15,'Bow boss'),('','target',16,'Bow'),('','target',17,'Bow'),('f','duel',18,'Sword'),('b','crown',19,'Sword boss'),('b','crown',20,'Bow boss')]
+pics=[('b2','Before: the home screen'),('a4','After: one island for each game'),('a1','Warrior: the first battle'),('a5','Warrior: the Bandit King'),('a2','Dragon: the egg hatches'),('a3','Dragon: later his archer rides him'),('a8','Dragon: the Golden Dragon'),('a6','Warrior: the Frost Giant'),('a9','Grand Quest: a new land starts with its story'),('a7','Grand Quest: the last boss of Frostfang')]
+cells=[('','target',1,'Bow'),('','target',2,'Bow'),('f','duel',3,'Sword'),('f','duel',4,'Sword'),('b','crown',5,'Bow boss'),('','target',6,'Bow'),('','target',7,'Bow'),('f','duel',8,'Sword'),('b','crown',9,'Sword boss'),('b','crown',10,'Last boss')]
 about=about.replace('CELLS',''.join('<div class="%s"><i data-pic="%s" data-px="34"></i><span>%d</span>%s</div>'%c for c in cells))
 about=about.replace('PICS',''.join('<figure><img loading="lazy" src="pics/%s.jpg" alt="%s"><figcaption>%s</figcaption></figure>'%(k,c,c) for k,c in pics))
 for k,n in (('GFXb','target'),('GFXs','duel'),('GFXc','crown')): about=about.replace(k,'<i data-pic="%s" data-px="34"></i>'%n)
@@ -48,14 +49,16 @@ r('<div id="toast" hidden></div>',about)
 r("\nstart();\n}","""
 start();
 /* test copy only: the card, and the level jumps */
-{const ab=$('about'),J=[[0,'New game'],[3,'First sword fight'],[11,'The egg, first flight'],[21,'Dragon flight'],[31,'Riding the dragon'],[51,'Golden Dragon'],[9,'Bandit King'],[19,'Iron Shogun'],[29,'Frost Giant'],[39,'Night Wizard'],[49,'Magma Titan'],[59,'Dragon King'],[10,'Archer boss']];
+{const ab=$('about'),J=[['new',0,'New player'],['home',30,'Home, well on the way'],['sword',1,'First battle'],['sword',5,'Bandit King'],['sword',10,'Iron Shogun'],['sword',15,'Frost Giant'],['sword',20,'Night Wizard'],['sword',25,'Magma Titan'],['sword',30,'Dragon King'],['dragon',1,'The egg hatches'],['dragon',3,'Night Reaper'],['dragon',5,'Golden Dragon'],['archer',10,'Archer, level 10'],['quest',1,'Quest: the start'],['quest',11,'Quest: first flight'],['quest',30,'Quest: Frost King'],['quest',60,'Quest: Sky King']];
 $('abB').onclick=()=>{ab.hidden=false};$('abX').onclick=()=>{ab.hidden=true};
-$('jmp').innerHTML=J.map(([l,n])=>'<button class="btn'+(l?' alt':'')+'" data-l="'+l+'">'+(l?l+': ':'')+n+'</button>').join('');
-$('jmp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const L=+b.dataset.l;save=JSON.parse(JSON.stringify(DEF));
- if(L){const u=save.up,q=(d,m)=>Math.min(m,Math.floor(L/d));save.level=save.best=L;save.seen={start:1,tut:1,merge:L>3?1:0};save.coins=L<4?120:L*120;u.dmg=q(3,12);u.rate=q(4,10);u.pow=q(5,10);u.sight=q(6,8);u.armor=q(4,10);u.multi=q(20,4);u.crit=q(8,10);u.regen=q(15,5);
-  save.bow=Math.min(11,Math.floor(L/5));save.bows=Array.from({length:save.bow+1},(_,i)=>i);save.pets=['falcon','fox','owl'].slice(0,q(9,3));save.party=[...save.pets];save.bt=SF.fix(undefined,L);save.dr=DF.fix(L>11?{lv:{21:3,31:6,51:12}[L]||Math.max(1,q(8,12)),won:Math.max(0,q(10,5)-1),tut:1,hatched:1}:null);if(L>3)save.bt.tut=1;
-  if(L>15){save.bt.slots=q(14,4)+1;Object.assign(save.bt.lv,{ar:1,kn:1});save.bt.team=L>25?{sq:1,ar:1,kn:1}:{sq:1,ar:1}}}
- fillQuests();store();PS=pst();ab.hidden=true;state='menu';scene();refreshStart();A();if(L)go();else show('ovStart')}}
+$('jmp').innerHTML=J.map(([g,l,n],i)=>'<button class="btn'+(i?' alt':'')+'" data-j="'+i+'">'+n+'</button>').join('');
+$('jmp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const [g,n]=J[+b.dataset.j],L=g==='sword'?n*2:g==='dragon'?n*5-4:n;save=JSON.parse(JSON.stringify(DEF));
+ if(L){const u=save.up,q=(d,m)=>Math.min(m,Math.floor(L/d));save.seen={start:1,tut:1,merge:L>3?1:0};save.level=save.best=g==='archer'||g==='home'?L:Math.max(1,q(3,20));save.coins=L<4?120:L*120;u.dmg=q(3,12);u.rate=q(4,10);u.pow=q(5,10);u.sight=q(6,8);u.armor=q(4,10);u.multi=q(20,4);u.crit=q(8,10);u.regen=q(15,5);
+  save.bow=Math.min(11,Math.floor(L/5));save.bows=Array.from({length:save.bow+1},(_,i)=>i);save.pets=['falcon','fox','owl'].slice(0,q(9,3));save.party=[...save.pets];save.game=GAMES[g]?g:'archer';
+  const w=g==='sword'?n-1:q(2.5,26),d=g==='dragon'?n-1:g==='home'?2:q(10,5);save.bt=SF.fix({n:w+1,won:w,tut:w?1:0,sw:Array.from({length:7},(_,r)=>r===Math.min(5,Math.floor(w/5))?1:0)});save.dr=DF.fix(d||g!=='dragon'&&L>11?{n:g==='quest'?1:d+1,lv:g==='dragon'&&{3:6,5:12}[n]||Math.max(1,Math.min(14,d*2)),won:d,tut:1,hatched:1}:null);save.gq={l:g==='quest'?n:g==='home'?14:1,ch:g==='quest'?Math.ceil(n/10)-(n%10===1?1:0):g==='home'?2:0};
+  if(g==='quest'&&n===1){save.level=save.best=3}if(g==='quest'&&n===11)save.dr=DF.fix(null);
+  if(L>9){save.bt.slots=q(14,4)+1;Object.assign(save.bt.lv,{ar:1,kn:1});save.bt.team=L>25?{sq:1,ar:1,kn:1}:{sq:1,ar:1}}}
+ fillQuests();store();PS=pst();ab.hidden=true;state='menu';scene();refreshStart();A();tab=GAMES[save.game].tab;if(GAMES[g])begin();else show('ovStart')}}
 }""")
 open(out+'/index.html','w').write(s)
 # the pictures
@@ -64,6 +67,6 @@ from PIL import Image
 P=out+'/pics'
 if not os.path.isdir(P): os.makedirs(P)
 d=sys.argv[2]
-for k,f in dict(b1='2-level3-before',a1='2-first-2-after',a2='9-hatch-2-after',a3='10-31-choose-after',a7='fury',a8='10-51-boss-after',a5='5-boss-king-after',a6='5-boss-frost-after',b2='1-title-before',a4='9-title-11-after').items():
+for k,f in dict(b2='1-title-before',a4='4-title-8-after',a1='2-first-2-after',a5='5-boss-king-after',a2='9-hatch-2-after',a3='10-31-choose-after',a8='10-51-boss-after',a6='5-boss-frost-after',a9='9-story-3-after',a7='6-quest-30-after').items():
     i=Image.open(f'{d}/{f}.jpg').convert('RGB');i.thumbnail((1000,1000));i.save(f'{P}/{k}.jpg',quality=84)
 print(sum(len(f) for _,_,f in os.walk(out)),'files',round(sum(os.path.getsize(os.path.join(a,x)) for a,_,f in os.walk(out) for x in f)/1e6,1),'MB')

@@ -138,7 +138,7 @@ function start(q,opt){const S=env.save(),PS=env.PS(),bt=S.bt;fit();slowT=stop=0;
  i.maxX=i.cent[0]+VW/2+60;P=hero();i.ents.push(P);i.squad=[];let n=0;
  for(const k in bt.team)for(let j=0;j<bt.team[k];j++){const e=helper(k,n++);e.x=P.x-40-(n>>1)*30;e.z=clamp(P.z+(n%2?1:-1)*(30+(n>>1)*10),10,ZD-10);i.squad.push(e);i.ents.push(e)}
  i.pets=env.pets().map((p,j)=>Object.assign(p,{px:P.x-20-j*26,pz:P.z+(j%2?34:-30),cd:1.5+j,hop:0}));
- cam.x=VW/2;cam.sh=0;cam.was=P.x;say((q.boss?'Boss fight: ':'Sword fight: ')+q.name,env.label(q));return i}
+ cam.x=VW/2;cam.sh=0;cam.was=P.x;say(q.boss?q.who:q.name,env.label(q));return i}
 /* sheets this fight shows */
 function art(q){const s=new Set(['hero','icons','foes','foes2','pets3','swords','props','wall','wz','puff1_a','puff1_l','puff2_a','puff2_l']),l=(k)=>{const f=GFX.F['pet_'+k+'_0'];if(f)s.add(f[0])};
  for(const e of q.W.e)if(FOE[e[0]].ai==='pet'||FOE[e[0]].ai==='golem')l(e[1]);if(q.boss&&q.W.boss==='frost')s.add('mo_frost');if(q.boss&&q.W.boss==='magma')s.add('mo_magma');if(q.boss&&q.W.boss==='dragon')s.add('dr_red');return[...s]}
