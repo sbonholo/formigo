@@ -1,11 +1,15 @@
-"""Writes every icon and splash size from assets/icon.png (1024) and assets/splash.png (2732).   python3 tools/icons.py"""
+"""Writes every icon and splash size from assets/icon.png, icon-hero.png, icon-back.png (1024) and assets/splash.png (2732).   python3 tools/icons.py"""
 import glob, os
 from PIL import Image
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 icon, splash = Image.open('assets/icon.png').convert('RGB'), Image.open('assets/splash.png').convert('RGB')
+hero, back = Image.open('assets/icon-hero.png').convert('RGBA'), Image.open('assets/icon-back.png').convert('RGB')
+DENS = {'ldpi': .75, 'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
 for f in glob.glob('android/app/src/main/res/mipmap-*/*.png'):
-    n = Image.open(f).size[0]
-    if f.endswith('_foreground.png'): im = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+    k = DENS[os.path.basename(os.path.dirname(f)).split('-')[1]]; layer = f.endswith(('_foreground.png', '_background.png')); n = round((108 if layer else 48) * k)
+    if f.endswith('_background.png'): im = back.resize((n, n), Image.LANCZOS)
+    elif f.endswith('_foreground.png'):  # phones show the middle two thirds of this layer
+        h = round(n * .72); im = Image.new('RGBA', (n, n), (0, 0, 0, 0)); im.paste(hero.resize((h, h), Image.LANCZOS), ((n - h) // 2, (n - h) // 2))
     else: im = icon.resize((n, n), Image.LANCZOS).convert('RGBA')
     if f.endswith('_round.png'):
         from PIL import ImageDraw
