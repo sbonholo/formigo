@@ -8,7 +8,8 @@
      B.down/move/up(e)           a finger on the canvas         B.dash() B.spin() B.rain()
      B.fix(raw, level)           a clean copy of the saved part (save.bt), also for saves from before the sword fights
 
-   env: save() PS() rbm() c() view()->{w,h,dpr,sl,st} sfx parts A() (audio), coin(n,x,y), kill(enemy), won({hit}), lost(), over(ok), hud(), pets()
+   env: save() PS() view()->{w,h,dpr,sl,st} bow() pets() drawPet() A() (audio) font touch() on() hud(), toughness(L) and pay(L) of a
+   level, levelName(L), and what happens: coin(n) kill(enemy) won({clean}) lost() over(won) slow()
    Everything that draws uses the game's own pictures; the only new ones are art/props.webp (trees, grass, a castle) and art/swords.webp. */
 const Battle=env=>{
 'use strict';
@@ -112,7 +113,7 @@ function fit(){const v=env.view();cw=v.w;ch=v.h;dpr=v.dpr;const tall=ch>cw*1.05;
 const seen=e=>Math.abs(e.x-cam.x)<VW/2+6,inX=x=>clamp(x,i.lock-VW/2+72,i.lock+VW/2-72),far=e=>Math.abs(e.x-cam.x)>VW/2+40;
 
 /* ---------- the fight ---------- */
-let i=null,P=null,slowT=0,slowK=1,stop=0,fine=1,slowN=0;
+let i=null,P=null,slowT=0,slowK=1,stop=0,fine=1,slowN=0,seenAt=0;
 const SP={get sword(){return i.S*swordMul(P?P.sr:0)},get bow(){return i.S*.67*(1+.06*(P?P.sr:0))}};
 function body(team,type,o){const e=Object.assign({team,type,x:0,z:0,h:0,vh:0,kx:0,kz:0,face:team?-1:1,hp:10,d:1,sp:60,r:13,s:.6,T:R(0,9),cd:R(.4,1.3),cdT:1.5,wind:.42,reach:30,st:'',t:0,fl:0,stun:0,ht:58,zo:R(-9,9),
   a:{x:0,y:0,face:1,ang:0,big:.6,draw:0,nock:1,rec:0,flinch:0,jy:0,off:R(0,9),rot:0,spin:0,walkT:0,swing:0,dead:false,deadT:0}},o);
@@ -140,7 +141,7 @@ function art(L){const q=info(L),s=new Set(['hero','icons','foes','foes2','pets3'
 function say(a,b){i.ban=a;i.ban2=b||'';i.banT=2.3;i.banHot=!!i.boss||/boss/i.test(a+b)}
 
 /* waves */
-function wave(w){const last=w===i.waves-1,boss=last&&i.q.boss;i.wi=w;i.phase='fight';i.lock=i.cent[w];i.minX=i.lock-VW/2-60;i.maxX=i.lock+VW/2+60;i.wq=[];i.wt=0;
+function wave(w){const last=w===i.waves-1,boss=last&&i.q.boss;i.wi=w;i.phase='fight';i.lock=i.cent[w];i.minX=i.lock-VW/2-60;i.maxX=i.lock+VW/2+115;i.wq=[];i.wt=0;
  let r=5.5+i.q.land*1.5+i.q.step+(w+3-i.waves)*1.6,t=.3,n=0;if(i.q.i===0)r=4+w*2;if(boss){r*=.4;i.wq.push({t:1.4,boss:1})}
  const pool=i.W.e.filter(e=>e[3]<=i.q.step||i.L>60);
  while(r>.4&&n<20){const fit=pool.filter(e=>FOE[e[0]].cost<=r+.6);if(!fit.length)break;let u=fit.reduce((a,e)=>a+e[2],0)*Math.random(),e=fit[0];for(const q of fit)if((u-=q[2])<=0){e=q;break}r-=FOE[e[0]].cost;i.wq.push({t,e});t+=n<4?.35:.9;n++}
@@ -313,8 +314,8 @@ function update(dt0){if(!i)return;let dt=dt0;if(slowT>0){slowT-=dt;dt*=slowK}if(
  for(const d of i.drops){d.t+=dt;if(d.t<.55){d.vh-=640*dt;d.h+=d.vh*dt;if(d.h<0){d.h=0;d.vh*=-.4}d.x+=d.vx*dt;d.z=clamp(d.z+d.vz*dt,4,ZD-4);continue}
   const dx=P.x-d.x,dz=P.z-d.z,l=hyp(dx,dz)||1,v=Math.min(l,(260+(d.t-.55)*900)*dt);d.x+=dx/l*v;d.z+=dz/l*v;d.h+=(26-d.h)*.2;if(l<18){d.t=99;if(d.k==='coin')pay(d.v);else{P.hp=Math.min(P.max,P.hp+P.max*.25);word(P.x,Y(P.z,P.ht),'+Health','#8ff07a',1);snd('heart')}}}
  i.drops=i.drops.filter(d=>d.t<90);effects(dt);hints(dt);
- /* an old phone: fewer puffs when the frames come slowly */
- if(dt0>.027){if(++slowN>60){fine=Math.max(.35,fine*.75);slowN=0}}else if(slowN>0)slowN--}
+ /* an old phone: fewer puffs and a slightly smaller picture when it stays under 24 frames a second */
+ {const q=performance.now(),d=q-seenAt;seenAt=q;if(d>42&&d<250){if(++slowN>45){fine=Math.max(.4,fine*.8);slowN=0;env.slow()}}else if(slowN>0)slowN--}}
 function pay(v){i.cf=(i.cf||0)+v;const n=Math.floor(i.cf);if(!n)return;i.cf-=n;i.coins+=n;env.coin(n);snd('coin')}
 function effects(dt){for(const f of i.fx){f.t-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=1-3*dt;f.vy=f.vy*(1-3*dt)+f.g*dt}i.fx=i.fx.filter(f=>f.t>0);for(const n of i.num){n.t-=dt;n.y-=40*dt}i.num=i.num.filter(n=>n.t>0);for(const a of i.arcs)a.t-=dt;i.arcs=i.arcs.filter(a=>a.t>0);for(const d of i.dec)d.t-=dt;i.dec=i.dec.filter(d=>d.t>0);
  for(const q of i.dying){const e=q.e;q.t+=dt;e.T+=dt;e.fl=Math.max(0,e.fl-dt);e.x+=q.vx*dt;if(e.h>0||e.vh>0){e.vh-=640*dt;e.h+=e.vh*dt;if(e.h<=0){e.h=0;e.vh=0;q.vx*=.3;dust(e.x,e.z,4)}}e.a.rot=clamp(e.a.rot+q.w*dt,-1.6,1.6);e.a.deadT=q.t}i.dying=i.dying.filter(q=>q.t<(q.e.boss?1.8:.95))}
@@ -400,7 +401,7 @@ function draw(ctx){if(!i)return;c=ctx;c.save();const tint=GFX.tint;GFX.tint=i.W.
 /* on top: the two life bars, the banner, the way on, the hints and the stick under the thumb */
 function pill(x,y,w,h,k,col,txt){const rr=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};rr(x-2.5,y-2.5,w+5,h+5,(h+5)/2);c.fillStyle='rgba(16,12,58,.86)';c.fill();c.strokeStyle='rgba(255,220,140,.8)';c.lineWidth=2;c.stroke();if(k>0){c.save();rr(x,y,w,h,h/2);c.clip();const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,col[0]);g.addColorStop(1,col[1]);c.fillStyle=g;c.fillRect(x,y,w*k,h);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(x,y+1,w*k,h*.3);c.restore()}
  c.textAlign='center';c.textBaseline='middle';c.font=Math.round(h*.86)+'px '+env.font;c.lineWidth=3.5;c.strokeStyle='#141a4e';c.lineJoin='round';c.strokeText(txt,x+w/2,y+h/2+1);c.fillStyle='#fff';c.fillText(txt,x+w/2,y+h/2+1);c.textBaseline='alphabetic'}
-function panel(){const v=env.view(),u=clamp(Math.min(cw/844,ch/390),.8,1.6),x=Math.max(14,v.sl)+2,y=v.st+(ch>=700&&cw>=1000?72:52),hp=clamp(P.hp/P.max,0,1);pill(x,y,170*u,15*u,hp,hp<.3?['#ff9a86','#e2321f']:['#b6f58a','#3fae3a'],Math.max(0,Math.ceil(P.hp)).toLocaleString());
+function panel(){const v=env.view(),u=clamp(Math.min(cw/844,ch/390),.8,1.6),x=Math.max(14,v.sl)+2,y=v.st+(ch>=700&&cw>=1000?78:56),hp=clamp(P.hp/P.max,0,1);pill(x,y,170*u,15*u,hp,hp<.3?['#ff9a86','#e2321f']:['#b6f58a','#3fae3a'],Math.max(0,Math.ceil(P.hp)).toLocaleString());
  if(i.boss){const w=Math.min(300*u,cw*.4);pill((cw-w)/2,y,w,15*u,clamp(i.boss.hp/i.boss.max,0,1),['#ff9a86','#c8281a'],i.boss.B.n)}
  const fs=Math.round(clamp(cw/21,22,40)),by=v.st+Math.max(108,ch*.3);c.textAlign='center';c.lineJoin='round';const say=(t,y,z,col)=>{c.font=z+'px '+env.font;c.lineWidth=Math.max(4,z*.17);c.strokeStyle='#141a4e';c.strokeText(t,cw/2,y);c.fillStyle=col;c.fillText(t,cw/2,y)};
  if(i.banT>0&&i.ban){const a=clamp(i.banT*1.6,0,1),w=Math.min(cw,fs*19),x0=(cw-w)/2,g=c.createLinearGradient(x0,0,x0+w,0),h=fs*(i.ban2?2.3:1.6),q=i.banHot?'120,16,20':'18,20,86';g.addColorStop(0,'rgba('+q+',0)');g.addColorStop(.25,'rgba('+q+',.78)');g.addColorStop(.75,'rgba('+q+',.78)');g.addColorStop(1,'rgba('+q+',0)');c.globalAlpha=a;c.fillStyle=g;c.fillRect(x0,by-fs*1.08,w,h);say(i.ban,by,fs,i.banHot?'#ffd0b8':'#ffffff');if(i.ban2)say(i.ban2,by+fs*.82,Math.round(fs*.6),'#ffe27a');c.globalAlpha=1}
