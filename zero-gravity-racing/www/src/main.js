@@ -200,7 +200,10 @@ async function boot() {
   addEventListener('error', onErr); addEventListener('unhandledrejection', onErr);
 
   update(0);
+  await compileAll();
+  if (composer) composer.setSize(256, 128); // the warm-up only has to touch everything, so a small picture is enough
   warm();
+  resize();
   render();
   window.__zgBooted = true;
   board.start();
@@ -324,6 +327,23 @@ function pixelRatio() {
   return Math.max(Math.min(full, minRatio(w, h)), full * perf.scale);
 }
 const minRatio = (w, h) => Math.min(devicePixelRatio || 1, perf.deep ? FLOOR.last : FLOOR.pr, Math.sqrt(FLOOR.px / Math.max(1, w * h)));
+// Hands every shader to the graphics driver at once and waits for it. Most phones prepare several at the same time,
+// beside the game, so loading is shorter and the loading bar keeps moving.
+async function compileAll() {
+  const target = renderer.getRenderTarget();
+  try {
+    if (composer) renderer.setRenderTarget(composer.renderTarget2); // same settings as the real picture
+    const jobs = [renderer.compileAsync(scene, camera)];
+    if (composer) {
+      const flat = new THREE.Scene(), geo = new THREE.PlaneGeometry(2, 2), seen = new Set();
+      for (const p of composer.passes) for (const k in p) for (const m of [].concat(p[k])) if (m && m.isMaterial && !seen.has(m)) { seen.add(m); flat.add(new THREE.Mesh(geo, m)); }
+      jobs.push(renderer.compileAsync(flat, camera));
+      geo.dispose();
+    }
+    renderer.setRenderTarget(target);
+    await Promise.race([Promise.all(jobs), new Promise((r) => setTimeout(r, 20000))]);
+  } catch (e) { renderer.setRenderTarget(target); /* they get ready on the first draw instead */ }
+}
 // Draws everything once behind the loading screen, seen or not, through the same steps as a race. The graphics chip then
 // has every shader and picture ready, and nothing has to be prepared (a freeze) while racing.
 function warm() {
