@@ -203,7 +203,7 @@ function tickFrame(dt,raw=dt){
  G.render(cam,fr);
 }
 G.hide.push(ring,menace);
-function boot(){G.init(R,sc);const f=window.__q;let keep=-1;try{keep=parseInt(localStorage.getItem(AK)??'-1')}catch(e){}
+function boot(){performance.mark('boot');G.init(R,sc);const f=window.__q;let keep=-1;try{keep=parseInt(localStorage.getItem(AK)??'-1')}catch(e){}
  tier(f===undefined?(gq!=='auto'?+gq:keep>=0?keep:2):f);title();store();
  // draw one of everything now, so nothing has to be prepared in the middle of a swing
  const t=get('turtle',()=>new THREE.Mesh(turtleGeo(),turtleMat()));t.position.set(0,-3,-6);env.rain=.05;tickFrame(.016);env.rain=0;sc.remove(t);pools.turtle.push(t);tickFrame(.016);

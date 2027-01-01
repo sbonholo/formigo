@@ -111,7 +111,7 @@ export const G={tier:0,scale:1,sc:null,hide:[],w:4,h:4,onTier:null,
  init(r,sc){R=r;this.sc=sc;bakeEnv();for(const c of cl3){R.setRenderTarget(c);R.setClearColor(0,0);R.clear()}cloudM.uniforms.t.value=0;pass(cloudM,cl3[0]);pass(cloudM,cl3[1]);R.setRenderTarget(null);waves(0)},
  q(){return TIERS[this.tier]},
  lean(){return this.tier===2&&this.scale<.8},
- size(w,h,dpr){const q=this.q(),p=Math.min(dpr,q.dpr)*this.scale;R.setPixelRatio(p);R.setSize(w,h,false);const W=this.w=Math.max(8,Math.floor(w*p)),H=this.h=Math.max(8,Math.floor(h*p));
+ size(w,h,dpr){if(!R)return;const q=this.q(),p=Math.min(dpr,q.dpr)*this.scale;R.setPixelRatio(p);R.setSize(w,h,false);const W=this.w=Math.max(8,Math.floor(w*p)),H=this.h=Math.max(8,Math.floor(h*p));
   for(const k in this.rt||{})for(const t of[].concat(this.rt[k]||[])){t.depthTexture?.dispose();t.dispose()}
   const f=n=>[Math.max(4,W/n|0),Math.max(4,H/n|0)],dt=new THREE.DepthTexture(W,H,THREE.UnsignedIntType);
   R.shadowMap.autoUpdate=!this.lean();if(q.lite){this.rt={};refl.tex.value=null;refl.on.value=0;return}const main=RT(W,H,{samples:this.lean()?0:q.aa,depthBuffer:true,depthTexture:dt});this.rt={main,bl:[2,4,8,16,32].map(n=>RT(...f(n))),vol:q.vol?RT(...f(4)):null,ray:q.rays?[RT(...f(4)),RT(...f(4))]:null,st:q.streak?[RT(...f(8)),RT(...f(8))]:null,ref:q.refl?RT(Math.max(4,W*q.refl|0),Math.max(4,H*q.refl|0),{depthBuffer:true}):null};
