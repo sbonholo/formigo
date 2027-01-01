@@ -16,8 +16,9 @@ css='''<style>
 #about[hidden]{display:none}#about .card{max-width:900px}
 #about h3{font:400 20px/1.2 var(--t);color:var(--gold);margin:18px 0 8px}#about p{font-size:15px;margin:0 0 10px}
 .ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ba figure{margin:0}.ba img{display:block;width:100%;border-radius:12px;border:2px solid rgba(255,226,160,.6)}.ba figcaption{font-size:13px;color:var(--mut);margin-top:4px}
-.five{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px;margin:0 0 10px}.five div{display:grid;justify-items:center;gap:2px;text-align:center;padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.08);font:400 13px/1.2 var(--t)}.five .f{background:rgba(226,72,61,.34)}.five .b{background:rgba(255,207,74,.24)}.five .d{background:rgba(80,200,110,.32)}
+.five{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:0 0 10px}.five div{display:grid;justify-items:center;gap:2px;text-align:center;padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.08);font:400 13px/1.2 var(--t)}.five .f{background:rgba(226,72,61,.34)}.five .b{background:rgba(255,207,74,.24)}.five .d{background:rgba(80,200,110,.32)}
 .lst{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 18px;font-size:14.5px;color:#dfe5ff;margin:0 0 6px;padding:0;list-style:none}.lst b{color:var(--gold);font-family:var(--t);font-weight:400}
+@media(max-width:700px){.five{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .jmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 10px}.jmp .btn{min-height:46px;font-size:15px}
 </style>
 </head>'''
@@ -26,12 +27,12 @@ r('<div class="tl"><div class="pill coins"><i class="coin"></i><span id="tC">0</
 about='''<div id="about" hidden><div class="card wide">
  <div class="hd"><div><h2>Bow, sword and dragon</h2><div class="mut">Test copy. It keeps its own progress and touches nothing in the store app.</div></div><button class="x" id="abX" aria-label="Close"></button></div>
  <div class="bdy">
-  <h3>How the levels take turns</h3>
-  <div class="five">CELLS</div>
-  <p>Levels 1 and 2 are archery, so new players learn the bow first. The first sword fight is level 3. Behind the boss of level 10 waits an egg, and level 11 is the first dragon flight. From there every ten levels look like the row above. Archery stays the most frequent. The Wall (61 to 80) stays as it was.</p>
-  <ul class="lst"><li><b>1 to 10:</b> Greenwood, the Bandit King, the egg</li><li><b>11 to 20:</b> past Old Fang to Autumn Pass, the Iron Shogun</li><li><b>21 to 30:</b> past the Ice Dragon to Frostfang, the Frost Giant</li><li><b>31 to 40:</b> past the Night Reaper to Witchmoor, the Night Wizard</li><li><b>41 to 50:</b> past the Ember Dragon to Emberfall, the Magma Titan</li><li><b>51 to 60:</b> past the Golden Dragon to the Golden Citadel, the Dragon King</li></ul>
   <h3>Try a level</h3><p>Each one starts with coins, upgrades and a sword that fit that level.</p>
   <div class="jmp" id="jmp"></div>
+  <h3>How the levels take turns</h3>
+  <div class="five">CELLS</div>
+  <p>Levels 1 and 2 are archery, so new players learn the bow first. The first sword fight is level 3. Behind the boss of level 10 waits an egg, and level 11 is the first dragon flight. From there on, most sets of ten levels look like the row above. Archery stays the most frequent. The Wall (61 to 80) stays as it was.</p>
+  <ul class="lst"><li><b>1 to 10:</b> Greenwood, the Bandit King, the egg</li><li><b>11 to 20:</b> past Old Fang to Autumn Pass, the Iron Shogun</li><li><b>21 to 30:</b> past the Ice Dragon to Frostfang, the Frost Giant</li><li><b>31 to 40:</b> past the Night Reaper to Witchmoor, the Night Wizard</li><li><b>41 to 50:</b> past the Ember Dragon to Emberfall, the Magma Titan</li><li><b>51 to 60:</b> past the Golden Dragon to the Golden Citadel, the Dragon King</li></ul>
   <h3>Before and after</h3>
   <div class="ba">PICS</div>
   <h3>One archer, one purse</h3>
