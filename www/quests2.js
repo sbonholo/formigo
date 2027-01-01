@@ -20,21 +20,25 @@ function turtleGeo() { const p = [], k = '#4c8a4a', l = '#9cc25a'; p.push(ball(0
 const boatGeo = () => { const g = new T.PlaneGeometry(1, 1, 16, 26), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const u = P.getY(i) * 2, v = P.getX(i) * 2, w = 1.75 * sqrt(max(0, 1 - abs(u) ** 2.6)); P.setXYZ(i, v * w, .2 + .75 * v * v + .55 * max(0, abs(u) - .45) ** 1.5 * 2.4, u * 3.6); } g.computeVertexNormals(); return merge([{ g, c: (x, y, z) => abs(x) < .09 ? '#e6f7a8' : abs((((z + 10) * 1.1 + abs(x) * 1.1) % 1) - .5) < .07 ? '#b8e06a' : mixc('#5fae34', '#93cf4c', clamp(.5 + .25 * y + .2 * sin(z * 2), 0, 1)) }, tube([0, .55, -3.5], [.2, 1.6, -4.7], .13, .09, '#4f8a2e', { s: 7 })]); };
 const padGeo = () => { const g = new T.CircleGeometry(1, 26, .25, TAU - .5).rotateX(-PI / 2); return merge([{ g, c: (x, y, z) => mixc('#3f9a4a', '#8fd468', clamp(hypot(x, z) * .5 + .25 * abs(sin(atan2(z, x) * 6)), 0, 1)) }, ball(-.35, .12, .3, .2, .16, .2, '#ffd95e', { w: 8, h: 6 }), ...[0, 1, 2, 3, 4, 5, 6].map(i => ball(-.35 + cos(i * .9) * .2, .16, .3 + sin(i * .9) * .2, .15, .2, .08, '#ffb3d6', { ry: -i * .9, rz: .5, w: 7, h: 5 }))]); };
 
+/* water that follows the bends of a brook, from z = 14 to a little past -L */
+export function brook(st, X, W, L) {
+    const n = 170, g = new T.BufferGeometry(), P = [], A = [], I = []; for (let i = 0; i <= n; i++) { const z = 14 - (L + 24) * i / n, w = W(z) + 1.8; for (const e of [-1, -.5, 0, .5, 1]) { P.push(X(z) + e * w, -.62, z); A.push(e * w, w - 1.4); } if (i < n) for (let k = 0; k < 4; k++) { const o = i * 5 + k; I.push(o, o + 1, o + 5, o + 1, o + 6, o + 5); } } g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('a', new T.Float32BufferAttribute(A, 2)); g.setIndex(I);
+    const wm = new T.ShaderMaterial({ transparent: true, uniforms: { t: U.time, fc: { value: st.scene.fog.color }, f0: { get value() { return st.scene.fog.near; } }, f1: { get value() { return st.scene.fog.far; } }, eye: { value: st.cam.position } }, vertexShader: 'attribute vec2 a;varying vec2 w;varying vec3 p;void main(){w=a;p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 w;varying vec3 p;uniform float t,f0,f1;uniform vec3 fc,eye;
+float h(vec2 q){return fract(sin(dot(q,vec2(41.3,289.1)))*43758.5);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+void main(){float e=w.y-abs(w.x);vec2 q=vec2(p.x,p.z-t*-5.5);float a=n(q*vec2(1.2,.42)),b=n(q*vec2(2.7,.9)+7.),c=n(p.xz*.9+vec2(t*.5,-t*.7));vec3 N=normalize(vec3(a-b,1.7,b-c));vec3 V=normalize(eye-p);float fr=pow(1.-max(0.,dot(N,V)),3.);
+vec3 deep=vec3(.02,.2,.24),shal=vec3(.1,.42,.36);vec3 o=mix(shal,deep,smoothstep(0.,3.6,e));o+=.07*smoothstep(.55,.9,a);o=mix(o,vec3(.62,.86,.8),fr*.75);float sp=pow(max(0.,dot(reflect(-normalize(vec3(.35,.85,.4)),N),V)),60.);o+=sp*1.1;float foam=smoothstep(.95,.0,e+(a-.5)*1.3)*.85+smoothstep(.77,.86,b*a*1.55)*.45;o=mix(o,vec3(.93,1.,.97),clamp(foam,0.,1.));
+o=mix(o,fc,smoothstep(f0,f1,length(eye-p)));gl_FragColor=vec4(o,.9+.1*smoothstep(0.,1.5,e));
+#include <colorspace_fragment>
+}` }); const wt = new T.Mesh(g, wm); wt.frustumCulled = false; wt.renderOrder = 1; st.scene.add(wt); return wt;
+}
+
 export class Boat {
   static squad = s => clamp(s, 4, 6);
   constructor(st) {
     this.st = st; const s = st.scene, tr = st.tr, L = this.L = 330, r = rng(31); this.X = z => sin(z * .043) * 7 * sm(2, -26, z) + sin(z * .019 + 1) * 5 * sm(2, -40, z); this.Wd = z => 5.6 + sin(z * .061) * .9 + 9 * sm(-L + 26, -L + 2, z) + 2.4 * sm(-164, -180, z) * sm(-246, -226, z);
     const X = this.X, W = this.Wd, nz = -L - 3, off = (x, z) => abs(x - X(z)) - W(z), open = (x, z) => z < -L - 1 ? 6.5 - hypot(x - X(nz), z - nz + 6) : -off(x, z) + 1, bed = (x, z) => -2.1 * sm(1.3, -1.2, off(x, z)) * sm(-L - 9, -L - 4, z) * sm(16, 11, z);
     this.G = st.garden = new Garden(s, { sx: 96, sz: 420, cz: -L / 2, open, bed, road: (x, z) => z < -L - 2 ? sm(9, 5, hypot(x - X(nz), z - nz + 6)) * .9 : sm(3.2, .5, off(x, z)) * .9, low: st.o.low, more: 1.25 }); st.scene.fog.near = 46; st.scene.fog.far = 104; st.cam.far = 190;
-    /* the water follows the bends */
-    const n = 170, g = new T.BufferGeometry(), P = [], A = [], I = []; for (let i = 0; i <= n; i++) { const z = 14 - (L + 24) * i / n, w = W(z) + 1.8; for (const e of [-1, -.5, 0, .5, 1]) { P.push(X(z) + e * w, -.62, z); A.push(e * w, w - 1.4); } if (i < n) for (let k = 0; k < 4; k++) { const o = i * 5 + k; I.push(o, o + 1, o + 5, o + 1, o + 6, o + 5); } } g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('a', new T.Float32BufferAttribute(A, 2)); g.setIndex(I);
-    const wm = new T.ShaderMaterial({ transparent: true, uniforms: { t: U.time, fc: { value: st.scene.fog.color }, f0: { value: 46 }, f1: { value: 104 }, eye: { value: st.cam.position } }, vertexShader: 'attribute vec2 a;varying vec2 w;varying vec3 p;void main(){w=a;p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 w;varying vec3 p;uniform float t,f0,f1;uniform vec3 fc,eye;
-float h(vec2 q){return fract(sin(dot(q,vec2(41.3,289.1)))*43758.5);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
-void main(){float e=w.y-abs(w.x);vec2 q=vec2(p.x,p.z-t*-5.5);float a=n(q*vec2(1.2,.42)),b=n(q*vec2(2.7,.9)+7.),c=n(p.xz*.9+vec2(t*.5,-t*.7));vec3 N=normalize(vec3(a-b,1.7,b-c));vec3 V=normalize(eye-p);float fr=pow(1.-max(0.,dot(N,V)),3.);
-vec3 deep=vec3(.02,.2,.24),shal=vec3(.1,.42,.36);vec3 o=mix(shal,deep,smoothstep(0.,3.6,e));o+=.07*smoothstep(.55,.9,a);o=mix(o,vec3(.62,.86,.8),fr*.75);float sp=pow(max(0.,dot(reflect(-normalize(vec3(.35,.85,.4)),N),V)),60.);o+=sp*1.1;float foam=smoothstep(.95,.0,e+(a-.5)*1.3)*.85+smoothstep(.77,.86,b*a*1.55)*.45;o=mix(o,vec3(.93,1.,.97),clamp(foam,0.,1.));
-o=mix(o,fc,smoothstep(f0,f1,length(eye-p)));gl_FragColor=vec4(o,.9+.1*smoothstep(0.,1.5,e));
-#include <colorspace_fragment>
-}` }); const wt = new T.Mesh(g, wm); wt.frustumCulled = false; wt.renderOrder = 1; s.add(wt);
+    brook(st, X, W, L);
     const F = this.G.F, solid = paint({ gloss: .25, rim: .15 }), mk = (geo, mat = solid) => { const m = new T.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; s.add(m); return m; }; this.boat = mk(boatGeo(), paint({ double: 1, rim: .1 })); this.p = V(X(0), 0, 0); this.vx = 0; this.vz = 0; this.yaw = PI; this.roll = 0; this.inv = 0; this.hits = 0; this.mode = 'sail'; this.focus = this.p.clone();
     this.heroM = new Swarm(s, antGeo(st.o.species, true, st.o.hat), 1); this.antM = new Swarm(s, antGeo(st.o.species), 40); this.n = st.o.squad; this.hop = []; this.lost = []; this.gems = new Gems(st);
     /* what floats in the brook: rocks, half logs, lily pads with lost ants, and frogs that jump */
