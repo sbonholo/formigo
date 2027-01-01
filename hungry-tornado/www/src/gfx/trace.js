@@ -67,7 +67,7 @@ uniform sampler2D uMap; uniform vec4 uTorP[4]; uniform vec3 uTorA[4], uTorB[4]; 
 vec2 mapUv(vec2 p){ return p / ${SPAN.toFixed(1)} + .5; }
 vec4 mapAt(vec2 p, float lod){ vec4 m = textureLod(uMap, mapUv(p), lod); return vec4(m.rgb * m.rgb, m.a * ${TALL}); }
 vec3 skyAt(vec3 d, vec3 sun, vec3 sunC){ // the sky a ray sees when nothing is in its way, with drifting clouds
-  float y = max(d.y, .03); vec3 c = mix(uSkyH, uSkyT, smoothstep(0., .75, y)); vec2 q = d.xz / (y + .25); float m = texture2D(uN, q * .09 + uTime * .0016).r * .62 + texture2D(uN, q * .27 + uTime * .002).g * .38;
+  float y = max(d.y, .03); vec3 c = mix(uSkyH, mix(uSkyT, uSkyC, .45), smoothstep(0., .8, y)); vec2 q = d.xz / (y + .25); float m = texture2D(uN, q * .09 + uTime * .0016).r * .62 + texture2D(uN, q * .27 + uTime * .002).g * .38;
   float s = max(dot(d, sun), 0.); c = mix(c, uSkyC * .62 + sunC * (.34 + .5 * s * s), smoothstep(.46 - .25 * uStorm, .66, m) * .9 * (1. - .55 * uStorm)); return c + sunC * (pow(s, 24.) * .5 + smoothstep(.9975, .9993, s) * 9.) * (1. - uStorm); }
 vec4 trace(vec3 o, vec3 d, vec3 sun, vec3 sunC){
   vec4 best = vec4(0.); float far = 1e6;

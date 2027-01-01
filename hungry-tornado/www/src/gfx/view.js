@@ -40,7 +40,7 @@ float dens(vec3 p, int i, out float shade){
   vec3 e3 = vec3(q.x, h * 2.0 - 1.0, q.z); float e = 1.0 - dot(e3, e3); if (e <= 0.0) return 0.0; e *= smoothstep(0.0, 0.3, h);
   float n = texture(tCloud, p * (0.55 / B.x) + vec3(uTime * 0.006, 0.0, D.w)).r * 0.72 + texture(tCloud, p * (1.9 / B.x) + D.w).r * 0.28; shade = h; return clamp((n - (1.0 - e) * 0.68) * 3.2, 0.0, 1.0);
 }
-float sky(vec3 p){ float n = texture(tCloud, p * 0.00062 + vec3(uTime * 0.0011, 0.0, 0.0)).r * 0.7 + texture(tCloud, p * 0.0023 + vec3(0.0, 0.0, uTime * 0.002)).r * 0.3; float h = (p.y - 260.0) / 260.0; return clamp((n - mix(0.47, 0.3, uStorm) - 0.2 * abs(h * 2.0 - 0.75)) * 3.4, 0.0, 1.0); }
+float sky(vec3 p){ float n = texture(tCloud, p * 0.00062 + vec3(uTime * 0.0011, 0.0, 0.0)).r * 0.7 + texture(tCloud, p * 0.0023 + vec3(0.0, 0.0, uTime * 0.002)).r * 0.3; float h = (p.y - 260.0) / 260.0; return clamp((n - mix(0.565, 0.3, uStorm) - 0.2 * abs(h * 2.0 - 0.75)) * 3.4, 0.0, 1.0); }
 void main(){
   float z = texture2D(tDepth, vUv).r; vec4 v = uInvP * vec4(vUv * 2.0 - 1.0, 1.0, 1.0); vec3 dv = normalize(v.xyz / v.w), rd = mat3(uCamW) * dv;
   float far = z >= 0.999999 ? 1e6 : lin(z) / max(-dv.z, 0.05), dither = ${DITHER}, mu = dot(rd, uSun), phase = 0.5 + 1.9 * pow(max(mu * 0.5 + 0.5, 0.0), 9.0);
@@ -72,7 +72,7 @@ void main(){
   #endif
   if (uSkyOn > 0.5 && z >= 0.999999 && rd.y > 0.015 && T > 0.03){ // the clouds of the open sky
     float t0 = 260.0 / rd.y, t1 = min(520.0 / rd.y, 5200.0); if (t1 > t0){ float st = (t1 - t0) / 12.0, t = t0 + st * dither; vec3 cs = vec3(0.0); float ct = 1.0;
-      for (int j = 0; j < 12; j++){ vec3 p = rd * t; float de = sky(p); if (de > 0.01){ float lit = exp(-sky(p + uSun * 62.0) * 2.6 - de * 0.5), aa = 1.0 - exp(-de * st * 0.016); cs += ct * aa * (uSky * mix(0.95, 0.4, uStorm) + uSunC * lit * phase * 0.85 * (1.0 - 0.8 * uStorm)); ct *= 1.0 - aa; if (ct < 0.04) break; } t += st; }
+      for (int j = 0; j < 12; j++){ vec3 p = rd * t; float de = sky(p); if (de > 0.01){ float lit = exp(-sky(p + uSun * 62.0) * 2.6 - de * 0.5), aa = 1.0 - exp(-de * st * 0.03); cs += ct * aa * (uSky * mix(0.8, 0.4, uStorm) + uSunC * lit * (0.55 + phase) * 0.9 * (1.0 - 0.8 * uStorm)); ct *= 1.0 - aa; if (ct < 0.04) break; } t += st; }
       float fade = smoothstep(0.015, 0.11, rd.y); sum += T * cs * fade; T *= mix(1.0, ct, fade); } }
   gl_FragColor = vec4(sum, T);
 }`;

@@ -1,6 +1,7 @@
 import * as THREE from './three.js';
 import { B, TYPES } from './models.js';
 import './town.js';
+import { mountains } from './gfx/land.js';
 import { stdMat, floatMat, waterMat, K } from './materials.js';
 
 export const TILE = 18, N = 18, HALF = TILE * N / 2;
@@ -58,8 +59,8 @@ function waterGeo() { // top grid plus a skirt that hangs down the sides
 
 /* ---------- maps ---------- */
 export const MAPS = {
-  city: { name: 'City', verb: 'city', seed: 11, start: [7, 9], sun: [-0.66, 0.56, 0.44], sunC: '#ffd9a0', sunI: 5.2, sky: ['#1f5cb0', '#7fb4e6', '#ffe3bd', '#a79f92'], hemi: ['#a9c6f0', '#8a7560', 1.25], fog: '#c9d3da', wet: 0.5, dust: ['#8d7a62', '#f0e2c8'], haze: [40, 0.0011], expo: 1.0 },
-  beach: { name: 'Beach', verb: 'beach', seed: 23, start: [0, 27], sun: [0.7, 0.42, 0.34], sunC: '#ffd093', sunI: 4.8, sky: ['#1c6cc0', '#7cc3e6', '#ffe6bb', '#9fb0a8'], hemi: ['#a8caf2', '#b08d5c', 1.15], fog: '#dcdccf', shoreZ: 63, water: -1.0, dust: ['#c79f68', '#fbe6bd'], haze: [26, 0.0006], expo: 0.95, sea: { size: 46, wind: 5.2, dir: [0.25, -0.97], fetch: 30000, gain: 0.62, tall: 0.6, chop: 1.5 } },
+  city: { name: 'City', verb: 'city', seed: 11, start: [7, 9], sun: [-0.66, 0.56, 0.44], sunC: '#ffd9a0', sunI: 5.2, sky: ['#1f5cb0', '#7fb4e6', '#ffe3bd', '#a79f92'], hemi: ['#c6d3ea', '#a88d70', 1.55], fog: '#c9d3da', wet: 0.5, dust: ['#8d7a62', '#f0e2c8'], haze: [40, 0.0011], expo: 1.0 },
+  beach: { name: 'Beach', verb: 'beach', seed: 23, start: [0, 27], sun: [0.7, 0.42, 0.34], sunC: '#ffd093', sunI: 4.8, sky: ['#1c6cc0', '#7cc3e6', '#ffe6bb', '#9fb0a8'], hemi: ['#bcd2ee', '#b99763', 1.25], fog: '#dcdccf', shoreZ: 63, water: -1.0, dust: ['#c79f68', '#fbe6bd'], haze: [26, 0.0006], expo: 0.95, sea: { size: 46, wind: 5.2, dir: [0.25, -0.97], fetch: 30000, gain: 0.62, tall: 0.6, chop: 1.5 } },
   ocean: { name: 'Ocean', verb: 'ocean', seed: 37, start: [0, 0], sun: [-0.66, 0.36, -0.52], sunC: '#ffc486', sunI: 4.6, sky: ['#2b5f9e', '#9fb6cc', '#ffcf94', '#6d7f88'], hemi: ['#aecbee', '#3f6478', 1.3], fog: '#d3bfa8', water: 0, dust: ['#5d93a8', '#eefaff'], haze: [26, 0.0006], expo: 1.0, sea: { size: 62, wind: 6.4, dir: [0.8, 0.6], fetch: 60000, gain: 0.85, tall: 1.0, chop: 1.4 } },
 };
 
@@ -97,7 +98,7 @@ export class World {
     this.tops = { grass: cityTile('grass'), park: cityTile('park'), pave: cityTile('pave'), lot: cityTile('lot'), dirt: cityTile('dirt') };
     this.bodies = { land: bodyGeo([[0.9, '#7b7a77', 18], [2.6, '#86684a', 17.97], [4.5, '#705540', 17.94], [5, '#5c4736', 17.9], [4, '#4a3a2e', 17.86]]) };
     const lay = { H: 'grass', S: 'pave', A: 'pave', P: 'park', T: 'pave', K: 'pave', C: 'pave', W: 'park', G: 'lot', X: 'dirt' };
-    const R = this.R;
+    const R = this.R, lawns = this.lawns = []; this.plumes = [];
     for (let bj = 0; bj < B; bj++) for (let bi = 0; bi < B; bi++) {
       const k = plan[bj][bi], cx = -HALF + P * (bi + 0.5), cz = -HALF + P * (bj + 0.5);
       for (let a = 0; a < 2; a++) for (let c = 0; c < 2; c++) this.tile(bi * 2 + a, bj * 2 + c, lay[k], [[0, PI / 2], [-PI / 2, PI]][a][c]);
@@ -113,6 +114,10 @@ export class World {
       if (k === 'X') { at('crane', -5, -5, {}); at('truck', 6, 4, { ry: 0.4 }); this.scatter(['cone', 'crate', 'barrel', 'cone', 'crate', 'person2'], 26, () => [cx + this.rr(-11, 11), cz + this.rr(-11, 11)], { y: 0.24 }); }
       if (k === 'W') { at('ferris', 0, -3.5, {}); at('cart', -7, 7.5, {}); at('cart', 6, 8.5, {}); at('van', 9, -1, { ry: 0 }); this.scatter(['person', 'person2', 'person3', 'bench', 'tree', 'flower', 'pizza', 'can'], 30, () => [cx + this.rr(-11, 11), cz + this.rr(-11, 11)], { y: 0.27 }); }
       if (k === 'P') { if (bj === 3) at('fountain', 0, 0, {}); else at('fountain', 0, 0, {}); for (const [x, z] of [[-9, -9], [9, -9], [-9, 9], [9, 9], [-9, 0.1], [0, -10]]) at(R() < 0.5 ? 'tree' : 'pine', x + this.rr(-1, 1), z + this.rr(-1, 1), { s: this.rr(0.85, 1.15) }); at('bench', -4.6, 4.6, { ry: 2.4 }); at('bench', 4.8, -4.8, { ry: -0.8 }); this.scatter(['bush', 'dog', 'person', 'person3', 'ball'], 11, () => [cx + this.rr(-11, 11), cz + this.rr(-11, 11)], { y: 0.27 }); this.scatter(['flower', 'flower', 'flower', 'pigeon', 'apple', 'pizza', 'can'], 75, () => [cx + this.rr(-11.3, 11.3), cz + this.rr(-11.3, 11.3)], { y: 0.27, gap: 0.12 }); }
+      // lawns for the grass, and steam from a manhole at some crossings
+      if (k === 'H') for (let i = 0; i < 16; i++) { const gx = cx - 8.775 + (i % 4) * 5.85, gz = cz - 8.775 + (i >> 2) * 5.85; lawns.push([gx, gz, 2.925, 2.925, 0.26, [gx, gz]]); }
+      if (k === 'P' || k === 'W') for (let i = 0; i < 16; i++) { const u = (v) => [-9.325, -4.575, 4.575, 9.325][v], gx = cx + u(i % 4), gz = cz + u(i >> 2); lawns.push([gx, gz, 2.375, 2.375, 0.26, [gx, gz]]); }
+      if (bi && bj && (bi * 5 + bj * 3) % 4 === 0) this.plumes.push({ x: cx - 18 + 1.4, y: 0.1, z: cz - 18 - 1.2, w: 2.6, h: 10, thick: 7, rise: 0.22, c0: '#b9c2cc', c1: '#ffffff', seed: (bi * 0.31 + bj * 0.17) % 1 });
       // pavements
       const ring = () => { const u = this.rr(-13, 13), v = 12.9 + this.rr(-0.55, 0.55); return this.pick([[u, v], [u, -v], [v, u], [-v, u]]); };
       for (const [x, z] of [[13.3, 6], [-13.3, -6], [6, -13.3], [-6, 13.3]]) at('lamp', x, z, { y: 0.21, ry: face(x, z) });
@@ -137,6 +142,7 @@ export class World {
     const rows = ['lawn', 'lawn', 'lawn', 'road', 'wood', 'sand', 'sand', 'sand', 'sand', 'sand', 'sand', 'sand', 'shore'], z0 = j => j * TILE - HALF;
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) this.tile(i, j, rows[j] || null, rows[j] === 'sand' ? this.pick([0, PI / 2, PI, -PI / 2]) : 0, j >= 12 ? 'sea' : 'land', j >= 12 ? -1 : 0);
     const M = HALF - 4, X = () => this.rr(-M, M), R = this.R, n = k => Math.round(k * 1.5);
+    this.lawns = []; for (let i = 0; i < 54; i++) for (let j = 0; j < 9; j++) { const x = -HALF + 3 + i * 6, z = -HALF + 3 + j * 6; this.lawns.push([x, z, 3, 3, 0, [x, z]]); }
     // two rows of hotels and gardens
     this.put('resort', 0, -146, { s: 1, y: 0 }); this.put('resort', -104, -148, { s: 1, y: 0 }); for (const x of [-142, -66, -36, 36, 66, 104, 138]) this.put('hotel', x, -146 + (x % 2) * 2, { s: 1, y: 0 });
     for (const x of [-140, -84, -28, 28, 84, 140]) this.put('hotel', x, -122, { s: 1, y: 0 }); for (const x of [-112, 0, 112]) this.put('slide', x, -121, { s: 0.95, y: 0 });
@@ -200,7 +206,7 @@ export class World {
     for (const [type, list] of this.pending) {
       const T = TYPES[type], fl = water !== undefined && list.some(i => i.y === water && i.type !== 'pier');
       // the same model can stand on land and float at sea, so split those; then each version of the look gets its own mesh
-      if (T.look) { if (!T.looks) T.looks = T.look.map((f) => { const g = f().build(0.3, type); g.far = f().build(0.3, type, { far: 1 }); return g; }); const sets = T.looks.map(() => []); for (const it of list) { const v = (Math.imul(it.id + 7, 2654435761) >>> 8) % T.looks.length; it.geo = T.looks[v]; sets[v].push(it); } sets.forEach((L, v) => { if (L.length) mk(T.looks[v], stdMat(), L, 'item', { cast: true, color: 2, big: Math.max(T.hx, T.hz, T.h) }); }); continue; }
+      if (T.look) { if (!T.looks) T.looks = T.look.map((f) => { const g = f().build(0.3, type); g.far = f().build(0.3, type, { far: 1 }); return g; }); const sets = T.looks.map(() => []); for (const it of list) { const v = (Math.imul(it.id + 7, 2654435761) >>> 8) % T.looks.length; it.geo = T.looks[v]; sets[v].push(it); } const wet = (i) => fl && i.y === water; sets.flatMap((L, v) => [[L.filter(wet), v, 1], [L.filter((i) => !wet(i)), v, 0]]).forEach(([L, v, sea]) => { if (L.length) mk(T.looks[v], sea ? floatMat() : stdMat(), L, 'item', { cast: true, color: 2, big: Math.max(T.hx, T.hz, T.h) }); }); continue; }
       const groups = fl ? [list.filter(i => i.y === water), list.filter(i => i.y !== water)] : [[], list];
       groups.forEach((L, k) => { if (L.length) mk(T.geo, k ? stdMat() : floatMat(), L, 'item', { cast: true, color: 2, big: Math.max(T.hx, T.hz, T.h) }); });
     }
@@ -212,7 +218,8 @@ export class World {
     this.around(wm);
     this.total = this.items.reduce((a, i) => a + i.val, 0) + this.tiles.length * TILE_VAL;
     for (const it of this.items) if (!it.mv) { const k = (Math.floor((it.x + HALF) / 6) + 50) * 1000 + Math.floor((it.z + HALF) / 6) + 50; it.cell = k; let a = this.grid.get(k); if (!a) this.grid.set(k, a = []); a.push(it); }
-    this.tileAt = new Map(this.tiles.map(t => [t.i * 100 + t.j, t]));
+    this.tileAt = new Map(this.tiles.map(t => [t.i * 100 + t.j, t])); for (const l of this.lawns || []) l[5] = this.getTile(...l[5]);
+    this.plumes ||= []; for (const it of this.items) { const p = { volcano: [0, 15, 0, 15, 46, 9, '#4d4546', '#c9bdb8'], tug: [0, 6.2, -1, 1.8, 8, 7, '#4b4b50', '#a9aeb4'], cargo: [0, 13, -10, 3, 13, 7, '#4b4b50', '#a9aeb4'], cruise: [0, 20, -6, 4, 16, 6, '#8b9098', '#dfe4ea'] }[it.type]; if (p) { const c = Math.cos(it.ry), s = Math.sin(it.ry); this.plumes.push({ it, x: it.x + p[2] * s, z: it.z + p[2] * c, y: it.y + p[1] * it.s, w: p[3] * it.s, h: p[4] * it.s, thick: p[5], rise: 0.16, c0: p[6], c1: p[7], seed: (it.id * 0.37) % 1 }); } }
     this.byTier = Array(11).fill(0); for (const it of this.items) this.byTier[it.tier] += it.val;
     this.occ = null;
   }
@@ -231,12 +238,13 @@ export class World {
     for (const [a, b, c, d] of sea) { const pg = new THREE.PlaneGeometry(b - a, d - c, Math.min(120, Math.ceil((b - a) / 14)), Math.min(120, Math.ceil((d - c) / 14))); pg.rotateX(-PI / 2); const m = new THREE.Mesh(pg, wm); m.position.set((a + b) / 2, this.map.water - 0.02, (c + d) / 2); m.receiveShadow = true; this.group.add(m); this.own.push(pg); }
     this.town = spots.filter(([x, z]) => Math.abs(x) < 200 && Math.abs(z) < 200).map(([x, z, w, h, d]) => [x, z, w, h, d, [0.38, 0.33, 0.28]]);
     if (spots.length) { const bg = q().box(1, 1, 1, 0, 0, 0, '#ffffff', { paint: 1, mat: K.FACADE }).build(0), m = new THREE.InstancedMesh(bg, stdMat(), spots.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), c = new THREE.Color(); spots.forEach(([x, z, w, h, d], i) => { M.compose(new THREE.Vector3(x, 0.1, z), Q, new THREE.Vector3(w, h, d)); m.setMatrixAt(i, M); m.setColorAt(i, c.set(this.pick([...PAL.wall, ...PAL.tower, '#96503c', '#8a5a48']))); }); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; this.group.add(m); this.own.push(bg); }
+    const hills = mountains(k); this.group.add(hills); this.own.push(hills.geometry); this.dropMat = hills.material;
     // trees around the edge
     if (k !== 'ocean') { const T = TYPES.tree; T.geo ??= T.m().build(0.3, 'tree'); const L = []; for (let i = 0; i < 900 && L.length < 420; i++) { const a = R() * 6.283, r = H2 + 6 + R() * R() * 330, x = Math.cos(a) * r * 1.2, z = Math.sin(a) * r * 1.2; if ((Math.abs(x) < H2 + 3 && Math.abs(z) < H2 + 3) || (k === 'beach' && z > -112)) continue; if (spots.some(s => Math.abs(s[0] - x) < s[2] / 2 + 2 && Math.abs(s[1] - z) < s[4] / 2 + 2)) continue; if (k === 'city') { const f = v => (((v + H2) % 36) + 36) % 36; if (f(x) < 6 || f(x) > 30 || f(z) < 6 || f(z) > 30) continue; } L.push([x, z]); } const m = new THREE.InstancedMesh(T.geo, stdMat(), L.length), M = new THREE.Matrix4(), c = new THREE.Color(); L.forEach(([x, z], i) => { const s = this.rr(0.9, 1.5); m.setMatrixAt(i, M.makeScale(s, s, s).setPosition(x, 0.1, z)); m.setColorAt(i, c.set(this.pick(PAL.tree))); }); m.frustumCulled = false; this.group.add(m); }
     // the pit that shows when the ground is eaten, and the edge of the map
     const pit = new THREE.PlaneGeometry(HALF * 2, HALF * 2); pit.rotateX(-PI / 2); const pm = new THREE.Mesh(q().add(pit, '#8f7c5c', 0, 0, 0, { mat: K.SAND }).build(0), stdMat(true)); pm.position.y = -17; pm.receiveShadow = true; this.group.add(pm); this.pit = pm; this.own.push(pm.geometry); const wl = q(); for (const s of [-1, 1]) wl.box(HALF * 2, 17, 0.2, 0, -17.3, s * (HALF + 0.12), '#7a6046', { mat: K.ROCK }).box(0.2, 17, HALF * 2, s * (HALF + 0.12), -17.3, 0, '#7a6046', { mat: K.ROCK }); const wall = new THREE.Mesh(wl.build(0), stdMat(true)); this.group.add(wall); this.wall = wall; this.own.push(wall.geometry); pm.visible = wall.visible = false;
     const eg = new THREE.RingGeometry(1, 1.0075, 4, 1); eg.rotateZ(PI / 4); eg.rotateX(-PI / 2); eg.scale(HALF * Math.SQRT2, 1, HALF * Math.SQRT2); const em = new THREE.Mesh(eg, new THREE.MeshBasicMaterial({ color: '#ffb02e', transparent: true, opacity: 0.75, depthWrite: false })); em.position.y = 0.55; this.group.add(em); this.own.push(eg);
   }
-  dispose() { this.group.traverse(o => { if (o.isInstancedMesh) { o.dispose(); if (o.role && o.role !== 'item') o.geometry.dispose(); } }); this.own.forEach(g => g.dispose()); this.group.removeFromParent(); }
+  dispose() { this.group.traverse(o => { if (o.isInstancedMesh) { o.dispose(); if (o.role && o.role !== 'item') o.geometry.dispose(); } }); this.own.forEach(g => g.dispose()); this.dropMat?.dispose(); this.group.removeFromParent(); }
 }
 function shoreGeo(w) { const g = new THREE.PlaneGeometry(w, 18, 2, 12); g.rotateX(-PI / 2); const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const t = (P.getZ(i) + 9) / 18; P.setY(i, -2.6 * t * t * (3 - 2 * t)); } g.computeVertexNormals(); return g; }

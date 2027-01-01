@@ -90,3 +90,9 @@ claude-share{display:flex;flex:1}claude-share .soft{width:100%}
 .tag.orb{background:#16304d;color:#ffe37a;font-size:13px;padding:5px 9px 2px}
 
 @media (max-aspect-ratio:1/1){body[data-mode=looks] #menu h1{visibility:hidden}}
+
+/* strength: level of the real scale and its wind, always in the same place under the bar */
+.wind{display:flex;align-items:baseline;gap:8px;width:max-content;margin:7px auto 0;background:#16304de0;color:#fff;border-radius:14px;padding:6px 13px 3px;font-weight:800;font-size:16px;line-height:1.1;font-variant-numeric:tabular-nums;pointer-events:none}
+.wind b{color:var(--sun);font-weight:800;font-size:19px}.wind small{font-size:13px;font-weight:600;opacity:.85}
+.wind[data-ef="0"] b{color:#9fe3a8}.wind[data-ef="1"] b{color:#d8ec7a}.wind[data-ef="3"] b{color:#ffb45a}.wind[data-ef="4"] b{color:#ff8f6b}.wind[data-ef="5"] b{color:#ff9fd0}
+.fact{background:#eaf2fb;border-radius:16px;padding:12px 14px 10px;font-size:16px}.fact small{display:block;font-size:13px;margin-top:6px;opacity:.8}

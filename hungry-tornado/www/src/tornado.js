@@ -33,20 +33,20 @@ const SHAPE = `uniform float uTime,uSpin,uWob;
   float lobe(vec2 t){ return abs(sin(t.x*1.5+t.y*17.-uSpin)); }`;
 function mat() {
   return new THREE.ShaderMaterial({ transparent: true,
-    uniforms: { uTime: U.uTime, uSun: U.uSun, uSunC: U.uSunC, uSpin: { value: 0 }, uWob: { value: 0 }, uTop: { value: new THREE.Color() }, uBot: { value: new THREE.Color() }, uRain: { value: 0 }, uFlash: { value: 0 }, uGhost: { value: 0 } },
+    uniforms: { uTime: U.uTime, uSun: U.uSun, uSunC: U.uSunC, uSpin: { value: 0 }, uWob: { value: 0 }, uN: U.uN, uTop: { value: new THREE.Color() }, uBot: { value: new THREE.Color() }, uRain: { value: 0 }, uFlash: { value: 0 }, uGhost: { value: 0 } },
     vertexShader: `attribute vec2 aT; varying vec2 vT; varying vec3 vN,vW; ${SHAPE}
       vec3 P(vec2 t){ float r=prf(t.y); float m=fmask(t); float lo=lobe(t); r+=(.03+.13*r)*(lo-.72)*(1.-.88*m)*smoothstep(1.,.93,t.y); r*=1.+uWob*.05*sin(t.y*14.-uTime*18.);
         float k=1.-smoothstep(0.,.75,t.y); vec2 c=vec2(sin(t.y*5.-uTime*3.1),cos(t.y*4.3-uTime*2.7))*.085*k*smoothstep(0.,.12,t.y); return vec3(c.x+sin(t.x)*r,t.y*${H},c.y+cos(t.x)*r); }
       void main(){ vT=aT; vec3 p=P(aT); vec3 a=P(aT+vec2(.05,0.)), b=P(vec2(aT.x,min(aT.y+.012,1.))), b2=P(vec2(aT.x,max(aT.y-.012,0.))); vec3 n=cross(a-p,b-b2); n=length(n)<1e-6?vec3(0.,1.,0.):normalize(n); if(aT.y>.985) n=vec3(0.,1.,0.);
       vN=normalize(mat3(modelMatrix)*n); vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: `varying vec2 vT; varying vec3 vN,vW; uniform vec3 uTop,uBot,uSun,uSunC; uniform float uRain,uFlash,uGhost; ${SHAPE}
+    fragmentShader: `varying vec2 vT; varying vec3 vN,vW; uniform sampler2D uN; uniform vec3 uTop,uBot,uSun,uSunC; uniform float uRain,uFlash,uGhost; ${SHAPE}
       vec3 hsv(float h){ return clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.); }
-      void main(){ if(uGhost>.5 && mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5 && sin(uTime*16.)>0.) discard;
+      void main(){ 
       vec3 N=normalize(vN),V=normalize(cameraPosition-vW); float d=smoothstep(.05,.95,dot(N,normalize(uSun))*.5+.5), m=fmask(vT), lo=lobe(vT);
-      float fine=.5+.5*sin(vT.x*6.+vT.y*52.-uSpin*2.6); float cr=mix(smoothstep(0.,.62,lo),1.,m*.92); float hi=mix(smoothstep(.55,1.,lo)*(.75+.25*fine),.86,m);
+      float fine=.5+.5*sin(vT.x*6.+vT.y*52.-uSpin*2.6); float u1=vT.x*.159155; vec2 w1=vec2(u1*3.-uSpin*.16+vT.y*1.6,vT.y*2.1), w2=vec2(u1*7.-uSpin*.42+vT.y*4.1,vT.y*4.3); float st=(textureGrad(uN,w1,dFdx(w1*vec2(0.,1.)),dFdy(w1*vec2(0.,1.))).r*.6+textureGrad(uN,w2,dFdx(w2*vec2(0.,1.)),dFdy(w2*vec2(0.,1.))).g*.4-.5)*(1.-m*.9); float cr=mix(smoothstep(0.,.62,lo+st*.55),1.,m*.92); float hi=mix(smoothstep(.55,1.,lo)*(.75+.25*fine),.86,m);
       vec3 top=uTop; if(uRain>.5) top=mix(vec3(1.),hsv(fract(vT.y*1.15+vT.x*.159-uTime*.08)),.55);
-      vec3 c=mix(uBot*.72,uBot,cr); c=mix(c,top,clamp(hi*(.42+.62*d)+.18*smoothstep(.4,1.,vT.y)*cr,0.,1.)); c*=mix(vec3(1.),uSunC,.2*d); c*=.86+.2*d; c*=mix(.72,1.,smoothstep(0.,.3,vT.y));
-      c+=pow(1.-max(dot(N,V),0.),2.8)*.28*(.35+d)+uFlash*vec3(.9,.95,1.); gl_FragColor=vec4(c,mix(.42,1.,smoothstep(.28,.62,vT.y)));
+      vec3 c=mix(uBot*.72,uBot,cr); c=mix(c,top,clamp(hi*(.42+.62*d)+.18*smoothstep(.4,1.,vT.y)*cr,0.,1.)); c*=mix(vec3(1.),uSunC,.2*d); c*=mix(vec3(.66,.76,.95),vec3(1.1,1.06,1.),smoothstep(.1,.85,d)); c*=1.+st*.55; c*=mix(.72,1.,smoothstep(0.,.3,vT.y)); vec3 Hh=normalize(V+normalize(uSun)); c+=uSunC*pow(max(dot(N,Hh),0.),26.)*.16;
+      c+=pow(1.-max(dot(N,V),0.),2.8)*.28*(.35+d)+uGhost*(pow(1.-max(dot(N,V),0.),1.7)*vec3(.5,.9,1.2)+.1)*(.6+.4*sin(uTime*10.))+uFlash*vec3(.9,.95,1.); gl_FragColor=vec4(c,mix(.42,1.,smoothstep(.28,.62,vT.y)));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }` });
@@ -132,7 +132,7 @@ export class Tornado {
     const { R } = s, t = U.uTime.value; const body = this.toon ? this.g : this.r; body.visible = !s.hide; this.at = s; this.disc.visible = !s.hide && !s.menu; if (s.hide) return;
     this.sv += (-this.sq * 190 - this.sv * 13) * dt; this.sq = clamp(this.sq + this.sv * dt, -0.3, 0.36); this.kick *= Math.exp(-dt * 6);
     const L = Math.max(1, R * 0.35), f = Math.min(1, dt * 8), sq = this.sq * (this.toon ? 1 : 0.5), k = R * (this.toon ? (s.menu ? 0.95 : 0.64) : 1) * (s.k ?? 1); body.position.set(s.x, s.y, s.z); body.scale.set(k * (1 - sq * 0.45), k * (1 + sq * 0.8), k * (1 - sq * 0.45));
-    body.rotation.x = lerp(body.rotation.x, s.menu ? 0 : -0.15 + clamp(s.vz * 0.012 / L, -0.2, 0.2), f); body.rotation.z = lerp(body.rotation.z, s.menu ? 0 : clamp(-s.vx * 0.018 / L, -0.26, 0.26), f);
+    body.rotation.x = lerp(body.rotation.x, s.menu ? 0 : -0.15 - (s.tilt || 0) * 0.85 + clamp(s.vz * 0.012 / L, -0.2, 0.2), f); body.rotation.z = lerp(body.rotation.z, s.menu ? 0 : clamp(-s.vx * 0.018 / L, -0.26, 0.26), f);
     const fl = this.u.uFlash; fl.value *= Math.exp(-dt * 7); if (this.L.bolt && Math.random() < dt * 0.9) fl.value = 0.6; this.u.uGhost.value = s.ghost ? 1 : 0; this.u.uA.value = s.a ?? 0.85;
     if (this.toon) { const u = this.mat.uniforms, sp = Math.hypot(s.vx, s.vz) / Math.max(1, R * 0.4); this.spin += dt * (5.2 + Math.min(4, sp * 0.25) + (s.eating ? 2.5 : 0)); u.uSpin.value = this.spin; u.uWob.value = Math.min(1, Math.abs(this.sv) * 0.12); u.uFlash.value *= Math.exp(-dt * 7); u.uGhost.value = s.ghost ? 1 : 0; body.rotation.y = s.menu ? s.yaw : lerp(body.rotation.y, clamp(s.vx * 0.05 / L, -0.45, 0.45), f);
       this.blink -= dt; if (this.blink < -0.13) this.blink = 1.6 + Math.random() * 3; const op = s.scared ? 0.55 : s.eating ? 0.7 + 0.5 * Math.abs(Math.sin(t * 15)) : s.happy || s.menu ? 0.9 : 0; this.mouth.visible = op > 0; this.smile.visible = !op; this.mouth.scale.set(s.scared ? 0.7 : 1.1, op, 1); for (const e of this.eyes) e.scale.setScalar(s.scared ? 1.18 : 1), e.scale.y *= this.blink < 0 ? 0.12 : 1;
