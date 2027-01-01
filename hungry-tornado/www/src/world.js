@@ -59,7 +59,7 @@ function waterGeo() { // top grid plus a skirt that hangs down the sides
 
 /* ---------- maps ---------- */
 export const MAPS = {
-  city: { name: 'City', verb: 'city', seed: 11, start: [7, 9], sun: [-0.66, 0.62, 0.44], sunC: '#ffe8c6', sunI: 5.0, sky: ['#1f5cb0', '#7fb4e6', '#ffe3bd', '#a79f92'], hemi: ['#c6d3ea', '#a88d70', 1.55], fog: '#c9d3da', wet: 0.5, dust: ['#8d7a62', '#f0e2c8'], haze: [40, 0.0011], expo: 1.14 },
+  city: { name: 'City', verb: 'city', seed: 11, start: [7, 9], sun: [-0.66, 0.62, 0.44], sunC: '#ffe8c6', sunI: 5.0, sky: ['#1f5cb0', '#7fb4e6', '#ffe3bd', '#a79f92'], hemi: ['#c6d3ea', '#a88d70', 1.3], fog: '#c9d3da', wet: 0.5, dust: ['#8d7a62', '#f0e2c8'], haze: [40, 0.0011], expo: 1.14 },
   beach: { name: 'Beach', verb: 'beach', seed: 23, start: [0, 27], sun: [0.7, 0.42, 0.34], sunC: '#ffd093', sunI: 4.8, sky: ['#1c6cc0', '#7cc3e6', '#ffe6bb', '#9fb0a8'], hemi: ['#bcd2ee', '#b99763', 1.25], fog: '#dcdccf', shoreZ: 63, water: -1.0, dust: ['#c79f68', '#fbe6bd'], haze: [26, 0.0006], expo: 1.16, sea: { size: 46, wind: 5.2, dir: [0.25, -0.97], fetch: 30000, gain: 0.62, tall: 0.6, chop: 1.5 } },
   ocean: { name: 'Ocean', verb: 'ocean', seed: 37, start: [0, 0], sun: [-0.66, 0.36, -0.52], sunC: '#ffc486', sunI: 4.6, sky: ['#2b5f9e', '#9fb6cc', '#ffcf94', '#6d7f88'], hemi: ['#aecbee', '#3f6478', 1.3], fog: '#d3bfa8', water: 0, dust: ['#5d93a8', '#eefaff'], haze: [26, 0.0006], expo: 1.16, sea: { size: 62, wind: 6.4, dir: [0.8, 0.6], fetch: 60000, gain: 0.85, tall: 1.0, chop: 1.4 } },
 };
