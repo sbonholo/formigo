@@ -10,7 +10,7 @@ export function mountains(key) {
   const c = COVER[key], R0 = key === 'city' ? 430 : 520, R1 = 1350, NA = 300, NR = 74, pos = [], col = [], idx = [], H = [];
   const open = (a) => { if (key === 'city') return 1; if (key === 'beach') { const z = Math.sin(a); return smooth(0.12, -0.25, z) + (Math.abs(Math.cos(a)) > 0.93 ? smooth(0.35, 0.05, z) * 0.45 : 0); } return Math.max(0, noise3(Math.cos(a) * 1.9, 4.2, Math.sin(a) * 1.9) * 2.1 - 0.35); }; // where land may rise: all round, behind the beach, or a few islands
   for (let j = 0; j <= NR; j++) for (let i = 0; i <= NA; i++) {
-    const a = (i % NA) / NA * Math.PI * 2, t = j / NR, r = R0 + (R1 - R0) * t ** 1.25, x = Math.cos(a) * r, z = Math.sin(a) * r, up = Math.min(1, open(a)) * smooth(0, 0.6, t) * (key === 'ocean' ? smooth(0.95, 0.55, t) : 1);
+    const q = i % NA, jit = (s) => { const v = Math.sin(q * 127.1 + j * 311.7 + s) * 43758.5; return v - Math.floor(v) - 0.5; }, a = (q + jit(1) * 0.95 + (j & 1) * 0.5) / NA * Math.PI * 2, t = Math.max(0, Math.min(1, (j + jit(7) * 0.8) / NR)), r = R0 + (R1 - R0) * t ** 1.25, x = Math.cos(a) * r, z = Math.sin(a) * r, up = Math.min(1, open(a)) * smooth(0, 0.6, t) * (key === 'ocean' ? smooth(0.95, 0.55, t) : 1);
     const wx = x + noise3(x / 260, 9, z / 260) * 70, wz = z + noise3(x / 260, 31, z / 260) * 70, h = -6 + up * (18 + Math.pow(ridged(wx / 330, wz / 330, key.length * 7.7), 1.5) * (key === 'ocean' ? 190 : 330)); pos.push(x, h, z); H.push(h);
   }
   const w = NA + 1; for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) { const k = j * w + i; idx.push(k, k + 1, k + w, k + 1, k + w + 1, k + w); }

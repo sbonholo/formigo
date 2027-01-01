@@ -95,7 +95,7 @@ void main(){
   vec2 d = vUv - 0.5; float e = dot(d, d); vec2 o = d * e * uFringe; float z = lin(texture2D(tDepth, vUv).r);
   vec3 c = texture2D(tColor, vUv).rgb; if (uFringe > 0.0){ c.r = texture2D(tColor, vUv - o).r; c.b = texture2D(tColor, vUv + o).b; }
   vec4 s = vec4(0.0); float w = 0.0; // the small picture is blown up with the depth as a guide, so dust keeps crisp edges behind things
-  for (int i = 0; i < 5; i++){ vec2 u = vUv + (i == 4 ? vec2(0.0) : vec2(float(i - i / 2 * 2), float(i / 2)) * 2.0 - 1.0) * 1.1 / uLow; float l = lin(texture2D(tDepth, u).r), k = 1.0 / (0.03 + abs(l - z) / min(z, l)); s += texture2D(tAir, u) * k; w += k; }
+  for (int i = 0; i < 5; i++){ vec2 u = vUv + (i == 4 ? vec2(0.0) : vec2(float(i - i / 2 * 2), float(i / 2)) * 2.0 - 1.0) * (z > 1350.0 ? 2.6 : 1.1) / uLow; float l = lin(texture2D(tDepth, u).r), k = 1.0 / (0.03 + abs(l - z) / min(z, l)); s += texture2D(tAir, u) * k; w += k; }
   s /= w; c = c * s.a + s.rgb;
   float blur = uMini * smoothstep(0.12, 0.62, abs(z - uFocus) / uFocus) + uMini * smoothstep(0.3, 0.55, abs(d.y)) * 0.35; // a little out of focus away from the tornado, like a photo of a toy town
   if (blur > 0.01){ vec2 p = 1.3 / uLow; vec3 b = texture2D(tSoft, vUv + p * vec2(0.6, 0.25)).rgb + texture2D(tSoft, vUv + p * vec2(-0.25, 0.6)).rgb + texture2D(tSoft, vUv + p * vec2(-0.6, -0.25)).rgb + texture2D(tSoft, vUv + p * vec2(0.25, -0.6)).rgb; c = mix(c, b * 0.25, min(blur, 0.9)); }

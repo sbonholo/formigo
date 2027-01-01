@@ -117,7 +117,7 @@ export class World {
       // lawns for the grass, and steam from a manhole at some crossings
       if (k === 'H') for (let i = 0; i < 16; i++) { const gx = cx - 8.775 + (i % 4) * 5.85, gz = cz - 8.775 + (i >> 2) * 5.85; lawns.push([gx, gz, 2.925, 2.925, 0.26, [gx, gz]]); }
       if (k === 'P' || k === 'W') for (let i = 0; i < 16; i++) { const u = (v) => [-9.325, -4.575, 4.575, 9.325][v], gx = cx + u(i % 4), gz = cz + u(i >> 2); lawns.push([gx, gz, 2.375, 2.375, 0.26, [gx, gz]]); }
-      if (bi && bj && (bi * 5 + bj * 3) % 4 === 0) this.plumes.push({ x: cx - 18 + 1.4, y: 0.1, z: cz - 18 - 1.2, w: 2.6, h: 10, thick: 7, rise: 0.22, c0: '#b9c2cc', c1: '#ffffff', seed: (bi * 0.31 + bj * 0.17) % 1 });
+      if (bi && bj && (bi * 5 + bj * 3) % 4 === 0) this.plumes.push({ x: cx - 18 + 1.4, y: 0.1, z: cz - 18 - 1.2, w: 4.6, h: 11, thick: 11, rise: 0.22, c0: '#b9c2cc', c1: '#ffffff', seed: (bi * 0.31 + bj * 0.17) % 1 });
       // pavements
       const ring = () => { const u = this.rr(-13, 13), v = 12.9 + this.rr(-0.55, 0.55); return this.pick([[u, v], [u, -v], [v, u], [-v, u]]); };
       for (const [x, z] of [[13.3, 6], [-13.3, -6], [6, -13.3], [-6, 13.3]]) at('lamp', x, z, { y: 0.21, ry: face(x, z) });
@@ -219,7 +219,7 @@ export class World {
     this.total = this.items.reduce((a, i) => a + i.val, 0) + this.tiles.length * TILE_VAL;
     for (const it of this.items) if (!it.mv) { const k = (Math.floor((it.x + HALF) / 6) + 50) * 1000 + Math.floor((it.z + HALF) / 6) + 50; it.cell = k; let a = this.grid.get(k); if (!a) this.grid.set(k, a = []); a.push(it); }
     this.tileAt = new Map(this.tiles.map(t => [t.i * 100 + t.j, t])); for (const l of this.lawns || []) l[5] = this.getTile(...l[5]);
-    this.plumes ||= []; for (const it of this.items) { const p = { volcano: [0, 15, 0, 15, 46, 9, '#4d4546', '#c9bdb8'], tug: [0, 6.2, -1, 1.8, 8, 7, '#4b4b50', '#a9aeb4'], cargo: [0, 13, -10, 3, 13, 7, '#4b4b50', '#a9aeb4'], cruise: [0, 20, -6, 4, 16, 6, '#8b9098', '#dfe4ea'] }[it.type]; if (p) { const c = Math.cos(it.ry), s = Math.sin(it.ry); this.plumes.push({ it, x: it.x + p[2] * s, z: it.z + p[2] * c, y: it.y + p[1] * it.s, w: p[3] * it.s, h: p[4] * it.s, thick: p[5], rise: 0.16, c0: p[6], c1: p[7], seed: (it.id * 0.37) % 1 }); } }
+    this.plumes ||= []; for (const p of this.plumes) p.tile = this.getTile(p.x, p.z); for (const it of this.items) { const p = { volcano: [0, 15, 0, 15, 46, 9, '#4d4546', '#c9bdb8'], tug: [0, 6.2, -1, 1.8, 8, 7, '#4b4b50', '#a9aeb4'], cargo: [0, 13, -10, 3, 13, 7, '#4b4b50', '#a9aeb4'], cruise: [0, 20, -6, 4, 16, 6, '#8b9098', '#dfe4ea'] }[it.type]; if (p) { const c = Math.cos(it.ry), s = Math.sin(it.ry); this.plumes.push({ it, x: it.x + p[2] * s, z: it.z + p[2] * c, y: it.y + p[1] * it.s, w: p[3] * it.s, h: p[4] * it.s, thick: p[5], rise: 0.16, c0: p[6], c1: p[7], seed: (it.id * 0.37) % 1 }); } }
     this.byTier = Array(11).fill(0); for (const it of this.items) this.byTier[it.tier] += it.val;
     this.occ = null;
   }
